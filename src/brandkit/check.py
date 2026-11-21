@@ -5,7 +5,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Literal
 
-from . import svgtools
+from . import animation, booktext, svgtools
 from .assets import records
 from .build import build, dark_mapping
 from .config import GENERATED_DIR, Asset, Brand, ConfigError, load_brand
@@ -73,7 +73,38 @@ def run_check(kit: Path) -> Report:
     for asset in brand.assets:
         _check_asset(kit, brand, asset, report)
     _check_generated(kit, brand, report)
+    _check_book(kit, brand, report)
     return report
+
+
+def _check_book(kit: Path, brand: Brand, report: Report) -> None:
+    for download in brand.book.downloads:
+        target = _inside(kit, download.path)
+        if target is None:
+            report.add("download-path", "error", "download path leaves the kit directory", download.path)
+        elif not target.is_file() and not download.path.startswith(f"{GENERATED_DIR}/"):
+            report.add(  # a missing generated/ file is the `not-built` warning's business
+                "download-missing",
+                "warning",
+                "the download target does not exist (run `brandkit build`?)",
+                download.path,
+            )
+    for section in brand.book.sections:
+        for code, rel in section.files.items():
+            where = f"book.sections.{section.id}.files.{code}"
+            target = _inside(kit, rel)
+            if target is None or not target.is_file():
+                report.add(
+                    "section-missing", "error", f"section file {rel!r} is missing or outside the kit", where
+                )
+            elif target.suffix.lower() not in {".md", ".html"}:
+                report.add("section-type", "error", f"section file {rel!r} must be .md or .html", where)
+            else:
+                text = target.read_text(encoding="utf-8")
+                report.findings.extend(
+                    Finding("section-unsafe", "error", f"{reason} in {rel}", where)
+                    for reason in booktext.unsafe(text, target.suffix)
+                )
 
 
 def _check_contrast(brand: Brand, report: Report) -> None:
@@ -125,6 +156,15 @@ def _inside(kit: Path, rel: str) -> Path | None:
     return target if target.is_relative_to(kit.resolve()) else None
 
 
+def _animated_text(text: str, asset: Asset, report: Report) -> str:
+    """The file `build` writes for the asset: the master with its animation CSS (or the master itself)."""
+    if asset.animation is None:
+        return text
+    for message in animation.problems(text, asset.animation):
+        report.add("animation-invalid", "error", message, asset.path)
+    return animation.render(text, asset.animation)
+
+
 def _check_asset(kit: Path, brand: Brand, asset: Asset, report: Report) -> None:
     where = asset.path
     target = _inside(kit, asset.path)
@@ -139,7 +179,7 @@ def _check_asset(kit: Path, brand: Brand, asset: Asset, report: Report) -> None:
     if target.suffix != ".svg":
         report.add("asset-not-svg", "error", f"asset {asset.id!r}: masters must be .svg files", where)
         return
-    text = target.read_text(encoding="utf-8")
+    text = _animated_text(target.read_text(encoding="utf-8"), asset, report)
     budget = asset.max_bytes or (
         brand.budgets.animated_svg_bytes if asset.is_animated else brand.budgets.svg_bytes
     )
@@ -194,6 +234,14 @@ def _check_motion(asset: Asset, text: str, report: Report, where: str) -> None:
             "reduced-motion-missing",
             "error",
             "the SVG animates but has no `prefers-reduced-motion` block (WCAG 2.3.3, technique C39)",
+            where,
+        )
+    if animated and animation.unguarded_animation(text):
+        report.add(
+            "reduced-motion-unguarded",
+            "error",
+            "CSS animation runs outside `@media (prefers-reduced-motion: no-preference)`, so the reduced-motion "
+            "user does not get the still frame",
             where,
         )
     if asset.is_animated and not animated:

@@ -1,22 +1,29 @@
-"""`brandkit preview`: one self-contained HTML page (no network) showing the whole kit."""
+"""`brandkit preview`: the brand book as one self-contained HTML page (no network), or as an embeddable fragment."""
 
 import base64
 import json
+import mimetypes
+import re
 from html import escape
 from importlib import resources
 from pathlib import Path
 
-from . import __version__, svgtools
+from . import __version__, booktext, svgtools
 from .assets import AssetRecord, favicon_source, records, resolve
 from .build import dark_mapping, plan, read_master
 from .config import Asset, Brand
 from .contrast import ContrastRow, contrast_rows
 from .preview_text import SAMPLES, UI
+from .scope import scope_css, strip_comments
 from .tokens import font_stack
 
 SIZES = (16, 32, 64)
 CROPS = ("square", "circle", "rounded")
 RESOLVE_FORMS = ("mark", "small-mark", "circle-safe", "still", "animated", "maskable", "mono", "favicon")
+FRAGMENT_ROOT = ".bk-book"
+MAX_INLINE_DOWNLOAD = 512 * 1024
+_ATTR = re.compile(r"^[A-Za-z_][\w:.-]*$")
+_STYLE = re.compile(r"(<style[^>]*>)(.*?)(</style>)", re.DOTALL)
 _FALLBACK_COLOURS = {
     "paper": ("#FFFFFF", "#101418"),
     "surface": ("#F3F5F7", "#1A2026"),
@@ -26,6 +33,27 @@ _FALLBACK_COLOURS = {
     "on-primary": ("#FFFFFF", "#101418"),
     "focus": ("#0B5FFF", "#8AB4FF"),
 }
+
+_SVG_ATTRS = (
+    'viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" '
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"'
+)
+
+
+def _icon(css_class: str, body: str) -> str:
+    return f'<svg class="{css_class}" {_SVG_ATTRS}>{body}</svg>'
+
+
+_BODIES = {
+    "light": '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    "dark": '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+    "system": '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
+    "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    "check": '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    "print": '<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2"/><rect x="6" y="14" width="12" height="7"/>',
+}
+ICONS = {name: _icon("ic ck" if name == "check" else "ic", body) for name, body in _BODIES.items()}
+MODE_ICONS = {v: _icon(f"ic i-{v}", _BODIES[v]) for v in ("light", "dark", "system")}
 
 
 def _text_for(table: dict[str, dict[str, str]], code: str) -> dict[str, str]:
@@ -37,16 +65,24 @@ def _spans(codes: tuple[str, ...], texts: dict[str, str]) -> str:
     return "".join(f'<span data-lang="{code}" lang="{code}">{escape(texts[code])}</span>' for code in codes)
 
 
+def _blocks(codes: tuple[str, ...], html_by_code: dict[str, str]) -> str:
+    return "".join(f'<div data-lang="{c}" lang="{c}">{html_by_code[c]}</div>' for c in codes)
+
+
 class _Page:
-    def __init__(self, brand: Brand) -> None:
+    def __init__(self, brand: Brand, idp: str = "") -> None:
         self.brand = brand
         self.codes = brand.codes
+        self.idp = idp
 
     def ui(self, key: str) -> str:
         return _spans(self.codes, {code: _text_for(UI, code)[key] for code in self.codes})
 
     def loc(self, texts: dict[str, str]) -> str:
         return _spans(self.codes, texts)
+
+    def sid(self, name: str) -> str:
+        return f'id="{self.idp}{name}"'
 
 
 def _role(brand: Brand, name: str) -> tuple[str, str]:
@@ -56,26 +92,59 @@ def _role(brand: Brand, name: str) -> tuple[str, str]:
     return role.light.upper(), role.dark.upper()
 
 
-def _theme_css(brand: Brand) -> str:
-    """Page variables (`--bk-*`) from the brand roles, switched like tokens.css."""
-    names = list(_FALLBACK_COLOURS)
-    light = [f"--bk-{n}:{_role(brand, n)[0]};" for n in names]
-    dark = [f"--bk-{n}:{_role(brand, n)[1]};" for n in names]
+def _vars(brand: Brand) -> tuple[str, str]:
+    names = list(dict.fromkeys([*_FALLBACK_COLOURS, *brand.roles]))
+    light = "".join(f"--bk-{n}:{_role(brand, n)[0]};" for n in names) + f"--bk-bg:{_role(brand, 'paper')[0]};"
+    dark = "".join(f"--bk-{n}:{_role(brand, n)[1]};" for n in names) + f"--bk-bg:{_role(brand, 'paper')[1]};"
+    return light, dark
+
+
+def _extras(brand: Brand) -> str:
     fonts = [f"--bk-font:{font_stack(brand.fonts['sans'])};"] if "sans" in brand.fonts else []
     fonts += [f"--bk-mono:{font_stack(brand.fonts['mono'])};"] if "mono" in brand.fonts else []
-    derived_light = "--bk-line:color-mix(in srgb,var(--bk-ink) 14%,transparent);--bk-line-strong:color-mix(in srgb,var(--bk-ink) 45%,transparent);"
+    derived = (
+        "--bk-line:color-mix(in srgb,var(--bk-ink) 14%,transparent);"
+        "--bk-line-strong:color-mix(in srgb,var(--bk-ink) 45%,transparent);"
+    )
     paper_l, paper_d = _role(brand, "paper")
-    tiles = f"--tile-light:{paper_l};--tile-dark:{paper_d};"
+    return "".join(fonts) + derived + f"--tile-light:{paper_l};--tile-dark:{paper_d};"
+
+
+def _theme_css(brand: Brand) -> str:
+    """Page variables (`--bk-*`) from the brand roles, switched like tokens.css; print always uses light."""
+    light, dark = _vars(brand)
     return (
-        f":root{{color-scheme:light;{''.join(light)}{''.join(fonts)}{derived_light}{tiles}}}"
-        f'@media (prefers-color-scheme:dark){{:root:not([data-theme="light"]){{color-scheme:dark;{"".join(dark)}}}}}'
-        f':root[data-theme="dark"]{{color-scheme:dark;{"".join(dark)}}}'
-        f':root[data-theme="light"]{{color-scheme:light;{"".join(light)}}}'
+        f":root{{color-scheme:light;{light}{_extras(brand)}}}"
+        f'@media (prefers-color-scheme:dark){{:root:not([data-theme="light"]){{color-scheme:dark;{dark}}}}}'
+        f':root[data-theme="dark"]{{color-scheme:dark;{dark}}}'
+        f':root[data-theme="light"]{{color-scheme:light;{light}}}'
+        f"@media print{{:root:root:root:root{{color-scheme:light;{light}--tile-dark:{_role(brand, 'paper')[0]};}}}}"
+    )
+
+
+def _theme_css_scoped(brand: Brand, theme_attr: str) -> str:
+    light, dark = _vars(brand)
+    root = FRAGMENT_ROOT
+    return (
+        f"{root}{{color-scheme:light;{light}{_extras(brand)}}}"
+        f'@media (prefers-color-scheme:dark){{:root:not([{theme_attr}="light"]) {root}{{color-scheme:dark;{dark}}}}}'
+        f':root[{theme_attr}="dark"] {root}{{color-scheme:dark;{dark}}}'
+        f':root[{theme_attr}="light"] {root}{{color-scheme:light;{light}}}'
+        f"@media print{{{root}{root}{root}{root}{{color-scheme:light;{light}--tile-dark:{_role(brand, 'paper')[0]};}}}}"
     )
 
 
 def _visibility_css(codes: tuple[str, ...]) -> str:
     return "".join(f':root[lang="{c}"] [data-lang]:not([data-lang="{c}"]){{display:none}}' for c in codes)
+
+
+def _visibility_css_scoped(brand: Brand, lang_attr: str) -> str:
+    root = FRAGMENT_ROOT
+    out = [f'{root} [data-lang]:not([data-lang="{brand.default_language}"]){{display:none}}']
+    for code in brand.codes:
+        out.append(f'[{lang_attr}="{code}"] {root} [data-lang]{{display:none}}')
+        out.append(f'[{lang_attr}="{code}"] {root} [data-lang="{code}"]{{display:revert}}')
+    return "".join(out)
 
 
 def _data_uri(svg: str) -> str:
@@ -86,18 +155,59 @@ def _adapt(svg: str, ink: str) -> str:
     return svg.replace("currentColor", ink)
 
 
-def _segmented(page: _Page, group: str, items: list[tuple[str, str, str | None]], extra: str = "") -> str:
-    """A radiogroup: (value, visible label HTML, aria-label or None). Behaviour is wired in preview.js."""
-    label_id = f"lbl-{group}"
-    buttons = "".join(
-        f'<button type="button" role="radio" aria-checked="false" tabindex="-1" data-value="{escape(value)}"'
-        + (f' aria-label="{escape(aria)}" lang="{escape(value)}"' if aria else "")
-        + f">{label}</button>"
-        for value, label, aria in items
-    )
+def _scope_svg(svg: str) -> str:
+    """The `<style>` of an inline SVG goes under the brand root, so its rules cannot touch the host page."""
+    return _STYLE.sub(lambda m: m.group(1) + scope_css(m.group(2), FRAGMENT_ROOT) + m.group(3), svg)
+
+
+def _menu_button(page: _Page, group: str, icon: str, extra: str) -> str:
     return (
-        f'<div class="ctl"><span class="ctl-label" id="{label_id}">{page.ui(group)}</span>'
-        f'<div class="seg {extra}" role="radiogroup" aria-labelledby="{label_id}" data-group="{group}">{buttons}</div></div>'
+        f'<button type="button" class="mbtn" aria-haspopup="menu" aria-expanded="false">{icon}{extra}'
+        f'<span class="sr">{page.ui(group)}</span></button>'
+    )
+
+
+def _menu(group: str, button: str, items: str) -> str:
+    return (
+        f'<div class="menu" data-menu="{group}">{button}'
+        f'<div class="mlist" role="menu" hidden>{items}</div></div>'
+    )
+
+
+def _theme_menu(page: _Page) -> str:
+    icons = "".join(MODE_ICONS[v] for v in ("light", "dark", "system"))
+    state = "".join(f'<span class="cm cm-{v}">: {page.ui(v)}</span>' for v in ("light", "dark", "system"))
+    button = (
+        '<button type="button" class="mbtn" aria-haspopup="menu" aria-expanded="false">'
+        f'{icons}<span class="sr">{page.ui("theme")}{state}</span></button>'
+    )
+    items = "".join(
+        f'<button type="button" role="menuitemradio" class="mitem" aria-checked="false" tabindex="-1" '
+        f'data-value="{v}">{ICONS[v]}<span>{page.ui(v)}</span>{ICONS["check"]}</button>'
+        for v in ("light", "dark", "system")
+    )
+    return _menu("theme", button, items)
+
+
+def _language_menu(page: _Page) -> str:
+    brand = page.brand
+    if len(brand.languages) < 2:
+        return ""
+    shown = page.loc({lang.code: lang.label for lang in brand.languages})
+    button = _menu_button(page, "language", ICONS["globe"], f"<span>{shown}</span>")
+    items = "".join(
+        f'<button type="button" role="menuitemradio" class="mitem" aria-checked="false" tabindex="-1" '
+        f'data-value="{escape(lang.code)}" lang="{escape(lang.code)}">{ICONS["globe"]}'
+        f"<span>{escape(lang.name or lang.label)}</span>{ICONS['check']}</button>"
+        for lang in brand.languages
+    )
+    return _menu("language", button, items)
+
+
+def _print_button(page: _Page) -> str:
+    return (
+        f'<button type="button" class="btn" id="print">{ICONS["print"]}<span>{page.ui("print")}</span></button>'
+        f'<p id="print-note" role="status" hidden>{page.ui("print_note")}</p>'
     )
 
 
@@ -134,8 +244,7 @@ def _asset_cards(page: _Page, kit: Path, css: list[str]) -> tuple[str, dict[str,
     cards: list[str] = []
 
     def add(
-        title: str | None,
-        label: dict[str, str] | None,
+        label: dict[str, str],
         rel: str,
         form: str,
         light: str,
@@ -146,17 +255,10 @@ def _asset_cards(page: _Page, kit: Path, css: list[str]) -> tuple[str, dict[str,
         mono: bool = False,
     ) -> None:
         names = _tiles(css, rel, light, dark, ink)
-        heading = page.loc(label) if label else escape(title or rel)
         meta = f"<code>{escape(rel)}</code> · {escape(form)} · {size} B · {page.ui(kind)}"
         note = f'<p class="meta">{page.ui("mono_note")}</p>' if mono else ""
-        cards.append(
-            _card(
-                heading,
-                meta,
-                _tile_row(page, "light", names[0]) + _tile_row(page, "dark", names[1]),
-                note,
-            )
-        )
+        rows = _tile_row(page, "light", names[0]) + _tile_row(page, "dark", names[1])
+        cards.append(_card(page.loc(label), meta, rows, note))
 
     for asset in brand.assets:
         master = read_master(kit, asset.path)
@@ -164,7 +266,6 @@ def _asset_cards(page: _Page, kit: Path, css: list[str]) -> tuple[str, dict[str,
         dark = svgtools.recolour(master, mapping) if asset.dark and asset.form != "mono" else light
         sizes[asset.path] = len(master.encode())
         add(
-            None,
             asset.label or brand.name,
             asset.path,
             asset.form,
@@ -181,13 +282,14 @@ def _asset_cards(page: _Page, kit: Path, css: list[str]) -> tuple[str, dict[str,
         asset = brand.asset_by_id(master_id or "")
         if asset is None:
             continue
+        sizes[record.path] = len(texts[record.path].encode())
+        if record.form == "animated":  # the generated file is the master plus CSS; its card is the master's
+            continue
         master = svgtools.recolour(read_master(kit, asset.path), {})
         dark = svgtools.recolour(master, mapping)
         if record.form == "mono":
             master, dark = svgtools.to_mono(master), svgtools.to_mono(master)
-        sizes[record.path] = len(texts[record.path].encode())
         add(
-            None,
             _label_of(brand, asset, record),
             record.path,
             record.form,
@@ -201,9 +303,12 @@ def _asset_cards(page: _Page, kit: Path, css: list[str]) -> tuple[str, dict[str,
 
 
 def _label_of(brand: Brand, asset: Asset, record: AssetRecord) -> dict[str, str]:
+    """The asset label with the variant named in each language (a UI string, so it is translated)."""
     base = asset.label or brand.name
-    suffix = {"mono": " (1 colour)", "favicon": " (favicon)"}.get(record.form, "")
-    return {code: base[code] + suffix for code in brand.codes}
+    key = {"mono": "variant_mono", "favicon": "variant_favicon"}.get(record.form)
+    if key is None:
+        return dict(base)
+    return {code: f"{base[code]} ({_text_for(UI, code)[key]})" for code in brand.codes}
 
 
 def _colour_tables(page: _Page, css: list[str]) -> str:
@@ -234,8 +339,8 @@ def _colour_tables(page: _Page, css: list[str]) -> str:
         f"<thead><tr>{head}</tr></thead><tbody>{contrast}</tbody></table></div>"
     )
     return (
-        f'<section id="colours"><h2>{page.ui("sec_colours")}</h2>{roles}</section>'
-        f'<section id="contrast"><h2>{page.ui("sec_contrast")}</h2>{table}</section>'
+        f"<section {page.sid('colours')}><h2>{page.ui('sec_colours')}</h2>{roles}</section>"
+        f"<section {page.sid('contrast')}><h2>{page.ui('sec_contrast')}</h2>{table}</section>"
     )
 
 
@@ -270,25 +375,33 @@ def _typography(page: _Page, css: list[str]) -> str:
             f'<p class="stack">{page.ui("stack")}: <code>{escape(font_stack(font))}</code></p>'
             f'{samples}<div class="weights">{weights}</div></div>'
         )
-    return f'<section id="type"><h2>{page.ui("sec_type")}</h2>{"".join(cards)}</section>'
+    return f"<section {page.sid('type')}><h2>{page.ui('sec_type')}</h2>{''.join(cards)}</section>"
 
 
-def _animation(page: _Page, kit: Path) -> str:
+def _animation(page: _Page, kit: Path, texts: dict[str, str], *, replay: bool, scope: bool) -> str:
     brand = page.brand
     animated = next((a for a in brand.assets if a.is_animated), None)
     if animated is None:
         return ""
-    master = svgtools.recolour(read_master(kit, animated.path), {})
-    dark = svgtools.recolour(master, dark_mapping(brand)) if animated.dark else master
-    stage = f'<div id="anim" class="anim-stage"><span class="on-light">{master}</span><span class="on-dark">{dark}</span></div>'
+    # The animated file `build` writes: the master plus the animation CSS (its still frame is the master).
+    text = texts.get(animated.built_path) or read_master(kit, animated.path)
+    light = svgtools.recolour(text, {})
+    dark = svgtools.recolour(light, dark_mapping(brand)) if animated.dark else light
+    if scope:
+        light, dark = _scope_svg(light), _scope_svg(dark)
+    stage = (
+        f'<div id="{page.idp}anim" class="anim-stage"><span class="on-light">{light}</span>'
+        f'<span class="on-dark">{dark}</span></div>'
+    )
+    button = f'<button type="button" class="btn" id="replay">{page.ui("replay")}</button>' if replay else ""
+    note = f'<p class="meta" id="motion-note" hidden>{page.ui("motion_note")}</p>' if replay else ""
     return (
-        f'<section id="animation"><h2>{page.ui("sec_anim")}</h2><div class="anim-box">{stage}'
-        f'<button type="button" class="btn" id="replay">{page.ui("replay")}</button></div>'
-        f'<p class="meta" id="motion-note" hidden>{page.ui("motion_note")}</p></section>'
+        f'<section {page.sid("animation")}><h2>{page.ui("sec_anim")}</h2><div class="anim-box">{stage}{button}</div>'
+        f"{note}</section>"
     )
 
 
-def _resolver(page: _Page, kit: Path) -> str:
+def _resolver(page: _Page) -> str:
     brand = page.brand
     items = records(brand)
     combos = ((16, "light", False), (64, "light", False), (64, "dark", False), (64, "dark", True))
@@ -307,9 +420,8 @@ def _resolver(page: _Page, kit: Path) -> str:
                 else f"<td>{page.ui('nothing')}</td>"
             )
         rows.append(f'<tr><th scope="row"><code>{form}</code></th>{"".join(cells)}</tr>')
-    _ = kit
     return (
-        f'<section id="resolve"><h2>{page.ui("sec_resolve")}</h2><p class="legend">{page.ui("resolve_legend")}</p>'
+        f'<section {page.sid("resolve")}><h2>{page.ui("sec_resolve")}</h2><p class="legend">{page.ui("resolve_legend")}</p>'
         f'<div class="scroll" tabindex="0" role="region" aria-label="{escape(UI["en"]["scroll_label"])}"><table><thead><tr><th>{page.ui("form")}</th>{head}</tr></thead>'
         f"<tbody>{''.join(rows)}</tbody></table></div></section>"
     )
@@ -325,8 +437,157 @@ def _files(page: _Page, sizes: dict[str, int]) -> str:
         )
     head = "".join(f"<th>{page.ui(k)}</th>" for k in ("path", "form", "theme_col", "master", "bytes"))
     return (
-        f'<section id="files"><h2>{page.ui("sec_files")}</h2><div class="scroll" tabindex="0" role="region" '
+        f'<section {page.sid("files")}><h2>{page.ui("sec_files")}</h2><div class="scroll" tabindex="0" role="region" '
         f'aria-label="{escape(UI["en"]["scroll_label"])}"><table><thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div></section>'
+    )
+
+
+# --- brand-book sections (all optional, from brand.yaml `book`) ---
+
+
+def _mark_pair(page: _Page, kit: Path, asset_id: str, attrs: str = "") -> str:
+    brand = page.brand
+    asset = brand.asset_by_id(asset_id) or brand.assets[0]
+    light = svgtools.recolour(read_master(kit, asset.path), {})
+    dark = svgtools.recolour(light, dark_mapping(brand)) if asset.dark else light
+    return (
+        f'<span class="on-light"><img src="{_data_uri(light)}" alt="" {attrs}></span>'
+        f'<span class="on-dark"><img src="{_data_uri(dark)}" alt="" {attrs}></span>'
+    )
+
+
+def _story(page: _Page) -> str:
+    story = page.brand.book.story
+    if story is None:
+        return ""
+    body = _blocks(
+        page.codes, {c: f'<div class="prose">{booktext.paragraphs(story[c])}</div>' for c in page.codes}
+    )
+    return f"<section {page.sid('story')}><h2>{page.ui('sec_story')}</h2>{body}</section>"
+
+
+def _candidates(page: _Page) -> str:
+    items = page.brand.book.candidates
+    if not items:
+        return ""
+    rows = "".join(
+        f'<tr><td class="chosen">{escape(c.name)}'
+        + (f' <span class="badge" data-mark="✓">{page.ui("chosen")}</span>' if c.chosen else "")
+        + f"</td><td>{page.loc(c.note) if c.note else ''}</td></tr>"
+        for c in items
+    )
+    return (
+        f'<section {page.sid("candidates")}><h2>{page.ui("sec_candidates")}</h2><div class="scroll" tabindex="0" '
+        f'role="region" aria-label="{escape(UI["en"]["scroll_label"])}"><table class="cand"><thead><tr>'
+        f"<th>{page.ui('candidate')}</th><th>{page.ui('note')}</th></tr></thead><tbody>{rows}</tbody></table></div></section>"
+    )
+
+
+def _usage(page: _Page, kit: Path) -> str:
+    usage = page.brand.book.usage
+    if usage is None:
+        return ""
+    parts: list[str] = []
+    space = usage.clear_space
+    if space is not None:
+        width = 96
+        pad = round(space.fraction * width)
+        note = f"<p>{page.loc(space.note)}</p>" if space.note else ""
+        parts.append(
+            f'<h3>{page.ui("clear_space")}</h3><div class="cs-wrap"><div class="cs" style="padding:{pad}px">'
+            f"{_mark_pair(page, kit, space.asset, f'width={width!s}')}</div>{note}</div>"
+        )
+    if usage.min_sizes:
+        figs = "".join(
+            f"<figure>{_mark_pair(page, kit, m.asset, f'width={m.px!s} height={m.px!s}')}<figcaption>{m.px} px"
+            + (f" · {m.mm:g} mm" if m.mm else "")
+            + (f" · {page.loc(m.note)}" if m.note else "")
+            + "</figcaption></figure>"
+            for m in usage.min_sizes
+        )
+        parts.append(f'<h3>{page.ui("min_size")}</h3><div class="minrow">{figs}</div>')
+    if usage.rules:
+        figs = "".join(
+            f'<figure class="rule-{r.kind}"><div class="ex ex-{r.treatment}"'
+            + (f' style="background:var(--bk-{r.background})"' if r.background else "")
+            + f">{_mark_pair(page, kit, r.asset)}</div><figcaption><strong>{page.ui(r.kind)}</strong> "
+            f"{page.loc(r.text)}</figcaption></figure>"
+            for r in usage.rules
+        )
+        parts.append(f'<div class="rules">{figs}</div>')
+    return f"<section {page.sid('usage')}><h2>{page.ui('sec_usage')}</h2>{''.join(parts)}</section>"
+
+
+def _download_href(kit: Path, rel: str, *, inline: bool) -> str | None:
+    target = kit / rel
+    if not target.is_file():
+        return None
+    if not inline:
+        return rel.removeprefix("generated/") if rel.startswith("generated/") else f"../{rel}"
+    data = target.read_bytes()
+    if len(data) > MAX_INLINE_DOWNLOAD:
+        return None
+    kind = mimetypes.guess_type(rel)[0] or "application/octet-stream"
+    return f"data:{kind};base64," + base64.b64encode(data).decode()
+
+
+def _downloads(page: _Page, kit: Path, *, inline: bool) -> str:
+    items: list[str] = []
+    for d in page.brand.book.downloads:
+        href = _download_href(kit, d.path, inline=inline)
+        if href is None:
+            continue
+        name = escape(Path(d.path).name)
+        items.append(
+            f'<li><a href="{escape(href)}" download="{name}">{page.loc(d.label)}<code>{name}</code></a></li>'
+        )
+    if not items:
+        return ""
+    return f'<section {page.sid("downloads")}><h2>{page.ui("sec_downloads")}</h2><ul class="dlist">{"".join(items)}</ul></section>'
+
+
+def _custom_sections(page: _Page, kit: Path) -> str:
+    out: list[str] = []
+    for section in page.brand.book.sections:
+        html: dict[str, str] = {}
+        for code in page.codes:
+            rel = section.files.get(code) or section.files[page.brand.default_language]
+            path = kit / rel
+            html[code] = (
+                f'<div class="prose">{booktext.render(path.read_text(encoding="utf-8"), path.suffix)}</div>'
+            )
+        out.append(
+            f"<section {page.sid(section.id)}><h2>{page.loc(section.title)}</h2>{_blocks(page.codes, html)}</section>"
+        )
+    return "".join(out)
+
+
+def _hero(page: _Page, tag: str) -> str:
+    brand = page.brand
+    return (
+        f'<section class="hero"><{tag} {page.sid("title")}>{page.loc(brand.name)}</{tag}><p class="tag">{page.loc(brand.tagline)}</p>'
+        f'<dl class="texts"><dt>{page.ui("mission")}</dt><dd>{page.loc(brand.mission)}</dd>'
+        f"<dt>{page.ui('vision')}</dt><dd>{page.loc(brand.vision)}</dd></dl></section>"
+    )
+
+
+def _sections(page: _Page, kit: Path, css: list[str], *, hero_tag: str, standalone: bool) -> str:
+    cards, sizes = _asset_cards(page, kit, css)
+    texts = plan(kit, page.brand).texts
+    assets = f'<section {page.sid("assets")}><h2>{page.ui("sec_assets")}</h2><p class="legend">{page.ui("assets_legend")}</p>{cards}</section>'
+    return (
+        _hero(page, hero_tag)
+        + _story(page)
+        + _candidates(page)
+        + assets
+        + _animation(page, kit, texts, replay=standalone, scope=not standalone)
+        + _usage(page, kit)
+        + _colour_tables(page, css)
+        + _typography(page, css)
+        + _custom_sections(page, kit)
+        + _downloads(page, kit, inline=not standalone)
+        + _resolver(page)
+        + _files(page, sizes)
     )
 
 
@@ -335,33 +596,21 @@ def render_preview(kit: Path, brand: Brand) -> str:
     page = _Page(brand)
     codes = brand.codes
     css: list[str] = []
-    cards, sizes = _asset_cards(page, kit, css)
     mapping = dark_mapping(brand)
     logo_asset = brand.asset_by_id("mark") or brand.assets[0]
     logo = svgtools.recolour(read_master(kit, logo_asset.path), {})
     logo_dark = svgtools.recolour(logo, mapping)
     name_default = brand.name[brand.default_language]
-    switcher_lang = _segmented(
-        page,
-        "language",
-        [(lang.code, escape(lang.label), lang.name or lang.label) for lang in brand.languages],
-    )
-    switcher_theme = _segmented(
-        page, "theme", [(value, page.ui(value), None) for value in ("light", "dark", "system")], "theme"
-    )
+    controls = f"{_language_menu(page)}{_theme_menu(page)}{_print_button(page)}"
+    footer = f"<footer>{page.ui('footer')} v{__version__}</footer>" if brand.book.footer else ""
     body = (
         f'<a class="skip" href="#main">{page.ui("skip")}</a>'
         f'<header class="bar"><div class="bar-inner"><div class="brand">'
         f'<img class="on-light" src="{_data_uri(logo)}" alt="{escape(name_default)}">'
         f'<img class="on-dark" src="{_data_uri(logo_dark)}" alt="{escape(name_default)}">'
         f"<span>{page.ui('page_title')}</span></div>"
-        f'<div class="controls">{switcher_lang}{switcher_theme}</div></div></header>'
-        f'<main id="main"><section class="hero"><h1>{page.loc(brand.name)}</h1><p class="tag">{page.loc(brand.tagline)}</p>'
-        f'<dl class="texts"><dt>{page.ui("mission")}</dt><dd>{page.loc(brand.mission)}</dd>'
-        f"<dt>{page.ui('vision')}</dt><dd>{page.loc(brand.vision)}</dd></dl></section>"
-        f'<section id="assets"><h2>{page.ui("sec_assets")}</h2><p class="legend">{page.ui("assets_legend")}</p>{cards}</section>'
-        f"{_animation(page, kit)}{_colour_tables(page, css)}{_typography(page, css)}{_resolver(page, kit)}{_files(page, sizes)}"
-        f"</main><footer>{page.ui('footer')} v{__version__}</footer>"
+        f'<div class="controls">{controls}</div></div></header>'
+        f'<main id="main">{_sections(page, kit, css, hero_tag="h1", standalone=True)}</main>{footer}'
     )
     script = (
         resources.files("brandkit")
@@ -372,10 +621,38 @@ def render_preview(kit: Path, brand: Brand) -> str:
     )
     base_css = resources.files("brandkit").joinpath("templates/preview.css").read_text(encoding="utf-8")
     style = _theme_css(brand) + _visibility_css(codes) + base_css + "".join(css)
+    title = _text_for(UI, brand.default_language)["page_title"]
     return (
         f'<!doctype html>\n<html lang="{escape(brand.default_language)}"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         '<meta name="color-scheme" content="light dark">'
-        f"<title>{escape(name_default)} · brandkit</title><style>{style}</style><script>{script}</script></head>"
+        f"<title>{escape(name_default)} · {escape(title)}</title><style>{style}</style><script>{script}</script></head>"
         f"<body>{body}</body></html>\n"
     )
+
+
+def render_fragment(
+    kit: Path, brand: Brand, *, lang_attr: str = "lang", theme_attr: str = "data-theme"
+) -> str:
+    """The brand book as one `<section class="bk-book">` for another document: scoped CSS, no script, no switchers.
+
+    The host picks the language with `[lang_attr]` and the theme with `[theme_attr]` on the root element (or the
+    system preference when that attribute is absent). Text is rendered for every language.
+    """
+    for name in (lang_attr, theme_attr):
+        if not _ATTR.match(name):
+            msg = f"not an attribute name: {name!r}"
+            raise ValueError(msg)
+    page = _Page(brand, idp="bk-")
+    css: list[str] = []
+    inner = _sections(page, kit, css, hero_tag="h2", standalone=False).replace('href="#', 'href="#bk-')
+    footer = f"<footer>{page.ui('footer')} v{__version__}</footer>" if brand.book.footer else ""
+    base = resources.files("brandkit").joinpath("templates/preview.css").read_text(encoding="utf-8")
+    base = strip_comments(base).replace("[data-theme", f"[{theme_attr}").replace("[data-lang", "[data-lang")
+    style = (
+        _theme_css_scoped(brand, theme_attr)
+        + _visibility_css_scoped(brand, lang_attr)
+        + scope_css(base, FRAGMENT_ROOT)
+        + scope_css("".join(css), FRAGMENT_ROOT)
+    )
+    return f'<section class="bk-book" aria-labelledby="bk-title"><style>{style}</style>{inner}{footer}</section>\n'

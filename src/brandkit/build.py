@@ -15,7 +15,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import svgtools
+from . import animation, svgtools
 from .assets import favicon_source, records
 from .config import GENERATED_DIR, Brand
 from .tokens import tokens_css, tokens_json
@@ -68,6 +68,15 @@ def read_master(kit: Path, rel: str) -> str:
         raise BuildError(msg) from exc
 
 
+def animated_masters(brand: Brand, masters: dict[str, str]) -> dict[str, str]:
+    """Asset id -> animated SVG text, for the assets that declare an `animation`."""
+    return {
+        asset.id: animation.render(masters[asset.id], asset.animation)
+        for asset in brand.assets
+        if asset.animation is not None
+    }
+
+
 def plan(kit: Path, brand: Brand) -> Plan:
     texts: dict[str, str] = {
         f"{GENERATED_DIR}/tokens.css": tokens_css(brand),
@@ -75,11 +84,18 @@ def plan(kit: Path, brand: Brand) -> Plan:
     }
     mapping = dark_mapping(brand)
     masters = {asset.id: read_master(kit, asset.path) for asset in brand.assets}
+    animated = animated_masters(brand, masters)
+    if animated:
+        replay = {a.id: list(a.animation.replay) for a in brand.assets if a.animation is not None}
+        texts[f"{GENERATED_DIR}/{animation.LOADER_FILE}"] = animation.loader(replay)
     for record in records(brand):
         if not record.generated or record.id == "favicon":
             continue
+        if record.id in animated:
+            texts[record.path] = animated[record.id]
+            continue
         base_id = record.id.rsplit("-", 1)[0]
-        source = masters[base_id]
+        source = animated.get(base_id, masters[base_id])
         if record.theme == "dark":
             texts[record.path] = svgtools.recolour(source, mapping)
         else:

@@ -25,6 +25,7 @@ packages = ["src/brandkit"]
 dev = [
     # Authoritative static type checker (strict).
     "basedpyright>=1.30",
+    "playwright>=1.65.2",
     "pytest>=8.4",
     "pytest-cov>=6.2",
     # Linter and formatter.

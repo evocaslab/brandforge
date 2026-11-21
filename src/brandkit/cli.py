@@ -11,7 +11,7 @@ from .assets import records, resolve
 from .build import BuildError, build
 from .check import run_check
 from .config import GENERATED_DIR, ConfigError, find_kit, load_brand
-from .preview import render_preview
+from .preview import render_fragment, render_preview
 from .scaffold import ScaffoldError, init_kit
 
 PREVIEW_FILE = "brandkit.html"
@@ -127,14 +127,40 @@ def build_command(
 
 
 @app.command("preview")
-def preview_command(directory: DirArg) -> None:
-    """Write one self-contained brandkit.html (no network) into brand/generated."""
+def preview_command(
+    directory: DirArg,
+    fragment: Annotated[
+        Path | None,
+        typer.Option(
+            "--fragment",
+            help="Write an embeddable <section class=bk-book> fragment (scoped CSS, no script) to this file.",
+        ),
+    ] = None,
+    lang_attr: Annotated[
+        str, typer.Option("--lang-attr", help="Host attribute that carries the language (fragment).")
+    ] = "lang",
+    theme_attr: Annotated[
+        str, typer.Option("--theme-attr", help="Host attribute that carries light or dark (fragment).")
+    ] = "data-theme",
+) -> None:
+    """Write the brand book: one self-contained brandkit.html (no network) into brand/generated, or a fragment."""
     kit = _kit(directory)
     try:
         brand = load_brand(kit)
-        html = render_preview(kit, brand)
+        if fragment is not None:
+            html = render_fragment(kit, brand, lang_attr=lang_attr, theme_attr=theme_attr)
+        else:
+            html = render_preview(kit, brand)
+    except ValueError as exc:
+        raise _fail(str(exc)) from exc
     except (ConfigError, BuildError) as exc:
         raise _fail(str(exc), EXIT_FINDINGS) from exc
+    if fragment is not None:
+        fragment.parent.mkdir(parents=True, exist_ok=True)
+        if not fragment.exists() or fragment.read_text(encoding="utf-8") != html:
+            fragment.write_text(html, encoding="utf-8")
+        typer.echo(f"wrote {fragment}")
+        return
     target = kit / GENERATED_DIR / PREVIEW_FILE
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(html, encoding="utf-8")
