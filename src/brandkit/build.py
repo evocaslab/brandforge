@@ -192,7 +192,13 @@ def _raster_plan(
 
 def find_resvg() -> str | None:
     override = os.environ.get(RESVG_ENV)
-    return override or shutil.which("resvg")
+    if override:
+        return override
+    found = shutil.which("resvg")
+    if found:
+        return found
+    cargo = Path.home() / ".cargo" / "bin" / "resvg"
+    return str(cargo) if cargo.is_file() else None
 
 
 def render_png(resvg: str, job: RasterJob) -> bytes:

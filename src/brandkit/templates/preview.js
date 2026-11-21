@@ -51,7 +51,7 @@
 
   function sync() {
     Array.prototype.forEach.call(document.querySelectorAll("[data-menu]"), function (menu) {
-      var current = state[menu.getAttribute("data-menu")];
+      var current = state[keyOf(menu.getAttribute("data-menu"))];
       Array.prototype.forEach.call(menu.querySelectorAll("[role=menuitemradio]"), function (item) {
         item.setAttribute("aria-checked", item.getAttribute("data-value") === current ? "true" : "false");
       });
@@ -60,8 +60,9 @@
     var tail = state.theme + "," + state.lang + (state.still ? ",still" : "");
     try { history.replaceState(null, "", base + "#" + tail); } catch (e) { /* file: URLs */ }
   }
+  function keyOf(group) { return group === "language" ? "lang" : group; }
   function choose(group, value) {
-    state[group] = value;
+    state[keyOf(group)] = value;
     apply(); write(); sync();
   }
 
@@ -112,6 +113,7 @@
         else if (event.key === "ArrowUp") { next = (index - 1 + items.length) % items.length; }
         else if (event.key === "Home") { next = 0; }
         else if (event.key === "End") { next = items.length - 1; }
+        else if (event.key === " ") { event.preventDefault(); choose(group, item.getAttribute("data-value")); api.close(true); return; }
         else if (event.key === "Escape") { event.preventDefault(); api.close(true); return; }
         else if (event.key === "Tab") { api.close(false); return; }
         if (next !== null) { event.preventDefault(); focusItem(items[next]); }

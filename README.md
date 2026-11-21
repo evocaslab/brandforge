@@ -3,7 +3,7 @@
 Check and build the brand files of an app from one `brand.yaml` and a few master SVGs: colour tokens for light and
 dark, SVG variants, favicon, PNG/ICO icons, a contrast report, and a one-file preview page.
 
-Status: v0 (private). Python 3.14, [uv](https://docs.astral.sh/uv/), Typer.
+Status: v0.2 (private). Python 3.14, [uv](https://docs.astral.sh/uv/), Typer.
 
 ## Install
 
@@ -11,17 +11,33 @@ Status: v0 (private). Python 3.14, [uv](https://docs.astral.sh/uv/), Typer.
 uv tool install git+ssh://git@github.com/evocaslab/brandkit.git   # or: uv sync in a clone, then `uv run brandkit`
 ```
 
-PNG and ICO files need [resvg](https://github.com/linebender/resvg) on `PATH` (or `BRANDKIT_RESVG=/path/to/resvg`).
-Without it `build` still writes everything else and says so.
+PNG and ICO files need [resvg](https://github.com/linebender/resvg) on `PATH`, in `~/.cargo/bin`, or at
+`BRANDKIT_RESVG=/path/to/resvg` (`cargo install --locked resvg`, or a release binary). Without it `build` still writes
+everything else and says so. For a pinned, reproducible toolchain use the Docker image below.
+
+### Docker
+
+The image holds a pinned resvg (built with `cargo install --locked`), the locked Python dependencies and brandkit, runs
+as a non-root user, and takes the base images by digest. It runs `brandkit <command>` on a mounted directory.
+
+```bash
+just docker-build                      # DOCKER_BUILDKIT=1 docker build -t brandkit:local .
+just docker-run build .                # docker run --rm -v "$PWD:/work" -w /work brandkit:local build .
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" -w /work brandkit:local check . --strict
+```
+
+Pass `--user` so the generated files belong to you. Bump `RESVG_VERSION` and the base-image digests in the `Dockerfile`
+on purpose (`docker buildx imagetools inspect <tag>`).
 
 ## Commands
 
 | Command | What it does |
 | --- | --- |
-| `brandkit init <dir>` | Creates `<dir>/brand/` with a sample `brand.yaml` and six master SVGs. |
+| `brandkit init <dir> [--from <app>]` | Creates `<dir>/brand/` with a sample `brand.yaml` and master SVGs; `--from` guesses name, colours and masters from an existing app (favicon, logo, manifest, `index.html`) and prints what it guessed. |
 | `brandkit check <dir> [--json] [--strict]` | Validates the kit. Exit 0 ok, 1 findings, 2 no kit or bad usage. |
 | `brandkit build <dir> [--check]` | Writes `brand/generated/`. A second run changes nothing; `--check` lists stale files. |
-| `brandkit preview <dir>` | Writes `brand/generated/brandkit.html`, one self-contained page with no network use. |
+| `brandkit preview <dir> [--out F] [--fragment F]` | Writes the brand book: `brand/generated/brandkit.html` (kept by `build` and ignored by `check`), or `--out F` elsewhere, or an embeddable fragment with `--fragment F`. |
+| `brandkit report <registry> [--repos-root D] [--json]` | Read-only. Lists the repos of an HQ registry (`work.yaml`, `personal.yaml`) with their kit status, missing must-have files, stale files, and a summary line. |
 | `brandkit resolve <form> <size> <theme> [--reduced-motion] [--dir D] [--json]` | Prints the file to show. |
 
 `check` covers: strict schema, WCAG 2.2 AA/AAA contrast of the declared pairs in light and dark, every asset exists,
@@ -34,9 +50,60 @@ and stale generated files.
 (favicon 16/32/48, apple-touch 180, icon 192/512, maskable 512, avatar 400/1024) and `favicon.ico`.
 
 `preview` shows every asset on light and dark, circle and rounded crops at 16/32/64 px, colour roles and contrast ratios,
-typography, the brand texts, the animation with a replay button, and the resolver's picks. Language (from `brand.yaml`)
-and theme (Light, Dark, System) are accessible segmented controls (arrow keys, 44 px targets), remembered in
-`localStorage`, and settable by URL hash such as `#dark,en`.
+typography, the brand texts, the animation with a replay button, and the resolver's picks. Language (from `brand.yaml`,
+hidden when there is one) and theme (Light, Dark, System) are compact icon menus (Enter, Space or the arrow keys open
+them; arrows, Home and End move; Esc closes and returns focus; 40 px targets, 44 px on touch), remembered in
+`localStorage`, and settable by URL hash such as `#dark,en`. A print button falls back to a hint when the viewer blocks
+printing; the print layout is light, shows the end frame of every animation and keeps cards whole.
+
+### Brand-book sections (`book:` in brand.yaml)
+
+All optional and per language: `story` (naming rationale), `candidates` (assets with a note), `usage` (clear space,
+minimum sizes, do and don't examples; a rule's `background` is a colour role, and an unquoted `on:` key is read as the
+same), `downloads` (files, with data URIs in fragments), custom `sections` read from per-language `book/*.md` files
+(a safe Markdown subset), and `footer`. `audience: client` makes a client-facing book: no generated footer, no
+developer sections (fallback picks, file list) and no file paths on cards.
+
+### Animation (`animation:` on an asset)
+
+`build` writes `generated/<id>.svg` from the still master plus presets: `draw-in`, `fade`, `settle-rotate`, `spin`
+(direction, speed, spin-up, settle, end), `pulse`, replay on hover or focus, and a total duration. Targets are `#id` or
+`.class` inside the master. Every effect sits inside `@media (prefers-reduced-motion: no-preference)`, so reduced motion
+shows the still frame. `generated/brandkit-animate.js` is a small loader that replays an animation inside an `<img>`.
+`check` reports a missing reduced-motion block (`reduced-motion-unguarded`) and unknown targets (`animation-invalid`).
+
+### Colour overrides, dark masters, extra tokens
+
+- Roles that share a light value but differ in dark give a `colour-map-ambiguous` warning; the first role wins. Settle
+  it with `colour_map: {"#0F766E": primary}` (hex or role to hex or role) at the top level or per asset
+  (`assets[].colour_map`).
+- `assets[].dark_path: masters/mark-night.svg` uses a hand-made dark master instead of a remap.
+- `tokens:` holds non-colour tokens, for example `radius: {sm: 4px}` and `weight: {bold: 700}`. They become
+  `--radius-sm: 4px;` in `tokens.css` and a `radius` group in `tokens.json`.
+
+### Embedding the brand book in another document
+
+`brandkit preview <dir> --fragment book.html [--lang-attr lang] [--theme-attr data-theme]` writes one
+`<section class="bk-book">` and nothing else:
+
+- All CSS is inside the section and scoped under `.bk-book` (host-state selectors such as `:root[data-theme=dark]`
+  stay in front of it); there is no `html`, `head`, `body` or global selector, no script and no switcher.
+- Images are inline SVG or `data:` URIs; nothing loads from the network. Section ids are prefixed `bk-`.
+- The host picks the theme with `data-theme="light|dark"` on `:root` (without it the system colour scheme applies) and
+  the language with `lang` on any ancestor, for example `<html lang="uk">`. Text is rendered for every language and
+  the host's attributes pick one. The attribute names are configurable with the two options above.
+- It prints cleanly, and the same input gives the same bytes.
+
+## Adopting brandkit in an app
+
+1. `brandkit init . --from .` bootstraps `brand/` from the app's favicon, logo, manifest and theme colour and prints
+   what it guessed; review `brand/brand.yaml` (texts, fonts, pairs).
+2. `brandkit check .` until it is clean (`--strict` in CI).
+3. `brandkit build .` and commit `brand/generated/`.
+4. Wire it in: link `brand/generated/tokens.css` (or import it from your CSS), point the favicon and manifest icons at
+   `brand/generated/favicon.svg`, `favicon.ico` and `png/`, and set `<meta name="theme-color">` from the primary role.
+5. Gate line for the app's `justfile` or CI: `brandkit check . --strict && brandkit build . --check`.
+6. `brandkit report ~/dev/hq/registry` shows which apps still have no kit.
 
 ## Example
 
