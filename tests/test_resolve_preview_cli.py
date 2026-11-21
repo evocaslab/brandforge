@@ -84,13 +84,13 @@ def test_preview_is_self_contained(html: str) -> None:
     assert "XMLHttpRequest" not in html
 
 
-def test_preview_switchers_are_radiogroups(html: str) -> None:
-    assert html.count('role="radiogroup"') == 2
-    assert 'data-group="language"' in html
-    assert 'data-group="theme"' in html
-    assert html.count('role="radio"') == 5
-    assert 'aria-checked="false"' in html
-    for key in ("ArrowRight", "ArrowLeft", "Home", "End"):
+def test_preview_switchers_are_icon_menus(html: str) -> None:
+    assert 'data-menu="language"' in html
+    assert 'data-menu="theme"' in html
+    assert html.count('role="menuitemradio"') == 5
+    assert html.count('aria-haspopup="menu"') == 2
+    assert 'aria-expanded="false"' in html
+    for key in ("ArrowDown", "ArrowUp", "Home", "End", "Escape"):
         assert key in html
     assert "min-height: 44px" in html
     assert ":focus-visible" in html

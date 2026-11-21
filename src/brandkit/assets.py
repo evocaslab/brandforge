@@ -44,7 +44,14 @@ def records(brand: Brand) -> list[AssetRecord]:
     has_favicon = any(asset.form == "favicon" for asset in brand.assets)
     for asset in brand.assets:
         out.append(
-            AssetRecord(asset.id, asset.form, "any", asset.path, generated=False, animated=asset.is_animated)
+            AssetRecord(
+                asset.id,
+                asset.form,
+                "any",
+                asset.built_path,
+                generated=asset.animation is not None,
+                animated=asset.is_animated,
+            )
         )
         if asset.dark and asset.form != "mono":
             out.append(

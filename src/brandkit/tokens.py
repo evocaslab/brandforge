@@ -55,6 +55,8 @@ def tokens_json(brand: Brand) -> str:
             for name, font in brand.fonts.items()
         },
     }
+    for group, items in brand.tokens.items():
+        document[group] = {name: {"$value": value} for name, value in items.items()}
     return json.dumps(document, indent=2, ensure_ascii=False) + "\n"
 
 
@@ -66,6 +68,11 @@ def tokens_css(brand: Brand) -> str:
     """Light values on `:root`; dark values for the system preference and for an explicit `data-theme`."""
     lines = [f"/* {HEADER} */", ":root {", "  color-scheme: light;", *_block(brand, "light", "  ")]
     lines.extend(f"  --font-{name}: {font_stack(font)};" for name, font in brand.fonts.items())
+    lines.extend(
+        f"  --{group}-{name}: {value};"
+        for group, items in brand.tokens.items()
+        for name, value in items.items()
+    )
     lines += ["}", "", "@media (prefers-color-scheme: dark) {", '  :root:not([data-theme="light"]) {']
     lines += ["    color-scheme: dark;", *_block(brand, "dark", "    "), "  }", "}", ""]
     lines += [':root[data-theme="dark"] {', "  color-scheme: dark;", *_block(brand, "dark", "  "), "}", ""]
