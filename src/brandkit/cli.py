@@ -8,13 +8,14 @@ import typer
 
 from . import __version__
 from .assets import records, resolve
+from .bootstrap import bootstrap
 from .build import BuildError, build
 from .check import run_check
-from .config import GENERATED_DIR, ConfigError, find_kit, load_brand
+from .config import GENERATED_DIR, PREVIEW_FILE, ConfigError, find_kit, load_brand
 from .preview import render_fragment, render_preview
+from .report import make_report, to_dict, to_text
 from .scaffold import ScaffoldError, init_kit
 
-PREVIEW_FILE = "brandkit.html"
 EXIT_FINDINGS = 1
 EXIT_USAGE = 2
 
@@ -60,14 +61,29 @@ def init_command(
     directory: DirArg,
     *,
     force: Annotated[bool, typer.Option(help="Overwrite an existing brand/ kit.")] = False,
+    from_dir: Annotated[
+        Path | None,
+        typer.Option(
+            "--from", help="Bootstrap from the brand assets of an existing app (favicon, logo, manifest)."
+        ),
+    ] = None,
 ) -> None:
-    """Create brand/ with a sample brand.yaml and master SVG slots."""
+    """Create brand/ with a sample brand.yaml and master SVG slots (or guessed from an app with --from)."""
     try:
-        written = init_kit(directory, force=force)
-    except ScaffoldError as exc:
+        if from_dir is not None:
+            guess = bootstrap(from_dir, directory, force=force)
+            written = guess.written
+        else:
+            guess = None
+            written = init_kit(directory, force=force)
+    except (ScaffoldError, OSError) as exc:
         raise _fail(str(exc)) from exc
     for path in written:
         typer.echo(f"created {path}")
+    if guess is not None:
+        typer.echo("guessed:")
+        for note in guess.notes:
+            typer.echo(f"  {note}")
     typer.echo(
         "next: edit brand/brand.yaml and the SVGs in brand/masters, then `brandkit check` and `brandkit build`"
     )
@@ -136,6 +152,12 @@ def preview_command(
             help="Write an embeddable <section class=bk-book> fragment (scoped CSS, no script) to this file.",
         ),
     ] = None,
+    out: Annotated[
+        Path | None,
+        typer.Option(
+            "--out", help="Write the standalone page here instead of brand/generated/brandkit.html."
+        ),
+    ] = None,
     lang_attr: Annotated[
         str, typer.Option("--lang-attr", help="Host attribute that carries the language (fragment).")
     ] = "lang",
@@ -161,9 +183,10 @@ def preview_command(
             fragment.write_text(html, encoding="utf-8")
         typer.echo(f"wrote {fragment}")
         return
-    target = kit / GENERATED_DIR / PREVIEW_FILE
+    target = out or kit / GENERATED_DIR / PREVIEW_FILE
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(html, encoding="utf-8")
+    if not target.exists() or target.read_text(encoding="utf-8") != html:
+        target.write_text(html, encoding="utf-8")
     typer.echo(f"wrote {target}")
 
 
@@ -196,6 +219,27 @@ def resolve_command(
         typer.echo(json.dumps({"path": picked.record.path, "form": picked.form, "id": picked.record.id}))
     else:
         typer.echo(picked.record.path)
+
+
+@app.command("report")
+def report_command(
+    registry: Annotated[Path, typer.Argument(help="An HQ registry directory, or one registry YAML file.")],
+    *,
+    repos_root: Annotated[
+        Path | None,
+        typer.Option(help="Where the clones live: <root>/<owner>/<repo> (default: repos/ of the HQ)."),
+    ] = None,
+    as_json: Annotated[bool, typer.Option("--json", help="Print JSON instead of text.")] = False,
+) -> None:
+    """Read-only: which repos of the registry have a brand kit, and its status."""
+    try:
+        items = make_report(registry, repos_root)
+    except (FileNotFoundError, OSError) as exc:
+        raise _fail(str(exc)) from exc
+    if as_json:
+        typer.echo(json.dumps(to_dict(items), indent=2, ensure_ascii=False))
+    else:
+        typer.echo(to_text(items))
 
 
 def main() -> None:

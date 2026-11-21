@@ -7,7 +7,7 @@ from typing import Literal
 
 from . import animation, booktext, svgtools
 from .assets import records
-from .build import build, dark_mapping
+from .build import BuildError, build, dark_mapping
 from .config import GENERATED_DIR, Asset, Brand, ConfigError, load_brand
 from .contrast import ContrastRow, contrast_rows
 from .tokens import is_generic
@@ -124,17 +124,24 @@ def _check_contrast(brand: Brand, report: Report) -> None:
             )
 
 
+def _light_of(brand: Brand, token: str) -> str:
+    role = brand.roles.get(token)
+    return role.light if role is not None else token
+
+
 def _check_palette(brand: Brand, report: Report) -> None:
     seen: dict[str, tuple[str, str]] = {}
     for name, role in brand.roles.items():
         light = svgtools.normalise_hex(role.light)
         dark = svgtools.normalise_hex(role.dark)
-        if light in seen and seen[light][1] != dark:
+        covered = {svgtools.normalise_hex(_light_of(brand, key)) for key in brand.colour_map}
+        if light in seen and seen[light][1] != dark and light not in covered:
             report.add(
                 "colour-map-ambiguous",
-                "error",
+                "warning",
                 f"roles {seen[light][0]!r} and {name!r} share the light value {light} but differ in dark "
-                f"({seen[light][1]} vs {dark}); a master colour cannot be remapped unambiguously",
+                f"({seen[light][1]} vs {dark}); masters get the first role's dark value. Pick one per asset in "
+                f"`assets[].colour_map` or `colour_map`, or give the asset a `dark_path` master",
                 "brand.yaml",
             )
         seen.setdefault(light, (name, dark))
@@ -203,12 +210,13 @@ def _check_asset(kit: Path, brand: Brand, asset: Asset, report: Report) -> None:
             f"form {asset.form!r} should have a square viewBox ({box[2]:g}x{box[3]:g})",
             where,
         )
-    _check_colours(brand, text, report, where)
+    _check_colours(brand, asset, text, report, where)
+    _check_dark_master(kit, asset, report)
     _check_motion(asset, text, report, where)
     _check_safe_zone(asset, root, report, where)
 
 
-def _check_colours(brand: Brand, text: str, report: Report, where: str) -> None:
+def _check_colours(brand: Brand, asset: Asset, text: str, report: Report, where: str) -> None:
     for value in sorted(svgtools.unsupported_colours(text)):
         report.add(
             "svg-colour-unsupported",
@@ -216,7 +224,7 @@ def _check_colours(brand: Brand, text: str, report: Report, where: str) -> None:
             f"colour {value!r} cannot be remapped for dark or mono variants; use #RRGGBB",
             where,
         )
-    mapping = dark_mapping(brand)
+    mapping = dark_mapping(brand, asset)
     unmapped = sorted(svgtools.used_colours(text) - set(mapping))
     if unmapped:
         report.add(
@@ -225,6 +233,28 @@ def _check_colours(brand: Brand, text: str, report: Report, where: str) -> None:
             f"colours {', '.join(unmapped)} match no role's light value and stay the same in the dark variant",
             where,
         )
+
+
+def _check_dark_master(kit: Path, asset: Asset, report: Report) -> None:
+    if asset.dark_path is None:
+        return
+    where = asset.dark_path
+    target = _inside(kit, where)
+    if target is None or target.suffix != ".svg" or not target.is_file():
+        report.add(
+            "dark-master",
+            "error",
+            f"asset {asset.id!r}: dark_path must be an existing .svg in the kit",
+            where,
+        )
+        return
+    text = target.read_text(encoding="utf-8")
+    for issue in svgtools.scan_safety(text):
+        report.add(issue.code, "error", issue.message, where)
+    try:
+        svgtools.parse(text)
+    except svgtools.ParseError as exc:
+        report.add("svg-invalid", "error", f"not well-formed XML: {exc}", where)
 
 
 def _check_motion(asset: Asset, text: str, report: Report, where: str) -> None:
@@ -293,6 +323,12 @@ def _check_generated(kit: Path, brand: Brand, report: Report) -> None:
                 record.path,
             )
     # Text outputs (tokens, variants, favicon) are cheap to recompute; PNG and ICO need resvg and are not compared.
-    stale = build(kit, brand, dry=True, resvg_finder=lambda: None).stale
+    try:
+        stale = build(kit, brand, dry=True, resvg_finder=lambda: None).stale
+    except BuildError as exc:
+        report.add(
+            "generated-unchecked", "warning", f"cannot compare the generated files: {exc}", GENERATED_DIR
+        )
+        return
     for rel in stale:
         report.add("generated-stale", "warning", "differs from what `brandkit build` would write", rel)

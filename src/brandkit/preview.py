@@ -10,7 +10,7 @@ from pathlib import Path
 
 from . import __version__, booktext, svgtools
 from .assets import AssetRecord, favicon_source, records, resolve
-from .build import dark_mapping, plan, read_master
+from .build import dark_version, plan, read_master
 from .config import Asset, Brand
 from .contrast import ContrastRow, contrast_rows
 from .preview_text import SAMPLES, UI
@@ -237,7 +237,6 @@ def _card(title_html: str, meta: str, rows: str, note: str = "") -> str:
 
 def _asset_cards(page: _Page, kit: Path, css: list[str]) -> tuple[str, dict[str, int]]:
     brand = page.brand
-    mapping = dark_mapping(brand)
     texts = plan(kit, brand).texts
     ink = (_role(brand, "ink")[0], _role(brand, "ink")[1])
     sizes: dict[str, int] = {}
@@ -255,7 +254,11 @@ def _asset_cards(page: _Page, kit: Path, css: list[str]) -> tuple[str, dict[str,
         mono: bool = False,
     ) -> None:
         names = _tiles(css, rel, light, dark, ink)
-        meta = f"<code>{escape(rel)}</code> · {escape(form)} · {size} B · {page.ui(kind)}"
+        meta = (
+            escape(form)
+            if brand.book.audience == "client"
+            else f"<code>{escape(rel)}</code> · {escape(form)} · {size} B · {page.ui(kind)}"
+        )
         note = f'<p class="meta">{page.ui("mono_note")}</p>' if mono else ""
         rows = _tile_row(page, "light", names[0]) + _tile_row(page, "dark", names[1])
         cards.append(_card(page.loc(label), meta, rows, note))
@@ -263,7 +266,7 @@ def _asset_cards(page: _Page, kit: Path, css: list[str]) -> tuple[str, dict[str,
     for asset in brand.assets:
         master = read_master(kit, asset.path)
         light = svgtools.recolour(master, {})
-        dark = svgtools.recolour(master, mapping) if asset.dark and asset.form != "mono" else light
+        dark = dark_version(kit, brand, asset, master) if asset.dark and asset.form != "mono" else light
         sizes[asset.path] = len(master.encode())
         add(
             asset.label or brand.name,
@@ -286,7 +289,7 @@ def _asset_cards(page: _Page, kit: Path, css: list[str]) -> tuple[str, dict[str,
         if record.form == "animated":  # the generated file is the master plus CSS; its card is the master's
             continue
         master = svgtools.recolour(read_master(kit, asset.path), {})
-        dark = svgtools.recolour(master, mapping)
+        dark = dark_version(kit, brand, asset, master)
         if record.form == "mono":
             master, dark = svgtools.to_mono(master), svgtools.to_mono(master)
         add(
@@ -386,7 +389,7 @@ def _animation(page: _Page, kit: Path, texts: dict[str, str], *, replay: bool, s
     # The animated file `build` writes: the master plus the animation CSS (its still frame is the master).
     text = texts.get(animated.built_path) or read_master(kit, animated.path)
     light = svgtools.recolour(text, {})
-    dark = svgtools.recolour(light, dark_mapping(brand)) if animated.dark else light
+    dark = dark_version(kit, brand, animated, light) if animated.dark else light
     if scope:
         light, dark = _scope_svg(light), _scope_svg(dark)
     stage = (
@@ -449,7 +452,7 @@ def _mark_pair(page: _Page, kit: Path, asset_id: str, attrs: str = "") -> str:
     brand = page.brand
     asset = brand.asset_by_id(asset_id) or brand.assets[0]
     light = svgtools.recolour(read_master(kit, asset.path), {})
-    dark = svgtools.recolour(light, dark_mapping(brand)) if asset.dark else light
+    dark = dark_version(kit, brand, asset, light) if asset.dark else light
     return (
         f'<span class="on-light"><img src="{_data_uri(light)}" alt="" {attrs}></span>'
         f'<span class="on-dark"><img src="{_data_uri(dark)}" alt="" {attrs}></span>'
@@ -586,9 +589,16 @@ def _sections(page: _Page, kit: Path, css: list[str], *, hero_tag: str, standalo
         + _typography(page, css)
         + _custom_sections(page, kit)
         + _downloads(page, kit, inline=not standalone)
-        + _resolver(page)
-        + _files(page, sizes)
+        + ("" if page.brand.book.audience == "client" else _resolver(page) + _files(page, sizes))
     )
+
+
+def _footer(page: _Page) -> str:
+    """The small "generated" footer: developer audience only, and only while `book.footer` is on."""
+    book = page.brand.book
+    if book.audience == "client" or not book.footer:
+        return ""
+    return f"<footer>{page.ui('footer')} v{__version__}</footer>"
 
 
 def render_preview(kit: Path, brand: Brand) -> str:
@@ -596,13 +606,12 @@ def render_preview(kit: Path, brand: Brand) -> str:
     page = _Page(brand)
     codes = brand.codes
     css: list[str] = []
-    mapping = dark_mapping(brand)
     logo_asset = brand.asset_by_id("mark") or brand.assets[0]
     logo = svgtools.recolour(read_master(kit, logo_asset.path), {})
-    logo_dark = svgtools.recolour(logo, mapping)
+    logo_dark = dark_version(kit, brand, logo_asset, logo)
     name_default = brand.name[brand.default_language]
     controls = f"{_language_menu(page)}{_theme_menu(page)}{_print_button(page)}"
-    footer = f"<footer>{page.ui('footer')} v{__version__}</footer>" if brand.book.footer else ""
+    footer = _footer(page)
     body = (
         f'<a class="skip" href="#main">{page.ui("skip")}</a>'
         f'<header class="bar"><div class="bar-inner"><div class="brand">'
@@ -646,7 +655,7 @@ def render_fragment(
     page = _Page(brand, idp="bk-")
     css: list[str] = []
     inner = _sections(page, kit, css, hero_tag="h2", standalone=False).replace('href="#', 'href="#bk-')
-    footer = f"<footer>{page.ui('footer')} v{__version__}</footer>" if brand.book.footer else ""
+    footer = _footer(page)
     base = resources.files("brandkit").joinpath("templates/preview.css").read_text(encoding="utf-8")
     base = strip_comments(base).replace("[data-theme", f"[{theme_attr}").replace("[data-lang", "[data-lang")
     style = (

@@ -17,7 +17,7 @@ from pathlib import Path
 
 from . import animation, svgtools
 from .assets import favicon_source, records
-from .config import GENERATED_DIR, Brand
+from .config import GENERATED_DIR, PREVIEW_FILE, Asset, Brand
 from .tokens import tokens_css, tokens_json
 
 RESVG_ENV = "BRANDKIT_RESVG"
@@ -52,12 +52,32 @@ class BuildReport:
     png_skipped: str | None = None
 
 
-def dark_mapping(brand: Brand) -> dict[str, str]:
-    """Light role colour -> dark role colour (first role wins when two share a light value)."""
+def _colour(brand: Brand, token: str, theme: str) -> str:
+    role = brand.roles.get(token)
+    return svgtools.normalise_hex(role.value(theme) if role is not None else token)
+
+
+def dark_mapping(brand: Brand, asset: Asset | None = None) -> dict[str, str]:
+    """Light colour -> dark colour.
+
+    The role map (first role wins on a shared light value), then the brand's `colour_map`, then the asset's own
+    `colour_map`. Map keys and values are hex colours or role names.
+    """
     mapping: dict[str, str] = {}
     for role in brand.roles.values():
         mapping.setdefault(svgtools.normalise_hex(role.light), svgtools.normalise_hex(role.dark))
+    overrides = [brand.colour_map] + ([asset.colour_map] if asset is not None else [])
+    for table in overrides:
+        for light, dark in table.items():
+            mapping[_colour(brand, light, "light")] = _colour(brand, dark, "dark")
     return mapping
+
+
+def dark_version(kit: Path, brand: Brand, asset: Asset, light_text: str) -> str:
+    """The dark SVG of an asset: its own dark master when it lists one, else the light text remapped."""
+    if asset.dark_path is not None:
+        return svgtools.recolour(read_master(kit, asset.dark_path), {})
+    return svgtools.recolour(light_text, dark_mapping(brand, asset))
 
 
 def read_master(kit: Path, rel: str) -> str:
@@ -82,7 +102,6 @@ def plan(kit: Path, brand: Brand) -> Plan:
         f"{GENERATED_DIR}/tokens.css": tokens_css(brand),
         f"{GENERATED_DIR}/tokens.json": tokens_json(brand),
     }
-    mapping = dark_mapping(brand)
     masters = {asset.id: read_master(kit, asset.path) for asset in brand.assets}
     animated = animated_masters(brand, masters)
     if animated:
@@ -97,12 +116,23 @@ def plan(kit: Path, brand: Brand) -> Plan:
         base_id = record.id.rsplit("-", 1)[0]
         source = animated.get(base_id, masters[base_id])
         if record.theme == "dark":
-            texts[record.path] = svgtools.recolour(source, mapping)
+            owner = brand.asset_by_id(base_id)
+            if owner is not None and owner.dark_path is not None:
+                dark_source = read_master(kit, owner.dark_path)
+                dark_source = (
+                    animation.render(dark_source, owner.animation) if owner.animation else dark_source
+                )
+                texts[record.path] = svgtools.recolour(dark_source, {})
+            else:
+                texts[record.path] = svgtools.recolour(source, dark_mapping(brand, owner))
         else:
             texts[record.path] = svgtools.to_mono(svgtools.recolour(source, {}))
     favicon_id = favicon_source(brand)
     if favicon_id is not None and not any(asset.form == "favicon" for asset in brand.assets):
-        texts[f"{GENERATED_DIR}/favicon.svg"] = svgtools.with_dark_style(masters[favicon_id], mapping)
+        fav = brand.asset_by_id(favicon_id)
+        texts[f"{GENERATED_DIR}/favicon.svg"] = svgtools.with_dark_style(
+            masters[favicon_id], dark_mapping(brand, fav)
+        )
 
     rasters, ico = _raster_plan(brand, masters, favicon_id)
     manifest = {
@@ -262,7 +292,7 @@ def build(
     if root.is_dir():
         for found in sorted(root.rglob("*")):
             rel = found.relative_to(kit).as_posix()
-            if found.is_file() and rel not in wanted:
+            if found.is_file() and rel not in wanted and found.name != PREVIEW_FILE:
                 if dry:
                     report.stale.append(rel)
                 else:
