@@ -1,0 +1,129 @@
+[project]
+name = "brandkit"
+version = "0.1.0"
+description = "Check and build the brand files of an app from brand.yaml and its master SVGs."
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "defusedxml>=0.7.1",
+    "pydantic>=2.11",
+    "pyyaml>=6.0",
+    "typer>=0.15",
+]
+
+[project.scripts]
+brandkit = "brandkit.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/brandkit"]
+
+[dependency-groups]
+dev = [
+    # Authoritative static type checker (strict).
+    "basedpyright>=1.30",
+    "pytest>=8.4",
+    "pytest-cov>=6.2",
+    # Linter and formatter.
+    "ruff>=0.12",
+    "types-defusedxml>=0.7.0.20260504",
+    "types-pyyaml>=6.0",
+]
+
+[tool.pytest.ini_options]
+addopts = "--strict-markers --strict-config --durations=10 --durations-min=1.0"
+testpaths = ["tests"]
+pythonpath = ["."]
+xfail_strict = true
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source = ["src/brandkit"]
+data_file = ".quality/.coverage"
+
+[tool.coverage.report]
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "assert_never\\(",
+]
+skip_empty = true
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+extend-select = ["ALL"]
+extend-ignore = [
+    # D1: missing docstrings; docstrings are written where intent or edge cases are not obvious from types.
+    "D1",
+    # FA: flake8-future-annotations is obsolete on Python 3.14 (PEP 649 deferred evaluation).
+    "FA",
+    # ANN1: self/cls annotations are inferred by type checkers.
+    "ANN1",
+    # TD002, TD003: no author or issue link on TODOs; the backlog tracks work.
+    "TD002",
+    "TD003",
+    # FIX: TODO-style comments are allowed.
+    "FIX",
+    # CPY001: no copyright header in source files.
+    "CPY001",
+    # ERA001: false positives on code-like comments.
+    "ERA001",
+    # TC001, TC002, TC003: runtime imports stay at module level (pydantic and typer resolve annotations at runtime).
+    "TC001",
+    "TC002",
+    "TC003",
+    # COM812: conflicts with `ruff format`.
+    "COM812",
+    # E501: `ruff format` wraps code; the remaining long lines are HTML strings that cannot be split sensibly.
+    "E501",
+    # PLR0913, PLR0917: the pure resolver and the page builders take one argument per input on purpose.
+    "PLR0913",
+    "PLR0917",
+    # PLR2004: formula constants (WCAG, geometry) are named by the comment next to them.
+    "PLR2004",
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.flake8-type-checking]
+runtime-evaluated-base-classes = ["pydantic.BaseModel"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/brandkit/preview_text.py" = [
+    # RUF001: the Ukrainian interface strings contain Cyrillic letters that look like Latin ones.
+    "RUF001",
+]
+"tests/**" = [
+    # S101: `assert` is how pytest tests check results.
+    "S101",
+    # INP001: test dirs are not packages.
+    "INP001",
+    # PLR2004: expected values in assertions are literals by nature.
+    "PLR2004",
+    # SLF001: tests reach private helpers of the module under test.
+    "SLF001",
+    # S603: tests run the fake resvg and the CLI on purpose.
+    "S603",
+    # RUF001: the sample brand has Ukrainian text.
+    "RUF001",
+]
+
+[tool.basedpyright]
+typeCheckingMode = "all"
+failOnWarnings = true
+include = ["src", "tests"]
+# Implicit string concatenation is used for long messages.
+reportImplicitStringConcatenation = false
+# yaml, regex groups and typer defaults return Any or need call defaults by design.
+reportAny = false
+reportCallInDefaultInitializer = false
+reportUnannotatedClassAttribute = false
+# pydantic models and typer commands are used through decorators and attributes the checker cannot see.
+reportUnusedCallResult = false

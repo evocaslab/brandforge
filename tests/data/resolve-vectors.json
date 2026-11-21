@@ -1,0 +1,28 @@
+{
+  "about": "Test vectors for the brandkit resolver. Any implementation (Python, Rust, JS) must return `path` and `form` for each case. `form` is the form that matched, which may differ from the requested one. `null` means nothing fits. Themes are light or dark; a record with theme `any` fits both, a record made for the page theme wins.",
+  "records": [
+    {"id": "mark", "form": "mark", "theme": "light", "path": "masters/mark.svg", "animated": false},
+    {"id": "mark-dark", "form": "mark", "theme": "dark", "path": "generated/mark-dark.svg", "animated": false},
+    {"id": "small-mark", "form": "small-mark", "theme": "light", "path": "masters/small-mark.svg", "animated": false},
+    {"id": "still", "form": "still", "theme": "light", "path": "masters/still.svg", "animated": false},
+    {"id": "animated", "form": "animated", "theme": "any", "path": "masters/animated.svg", "animated": true},
+    {"id": "mark-mono", "form": "mono", "theme": "any", "path": "generated/mark-mono.svg", "animated": false}
+  ],
+  "cases": [
+    {"name": "plain mark, light", "form": "mark", "size": 64, "theme": "light", "reduced_motion": false, "path": "masters/mark.svg", "matched": "mark"},
+    {"name": "plain mark, dark page uses the dark variant", "form": "mark", "size": 64, "theme": "dark", "reduced_motion": false, "path": "generated/mark-dark.svg", "matched": "mark"},
+    {"name": "tiny mark prefers the small mark", "form": "mark", "size": 16, "theme": "light", "reduced_motion": false, "path": "masters/small-mark.svg", "matched": "small-mark"},
+    {"name": "24 px is still small", "form": "mark", "size": 24, "theme": "light", "reduced_motion": false, "path": "masters/small-mark.svg", "matched": "small-mark"},
+    {"name": "25 px is not small", "form": "mark", "size": 25, "theme": "light", "reduced_motion": false, "path": "masters/mark.svg", "matched": "mark"},
+    {"name": "animated, motion allowed", "form": "animated", "size": 128, "theme": "light", "reduced_motion": false, "path": "masters/animated.svg", "matched": "animated"},
+    {"name": "animated, reduced motion falls back to the still", "form": "animated", "size": 128, "theme": "light", "reduced_motion": true, "path": "masters/still.svg", "matched": "still"},
+    {"name": "animated, reduced motion on a dark page: the still has no dark variant, so the dark mark is used", "form": "animated", "size": 128, "theme": "dark", "reduced_motion": true, "path": "generated/mark-dark.svg", "matched": "mark"},
+    {"name": "still on a dark page falls back to the dark mark when no dark still exists", "form": "still", "size": 128, "theme": "dark", "reduced_motion": false, "path": "generated/mark-dark.svg", "matched": "mark"},
+    {"name": "avatar is missing, so it falls back to the mark", "form": "avatar", "size": 64, "theme": "light", "reduced_motion": false, "path": "masters/mark.svg", "matched": "mark"},
+    {"name": "avatar on a dark page falls back to the dark mark", "form": "avatar", "size": 64, "theme": "dark", "reduced_motion": false, "path": "generated/mark-dark.svg", "matched": "mark"},
+    {"name": "maskable has no fallback", "form": "maskable", "size": 512, "theme": "light", "reduced_motion": false, "path": null, "matched": null},
+    {"name": "favicon falls back to the small mark on a light page", "form": "favicon", "size": 16, "theme": "light", "reduced_motion": false, "path": "masters/small-mark.svg", "matched": "small-mark"},
+    {"name": "mono is theme neutral", "form": "mono", "size": 32, "theme": "dark", "reduced_motion": false, "path": "generated/mark-mono.svg", "matched": "mono"},
+    {"name": "unknown form", "form": "banner", "size": 32, "theme": "light", "reduced_motion": false, "path": null, "matched": null}
+  ]
+}
