@@ -2,14 +2,23 @@
 
 import re
 from pathlib import Path
-from typing import Annotated, Literal, Self
+from typing import Annotated, Literal, Self, cast
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError, model_validator
+from pydantic import (
+    AliasChoices,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    ValidationError,
+    model_validator,
+)
 
 BRAND_FILE = "brand.yaml"
 KIT_DIR = "brand"
 GENERATED_DIR = "generated"
+PREVIEW_FILE = "brandkit.html"  # `brandkit preview` output; build never deletes it
 
 HEX_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 
@@ -83,24 +92,118 @@ class Font(_Strict):
     note: str | None = None
 
 
+type Preset = Literal["draw-in", "fade", "settle-rotate", "spin", "pulse"]
+type Replay = Literal["hover", "focus"]
+
+SELECTOR_RE = r"^[#.][A-Za-z_][\w-]*$"
+# Extra fields each preset accepts besides target, start and duration.
+PRESET_FIELDS: dict[str, frozenset[str]] = {
+    "draw-in": frozenset({"ease"}),
+    "fade": frozenset({"ease"}),
+    "settle-rotate": frozenset({"ease", "from_angle", "origin"}),
+    "spin": frozenset({"direction", "speed", "spin_up", "settle", "end", "origin"}),
+    "pulse": frozenset({"count", "scale", "origin"}),
+}
+
+
+class AnimPart(_Strict):
+    """One animated part of a master SVG: the elements it targets (`#id` or `.class`) and a preset."""
+
+    target: Annotated[str, StringConstraints(pattern=SELECTOR_RE)]
+    preset: Preset
+    start: float = Field(default=0, ge=0)
+    duration: float | None = Field(default=None, gt=0)
+    ease: Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9(),.\- ]+$")] | None = None
+    from_angle: float | None = None  # settle-rotate: degrees to start from (default -30)
+    origin: Annotated[list[float], Field(min_length=2, max_length=2)] | None = (
+        None  # rotation/scale centre [x, y] in viewBox units (default: element centre)
+    )
+    direction: Literal["cw", "ccw"] | None = None  # spin
+    speed: float | None = Field(default=None, gt=0)  # spin: turns per second at cruise
+    spin_up: float | None = Field(default=None, ge=0)  # spin: seconds of acceleration
+    settle: float | None = Field(default=None, ge=0)  # spin: seconds of braking to rest
+    end: Literal["settle", "idle"] | None = None  # spin: come to rest (default) or keep turning slowly
+    count: int | None = Field(default=None, ge=1, le=10)  # pulse: beats
+    scale: float | None = Field(default=None, gt=1, le=2)  # pulse: peak scale
+
+    @model_validator(mode="after")
+    def _fields_fit_preset(self) -> Self:
+        allowed = PRESET_FIELDS[self.preset]
+        extra = [
+            name for name in PRESET_FIELDS_ALL if name not in allowed and getattr(self, name) is not None
+        ]
+        if extra:
+            msg = f"preset {self.preset!r} does not take {', '.join(extra)}"
+            raise ValueError(msg)
+        if self.preset == "spin" and self.speed is None:
+            msg = "preset 'spin' needs `speed` (turns per second)"
+            raise ValueError(msg)
+        return self
+
+
+PRESET_FIELDS_ALL: tuple[str, ...] = (
+    "ease",
+    "from_angle",
+    "origin",
+    "direction",
+    "speed",
+    "spin_up",
+    "settle",
+    "end",
+    "count",
+    "scale",
+)
+
+
+class Animation(_Strict):
+    """Declared animation of a master: parts and presets; `build` writes the animated SVG and a loader."""
+
+    duration: float = Field(gt=0, le=30)  # total seconds of the one-shot sequence
+    parts: list[AnimPart] = Field(min_length=1)
+    replay: list[Replay] = []
+
+    @model_validator(mode="after")
+    def _parts_fit_duration(self) -> Self:
+        for part in self.parts:
+            if part.duration is not None and part.start + part.duration > self.duration + 1e-9:
+                msg = f"part {part.target}: start + duration ({part.start + part.duration:g} s) is over the total {self.duration:g} s"
+                raise ValueError(msg)
+            if part.start >= self.duration:
+                msg = (
+                    f"part {part.target}: start {part.start:g} s is not before the total {self.duration:g} s"
+                )
+                raise ValueError(msg)
+        return self
+
+
 class Asset(_Strict):
     id: Slug
     form: Form
     path: str
     label: Localized | None = None
     animated: bool = False
+    animation: Animation | None = None
     dark: bool = True
+    dark_path: str | None = None  # a hand-made dark master (instead of remapping the light one)
+    colour_map: dict[str, str] = {}  # per-asset light colour (hex or role) -> dark colour (hex or role)
     mono: bool | None = None
     max_bytes: int | None = Field(default=None, gt=0)
     safe_radius: float | None = Field(default=None, gt=0, le=0.5)
 
     @property
     def is_animated(self) -> bool:
-        return self.animated or self.form == "animated"
+        return self.animated or self.form == "animated" or self.animation is not None
 
     @property
     def make_mono(self) -> bool:
+        if self.animation is not None:
+            return False
         return self.form in MONO_DEFAULT_FORMS if self.mono is None else self.mono
+
+    @property
+    def built_path(self) -> str:
+        """Where the asset lives for consumers: the master, or the animated SVG `build` writes for it."""
+        return f"{GENERATED_DIR}/{self.id}.svg" if self.animation is not None else self.path
 
 
 class Budgets(_Strict):
@@ -110,6 +213,69 @@ class Budgets(_Strict):
 
 class Icons(_Strict):
     background_role: Slug = "paper"
+
+
+type Treatment = Literal["normal", "stretch", "rotate", "recolour", "effects", "low-contrast", "tiny"]
+
+
+class Candidate(_Strict):
+    name: str = Field(min_length=1)
+    chosen: bool = False
+    note: Localized | None = None
+
+
+class ClearSpace(_Strict):
+    asset: Slug = "mark"
+    fraction: float = Field(default=0.25, gt=0, le=1)  # of the mark's width, on every side
+    note: Localized | None = None
+
+
+class MinSize(_Strict):
+    asset: Slug
+    px: int = Field(gt=0)
+    mm: float | None = Field(default=None, gt=0)
+    note: Localized | None = None
+
+
+class Rule(_Strict):
+    kind: Literal["do", "dont"]
+    text: Localized
+    asset: Slug = "mark"
+    treatment: Treatment = "normal"
+    background: Slug | None = Field(
+        default=None, validation_alias=AliasChoices("background", "on")
+    )  # a colour role as the background of the example
+
+
+class Usage(_Strict):
+    clear_space: ClearSpace | None = None
+    min_sizes: list[MinSize] = []
+    rules: list[Rule] = []
+
+
+class Download(_Strict):
+    path: str  # relative to the kit directory
+    label: Localized
+
+
+class Section(_Strict):
+    id: Slug
+    title: Localized
+    files: dict[
+        LangCode, str
+    ]  # per language a local .md or .html file; a missing language uses the default's
+
+
+class Book(_Strict):
+    """Optional brand-book sections of the preview page. Everything here is for the client-facing reader."""
+
+    story: Localized | None = None  # naming rationale and story; blank line = new paragraph
+    candidates: list[Candidate] = []
+    usage: Usage | None = None
+    downloads: list[Download] = []
+    sections: list[Section] = []
+    footer: bool = True  # the small "generated by" footer; set false to hide it
+    audience: Literal["developer", "client"] = "developer"  # client: no footer, no developer sections
 
 
 class Brand(_Strict):
@@ -126,6 +292,13 @@ class Brand(_Strict):
     assets: list[Asset] = Field(min_length=1)
     budgets: Budgets = Budgets()
     icons: Icons = Icons()
+    book: Book = Book()
+    colour_map: dict[
+        str, str
+    ] = {}  # light colour (hex or role) -> dark colour (hex or role), beats the role map
+    tokens: dict[
+        Slug, dict[Slug, str | int | float]
+    ] = {}  # non-colour tokens: radius, spacing, sizes, weights
 
     @property
     def codes(self) -> tuple[str, ...]:
@@ -153,6 +326,21 @@ class Brand(_Strict):
         for where, text in texts.items():
             if text is not None and set(text) != codes:
                 problems.append(f"{where}: keys {sorted(text)} must equal languages {sorted(codes)}")
+        problems.extend(self._book_problems(codes))
+        problems.extend(
+            f"tokens.{group}: the group name is taken by the generated colour and font tokens"
+            for group in self.tokens
+            if group in {"color", "font"}
+        )
+        maps = {"colour_map": self.colour_map} | {
+            f"assets.{a.id}.colour_map": a.colour_map for a in self.assets
+        }
+        for where, table in maps.items():
+            problems.extend(
+                f"{where}: {token!r} is neither a #RRGGBB colour nor a role"
+                for token in (*table, *table.values())
+                if not HEX_RE.match(token) and token not in self.roles
+            )
         for pair in self.pairs:
             problems.extend(
                 f"pairs: unknown role {role!r}" for role in (pair.fg, pair.bg) if role not in self.roles
@@ -165,6 +353,54 @@ class Brand(_Strict):
         if problems:
             raise ValueError("; ".join(problems))
         return self
+
+    def _book_refs(self) -> list[str]:
+        usage = self.book.usage
+        if usage is None:
+            return []
+        known = {asset.id for asset in self.assets}
+        refs: list[tuple[str, str]] = []
+        if usage.clear_space is not None:
+            refs.append(("book.usage.clear_space.asset", usage.clear_space.asset))
+        refs += [("book.usage.min_sizes.asset", m.asset) for m in usage.min_sizes]
+        refs += [("book.usage.rules.asset", r.asset) for r in usage.rules]
+        out = [f"{where}: unknown asset {ref!r}" for where, ref in refs if ref not in known]
+        out.extend(
+            f"book.usage.rules.background: unknown role {r.background!r}"
+            for r in usage.rules
+            if r.background is not None and r.background not in self.roles
+        )
+        return out
+
+    def _book_problems(self, codes: set[str]) -> list[str]:
+        book = self.book
+        problems: list[str] = []
+        texts: dict[str, Localized | None] = {"book.story": book.story}
+        for i, cand in enumerate(book.candidates):
+            texts[f"book.candidates[{i}].note"] = cand.note
+        usage = book.usage
+        if usage is not None:
+            if usage.clear_space is not None:
+                texts["book.usage.clear_space.note"] = usage.clear_space.note
+            texts.update({f"book.usage.min_sizes[{i}].note": m.note for i, m in enumerate(usage.min_sizes)})
+            texts.update({f"book.usage.rules[{i}].text": r.text for i, r in enumerate(usage.rules)})
+        texts.update({f"book.downloads[{i}].label": d.label for i, d in enumerate(book.downloads)})
+        texts.update({f"book.sections.{s.id}.title": s.title for s in book.sections})
+        for where, text in texts.items():
+            if text is not None and set(text) != codes:
+                problems.append(f"{where}: keys {sorted(text)} must equal languages {sorted(codes)}")
+        problems.extend(self._book_refs())
+        for section in book.sections:
+            if self.default_language not in section.files:
+                problems.append(f"book.sections.{section.id}.files: needs the default language")
+            problems.extend(
+                f"book.sections.{section.id}.files: {code!r} is not in languages"
+                for code in section.files
+                if code not in codes
+            )
+        if len({s.id for s in book.sections}) != len(book.sections):
+            problems.append("book.sections: duplicate id")
+        return problems
 
 
 class ConfigError(Exception):
@@ -184,6 +420,18 @@ def find_kit(directory: Path) -> Path:
     raise FileNotFoundError(msg)
 
 
+def _unbool_keys(node: object) -> object:
+    """YAML 1.1 reads an unquoted `on:` or `off:` key as a boolean; give the key back its word."""
+    if isinstance(node, dict):
+        return {
+            ("on" if k is True else "off" if k is False else k): _unbool_keys(v)
+            for k, v in cast("dict[object, object]", node).items()
+        }
+    if isinstance(node, list):
+        return [_unbool_keys(v) for v in cast("list[object]", node)]
+    return node
+
+
 def parse_brand(text: str) -> Brand:
     try:
         raw: object = yaml.safe_load(text)
@@ -192,7 +440,7 @@ def parse_brand(text: str) -> Brand:
     if not isinstance(raw, dict):
         raise ConfigError(["brand.yaml must be a mapping at the top level"])
     try:
-        return Brand.model_validate(raw)
+        return Brand.model_validate(_unbool_keys(cast("dict[object, object]", raw)))
     except ValidationError as exc:
         raise ConfigError(
             [

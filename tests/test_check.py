@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 from brandkit.build import build
@@ -91,15 +92,25 @@ def test_colour_not_in_roles_is_flagged(kit: Path) -> None:
     assert "svg-colour-not-a-role" in codes(run_check(kit))
 
 
-def test_animated_without_reduced_motion_block(kit: Path) -> None:
-    text = read(kit, "masters/animated.svg")
-    assert "prefers-reduced-motion" in text
-    write(kit, "masters/animated.svg", text.replace("prefers-reduced-motion", "prefers-something-else"))
+def test_hand_written_animation_without_reduced_motion_block(kit: Path) -> None:
+    text = read(kit, "masters/animated.svg").replace(
+        "<title>", "<style>#ring{animation:spin 1s infinite}@keyframes spin{to{opacity:0}}</style><title>", 1
+    )
+    write(kit, "masters/animated.svg", text)
+    brand_text = read(kit, "brand.yaml")
+    write(kit, "brand.yaml", re.sub(r"    animation:\n(?:      .*\n)+", "", brand_text))
     assert "reduced-motion-missing" in codes(run_check(kit))
 
 
-def test_sample_animated_asset_has_a_reduced_motion_block(kit: Path) -> None:
-    assert "reduced-motion-missing" not in codes(run_check(kit))
+def test_sample_animated_asset_is_guarded_and_valid(kit: Path) -> None:
+    found = codes(run_check(kit))
+    assert not found & {"reduced-motion-missing", "reduced-motion-unguarded", "animation-invalid"}
+
+
+def test_animation_target_that_does_not_exist_is_an_error(kit: Path) -> None:
+    edit_brand(kit, 'target: "#hub"', 'target: "#nope"')
+    report = run_check(kit)
+    assert "animation-invalid" in codes(report)
 
 
 def test_safe_zone_failure_and_pass(kit: Path) -> None:
