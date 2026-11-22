@@ -121,11 +121,48 @@ def test_menu_targets_are_at_least_40px(page: Page) -> None:
         assert box["height"] >= 40, selector
 
 
+_SRC = "document.querySelector('.anim-cell .on-light').getAttribute('src')"
+_SVG = f"window.atob({_SRC}.split(',')[1])"
+
+
+def test_every_animation_cell_is_large_and_has_a_named_replay_button(page: Page) -> None:
+    cells = page.locator(".anim-cell")
+    assert cells.count() >= 1
+    for index in range(cells.count()):
+        cell = cells.nth(index)
+        cell.scroll_into_view_if_needed()
+        box = cell.locator(".on-light").bounding_box()
+        assert box is not None
+        assert box["width"] >= 240
+        name = cell.locator(".replay").inner_text()
+        assert name.strip()
+        assert cell.locator("img").first.get_attribute("alt") == ""
+
+
 def test_replay_restarts_the_animation(page: Page) -> None:
-    page.evaluate("document.querySelector('#anim svg').dataset.mark = '1'")
-    page.click("#replay")
-    assert page.evaluate("document.querySelector('#anim svg').dataset.mark") is None
-    assert page.locator("#anim svg").count() >= 1
+    before = page.evaluate(_SRC)
+    page.focus(".anim-cell .replay")
+    page.keyboard.press("Enter")  # keyboard operable
+    after = page.evaluate(_SRC)
+    assert after != before
+    assert page.evaluate(_SVG).startswith(page.evaluate(f"window.atob('{before.split(',')[1]}')"))
+
+
+def test_reduced_motion_shows_a_note_and_replay_plays_a_short_version(page: Page) -> None:
+    page.emulate_media(reduced_motion="reduce")
+    assert page.is_visible(".motion-note")
+    page.click(".anim-cell .replay")
+    svg = page.evaluate(_SVG)
+    assert "@media all" in svg
+    assert "animation-duration:.9s" in svg
+
+
+def test_animation_replays_once_when_scrolled_into_view(page: Page) -> None:
+    page.evaluate("window.scrollTo(0, document.body.scrollHeight)")  # the first cell leaves the viewport
+    page.wait_for_timeout(400)
+    before = page.evaluate(_SRC)
+    page.evaluate("document.querySelector('.anim-cell').scrollIntoView({block: 'center'})")
+    page.wait_for_function(f"{_SRC} !== {before!r}", timeout=3000)
 
 
 def test_print_note_appears_when_print_is_swallowed(page: Page) -> None:
@@ -137,22 +174,15 @@ def test_print_note_appears_when_print_is_swallowed(page: Page) -> None:
 
 def test_print_media_shows_the_end_frame(page: Page) -> None:
     page.emulate_media(media="print")
-    names = page.evaluate(
-        "Array.from(document.querySelectorAll('#anim svg *'))"
-        ".map(e => getComputedStyle(e).animationName).filter(n => n !== 'none')"
-    )
-    assert names == []
-    assert not page.is_visible("#replay")
+    page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+    assert "no-preference" not in page.evaluate(_SVG)
+    assert not page.is_visible(".replay")
     assert not page.is_visible(".controls")
 
 
 def test_still_hash_shows_the_end_frame(page: Page, url: str) -> None:
     page.goto(url.split("#", maxsplit=1)[0] + "#still")
-    names = page.evaluate(
-        "Array.from(document.querySelectorAll('#anim svg *'))"
-        ".map(e => getComputedStyle(e).animationName).filter(n => n !== 'none')"
-    )
-    assert names == []
+    assert "no-preference" not in page.evaluate(_SVG)
 
 
 @pytest.mark.parametrize("width", [1280, 700])
