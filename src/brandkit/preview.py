@@ -11,8 +11,9 @@ from pathlib import Path
 from . import __version__, booktext, svgtools
 from .assets import AssetRecord, favicon_source, records, resolve
 from .build import dark_version, plan, read_master
-from .config import Asset, Brand
+from .config import Asset, Brand, FontFile
 from .contrast import ContrastRow, contrast_rows
+from .fonts import data_uri, embedded_size, font_faces, locate, size_text
 from .preview_text import SAMPLES, UI
 from .scope import scope_css, strip_comments
 from .tokens import font_stack
@@ -360,9 +361,27 @@ def _contrast_row(page: _Page, row: ContrastRow) -> str:
     )
 
 
-def _typography(page: _Page, css: list[str]) -> str:
+def _typography(page: _Page, kit: Path, css: list[str]) -> str:
     brand = page.brand
     cards: list[str] = []
+
+    def embedded(file: FontFile) -> str | None:
+        path = locate(kit, file.path)
+        return data_uri(path) if path is not None and path.is_file() else None
+
+    css.extend(font_faces(brand, embedded))
+    count, size = embedded_size(kit, brand)
+    note = (
+        _spans(
+            page.codes,
+            {
+                code: _text_for(UI, code)["fonts_embedded"].format(size=size_text(count, size))
+                for code in page.codes
+            },
+        )
+        if count
+        else ""
+    )
     for name, font in brand.fonts.items():
         css.append(f".fam-{name}{{font-family:{font_stack(font)}}}")
         samples = "".join(
@@ -378,7 +397,8 @@ def _typography(page: _Page, css: list[str]) -> str:
             f'<p class="stack">{page.ui("stack")}: <code>{escape(font_stack(font))}</code></p>'
             f'{samples}<div class="weights">{weights}</div></div>'
         )
-    return f"<section {page.sid('type')}><h2>{page.ui('sec_type')}</h2>{''.join(cards)}</section>"
+    note_html = f'<p class="stack">{note}</p>' if note else ""
+    return f"<section {page.sid('type')}><h2>{page.ui('sec_type')}</h2>{''.join(cards)}{note_html}</section>"
 
 
 def _animation(page: _Page, kit: Path, texts: dict[str, str], *, replay: bool, scope: bool) -> str:
@@ -586,7 +606,7 @@ def _sections(page: _Page, kit: Path, css: list[str], *, hero_tag: str, standalo
         + _animation(page, kit, texts, replay=standalone, scope=not standalone)
         + _usage(page, kit)
         + _colour_tables(page, css)
-        + _typography(page, css)
+        + _typography(page, kit, css)
         + _custom_sections(page, kit)
         + _downloads(page, kit, inline=not standalone)
         + ("" if page.brand.book.audience == "client" else _resolver(page) + _files(page, sizes))

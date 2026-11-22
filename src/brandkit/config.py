@@ -85,11 +85,39 @@ class Pair(_Strict):
     themes: list[Theme] = ["light", "dark"]
 
 
+UNICODE_RANGE_RE = (
+    r"^U\+[0-9A-Fa-f?]{1,6}(-[0-9A-Fa-f]{1,6})?(\s*,\s*U\+[0-9A-Fa-f?]{1,6}(-[0-9A-Fa-f]{1,6})?)*$"
+)
+
+
+class FontFile(_Strict):
+    """One self-hosted font file (woff2) of a role: a path inside the kit plus its `@font-face` descriptors."""
+
+    path: str = Field(min_length=1)
+    weight: (
+        Annotated[int, Field(ge=1, le=1000)]
+        | Annotated[str, StringConstraints(pattern=r"^\d{1,4}( \d{1,4})?$")]
+    ) = 400
+    style: Literal["normal", "italic"] = "normal"
+    unicode_range: Annotated[str, StringConstraints(pattern=UNICODE_RANGE_RE)] | None = None
+
+    @model_validator(mode="after")
+    def _relative_path(self) -> Self:
+        parts = self.path.replace("\\", "/").split("/")
+        if self.path.startswith(("/", "\\")) or ".." in parts or ":" in parts[0]:
+            msg = f"font path {self.path!r} must be relative to the kit and stay inside it"
+            raise ValueError(msg)
+        return self
+
+
 class Font(_Strict):
     family: str = Field(min_length=1)
     fallback: list[str] = Field(min_length=1)
     license: str | None = None
     note: str | None = None
+    files: list[FontFile] = []
+    license_file: str | None = None  # path in the kit; required by `check` for an OFL font that has files
+    required_chars: str | None = Field(default=None, min_length=1)  # overrides the brand's set for this font
 
 
 type Preset = Literal["draw-in", "fade", "settle-rotate", "spin", "pulse"]
@@ -289,6 +317,7 @@ class Brand(_Strict):
     roles: dict[Slug, Role] = Field(min_length=1)
     pairs: list[Pair] = []
     fonts: dict[Slug, Font] = {}
+    required_chars: str | None = Field(default=None, min_length=1)  # glyphs every font file must cover
     assets: list[Asset] = Field(min_length=1)
     budgets: Budgets = Budgets()
     icons: Icons = Icons()
@@ -330,7 +359,7 @@ class Brand(_Strict):
         problems.extend(
             f"tokens.{group}: the group name is taken by the generated colour and font tokens"
             for group in self.tokens
-            if group in {"color", "font"}
+            if group in {"color", "font", "fonts"}
         )
         maps = {"colour_map": self.colour_map} | {
             f"assets.{a.id}.colour_map": a.colour_map for a in self.assets

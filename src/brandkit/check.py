@@ -8,8 +8,9 @@ from typing import Literal
 from . import animation, booktext, svgtools
 from .assets import records
 from .build import BuildError, build, dark_mapping
-from .config import GENERATED_DIR, Asset, Brand, ConfigError, load_brand
+from .config import GENERATED_DIR, Asset, Brand, ConfigError, Font, load_brand
 from .contrast import ContrastRow, contrast_rows
+from .fonts import WOFF2_MAGIC, is_ofl, missing_chars, required_for
 from .tokens import is_generic
 
 type Severity = Literal["error", "warning"]
@@ -69,7 +70,7 @@ def run_check(kit: Path) -> Report:
         return report
     _check_contrast(brand, report)
     _check_palette(brand, report)
-    _check_fonts(brand, report)
+    _check_fonts(kit, brand, report)
     for asset in brand.assets:
         _check_asset(kit, brand, asset, report)
     _check_generated(kit, brand, report)
@@ -147,7 +148,7 @@ def _check_palette(brand: Brand, report: Report) -> None:
         seen.setdefault(light, (name, dark))
 
 
-def _check_fonts(brand: Brand, report: Report) -> None:
+def _check_fonts(kit: Path, brand: Brand, report: Report) -> None:
     for name, font in brand.fonts.items():
         if not is_generic(font.fallback[-1]):
             report.add(
@@ -156,6 +157,55 @@ def _check_fonts(brand: Brand, report: Report) -> None:
                 f"font {name!r}: the fallback stack should end with a generic family (sans-serif, serif, monospace)",
                 "brand.yaml",
             )
+        if font.files:
+            _check_font_files(kit, brand, name, font, report)
+
+
+def _check_font_files(kit: Path, brand: Brand, name: str, font: Font, report: Report) -> None:
+    if is_ofl(font):
+        licence = _inside(kit, font.license_file) if font.license_file else None
+        if licence is None or not licence.is_file():
+            report.add(
+                "font-license-missing",
+                "error",
+                f"font {name!r}: licence {font.license} requires shipping its licence text; set `license_file` "
+                f"to a file in the kit" + (f" ({font.license_file} not found)" if font.license_file else ""),
+                "brand.yaml",
+            )
+    required = required_for(brand, font)
+    for file in font.files:
+        path = _inside(kit, file.path)
+        if path is None or not path.is_file():
+            report.add(
+                "font-file-missing", "error", f"font {name!r}: file {file.path} does not exist", file.path
+            )
+            continue
+        if path.suffix.lower() != ".woff2" or path.read_bytes()[:4] != WOFF2_MAGIC:
+            report.add(
+                "font-not-woff2",
+                "error",
+                f"font {name!r}: {file.path} is not a woff2 file (convert it; woff2 is the only format served)",
+                file.path,
+            )
+            continue
+        try:
+            missing = missing_chars(path, required, file.unicode_range)
+        except Exception as exc:  # noqa: BLE001  # font parsers raise many types on a corrupt file
+            report.add(
+                "font-unreadable", "error", f"font {name!r}: {file.path} cannot be read ({exc})", file.path
+            )
+            continue
+        if missing:
+            report.add(
+                "font-glyphs-missing",
+                "error",
+                f"font {name!r}: {file.path} lacks {len(missing)} required character(s): {_listed(missing)}",
+                file.path,
+            )
+
+
+def _listed(chars: str) -> str:
+    return " ".join(f"{c} (U+{ord(c):04X})" for c in chars)
 
 
 def _inside(kit: Path, rel: str) -> Path | None:

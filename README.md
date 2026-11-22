@@ -81,6 +81,34 @@ shows the still frame. `generated/brandkit-animate.js` is a small loader that re
 - `tokens:` holds non-colour tokens, for example `radius: {sm: 4px}` and `weight: {bold: 700}`. They become
   `--radius-sm: 4px;` in `tokens.css` and a `radius` group in `tokens.json`.
 
+### Self-hosted fonts (`fonts:` in brand.yaml)
+
+```yaml
+required_chars: null          # optional; default: Latin letters, the Ukrainian alphabet (ґ є і ї) and the apostrophe ’
+fonts:
+  sans:
+    family: Example Sans
+    fallback: [system-ui, sans-serif]
+    license: OFL-1.1
+    license_file: fonts/OFL.txt   # relative to the kit; required by `check` for an OFL font that has files
+    required_chars: null          # optional per-font override
+    files:
+      - path: fonts/ExampleSans-Regular.woff2   # relative to the kit, woff2 only
+        weight: 400                              # a number, or a range such as "100 900" for a variable font
+        style: normal                            # normal | italic
+        unicode_range: "U+0000-00FF, U+0131"     # optional; also limits the glyph check to that range
+```
+
+- `build` writes one `@font-face` per file into `generated/tokens.css` (`font-display: swap`) and a `fonts` group into
+  `tokens.json` (`path` relative to the kit, `url` relative to `generated/`).
+- Path rule: the url is `../<path>`, relative to `tokens.css`. It works when `tokens.css` is served next to the kit
+  (`brand/generated/tokens.css` with `brand/fonts/...`). If you copy `tokens.css` elsewhere, copy the `fonts/` folder
+  so that `../fonts/` still resolves from it, or serve both under one prefix.
+- `preview` embeds the files as base64 `data:` URIs (the book stays one file, no network) and prints the embedded
+  size; base64 makes the page about a third larger than the files. Keep the files subsetted.
+- `check` reports `font-file-missing`, `font-not-woff2`, `font-license-missing`, `font-glyphs-missing` (per file, with
+  the missing characters; each file is checked only against its `unicode_range`) and `font-unreadable`.
+
 ### Embedding the brand book in another document
 
 `brandkit preview <dir> --fragment book.html [--lang-attr lang] [--theme-attr data-theme]` writes one
