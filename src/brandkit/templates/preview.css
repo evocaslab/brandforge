@@ -4,7 +4,7 @@ body {
   margin: 0; background: var(--bk-bg); color: var(--bk-ink);
   font: 1rem/1.55 var(--bk-font, system-ui, sans-serif);
 }
-a { color: var(--bk-primary); }
+a { color: var(--bk-primary-text, var(--bk-primary)); }
 h1, h2, h3 { line-height: 1.2; margin: 0; }
 h2 { font-size: 1.4rem; margin-bottom: 1rem; }
 h3 { font-size: 1.05rem; }
