@@ -57,6 +57,8 @@ skip_empty = true
 
 [tool.ruff]
 line-length = 110
+# scripts/needs.py is vendored from HQ (`just practices-vendor`) and must stay byte-identical to HQ's copy.
+extend-exclude = ["scripts/needs.py"]
 
 [tool.ruff.lint]
 extend-select = ["ALL"]
