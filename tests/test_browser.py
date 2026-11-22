@@ -199,3 +199,21 @@ def test_tile_crops_do_not_wrap(page: Page, width: int) -> None:
         "Array.from(document.querySelectorAll('.tile')).every(t => t.scrollWidth <= t.clientWidth + 1)"
     )
     assert tiles
+
+
+def test_loop_switch_replays_on_a_timer_and_stops(page: Page) -> None:
+    loop = page.locator(".anim-cell .loop").first
+    assert loop.get_attribute("aria-pressed") == "false"
+    assert loop.inner_text().strip()
+    before = page.evaluate(_SRC)
+    loop.focus()
+    page.keyboard.press("Enter")
+    assert loop.get_attribute("aria-pressed") == "true"
+    after_start = page.evaluate(_SRC)
+    assert after_start != before
+    page.wait_for_function(f"{_SRC} !== {after_start!r}", timeout=8000)  # the timer replays it
+    page.keyboard.press("Enter")
+    assert loop.get_attribute("aria-pressed") == "false"
+    stopped = page.evaluate(_SRC)
+    page.wait_for_timeout(1500)
+    assert page.evaluate(_SRC) == stopped

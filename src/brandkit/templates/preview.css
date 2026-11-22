@@ -4,7 +4,7 @@ body {
   margin: 0; background: var(--bk-bg); color: var(--bk-ink);
   font: 1rem/1.55 var(--bk-font, system-ui, sans-serif);
 }
-a { color: var(--bk-primary); }
+a { color: var(--bk-primary-text, var(--bk-primary)); }
 h1, h2, h3 { line-height: 1.2; margin: 0; }
 h2 { font-size: 1.4rem; margin-bottom: 1rem; }
 h3 { font-size: 1.05rem; }
@@ -133,7 +133,8 @@ td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .anim-cell.is-wide .anim-stage img { width: min(100%, 520px); }
 .anim-cell figcaption { padding: 1rem; display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; }
 .anim-cell figcaption p { margin: 0; }
-.anim-cell .btn { margin-top: .5rem; }
+.anim-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+.btn[aria-pressed="true"] { background: var(--bk-ink); color: var(--bk-bg); border-color: var(--bk-ink); }
 .motion-note { display: none; }
 @media (prefers-reduced-motion: reduce) { .motion-note { display: block; } }
 
@@ -157,7 +158,7 @@ footer { max-width: 1100px; margin: 0 auto; padding: 1rem 16px 3rem; color: var(
 /* Print: light page, no controls, the end frame of every animation, cards kept whole. */
 @media print {
   header.bar { position: static; }
-  .controls, .skip, .replay, #print-note, .motion-note { display: none !important; }
+  .controls, .skip, .replay, .loop, #print-note, .motion-note { display: none !important; }
   .on-dark { display: none !important; }
   .on-light { display: inline !important; }
   .anim-stage .on-light { display: block !important; }

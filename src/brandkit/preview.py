@@ -456,11 +456,16 @@ def _anim_cell(page: _Page, kit: Path, asset: Asset, text: str) -> str:
     note = f"<p>{page.loc(asset.note)}</p>" if asset.note else ""
     name = escape(Path(asset.built_path).name)
     meta = f'<p class="meta">{kind} · <code>{name}</code> · {len(light.encode()) / 1024:.1f} KB</p>'
-    button = f'<button type="button" class="btn replay">{page.ui("replay")}<span class="sr">: {page.loc(label)}</span></button>'
+    sr = f'<span class="sr">: {page.loc(label)}</span>'
+    button = f'<button type="button" class="btn replay">{page.ui("replay")}{sr}</button>'
+    if not loops:  # an endless animation has nothing to loop
+        button += (
+            f' <button type="button" class="btn loop" aria-pressed="false">{page.ui("loop")}{sr}</button>'
+        )
     classes = "anim-cell" + (" is-wide" if wide else "") + (" is-loop" if loops else "")
     return (
         f'<figure class="{classes}"><div class="anim-stage">{images}</div>'
-        f"<figcaption><h3>{page.loc(label)}</h3>{note}{meta}{button}</figcaption></figure>"
+        f"<figcaption><h3>{page.loc(label)}</h3>{note}{meta}<div class='anim-actions'>{button}</div></figcaption></figure>"
     )
 
 
@@ -657,7 +662,31 @@ def _hero(page: _Page, tag: str) -> str:
     )
 
 
+_REGION = re.compile(r'<h([23])>|<div class="scroll" tabindex="0" role="region" aria-label="[^"]*">')
+
+
+def _name_regions(page: _Page, html: str) -> str:
+    """Name each scrollable table region by the heading above it (a landmark name must be unique on the page)."""
+    count = [0]
+    heading = [""]
+
+    def repl(match: re.Match[str]) -> str:
+        if match.group(1):
+            count[0] += 1
+            heading[0] = f"{page.idp}h-{count[0]}"
+            return f'<h{match.group(1)} id="{heading[0]}">'
+        if not heading[0]:
+            return match.group(0)
+        return f'<div class="scroll" tabindex="0" role="region" aria-labelledby="{heading[0]}">'
+
+    return _REGION.sub(repl, html)
+
+
 def _sections(page: _Page, kit: Path, css: list[str], *, hero_tag: str, standalone: bool) -> str:
+    return _name_regions(page, _sections_html(page, kit, css, hero_tag=hero_tag, standalone=standalone))
+
+
+def _sections_html(page: _Page, kit: Path, css: list[str], *, hero_tag: str, standalone: bool) -> str:
     cards, sizes = _asset_cards(page, kit, css)
     texts = plan(kit, page.brand).texts
     assets = f'<section {page.sid("assets")}><h2>{page.ui("sec_assets")}</h2><p class="legend">{page.ui("assets_legend")}</p>{cards}</section>'

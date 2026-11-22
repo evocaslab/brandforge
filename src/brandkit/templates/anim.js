@@ -40,10 +40,48 @@
     img.src = PREFIX + window.btoa(text + "<!" + "-- " + count + " --" + ">");
   }
 
+  // Loop: replay the cell every cycle. The cycle is the longest delay + duration in the SVG, plus a pause.
+  function cycle(text) {
+    var longest = 0;
+    (text.match(/animation:[^;}]*/g) || []).forEach(function (decl) {
+      decl.split(",").forEach(function (one) {
+        var times = (one.match(/\d*\.?\d+s/g) || []).map(parseFloat);
+        longest = Math.max(longest, (times[0] || 0) + (times[1] || 0));
+      });
+    });
+    return Math.round(Math.max(longest, 1) * 1000) + 1200;
+  }
+
+  function stopLoop(cell) {
+    if (cell.__timer) { window.clearInterval(cell.__timer); cell.__timer = 0; }
+    var button = cell.querySelector(".loop");
+    if (button) { button.setAttribute("aria-pressed", "false"); }
+  }
+
+  function startLoop(cell) {
+    var first = cell.querySelector("img");
+    var ms = cycle(window.atob(first.__original.slice(PREFIX.length)));
+    var mode = reduce && reduce.matches ? "short" : "play";
+    if (mode === "short") { ms = 2500; }
+    cell.querySelector(".loop").setAttribute("aria-pressed", "true");
+    play(cell, mode);
+    cell.__timer = window.setInterval(function () {
+      if (cell.__inView !== false) { play(cell, mode); }  // not while it is off screen
+    }, ms);
+  }
+
   function play(cell, mode) { images(cell).forEach(function (img) { show(img, mode, true); }); }
-  function setAll(mode) { cells.forEach(function (cell) { images(cell).forEach(function (img) { show(img, mode, false); }); }); }
+  function setAll1(cell, mode) { images(cell).forEach(function (img) { show(img, mode, false); }); }
+  function setAll(mode) {
+    cells.forEach(stopLoop); cells.forEach(function (cell) { images(cell).forEach(function (img) { show(img, mode, false); }); }); }
 
   cells.forEach(function (cell) {
+    var loop = cell.querySelector(".loop");
+    if (loop) {
+      loop.addEventListener("click", function () {
+        if (cell.__timer) { stopLoop(cell); setAll1(cell, "play"); } else { startLoop(cell); }
+      });
+    }
     images(cell).forEach(function (img) { img.__original = img.getAttribute("src"); });
     var button = cell.querySelector(".replay");
     if (button) {
@@ -59,6 +97,7 @@
       entries.forEach(function (entry) {
         var cell = entry.target;
         if (!entry.isIntersecting) { cell.__inView = false; return; }
+        if (cell.__timer) { cell.__inView = true; return; }
         if (cell.__inView) { return; }
         cell.__inView = true;
         var atLoad = Date.now() - started < 400;
