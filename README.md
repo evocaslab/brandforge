@@ -43,7 +43,23 @@ on purpose (`docker buildx imagetools inspect <tag>`).
 `check` covers: strict schema, WCAG 2.2 AA/AAA contrast of the declared pairs in light and dark, every asset exists,
 SVG size budget, no external URLs, scripts or `foreignObject`, colours that are not roles, maskable and circle-safe
 geometry (a warning when a transform or text makes it unverifiable), a `prefers-reduced-motion` block in animated SVGs,
-and stale generated files.
+a colour-vision check, and stale generated files.
+
+### Colour-vision check (`cvd:` in brand.yaml, optional)
+
+`check` simulates protanopia, deuteranopia and tritanopia (Machado, Oliveira & Fernandes 2009, severity 1.0, in linear
+RGB) and warns (`cvd-indistinct`, a failure under `--strict`) for every pair of roles in a group whose CIEDE2000
+distance is under the minimum, per simulation and for the light and dark sets. Without a `cvd:` block the group is
+`success`, `warning`, `danger`, `info` (those that exist) and `primary`, with a minimum of 10.
+
+```yaml
+cvd:
+  groups: [[success, warning, danger], [primary, accent]]  # roles that must stay distinguishable
+  min_delta_e: 10                                           # CIEDE2000, default 10
+```
+
+`preview` shows each pair as swatches with hex values and the distance, normal and simulated, labelled with text.
+A pair under the minimum should differ by an icon or a label too, not by colour alone.
 
 `build` writes: `tokens.css` (`:root`, `prefers-color-scheme`, `[data-theme]`), `tokens.json` (DTCG), `*-dark.svg`,
 `*-mono.svg` (`currentColor`), `favicon.svg` (adapts to the colour scheme), `manifest.json`, and with resvg the PNG sizes
@@ -80,6 +96,34 @@ shows the still frame. `generated/brandkit-animate.js` is a small loader that re
 - `assets[].dark_path: masters/mark-night.svg` uses a hand-made dark master instead of a remap.
 - `tokens:` holds non-colour tokens, for example `radius: {sm: 4px}` and `weight: {bold: 700}`. They become
   `--radius-sm: 4px;` in `tokens.css` and a `radius` group in `tokens.json`.
+
+### Self-hosted fonts (`fonts:` in brand.yaml)
+
+```yaml
+required_chars: null          # optional; default: Latin letters, the Ukrainian alphabet (ґ є і ї) and the apostrophe ’
+fonts:
+  sans:
+    family: Example Sans
+    fallback: [system-ui, sans-serif]
+    license: OFL-1.1
+    license_file: fonts/OFL.txt   # relative to the kit; required by `check` for an OFL font that has files
+    required_chars: null          # optional per-font override
+    files:
+      - path: fonts/ExampleSans-Regular.woff2   # relative to the kit, woff2 only
+        weight: 400                              # a number, or a range such as "100 900" for a variable font
+        style: normal                            # normal | italic
+        unicode_range: "U+0000-00FF, U+0131"     # optional; also limits the glyph check to that range
+```
+
+- `build` writes one `@font-face` per file into `generated/tokens.css` (`font-display: swap`) and a `fonts` group into
+  `tokens.json` (`path` relative to the kit, `url` relative to `generated/`).
+- Path rule: the url is `../<path>`, relative to `tokens.css`. It works when `tokens.css` is served next to the kit
+  (`brand/generated/tokens.css` with `brand/fonts/...`). If you copy `tokens.css` elsewhere, copy the `fonts/` folder
+  so that `../fonts/` still resolves from it, or serve both under one prefix.
+- `preview` embeds the files as base64 `data:` URIs (the book stays one file, no network) and prints the embedded
+  size; base64 makes the page about a third larger than the files. Keep the files subsetted.
+- `check` reports `font-file-missing`, `font-not-woff2`, `font-license-missing`, `font-glyphs-missing` (per file, with
+  the missing characters; each file is checked only against its `unicode_range`) and `font-unreadable`.
 
 ### Embedding the brand book in another document
 
