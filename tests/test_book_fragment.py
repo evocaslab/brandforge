@@ -2,6 +2,7 @@
 
 # pyright: reportPrivateUsage=false
 
+import base64
 import re
 from pathlib import Path
 
@@ -121,8 +122,11 @@ def fragment(kit: Path) -> str:
 def test_fragment_is_one_section_without_document_parts(fragment: str) -> None:
     assert fragment.startswith('<section class="bk-book"')
     assert fragment.rstrip().endswith("</section>")
-    for banned in ("<html", "<head", "<body", "<script", "<link", "<meta"):
+    for banned in ("<html", "<head", "<body", "<link", "<meta"):
         assert banned not in fragment
+    assert fragment.count("<script") == 1  # the replay script, last in the section, no src
+    assert "<script src" not in fragment
+    assert fragment.rstrip().endswith("</script></section>")
     assert 'id="main"' not in fragment
     assert 'id="bk-assets"' in fragment
     assert 'id="assets"' not in fragment
@@ -140,12 +144,32 @@ def test_fragment_css_never_leaks_outside_the_root(fragment: str) -> None:
     ]
 
 
-def test_fragment_inline_svg_styles_are_scoped(fragment: str) -> None:
-    animated = re.findall(r"<svg[^>]*>.*?</svg>", fragment, flags=re.DOTALL)
-    assert any("@keyframes" in svg for svg in animated)
-    for svg in animated:
-        for css in re.findall(r"<style[^>]*>(.*?)</style>", svg, flags=re.DOTALL):
-            assert all(".bk-book" in sel for sel in _selectors(css))
+def _decoded_cells(fragment: str) -> list[str]:
+    """The SVG text of every animation `<img>` (light and dark) in the fragment."""
+    pattern = r'<img class="on-(?:light|dark)" alt="" src="data:image/svg\+xml;base64,([^"]+)"'
+    return [base64.b64decode(payload).decode("utf-8") for payload in re.findall(pattern, fragment)]
+
+
+def test_fragment_animations_are_isolated_images_not_inline_svg(fragment: str) -> None:
+    """Animated SVG CSS stays inside a data-URI `<img>`, so cells cannot collide on class or keyframe names."""
+    assert 'class="anim-cell' in fragment
+    assert not re.search(r"<svg[^>]*>[^<]*<style", fragment)
+    cells = _decoded_cells(fragment)
+    assert any("@keyframes" in svg for svg in cells)
+    for tag in re.findall(r'<img class="on-(?:light|dark)"[^>]*>', fragment):
+        assert 'alt=""' in tag  # decorative: the cell's heading and Replay button name it
+
+
+def test_fragment_every_animated_cell_has_a_named_replay_button(fragment: str) -> None:
+    cells = re.findall(r'<figure class="anim-cell.*?</figure>', fragment, flags=re.DOTALL)
+    assert len(cells) >= 1
+    for cell in cells:
+        button = re.search(r'<button type="button" class="btn replay">.*?</button>', cell, flags=re.DOTALL)
+        assert button is not None
+        text = button.group(0)
+        assert 'class="sr"' in text  # the asset's name, so each button is distinct for a screen reader
+        for lang in ("uk", "en"):  # the visible label and the asset name exist in both languages
+            assert text.count(f'lang="{lang}"') >= 2
 
 
 def test_fragment_loads_nothing_from_the_network(fragment: str) -> None:

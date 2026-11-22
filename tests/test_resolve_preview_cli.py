@@ -107,7 +107,7 @@ def test_preview_has_both_languages_and_every_section(html: str) -> None:
     assert "Приклад Ко" in html
     for section in ("assets", "animation", "colours", "contrast", "type", "resolve", "files"):
         assert f'id="{section}"' in html
-    assert 'id="replay"' in html
+    assert 'class="btn replay"' in html
     assert re.search(r"\d+\.\d\d:1", html)
     for size in ("s16", "s32", "s64"):
         assert size in html

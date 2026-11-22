@@ -1,4 +1,4 @@
-/* Brand page: language and theme menus, print button, replay button. No network, no dependencies. */
+/* Brand page: language and theme menus, print button. (The animation replay is anim.js.) No network, no dependencies. */
 (function () {
   "use strict";
   var LANGS = __LANGS__;
@@ -149,17 +149,6 @@
       apply(); sync();
     });
     wirePrint();
-    var anim = document.getElementById("anim");
-    var replay = document.getElementById("replay");
-    if (anim && replay) {
-      var original = anim.innerHTML;
-      replay.addEventListener("click", function () {
-        if (state.still) { state.still = false; apply(); sync(); }
-        anim.innerHTML = ""; void anim.offsetWidth; anim.innerHTML = original;
-      });
-      var note = document.getElementById("motion-note");
-      if (note && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { note.hidden = false; }
-    }
     sync();
   }
   if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", wire); } else { wire(); }

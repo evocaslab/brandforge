@@ -120,13 +120,14 @@ class Font(_Strict):
     required_chars: str | None = Field(default=None, min_length=1)  # overrides the brand's set for this font
 
 
-type Preset = Literal["draw-in", "fade", "settle-rotate", "spin", "pulse"]
+type Preset = Literal["draw-in", "draw-fill", "fade", "settle-rotate", "spin", "pulse"]
 type Replay = Literal["hover", "focus"]
 
 SELECTOR_RE = r"^[#.][A-Za-z_][\w-]*$"
 # Extra fields each preset accepts besides target, start and duration.
 PRESET_FIELDS: dict[str, frozenset[str]] = {
     "draw-in": frozenset({"ease"}),
+    "draw-fill": frozenset({"ease"}),
     "fade": frozenset({"ease"}),
     "settle-rotate": frozenset({"ease", "from_angle", "origin"}),
     "spin": frozenset({"direction", "speed", "spin_up", "settle", "end", "origin"}),
@@ -209,6 +210,7 @@ class Asset(_Strict):
     form: Form
     path: str
     label: Localized | None = None
+    note: Localized | None = None  # where it is used; shown under the asset's cell in the animation section
     animated: bool = False
     animation: Animation | None = None
     dark: bool = True
@@ -360,6 +362,7 @@ class Brand(_Strict):
         }
         texts.update({f"roles.{key}.meaning": role.meaning for key, role in self.roles.items()})
         texts.update({f"assets.{asset.id}.label": asset.label for asset in self.assets})
+        texts.update({f"assets.{asset.id}.note": asset.note for asset in self.assets})
         for where, text in texts.items():
             if text is not None and set(text) != codes:
                 problems.append(f"{where}: keys {sorted(text)} must equal languages {sorted(codes)}")

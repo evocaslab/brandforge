@@ -23,6 +23,9 @@ EASE_DEFAULT = {
 EASE_IN_QUAD = "cubic-bezier(.11,0,.5,0)"
 EASE_OUT_QUAD = "cubic-bezier(.5,1,.89,1)"
 LOADER_FILE = "brandkit-animate.js"
+DRAW_PRESETS = frozenset({"draw-in", "draw-fill"})
+# `draw-fill`: the outline draws (first 64 % of the part), the fill comes in (from 52 %, 28 % long), the outline leaves.
+DRAW_FILL_STEPS = ((0.0, 0.64), (0.52, 0.28), (0.76, 0.24))
 
 _TAG = re.compile(r"<(?P<name>[A-Za-z][\w:-]*)(?P<attrs>(?:\s[^<>]*?)?)(?P<close>/?)>")
 _SVG_OPEN = re.compile(r"<svg\b[^>]*>")
@@ -45,6 +48,15 @@ def _matches(attrs: str, selector: str) -> bool:
     return wanted in (_attr(attrs, "class") or "").split()
 
 
+def _all_stroked(text: str, selector: str) -> bool:
+    """True when every element the selector matches carries the stroke attributes `draw-fill` animates."""
+    found = [m.group("attrs") for m in _TAG.finditer(text) if _matches(m.group("attrs"), selector)]
+    return all(
+        _attr(attrs, "stroke") and _attr(attrs, "stroke-width") and _attr(attrs, "stroke-opacity") == "0"
+        for attrs in found
+    )
+
+
 def target_tags(text: str, selector: str) -> list[str]:
     """Element names (`circle`, `g`, ...) of every element the selector (`#id` or `.class`) matches."""
     return [m.group("name") for m in _TAG.finditer(text) if _matches(m.group("attrs"), selector)]
@@ -61,9 +73,14 @@ def problems(master: str, animation: Animation) -> list[str]:
         kinds = target_tags(master, part.target)
         if not kinds:
             out.append(f"animation target {part.target!r} matches no element in the master")
-        elif part.preset == "draw-in" and any(kind not in DRAWABLE for kind in kinds):
+        elif part.preset in DRAW_PRESETS and any(kind not in DRAWABLE for kind in kinds):
             out.append(
-                f"animation target {part.target!r}: draw-in needs shapes (path, circle, ...), not groups"
+                f"animation target {part.target!r}: {part.preset} needs shapes (path, circle, ...), not groups"
+            )
+        elif part.preset == "draw-fill" and not _all_stroked(master, part.target):
+            out.append(
+                f"animation target {part.target!r}: draw-fill needs `stroke`, `stroke-width` and "
+                '`stroke-opacity="0"` on every shape (the stroke is the outline that draws, in the fill colour)'
             )
         if part.preset == "spin" and part.end != "idle":
             length = _durations(part, animation.duration)
@@ -116,6 +133,8 @@ def _part_css(index: int, part: AnimPart, total: float, suffix: str) -> tuple[st
         case "draw-in":
             frames = "from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}"
             use = f"{name} {_n(length)}s {ease} {delay} both"
+        case "draw-fill":
+            return _draw_fill(name, part, length)
         case "fade":
             frames = "from{opacity:0}to{opacity:1}"
             use = f"{name} {_n(length)}s {ease} {delay} both"
@@ -134,6 +153,23 @@ def _part_css(index: int, part: AnimPart, total: float, suffix: str) -> tuple[st
             frames, _ = _spin_frames(part, length)
             use = f"{name} {_n(length)}s linear {delay} both"
     return f"@keyframes {name}{{{frames}}}", f"animation:{use}"
+
+
+def _draw_fill(name: str, part: AnimPart, length: float) -> tuple[str, str]:
+    """Outline draws, the fill fades in, the outline fades out: three animations on one element, ending on the still."""
+    ease = part.ease or EASE_DEFAULT["draw-in"]
+    keyframes = (
+        f"@keyframes {name}d{{from{{stroke-dasharray:1;stroke-dashoffset:1;stroke-opacity:1}}"
+        "to{stroke-dasharray:1;stroke-dashoffset:0;stroke-opacity:1}}"
+        f"@keyframes {name}f{{from{{fill-opacity:0}}to{{fill-opacity:1}}}}"
+        f"@keyframes {name}o{{from{{stroke-opacity:1}}to{{stroke-opacity:0}}}}"
+    )
+    easing = (ease, "ease-out", "linear")
+    uses = [
+        f"{name}{suffix} {_n(share * length)}s {curve} {_n(part.start + at * length)}s both"
+        for suffix, curve, (at, share) in zip("dfo", easing, DRAW_FILL_STEPS, strict=True)
+    ]
+    return keyframes, "animation:" + ",".join(uses)
 
 
 def _idle_spin(name: str, part: AnimPart, length: float) -> tuple[str, str]:
@@ -185,7 +221,7 @@ def _inject_path_length(text: str, selectors: Iterable[str]) -> str:
 
 def render(master: str, animation: Animation) -> str:
     """The animated SVG for a master. Deterministic; the master is not changed on disk."""
-    text = _inject_path_length(master, [p.target for p in animation.parts if p.preset == "draw-in"])
+    text = _inject_path_length(master, [p.target for p in animation.parts if p.preset in DRAW_PRESETS])
     style = f"<style>{css(animation)}</style>"
     opened = _SVG_OPEN.search(text)
     if opened is None:
@@ -194,6 +230,21 @@ def render(master: str, animation: Animation) -> str:
     if "focus" in animation.replay and "tabindex" not in tag:
         tag = tag.removesuffix(">") + ' tabindex="0">'
     return text[: opened.start()] + tag + style + text[opened.end() :]
+
+
+def _opacity_only(block: str, text: str) -> bool:
+    """True when every animation a reduce block starts changes only `opacity` (a fade or pulse, not motion)."""
+    names = re.findall(r"(?<![\w-])animation(?:-name)?\s*:\s*([A-Za-z_][\w-]*)", block)
+    if not names:
+        return False
+    for name in names:
+        body = re.search(rf"@keyframes\s+{re.escape(name)}\s*\{{((?:[^{{}}]|\{{[^{{}}]*\}})*)\}}", text)
+        if body is None:
+            return False
+        props = re.findall(r"([\w-]+)\s*:", " ".join(re.findall(r"\{([^{}]*)\}", body.group(1))))
+        if not props or set(props) != {"opacity"}:
+            return False
+    return True
 
 
 def unguarded_animation(text: str) -> bool:
@@ -210,7 +261,7 @@ def unguarded_animation(text: str) -> bool:
         if found.group("mode") == "reduce":
             if re.search(r"animation(?:-name)?\s*:\s*none", block):
                 reset = True
-            else:
+            elif not _opacity_only(block, text):
                 rest += block
     stripped = re.sub(r"@keyframes\s+[\w-]+\s*\{(?:[^{}]|\{[^{}]*\})*\}", "", rest)
     return bool(re.search(r"(?<![\w-])animation(?:-name)?\s*:", stripped)) and not reset

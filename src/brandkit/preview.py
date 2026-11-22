@@ -8,7 +8,7 @@ from html import escape
 from importlib import resources
 from pathlib import Path
 
-from . import __version__, booktext, svgtools
+from . import __version__, animation, booktext, svgtools
 from .assets import AssetRecord, favicon_source, records, resolve
 from .build import dark_version, plan, read_master
 from .config import Asset, Brand, FontFile
@@ -25,7 +25,6 @@ RESOLVE_FORMS = ("mark", "small-mark", "circle-safe", "still", "animated", "mask
 FRAGMENT_ROOT = ".bk-book"
 MAX_INLINE_DOWNLOAD = 512 * 1024
 _ATTR = re.compile(r"^[A-Za-z_][\w:.-]*$")
-_STYLE = re.compile(r"(<style[^>]*>)(.*?)(</style>)", re.DOTALL)
 _FALLBACK_COLOURS = {
     "paper": ("#FFFFFF", "#101418"),
     "surface": ("#F3F5F7", "#1A2026"),
@@ -155,11 +154,6 @@ def _data_uri(svg: str) -> str:
 
 def _adapt(svg: str, ink: str) -> str:
     return svg.replace("currentColor", ink)
-
-
-def _scope_svg(svg: str) -> str:
-    """The `<style>` of an inline SVG goes under the brand root, so its rules cannot touch the host page."""
-    return _STYLE.sub(lambda m: m.group(1) + scope_css(m.group(2), FRAGMENT_ROOT) + m.group(3), svg)
 
 
 def _menu_button(page: _Page, group: str, icon: str, extra: str) -> str:
@@ -440,26 +434,56 @@ def _typography(page: _Page, kit: Path, css: list[str]) -> str:
     return f"<section {page.sid('type')}><h2>{page.ui('sec_type')}</h2>{''.join(cards)}{note_html}</section>"
 
 
-def _animation(page: _Page, kit: Path, texts: dict[str, str], *, replay: bool, scope: bool) -> str:
-    brand = page.brand
-    animated = next((a for a in brand.assets if a.is_animated), None)
-    if animated is None:
-        return ""
-    # The animated file `build` writes: the master plus the animation CSS (its still frame is the master).
-    text = texts.get(animated.built_path) or read_master(kit, animated.path)
+def _anim_cell(page: _Page, kit: Path, asset: Asset, text: str) -> str:
+    """One animated asset: large `<img>` stage (light and dark), what it is for, how long, and a Replay button.
+
+    The SVG goes in as a data-URI `<img>`, not inline: several animated SVGs in one page would otherwise share class
+    names and keyframes, and an `<img>` keeps its CSS to itself (so the fragment needs no scoping for it).
+    """
     light = svgtools.recolour(text, {})
-    dark = dark_version(kit, brand, animated, light) if animated.dark else light
-    if scope:
-        light, dark = _scope_svg(light), _scope_svg(dark)
-    stage = (
-        f'<div id="{page.idp}anim" class="anim-stage"><span class="on-light">{light}</span>'
-        f'<span class="on-dark">{dark}</span></div>'
-    )
-    button = f'<button type="button" class="btn" id="replay">{page.ui("replay")}</button>' if replay else ""
-    note = f'<p class="meta" id="motion-note" hidden>{page.ui("motion_note")}</p>' if replay else ""
+    dark = light
+    if asset.dark and asset.dark_path:
+        source = read_master(kit, asset.dark_path)
+        dark = svgtools.recolour(animation.render(source, asset.animation) if asset.animation else source, {})
+    elif asset.dark:
+        dark = dark_version(kit, page.brand, asset, light)
+    box = svgtools.view_box(svgtools.parse(light))
+    wide = box is not None and box[2] > 1.5 * box[3]
+    loops = "infinite" in light
+    label = asset.label or page.brand.name
+    images = f'<img class="on-light" alt="" src="{_data_uri(light)}"><img class="on-dark" alt="" src="{_data_uri(dark)}">'
+    kind = page.ui("anim_loops" if loops else "anim_once")
+    note = f"<p>{page.loc(asset.note)}</p>" if asset.note else ""
+    name = escape(Path(asset.built_path).name)
+    meta = f'<p class="meta">{kind} · <code>{name}</code> · {len(light.encode()) / 1024:.1f} KB</p>'
+    button = f'<button type="button" class="btn replay">{page.ui("replay")}<span class="sr">: {page.loc(label)}</span></button>'
+    classes = "anim-cell" + (" is-wide" if wide else "") + (" is-loop" if loops else "")
     return (
-        f'<section {page.sid("animation")}><h2>{page.ui("sec_anim")}</h2><div class="anim-box">{stage}{button}</div>'
-        f"{note}</section>"
+        f'<figure class="{classes}"><div class="anim-stage">{images}</div>'
+        f"<figcaption><h3>{page.loc(label)}</h3>{note}{meta}{button}</figcaption></figure>"
+    )
+
+
+def _anim_script(html: str) -> str:
+    """The replay script (`templates/anim.js`) when the page has animation cells; it goes after them."""
+    if 'class="anim-cell' not in html:
+        return ""
+    return f"<script>{resources.files('brandkit').joinpath('templates/anim.js').read_text(encoding='utf-8')}</script>"
+
+
+def _animation(page: _Page, kit: Path, texts: dict[str, str]) -> str:
+    """The animation section: every animated asset in its own large cell, replayed by a button or when scrolled to."""
+    cells = [
+        _anim_cell(page, kit, asset, texts.get(asset.built_path) or read_master(kit, asset.path))
+        for asset in page.brand.assets
+        if asset.is_animated
+    ]
+    if not cells:
+        return ""
+    return (
+        f'<section {page.sid("animation")}><h2>{page.ui("sec_anim")}</h2><p class="legend">{page.ui("anim_legend")}</p>'
+        f'<div class="anim-grid">{"".join(cells)}</div>'
+        f'<p class="meta motion-note">{page.ui("motion_note")}</p></section>'
     )
 
 
@@ -642,7 +666,7 @@ def _sections(page: _Page, kit: Path, css: list[str], *, hero_tag: str, standalo
         + _story(page)
         + _candidates(page)
         + assets
-        + _animation(page, kit, texts, replay=standalone, scope=not standalone)
+        + _animation(page, kit, texts)
         + _usage(page, kit)
         + _colour_tables(page, css)
         + _typography(page, kit, css)
@@ -680,6 +704,7 @@ def render_preview(kit: Path, brand: Brand) -> str:
         f'<div class="controls">{controls}</div></div></header>'
         f'<main id="main">{_sections(page, kit, css, hero_tag="h1", standalone=True)}</main>{footer}'
     )
+    body += _anim_script(body)
     script = (
         resources.files("brandkit")
         .joinpath("templates/preview.js")
@@ -723,4 +748,7 @@ def render_fragment(
         + scope_css(base, FRAGMENT_ROOT)
         + scope_css("".join(css), FRAGMENT_ROOT)
     )
-    return f'<section class="bk-book" aria-labelledby="bk-title"><style>{style}</style>{inner}{footer}</section>\n'
+    return (
+        f'<section class="bk-book" aria-labelledby="bk-title"><style>{style}</style>{inner}{footer}'
+        f"{_anim_script(inner)}</section>\n"
+    )

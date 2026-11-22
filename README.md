@@ -87,6 +87,15 @@ developer sections (fallback picks, file list) and no file paths on cards.
 `.class` inside the master. Every effect sits inside `@media (prefers-reduced-motion: no-preference)`, so reduced motion
 shows the still frame. `generated/brandkit-animate.js` is a small loader that replays an animation inside an `<img>`.
 `check` reports a missing reduced-motion block (`reduced-motion-unguarded`) and unknown targets (`animation-invalid`).
+A reduce block that starts only opacity animations (a fade or a pulse) is allowed: it is not motion.
+`draw-fill` draws an outline, fades the fill in, then fades the outline out (the target needs `stroke`, `stroke-width`
+and `stroke-opacity="0"`, and ends on the still). An asset's optional `note:` says where it is used.
+
+The book's Animation section lists every `animated: true` asset in its own large cell (light and dark `<img>`s, so the
+CSS of one animation cannot touch another), with its note, whether it plays once or loops, its size, and a Replay button
+named after the asset in both languages. Each animation plays once when scrolled into view. Under reduced motion the
+cell shows the still end frame and a note; Replay then plays a short, single run. The fragment carries one small inline
+script (no network, no namespace use); print and `#still` show the end frame.
 
 ### Colour overrides, dark masters, extra tokens
 
