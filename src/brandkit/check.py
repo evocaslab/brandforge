@@ -10,6 +10,7 @@ from .assets import records
 from .build import BuildError, build, dark_mapping
 from .config import GENERATED_DIR, Asset, Brand, ConfigError, load_brand
 from .contrast import ContrastRow, contrast_rows
+from .cvd import cvd_rows
 from .tokens import is_generic
 
 type Severity = Literal["error", "warning"]
@@ -69,6 +70,7 @@ def run_check(kit: Path) -> Report:
         return report
     _check_contrast(brand, report)
     _check_palette(brand, report)
+    _check_cvd(brand, report)
     _check_fonts(brand, report)
     for asset in brand.assets:
         _check_asset(kit, brand, asset, report)
@@ -145,6 +147,18 @@ def _check_palette(brand: Brand, report: Report) -> None:
                 "brand.yaml",
             )
         seen.setdefault(light, (name, dark))
+
+
+def _check_cvd(brand: Brand, report: Report) -> None:
+    for row in cvd_rows(brand):
+        if not row.passes:
+            report.add(
+                "cvd-indistinct",
+                "warning",
+                f"{row.theme}, {row.simulation}: {row.first} {row.first_hex} and {row.second} {row.second_hex} "
+                f"differ by only {row.delta_e:.1f} (CIEDE2000), needs {row.minimum:g}; do not rely on colour alone",
+                "brand.yaml",
+            )
 
 
 def _check_fonts(brand: Brand, report: Report) -> None:
