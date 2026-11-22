@@ -243,6 +243,13 @@ class Icons(_Strict):
     background_role: Slug = "paper"
 
 
+class Cvd(_Strict):
+    """Roles that must stay distinguishable under colour-vision deficiency (CIEDE2000 distance)."""
+
+    groups: list[list[Slug]] = []  # empty: the default status roles plus primary
+    min_delta_e: float = Field(default=10.0, gt=0)
+
+
 type Treatment = Literal["normal", "stretch", "rotate", "recolour", "effects", "low-contrast", "tiny"]
 
 
@@ -322,6 +329,7 @@ class Brand(_Strict):
     budgets: Budgets = Budgets()
     icons: Icons = Icons()
     book: Book = Book()
+    cvd: Cvd | None = None
     colour_map: dict[
         str, str
     ] = {}  # light colour (hex or role) -> dark colour (hex or role), beats the role map
@@ -374,6 +382,7 @@ class Brand(_Strict):
             problems.extend(
                 f"pairs: unknown role {role!r}" for role in (pair.fg, pair.bg) if role not in self.roles
             )
+        problems.extend(self._cvd_problems())
         if self.icons.background_role not in self.roles:
             problems.append(f"icons.background_role: unknown role {self.icons.background_role!r}")
         ids = [asset.id for asset in self.assets]
@@ -382,6 +391,16 @@ class Brand(_Strict):
         if problems:
             raise ValueError("; ".join(problems))
         return self
+
+    def _cvd_problems(self) -> list[str]:
+        if self.cvd is None:
+            return []
+        return [
+            f"cvd.groups: unknown role {role!r}"
+            for group in self.cvd.groups
+            for role in group
+            if role not in self.roles
+        ]
 
     def _book_refs(self) -> list[str]:
         usage = self.book.usage

@@ -13,6 +13,7 @@ from .assets import AssetRecord, favicon_source, records, resolve
 from .build import dark_version, plan, read_master
 from .config import Asset, Brand, FontFile
 from .contrast import ContrastRow, contrast_rows
+from .cvd import CvdRow, cvd_rows
 from .fonts import data_uri, embedded_size, font_faces, locate, size_text
 from .preview_text import SAMPLES, UI
 from .scope import scope_css, strip_comments
@@ -345,6 +346,44 @@ def _colour_tables(page: _Page, css: list[str]) -> str:
     return (
         f"<section {page.sid('colours')}><h2>{page.ui('sec_colours')}</h2>{roles}</section>"
         f"<section {page.sid('contrast')}><h2>{page.ui('sec_contrast')}</h2>{table}</section>"
+        f"{_cvd_section(page, css)}"
+    )
+
+
+def _cvd_section(page: _Page, css: list[str]) -> str:
+    """Status swatches as seen normally and under each simulation, labelled with text, for both themes."""
+    rows = cvd_rows(page.brand, with_normal=True)
+    if not rows:
+        return ""
+    seen: set[str] = {c.split("{", maxsplit=1)[0] for c in css}
+    body: list[str] = []
+    for row in rows:
+        swatches = ""
+        for name, hex_colour in ((row.first, row.first_hex), (row.second, row.second_hex)):
+            cls = f"cv-{hex_colour.lstrip('#')}"
+            if f".{cls}" not in seen:
+                seen.add(f".{cls}")
+                css.append(f".{cls}{{background:{hex_colour}}}")
+            swatches += f'<span class="sw {cls}"></span><code>{escape(name)}</code> {hex_colour} '
+        body.append(_cvd_row(page, row, swatches))
+    head = "".join(
+        f"<th>{page.ui(k)}</th>" for k in ("theme_col", "sim", "pair", "delta_e", "minimum", "declared")
+    )
+    return (
+        f'<section {page.sid("cvd")}><h2>{page.ui("sec_cvd")}</h2><p class="legend">{page.ui("cvd_legend")}</p>'
+        f'<div class="scroll" tabindex="0" role="region" aria-label="{escape(UI["en"]["scroll_label"])}"><table>'
+        f"<thead><tr>{head}</tr></thead><tbody>{''.join(body)}</tbody></table></div></section>"
+    )
+
+
+def _cvd_row(page: _Page, row: CvdRow, swatches: str) -> str:
+    verdict = (
+        f'<span class="badge" data-mark="{"✓" if row.passes else "✗"}">'
+        f"{page.ui('pass' if row.passes else 'fail')}</span>"
+    )
+    return (
+        f"<tr><td>{page.ui(row.theme)}</td><td>{page.ui('sim_' + row.simulation)}</td><td>{swatches}</td>"
+        f'<td class="num">{row.delta_e:.1f}</td><td class="num">{row.minimum:g}</td><td>{verdict}</td></tr>'
     )
 
 

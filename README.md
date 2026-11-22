@@ -43,7 +43,23 @@ on purpose (`docker buildx imagetools inspect <tag>`).
 `check` covers: strict schema, WCAG 2.2 AA/AAA contrast of the declared pairs in light and dark, every asset exists,
 SVG size budget, no external URLs, scripts or `foreignObject`, colours that are not roles, maskable and circle-safe
 geometry (a warning when a transform or text makes it unverifiable), a `prefers-reduced-motion` block in animated SVGs,
-and stale generated files.
+a colour-vision check, and stale generated files.
+
+### Colour-vision check (`cvd:` in brand.yaml, optional)
+
+`check` simulates protanopia, deuteranopia and tritanopia (Machado, Oliveira & Fernandes 2009, severity 1.0, in linear
+RGB) and warns (`cvd-indistinct`, a failure under `--strict`) for every pair of roles in a group whose CIEDE2000
+distance is under the minimum, per simulation and for the light and dark sets. Without a `cvd:` block the group is
+`success`, `warning`, `danger`, `info` (those that exist) and `primary`, with a minimum of 10.
+
+```yaml
+cvd:
+  groups: [[success, warning, danger], [primary, accent]]  # roles that must stay distinguishable
+  min_delta_e: 10                                           # CIEDE2000, default 10
+```
+
+`preview` shows each pair as swatches with hex values and the distance, normal and simulated, labelled with text.
+A pair under the minimum should differ by an icon or a label too, not by colour alone.
 
 `build` writes: `tokens.css` (`:root`, `prefers-color-scheme`, `[data-theme]`), `tokens.json` (DTCG), `*-dark.svg`,
 `*-mono.svg` (`currentColor`), `favicon.svg` (adapts to the colour scheme), `manifest.json`, and with resvg the PNG sizes
