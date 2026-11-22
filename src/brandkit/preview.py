@@ -456,11 +456,16 @@ def _anim_cell(page: _Page, kit: Path, asset: Asset, text: str) -> str:
     note = f"<p>{page.loc(asset.note)}</p>" if asset.note else ""
     name = escape(Path(asset.built_path).name)
     meta = f'<p class="meta">{kind} · <code>{name}</code> · {len(light.encode()) / 1024:.1f} KB</p>'
-    button = f'<button type="button" class="btn replay">{page.ui("replay")}<span class="sr">: {page.loc(label)}</span></button>'
+    sr = f'<span class="sr">: {page.loc(label)}</span>'
+    button = f'<button type="button" class="btn replay">{page.ui("replay")}{sr}</button>'
+    if not loops:  # an endless animation has nothing to loop
+        button += (
+            f' <button type="button" class="btn loop" aria-pressed="false">{page.ui("loop")}{sr}</button>'
+        )
     classes = "anim-cell" + (" is-wide" if wide else "") + (" is-loop" if loops else "")
     return (
         f'<figure class="{classes}"><div class="anim-stage">{images}</div>'
-        f"<figcaption><h3>{page.loc(label)}</h3>{note}{meta}{button}</figcaption></figure>"
+        f"<figcaption><h3>{page.loc(label)}</h3>{note}{meta}<div class='anim-actions'>{button}</div></figcaption></figure>"
     )
 
 
