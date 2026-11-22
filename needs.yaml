@@ -1,0 +1,43 @@
+# What this repo needs, by context. Schema and rules: HQ practices/needs-by-context.md.
+# Replace this docs-only starter with the repo's real needs (a Rust GUI, a Python/uv service, ...).
+# Check:  scripts/needs.py lint && scripts/needs.py check --context develop
+# Render: scripts/needs.py render   (README table and the setup-check tool list; add the markers first)
+version: 1
+needs:
+  - kind: tool
+    name: git
+    contexts: [develop, ci]
+    level: required
+    why: version control
+    check: command
+    fix: install git
+  - kind: tool
+    name: uv
+    contexts: [develop, ci]
+    level: required
+    why: runs scripts/needs.py and the other uv scripts
+    check: command
+    fix: curl -LsSf https://astral.sh/uv/install.sh | sh
+  - kind: tool
+    name: prek
+    contexts: [develop, ci]
+    level: required
+    why: runs the quality gate hooks
+    check: command
+    fix: uv tool install prek
+  - kind: tool
+    name: gh
+    contexts: [develop, release]
+    level: optional
+    why: pull requests, issues and releases
+    fallback: use the GitHub web UI
+    check: command
+    fix: install GitHub CLI, then gh auth login
+  - kind: tool
+    name: node
+    contexts: [develop, ci]
+    level: optional
+    why: markdownlint for the docs
+    fallback: skip the markdown lint hook locally
+    check: command
+    fix: install Node LTS (https://nodejs.org)
