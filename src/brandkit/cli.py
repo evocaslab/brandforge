@@ -12,6 +12,7 @@ from .bootstrap import bootstrap
 from .build import BuildError, build
 from .check import run_check
 from .config import GENERATED_DIR, PREVIEW_FILE, ConfigError, find_kit, load_brand
+from .fonts import embedded_size, size_text
 from .preview import render_fragment, render_preview
 from .report import make_report, to_dict, to_text
 from .scaffold import ScaffoldError, init_kit
@@ -187,7 +188,9 @@ def preview_command(
     target.parent.mkdir(parents=True, exist_ok=True)
     if not target.exists() or target.read_text(encoding="utf-8") != html:
         target.write_text(html, encoding="utf-8")
-    typer.echo(f"wrote {target}")
+    count, size = embedded_size(kit, brand)
+    note = f" (fonts embedded as base64: {size_text(count, size)})" if count else ""
+    typer.echo(f"wrote {target}{note}")
 
 
 @app.command("resolve")

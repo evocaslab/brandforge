@@ -3,6 +3,7 @@
 import json
 
 from .config import Brand, Font
+from .fonts import face_url, font_faces
 
 _GENERIC_FAMILIES = frozenset(
     {
@@ -39,6 +40,27 @@ def font_stack(font: Font) -> str:
     return ", ".join(_quote(name) for name in (font.family, *font.fallback))
 
 
+def _hosted_entry(font: Font) -> dict[str, object]:
+    """Self-hosted files of a font: `path` is relative to the kit, `url` to `generated/` (where tokens.css is)."""
+    files: list[dict[str, object]] = []
+    for file in font.files:
+        entry: dict[str, object] = {
+            "path": file.path,
+            "url": face_url(file),
+            "weight": file.weight,
+            "style": file.style,
+        }
+        if file.unicode_range is not None:
+            entry["unicodeRange"] = file.unicode_range
+        files.append(entry)
+    result: dict[str, object] = {"family": font.family, "files": files}
+    if font.license is not None:
+        result["license"] = font.license
+    if font.license_file is not None:
+        result["licenseFile"] = font.license_file
+    return result
+
+
 def tokens_json(brand: Brand) -> str:
     colour: dict[str, dict[str, object]] = {"light": {}, "dark": {}}
     for name, role in brand.roles.items():
@@ -55,6 +77,9 @@ def tokens_json(brand: Brand) -> str:
             for name, font in brand.fonts.items()
         },
     }
+    hosted = {name: font for name, font in brand.fonts.items() if font.files}
+    if hosted:
+        document["fonts"] = {name: _hosted_entry(font) for name, font in hosted.items()}
     for group, items in brand.tokens.items():
         document[group] = {name: {"$value": value} for name, value in items.items()}
     return json.dumps(document, indent=2, ensure_ascii=False) + "\n"
@@ -66,7 +91,11 @@ def _block(brand: Brand, theme: str, indent: str) -> list[str]:
 
 def tokens_css(brand: Brand) -> str:
     """Light values on `:root`; dark values for the system preference and for an explicit `data-theme`."""
-    lines = [f"/* {HEADER} */", ":root {", "  color-scheme: light;", *_block(brand, "light", "  ")]
+    faces = font_faces(brand, face_url)
+    lines = [f"/* {HEADER} */"]
+    for rule in faces:
+        lines += [rule, ""]
+    lines += [":root {", "  color-scheme: light;", *_block(brand, "light", "  ")]
     lines.extend(f"  --font-{name}: {font_stack(font)};" for name, font in brand.fonts.items())
     lines.extend(
         f"  --{group}-{name}: {value};"
