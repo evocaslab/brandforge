@@ -104,7 +104,10 @@ script (no network, no namespace use); print and `#still` show the end frame.
   (`assets[].colour_map`).
 - `assets[].dark_path: masters/mark-night.svg` uses a hand-made dark master instead of a remap.
 - `tokens:` holds non-colour tokens, for example `radius: {sm: 4px}` and `weight: {bold: 700}`. They become
-  `--radius-sm: 4px;` in `tokens.css` and a `radius` group in `tokens.json`.
+  `--radius-sm: 4px;` in `tokens.css` and a `radius` group in `tokens.json`. `tokens.json` is valid W3C DTCG 2025.10:
+  colours are colour objects (`{colorSpace: srgb, components, hex}`), and a custom value gets a `$type` (`4px` and `1rem`
+  are `dimension`, `200ms` and `1s` are `duration`, a bare number is `number`). A value no DTCG type fits (for example a
+  shadow string) stays in `tokens.css` only.
 
 ### Self-hosted fonts (`fonts:` in brand.yaml)
 
@@ -125,7 +128,8 @@ fonts:
 ```
 
 - `build` writes one `@font-face` per file into `generated/tokens.css` (`font-display: swap`) and a `fonts` group into
-  `tokens.json` (`path` relative to the kit, `url` relative to `generated/`).
+  `tokens.json`: each font is a `fontFamily` token (`$value: [family]`) whose `$extensions["dev.brandkit"]` holds the
+  files (`path` relative to the kit, `url` relative to `generated/`) and the licence.
 - Path rule: the url is `../<path>`, relative to `tokens.css`. It works when `tokens.css` is served next to the kit
   (`brand/generated/tokens.css` with `brand/fonts/...`). If you copy `tokens.css` elsewhere, copy the `fonts/` folder
   so that `../fonts/` still resolves from it, or serve both under one prefix.

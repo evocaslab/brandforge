@@ -18,6 +18,7 @@ from brandkit.config import ConfigError, load_brand
 from brandkit.fonts import DEFAULT_REQUIRED_CHARS, parse_ranges
 from brandkit.preview import render_fragment, render_preview
 from tests.conftest import edit_brand
+from tests.dtcg import validate
 
 runner = CliRunner()
 SANS_NOTE = "note: Latin, Latin Extended and Cyrillic (self-host the files)."
@@ -104,8 +105,11 @@ def test_build_writes_font_face_rules(font_kit: Path) -> None:
 def test_build_writes_fonts_into_tokens_json(font_kit: Path) -> None:
     build(font_kit, load_brand(font_kit))
     document = json.loads((font_kit / "generated/tokens.json").read_text(encoding="utf-8"))
-    sans = document["fonts"]["sans"]
-    assert sans["family"] == "Inter"
+    assert validate(document) == []
+    token = document["fonts"]["sans"]
+    assert token["$type"] == "fontFamily"
+    sans = token["$extensions"]["dev.brandkit"]
+    assert token["$value"] == [sans["family"]] == ["Inter"]
     assert sans["licenseFile"] == "fonts/OFL.txt"
     assert sans["files"][0] == {
         "path": "fonts/Sans-Regular.woff2",

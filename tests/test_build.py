@@ -7,6 +7,7 @@ import pytest
 from brandkit.build import BuildError, RasterJob, build, find_resvg, make_ico, png_size, render_png
 from brandkit.config import Brand, load_brand
 from tests.conftest import edit_brand, make_png
+from tests.dtcg import validate
 
 
 def snapshot(kit: Path) -> dict[str, bytes]:
@@ -98,9 +99,18 @@ def test_tokens_css_has_both_theme_mechanisms(kit: Path, brand: Brand) -> None:
 def test_tokens_json_has_both_themes(kit: Path, brand: Brand) -> None:
     build(kit, brand, resvg_finder=lambda: None)
     document = json.loads((kit / "generated/tokens.json").read_text(encoding="utf-8"))
-    text = json.dumps(document)
-    assert "#0F766E" in text.upper()
-    assert "#5EEAD4" in text.upper()
+    assert document["color"]["light"]["primary"]["$value"]["hex"] == "#0F766E"
+    assert document["color"]["dark"]["primary"]["$value"]["hex"] == "#5EEAD4"
+    assert document["color"]["light"]["primary"]["$value"]["components"][0] == pytest.approx(
+        15 / 255, abs=1e-6
+    )
+    assert validate(document) == []
+
+
+def test_validator_rejects_the_old_shapes() -> None:
+    assert validate({"color": {"a": {"$type": "color", "$value": "#0F766E"}}})
+    assert validate({"radius": {"sm": {"$value": "4px"}}})
+    assert validate({"fonts": {"sans": {"family": "Inter", "files": []}}})
 
 
 def test_variants_are_remapped_and_mono_uses_current_colour(kit: Path, brand: Brand) -> None:

@@ -10,6 +10,7 @@ from brandkit.bootstrap import darken, lighten
 from brandkit.cli import app
 from brandkit.config import load_brand, parse_brand
 from brandkit.report import make_report, read_registry, summary
+from tests.dtcg import validate
 
 runner = CliRunner()
 
@@ -178,7 +179,9 @@ def test_extra_tokens_reach_css_and_json(tmp_path: Path) -> None:
     assert "--radius-md: 8px;" in css
     assert "--weight-bold: 700;" in css
     document = json.loads((kit / "generated" / "tokens.json").read_text(encoding="utf-8"))
-    assert document["radius"]["sm"]["$value"] == "4px"
+    assert document["radius"]["sm"] == {"$type": "dimension", "$value": {"value": 4, "unit": "px"}}
+    assert document["weight"]["bold"] == {"$type": "number", "$value": 700}
+    assert validate(document) == []
 
 
 def test_unquoted_on_key_is_accepted() -> None:
