@@ -7,6 +7,7 @@ requires-python = ">=3.14"
 dependencies = [
     "defusedxml>=0.7.1",
     "fonttools[woff]>=4.68.0",
+    "jsonschema>=4.23",
     "pydantic>=2.11",
     "pyyaml>=6.0",
     "typer>=0.15",
@@ -32,6 +33,7 @@ dev = [
     # Linter and formatter.
     "ruff>=0.12",
     "types-defusedxml>=0.7.0.20260504",
+    "types-jsonschema>=4.26.0.20261006",
     "types-pyyaml>=6.0",
 ]
 

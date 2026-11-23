@@ -15,6 +15,8 @@ from pydantic import (
     model_validator,
 )
 
+from .schema import schema_problems
+
 BRAND_FILE = "brand.yaml"
 KIT_DIR = "brand"
 GENERATED_DIR = "generated"
@@ -490,8 +492,13 @@ def parse_brand(text: str) -> Brand:
         raise ConfigError([f"not valid YAML: {exc}"]) from exc
     if not isinstance(raw, dict):
         raise ConfigError(["brand.yaml must be a mapping at the top level"])
+    document = _unbool_keys(cast("dict[object, object]", raw))
+    if problems := schema_problems(
+        document
+    ):  # the JSON Schema comes first: shape errors name the schema path
+        raise ConfigError(problems)
     try:
-        return Brand.model_validate(_unbool_keys(cast("dict[object, object]", raw)))
+        return Brand.model_validate(document)
     except ValidationError as exc:
         raise ConfigError(
             [
