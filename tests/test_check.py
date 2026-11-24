@@ -2,10 +2,10 @@ import json
 import re
 from pathlib import Path
 
-from brandkit.build import build
-from brandkit.check import Report, run_check
-from brandkit.config import load_brand
-from brandkit.svgtools import measure_extent, parse, path_points
+from brandforge.build import build
+from brandforge.check import Report, run_check
+from brandforge.config import load_brand
+from brandforge.svgtools import measure_extent, parse, path_points
 from tests.conftest import edit_brand
 
 

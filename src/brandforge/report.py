@@ -1,4 +1,4 @@
-"""`brandkit report <registry>`: which repos of an HQ registry have a brand kit, and in what state.
+"""`brandforge report <registry>`: which repos of an HQ registry have a brand kit, and in what state.
 
 Read-only: it reads the registry YAML and each clone, and never writes anywhere.
 """

@@ -19,7 +19,7 @@ SCHEMA_FILE = "brand.schema.json"
 
 @cache
 def load_schema() -> dict[str, object]:
-    text = (resources.files("brandkit") / SCHEMA_FILE).read_text(encoding="utf-8")
+    text = (resources.files("brandforge") / SCHEMA_FILE).read_text(encoding="utf-8")
     return cast("dict[str, object]", json.loads(text))
 
 

@@ -1,14 +1,14 @@
-# brandkit
+# brandforge
 
 Check and build the brand files of an app from one `brand.yaml` and a few master SVGs: colour tokens for light and
-dark, SVG variants, favicon, PNG/ICO icons, a contrast report, and a one-file preview page.
+dark, SVG variants, favicon, PNG/ICO icons, a contrast report, and a one-file brand book page.
 
 Status: v0.2 (private). Python 3.14, [uv](https://docs.astral.sh/uv/), Typer.
 
 ## Install
 
 ```bash
-uv tool install git+ssh://git@github.com/evocaslab/brandkit.git   # or: uv sync in a clone, then `uv run brandkit`
+uv tool install git+ssh://git@github.com/evocaslab/brandforge.git   # or: uv sync in a clone, then `uv run brandforge`
 ```
 
 PNG and ICO files need [resvg](https://github.com/linebender/resvg) on `PATH`, in `~/.cargo/bin`, or at
@@ -17,13 +17,13 @@ everything else and says so. For a pinned, reproducible toolchain use the Docker
 
 ### Docker
 
-The image holds a pinned resvg (built with `cargo install --locked`), the locked Python dependencies and brandkit, runs
-as a non-root user, and takes the base images by digest. It runs `brandkit <command>` on a mounted directory.
+The image holds a pinned resvg (built with `cargo install --locked`), the locked Python dependencies and brandforge, runs
+as a non-root user, and takes the base images by digest. It runs `brandforge <command>` on a mounted directory.
 
 ```bash
-just docker-build                      # DOCKER_BUILDKIT=1 docker build -t brandkit:local .
-just docker-run build .                # docker run --rm -v "$PWD:/work" -w /work brandkit:local build .
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" -w /work brandkit:local check . --strict
+just docker-build                      # DOCKER_BUILDKIT=1 docker build -t brandforge:local .
+just docker-run build .                # docker run --rm -v "$PWD:/work" -w /work brandforge:local build .
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" -w /work brandforge:local check . --strict
 ```
 
 Pass `--user` so the generated files belong to you. Bump `RESVG_VERSION` and the base-image digests in the `Dockerfile`
@@ -33,12 +33,12 @@ on purpose (`docker buildx imagetools inspect <tag>`).
 
 | Command | What it does |
 | --- | --- |
-| `brandkit init <dir> [--from <app>]` | Creates `<dir>/brand/` with a sample `brand.yaml` and master SVGs; `--from` guesses name, colours and masters from an existing app (favicon, logo, manifest, `index.html`) and prints what it guessed. |
-| `brandkit check <dir> [--json] [--strict]` | Validates the kit. Exit 0 ok, 1 findings, 2 no kit or bad usage. |
-| `brandkit build <dir> [--check]` | Writes `brand/generated/`. A second run changes nothing; `--check` lists stale files. |
-| `brandkit preview <dir> [--out F] [--fragment F]` | Writes the brand book: `brand/generated/brandkit.html` (kept by `build` and ignored by `check`), or `--out F` elsewhere, or an embeddable fragment with `--fragment F`. |
-| `brandkit report <registry> [--repos-root D] [--json]` | Read-only. Lists the repos of an HQ registry (`work.yaml`, `personal.yaml`) with their kit status, missing must-have files, stale files, and a summary line. |
-| `brandkit resolve <form> <size> <theme> [--reduced-motion] [--dir D] [--json]` | Prints the file to show. |
+| `brandforge init <dir> [--from <app>]` | Creates `<dir>/brand/` with a sample `brand.yaml` and master SVGs; `--from` guesses name, colours and masters from an existing app (favicon, logo, manifest, `index.html`) and prints what it guessed. |
+| `brandforge check <dir> [--json] [--strict]` | Validates the kit. Exit 0 ok, 1 findings, 2 no kit or bad usage. |
+| `brandforge build <dir> [--check]` | Writes `brand/generated/`. A second run changes nothing; `--check` lists stale files. |
+| `brandforge book <dir> [--out F] [--fragment F]` | Writes the brand book: `brand/generated/brand-book.html` (kept by `build` and ignored by `check`), or `--out F` elsewhere, or an embeddable fragment with `--fragment F`. |
+| `brandforge report <registry> [--repos-root D] [--json]` | Read-only. Lists the repos of an HQ registry (`work.yaml`, `personal.yaml`) with their kit status, missing must-have files, stale files, and a summary line. |
+| `brandforge resolve <form> <size> <theme> [--reduced-motion] [--dir D] [--json]` | Prints the file to show. |
 
 `check` covers: strict schema, WCAG 2.2 AA/AAA contrast of the declared pairs in light and dark, every asset exists,
 SVG size budget, no external URLs, scripts or `foreignObject`, colours that are not roles, maskable and circle-safe
@@ -58,14 +58,14 @@ cvd:
   min_delta_e: 10                                           # CIEDE2000, default 10
 ```
 
-`preview` shows each pair as swatches with hex values and the distance, normal and simulated, labelled with text.
+`book` shows each pair as swatches with hex values and the distance, normal and simulated, labelled with text.
 A pair under the minimum should differ by an icon or a label too, not by colour alone.
 
 `build` writes: `tokens.css` (`:root`, `prefers-color-scheme`, `[data-theme]`), `tokens.json` (DTCG), `*-dark.svg`,
 `*-mono.svg` (`currentColor`), `favicon.svg` (adapts to the colour scheme), `manifest.json`, and with resvg the PNG sizes
 (favicon 16/32/48, apple-touch 180, icon 192/512, maskable 512, avatar 400/1024) and `favicon.ico`.
 
-`preview` shows every asset on light and dark, circle and rounded crops at 16/32/64 px, colour roles and contrast ratios,
+`book` shows every asset on light and dark, circle and rounded crops at 16/32/64 px, colour roles and contrast ratios,
 typography, the brand texts, the animation with a replay button, and the resolver's picks. Language (from `brand.yaml`,
 hidden when there is one) and theme (Light, Dark, System) are compact icon menus (Enter, Space or the arrow keys open
 them; arrows, Home and End move; Esc closes and returns focus; 40 px targets, 44 px on touch), remembered in
@@ -85,7 +85,7 @@ developer sections (fallback picks, file list) and no file paths on cards.
 `build` writes `generated/<id>.svg` from the still master plus presets: `draw-in`, `fade`, `settle-rotate`, `spin`
 (direction, speed, spin-up, settle, end), `pulse`, replay on hover or focus, and a total duration. Targets are `#id` or
 `.class` inside the master. Every effect sits inside `@media (prefers-reduced-motion: no-preference)`, so reduced motion
-shows the still frame. `generated/brandkit-animate.js` is a small loader that replays an animation inside an `<img>`.
+shows the still frame. `generated/brandforge-animate.js` is a small loader that replays an animation inside an `<img>`.
 `check` reports a missing reduced-motion block (`reduced-motion-unguarded`) and unknown targets (`animation-invalid`).
 A reduce block that starts only opacity animations (a fade or a pulse) is allowed: it is not motion.
 `draw-fill` draws an outline, fades the fill in, then fades the outline out (the target needs `stroke`, `stroke-width`
@@ -128,19 +128,19 @@ fonts:
 ```
 
 - `build` writes one `@font-face` per file into `generated/tokens.css` (`font-display: swap`) and a `fonts` group into
-  `tokens.json`: each font is a `fontFamily` token (`$value: [family]`) whose `$extensions["dev.brandkit"]` holds the
+  `tokens.json`: each font is a `fontFamily` token (`$value: [family]`) whose `$extensions["dev.brandforge"]` holds the
   files (`path` relative to the kit, `url` relative to `generated/`) and the licence.
 - Path rule: the url is `../<path>`, relative to `tokens.css`. It works when `tokens.css` is served next to the kit
   (`brand/generated/tokens.css` with `brand/fonts/...`). If you copy `tokens.css` elsewhere, copy the `fonts/` folder
   so that `../fonts/` still resolves from it, or serve both under one prefix.
-- `preview` embeds the files as base64 `data:` URIs (the book stays one file, no network) and prints the embedded
+- `book` embeds the files as base64 `data:` URIs (the book stays one file, no network) and prints the embedded
   size; base64 makes the page about a third larger than the files. Keep the files subsetted.
 - `check` reports `font-file-missing`, `font-not-woff2`, `font-license-missing`, `font-glyphs-missing` (per file, with
   the missing characters; each file is checked only against its `unicode_range`) and `font-unreadable`.
 
 ### Embedding the brand book in another document
 
-`brandkit preview <dir> --fragment book.html [--lang-attr lang] [--theme-attr data-theme]` writes one
+`brandforge book <dir> --fragment book.html [--lang-attr lang] [--theme-attr data-theme]` writes one
 `<section class="bk-book">` and nothing else:
 
 - All CSS is inside the section and scoped under `.bk-book` (host-state selectors such as `:root[data-theme=dark]`
@@ -151,32 +151,32 @@ fonts:
   the host's attributes pick one. The attribute names are configurable with the two options above.
 - It prints cleanly, and the same input gives the same bytes.
 
-## Adopting brandkit in an app
+## Adopting brandforge in an app
 
-1. `brandkit init . --from .` bootstraps `brand/` from the app's favicon, logo, manifest and theme colour and prints
+1. `brandforge init . --from .` bootstraps `brand/` from the app's favicon, logo, manifest and theme colour and prints
    what it guessed; review `brand/brand.yaml` (texts, fonts, pairs).
-2. `brandkit check .` until it is clean (`--strict` in CI).
-3. `brandkit build .` and commit `brand/generated/`.
+2. `brandforge check .` until it is clean (`--strict` in CI).
+3. `brandforge build .` and commit `brand/generated/`.
 4. Wire it in: link `brand/generated/tokens.css` (or import it from your CSS), point the favicon and manifest icons at
    `brand/generated/favicon.svg`, `favicon.ico` and `png/`, and set `<meta name="theme-color">` from the primary role.
-5. Gate line for the app's `justfile` or CI: `brandkit check . --strict && brandkit build . --check`.
-6. `brandkit report ~/dev/hq/registry` shows which apps still have no kit.
+5. Gate line for the app's `justfile` or CI: `brandforge check . --strict && brandforge build . --check`.
+6. `brandforge report ~/dev/hq/registry` shows which apps still have no kit.
 
 ## Example
 
 ```console
-$ brandkit init .
-$ brandkit check .
-WARNING not-built [generated]: nothing is built yet; run `brandkit build`
+$ brandforge init .
+$ brandforge check .
+WARNING not-built [generated]: nothing is built yet; run `brandforge build`
 0 error(s), 1 warning(s)
-$ brandkit build .
-$ brandkit resolve animated 64 dark --reduced-motion
+$ brandforge build .
+$ brandforge resolve animated 64 dark --reduced-motion
 generated/still-dark.svg
 ```
 
 ## Resolver
 
-`resolve` is a pure function (`brandkit.assets.resolve`). Forms fall back as animated, still, mark; avatar (circle-safe),
+`resolve` is a pure function (`brandforge.assets.resolve`). Forms fall back as animated, still, mark; avatar (circle-safe),
 mark; favicon, small-mark, mark; maskable has no fallback. At 24 px or less a mark prefers the small mark. Under reduced
 motion animated files are skipped. Test vectors for other implementations: `tests/data/resolve-vectors.json`.
 
