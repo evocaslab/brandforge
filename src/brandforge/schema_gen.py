@@ -1,4 +1,4 @@
-"""Generate `brand.schema.json` from the model: `uv run python -m brandkit.schema_gen` rewrites the committed file."""
+"""Generate `brand.schema.json` from the model: `uv run python -m brandforge.schema_gen` rewrites the committed file."""
 
 import json
 from pathlib import Path
@@ -7,7 +7,7 @@ from .config import Brand
 from .schema import SCHEMA_FILE
 
 SCHEMA_DIALECT = "https://json-schema.org/draft/2020-12/schema"
-SCHEMA_ID = "https://github.com/evocaslab/brandkit/raw/main/src/brandkit/brand.schema.json"
+SCHEMA_ID = "https://github.com/evocaslab/brandforge/raw/main/src/brandforge/brand.schema.json"
 
 
 def generate_schema() -> dict[str, object]:

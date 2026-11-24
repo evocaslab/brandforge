@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from brandkit.build import BuildError, RasterJob, build, find_resvg, make_ico, png_size, render_png
-from brandkit.config import Brand, load_brand
+from brandforge.build import BuildError, RasterJob, build, find_resvg, make_ico, png_size, render_png
+from brandforge.config import Brand, load_brand
 from tests.conftest import edit_brand, make_png
 from tests.dtcg import validate
 

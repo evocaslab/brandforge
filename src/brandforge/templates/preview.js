@@ -4,7 +4,7 @@
   var LANGS = __LANGS__;
   var DEFAULT_LANG = __DEFAULT__;
   var THEMES = ["light", "dark", "system"];
-  var KEY = "brandkit-preview";
+  var KEY = "brandforge-preview";
   var root = document.documentElement;
   var state = { theme: "system", lang: DEFAULT_LANG, still: false };
 

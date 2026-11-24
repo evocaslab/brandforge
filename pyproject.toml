@@ -1,5 +1,5 @@
 [project]
-name = "brandkit"
+name = "brandforge"
 version = "0.2.0"
 description = "Check and build the brand files of an app from brand.yaml and its master SVGs."
 readme = "README.md"
@@ -14,14 +14,14 @@ dependencies = [
 ]
 
 [project.scripts]
-brandkit = "brandkit.cli:main"
+brandforge = "brandforge.cli:main"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/brandkit"]
+packages = ["src/brandforge"]
 
 [dependency-groups]
 dev = [
@@ -46,7 +46,7 @@ filterwarnings = ["error"]
 
 [tool.coverage.run]
 branch = true
-source = ["src/brandkit"]
+source = ["src/brandforge"]
 data_file = ".quality/.coverage"
 
 [tool.coverage.report]
@@ -102,12 +102,12 @@ convention = "google"
 runtime-evaluated-base-classes = ["pydantic.BaseModel"]
 
 [tool.ruff.lint.per-file-ignores]
-"src/brandkit/fonts.py" = [
+"src/brandforge/fonts.py" = [
     # RUF001, RUF003: the default glyph set holds the Ukrainian alphabet and the typographic apostrophe.
     "RUF001",
     "RUF003",
 ]
-"src/brandkit/preview_text.py" = [
+"src/brandforge/preview_text.py" = [
     # RUF001: the Ukrainian interface strings contain Cyrillic letters that look like Latin ones.
     "RUF001",
 ]

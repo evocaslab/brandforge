@@ -1,4 +1,4 @@
-"""`brandkit init --from DIR`: start a kit from the brand assets an app already has.
+"""`brandforge init --from DIR`: start a kit from the brand assets an app already has.
 
 It scans the usual public/static folders for an SVG favicon and logo, a web manifest and `index.html`, copies the SVGs
 into `brand/masters/`, and writes the sample `brand.yaml` with the guessed name and colours. Every guess is returned
@@ -197,6 +197,6 @@ def bootstrap(source: Path, target: Path, *, force: bool = False) -> Guess:
         guess.notes.append("paper: not found, the sample paper stays")
     brand.write_text(text, encoding="utf-8")
     guess.notes.append(
-        "fonts, pairs, mission and vision are the sample's: review them, then `brandkit check`"
+        "fonts, pairs, mission and vision are the sample's: review them, then `brandforge check`"
     )
     return guess

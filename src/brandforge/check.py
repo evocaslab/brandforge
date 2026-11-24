@@ -1,4 +1,4 @@
-"""`brandkit check`: validate brand.yaml, contrast, and every master asset. Pure: reads files, never writes."""
+"""`brandforge check`: validate brand.yaml, contrast, and every master asset. Pure: reads files, never writes."""
 
 import json
 from dataclasses import asdict, dataclass, field
@@ -89,7 +89,7 @@ def _check_book(kit: Path, brand: Brand, report: Report) -> None:
             report.add(  # a missing generated/ file is the `not-built` warning's business
                 "download-missing",
                 "warning",
-                "the download target does not exist (run `brandkit build`?)",
+                "the download target does not exist (run `brandforge build`?)",
                 download.path,
             )
     for section in brand.book.sections:
@@ -376,14 +376,14 @@ def _check_safe_zone(asset: Asset, root: svgtools.Element, report: Report, where
 def _check_generated(kit: Path, brand: Brand, report: Report) -> None:
     manifest = kit / GENERATED_DIR / "manifest.json"
     if not manifest.is_file():
-        report.add("not-built", "warning", "nothing is built yet; run `brandkit build`", GENERATED_DIR)
+        report.add("not-built", "warning", "nothing is built yet; run `brandforge build`", GENERATED_DIR)
         return
     for record in records(brand):
         if record.generated and not (kit / record.path).is_file():
             report.add(
                 "asset-missing",
                 "error",
-                f"generated asset {record.id!r} is missing; run `brandkit build`",
+                f"generated asset {record.id!r} is missing; run `brandforge build`",
                 record.path,
             )
     # Text outputs (tokens, variants, favicon) are cheap to recompute; PNG and ICO need resvg and are not compared.
@@ -395,4 +395,4 @@ def _check_generated(kit: Path, brand: Brand, report: Report) -> None:
         )
         return
     for rel in stale:
-        report.add("generated-stale", "warning", "differs from what `brandkit build` would write", rel)
+        report.add("generated-stale", "warning", "differs from what `brandforge build` would write", rel)

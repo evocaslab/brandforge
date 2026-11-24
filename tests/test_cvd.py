@@ -2,10 +2,10 @@ from pathlib import Path
 
 import pytest
 
-from brandkit.check import run_check
-from brandkit.config import ConfigError, load_brand
-from brandkit.cvd import SIMULATIONS, cvd_rows, delta_e, delta_e2000, groups_of, simulate
-from brandkit.preview import render_preview
+from brandforge.check import run_check
+from brandforge.config import ConfigError, load_brand
+from brandforge.cvd import SIMULATIONS, cvd_rows, delta_e, delta_e2000, groups_of, simulate
+from brandforge.preview import render_preview
 from tests.conftest import edit_brand
 
 

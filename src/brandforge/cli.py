@@ -30,13 +30,13 @@ DirArg = Annotated[Path, typer.Argument(help="The project directory (or the bran
 
 
 def _fail(message: str, code: int = EXIT_USAGE) -> typer.Exit:
-    typer.echo(f"brandkit: {message}", err=True)
+    typer.echo(f"brandforge: {message}", err=True)
     return typer.Exit(code)
 
 
 def _version(*, value: bool) -> None:
     if value:
-        typer.echo(f"brandkit {__version__}")
+        typer.echo(f"brandforge {__version__}")
         raise typer.Exit
 
 
@@ -86,7 +86,7 @@ def init_command(
         for note in guess.notes:
             typer.echo(f"  {note}")
     typer.echo(
-        "next: edit brand/brand.yaml and the SVGs in brand/masters, then `brandkit check` and `brandkit build`"
+        "next: edit brand/brand.yaml and the SVGs in brand/masters, then `brandforge check` and `brandforge build`"
     )
 
 
@@ -143,8 +143,8 @@ def build_command(
     raise typer.Exit(EXIT_FINDINGS if check and report.stale else 0)
 
 
-@app.command("preview")
-def preview_command(
+@app.command("book")
+def book_command(
     directory: DirArg,
     fragment: Annotated[
         Path | None,
@@ -156,7 +156,7 @@ def preview_command(
     out: Annotated[
         Path | None,
         typer.Option(
-            "--out", help="Write the standalone page here instead of brand/generated/brandkit.html."
+            "--out", help="Write the standalone page here instead of brand/generated/brand-book.html."
         ),
     ] = None,
     lang_attr: Annotated[
@@ -166,7 +166,7 @@ def preview_command(
         str, typer.Option("--theme-attr", help="Host attribute that carries light or dark (fragment).")
     ] = "data-theme",
 ) -> None:
-    """Write the brand book: one self-contained brandkit.html (no network) into brand/generated, or a fragment."""
+    """Write the brand book: one self-contained brand-book.html (no network) into brand/generated, or a fragment."""
     kit = _kit(directory)
     try:
         brand = load_brand(kit)
@@ -191,6 +191,10 @@ def preview_command(
     count, size = embedded_size(kit, brand)
     note = f" (fonts embedded as base64: {size_text(count, size)})" if count else ""
     typer.echo(f"wrote {target}{note}")
+
+
+# `preview` is the old name of `book`; kept as a hidden alias so existing scripts keep working.
+_ = app.command("preview", hidden=True)(book_command)
 
 
 @app.command("resolve")

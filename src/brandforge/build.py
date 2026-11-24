@@ -1,4 +1,4 @@
-"""`brandkit build`: tokens, SVG variants, favicon, and PNG/ICO exports into `<kit>/generated/`.
+"""`brandforge build`: tokens, SVG variants, favicon, and PNG/ICO exports into `<kit>/generated/`.
 
 The build is a pure plan (`plan`) plus a writer that touches only files whose bytes changed, so a second run
 changes nothing. PNGs need `resvg` on PATH (or `BRANDKIT_RESVG`); without it they are skipped with a message.
@@ -136,7 +136,7 @@ def plan(kit: Path, brand: Brand) -> Plan:
 
     rasters, ico = _raster_plan(brand, masters, favicon_id)
     manifest = {
-        "generator": "brandkit",
+        "generator": "brandforge",
         "files": [
             {
                 "path": path,
@@ -203,7 +203,7 @@ def find_resvg() -> str | None:
 
 def render_png(resvg: str, job: RasterJob) -> bytes:
     """Render one job with `resvg --width W --height H in.svg out.png`."""
-    with tempfile.TemporaryDirectory(prefix="brandkit-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="brandforge-") as tmp:
         source = Path(tmp) / "in.svg"
         target = Path(tmp) / "out.png"
         source.write_text(job.svg, encoding="utf-8")

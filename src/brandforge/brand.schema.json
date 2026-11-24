@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/evocaslab/brandkit/raw/main/src/brandkit/brand.schema.json",
+  "$id": "https://github.com/evocaslab/brandforge/raw/main/src/brandforge/brand.schema.json",
   "$defs": {
     "AnimPart": {
       "additionalProperties": false,
