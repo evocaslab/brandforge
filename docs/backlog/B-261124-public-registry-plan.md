@@ -3,7 +3,7 @@ id: B-261124-public-registry-plan
 status: todo
 requested: 2026-11-24
 area: docs
-size: xs
+size: s
 priority: 12
 request: R-2611240152-8d82
 ---
