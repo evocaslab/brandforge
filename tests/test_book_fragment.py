@@ -9,10 +9,10 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from brandkit.cli import app
-from brandkit.config import load_brand
-from brandkit.preview import _language_menu, _Page, render_fragment, render_preview
-from brandkit.scope import _blocks, scope_css
+from brandforge.cli import app
+from brandforge.config import load_brand
+from brandforge.preview import _language_menu, _Page, render_fragment, render_preview
+from brandforge.scope import _blocks, scope_css
 from tests.conftest import edit_brand
 
 runner = CliRunner()
@@ -90,18 +90,18 @@ def test_language_menu_is_hidden_with_one_language(kit: Path) -> None:
 
 
 def test_tool_is_not_named_when_the_footer_is_off(kit: Path) -> None:
-    assert "brandkit" in _visible_text(render_preview(kit, load_brand(kit))).lower()  # the footer
+    assert "brandforge" in _visible_text(render_preview(kit, load_brand(kit))).lower()  # the footer
     edit_brand(kit, "  footer: true", "  footer: false")
     page = render_preview(kit, load_brand(kit))
-    assert "brandkit" not in _visible_text(page).lower()
+    assert "brandforge" not in _visible_text(page).lower()
     title = re.search(r"<title>(.*?)</title>", page, flags=re.DOTALL)
     assert title is not None
-    assert "brandkit" not in title.group(1).lower()
+    assert "brandforge" not in title.group(1).lower()
 
 
 def test_tool_is_not_named_in_the_fragment_when_the_footer_is_off(kit: Path) -> None:
     edit_brand(kit, "  footer: true", "  footer: false")
-    assert "brandkit" not in _visible_text(render_fragment(kit, load_brand(kit))).lower()
+    assert "brandforge" not in _visible_text(render_fragment(kit, load_brand(kit))).lower()
 
 
 def test_print_button_and_note_are_present(html: str) -> None:
@@ -219,7 +219,7 @@ def test_fragment_cli_writes_the_same_bytes_twice(kit: Path, tmp_path: Path) -> 
     assert runner.invoke(app, ["preview", str(kit.parent), "--fragment", str(target)]).exit_code == 0
     assert target.read_bytes() == data
     assert target.stat().st_mtime_ns == stamp  # not rewritten when unchanged
-    assert not (kit / "generated/brandkit.html").exists()
+    assert not (kit / "generated/brand-book.html").exists()
 
 
 def test_fragment_cli_rejects_a_bad_attribute_name(kit: Path, tmp_path: Path) -> None:

@@ -1,4 +1,4 @@
-"""`brandkit preview`: the brand book as one self-contained HTML page (no network), or as an embeddable fragment."""
+"""`brandforge book`: the brand book as one self-contained HTML page (no network), or as an embeddable fragment."""
 
 import base64
 import json
@@ -473,7 +473,7 @@ def _anim_script(html: str) -> str:
     """The replay script (`templates/anim.js`) when the page has animation cells; it goes after them."""
     if 'class="anim-cell' not in html:
         return ""
-    return f"<script>{resources.files('brandkit').joinpath('templates/anim.js').read_text(encoding='utf-8')}</script>"
+    return f"<script>{resources.files('brandforge').joinpath('templates/anim.js').read_text(encoding='utf-8')}</script>"
 
 
 def _animation(page: _Page, kit: Path, texts: dict[str, str]) -> str:
@@ -735,13 +735,13 @@ def render_preview(kit: Path, brand: Brand) -> str:
     )
     body += _anim_script(body)
     script = (
-        resources.files("brandkit")
+        resources.files("brandforge")
         .joinpath("templates/preview.js")
         .read_text(encoding="utf-8")
         .replace("__LANGS__", json.dumps(list(codes)))
         .replace("__DEFAULT__", json.dumps(brand.default_language))
     )
-    base_css = resources.files("brandkit").joinpath("templates/preview.css").read_text(encoding="utf-8")
+    base_css = resources.files("brandforge").joinpath("templates/preview.css").read_text(encoding="utf-8")
     style = _theme_css(brand) + _visibility_css(codes) + base_css + "".join(css)
     title = _text_for(UI, brand.default_language)["page_title"]
     return (
@@ -769,7 +769,7 @@ def render_fragment(
     css: list[str] = []
     inner = _sections(page, kit, css, hero_tag="h2", standalone=False).replace('href="#', 'href="#bk-')
     footer = _footer(page)
-    base = resources.files("brandkit").joinpath("templates/preview.css").read_text(encoding="utf-8")
+    base = resources.files("brandforge").joinpath("templates/preview.css").read_text(encoding="utf-8")
     base = strip_comments(base).replace("[data-theme", f"[{theme_attr}").replace("[data-lang", "[data-lang")
     style = (
         _theme_css_scoped(brand, theme_attr)

@@ -1,4 +1,4 @@
-"""`brandkit init`: copy the sample kit (brand.yaml and master SVG slots) into `<dir>/brand/`."""
+"""`brandforge init`: copy the sample kit (brand.yaml and master SVG slots) into `<dir>/brand/`."""
 
 from importlib import resources
 from importlib.resources.abc import Traversable
@@ -28,5 +28,5 @@ def init_kit(directory: Path, *, force: bool = False) -> list[Path]:
         msg = f"{kit / BRAND_FILE} already exists (use --force to overwrite the sample files)"
         raise ScaffoldError(msg)
     written: list[Path] = []
-    _copy(resources.files("brandkit") / "templates" / "init", kit, written)
+    _copy(resources.files("brandforge") / "templates" / "init", kit, written)
     return written

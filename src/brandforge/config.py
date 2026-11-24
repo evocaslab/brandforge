@@ -20,7 +20,7 @@ from .schema import schema_problems
 BRAND_FILE = "brand.yaml"
 KIT_DIR = "brand"
 GENERATED_DIR = "generated"
-PREVIEW_FILE = "brandkit.html"  # `brandkit preview` output; build never deletes it
+PREVIEW_FILE = "brand-book.html"  # `brandforge book` output; build never deletes it
 
 HEX_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 
@@ -469,7 +469,7 @@ def find_kit(directory: Path) -> Path:
     for candidate in (directory, directory / KIT_DIR):
         if (candidate / BRAND_FILE).is_file():
             return candidate
-    msg = f"no {BRAND_FILE} in {directory} or {directory / KIT_DIR} (create one with `brandkit init`)"
+    msg = f"no {BRAND_FILE} in {directory} or {directory / KIT_DIR} (create one with `brandforge init`)"
     raise FileNotFoundError(msg)
 
 

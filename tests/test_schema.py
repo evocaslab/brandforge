@@ -3,10 +3,10 @@ from pathlib import Path
 import pytest
 import yaml
 
-from brandkit.check import run_check
-from brandkit.config import BRAND_FILE, ConfigError, parse_brand
-from brandkit.schema import SCHEMA_FILE, load_schema, schema_problems
-from brandkit.schema_gen import SCHEMA_DIALECT, render_schema
+from brandforge.check import run_check
+from brandforge.config import BRAND_FILE, ConfigError, parse_brand
+from brandforge.schema import SCHEMA_FILE, load_schema, schema_problems
+from brandforge.schema_gen import SCHEMA_DIALECT, render_schema
 from tests.conftest import edit_brand
 
 
@@ -15,8 +15,10 @@ def _document(kit: Path) -> dict[str, object]:
 
 
 def test_committed_schema_matches_the_model() -> None:
-    committed = (Path(__file__).parent.parent / "src" / "brandkit" / SCHEMA_FILE).read_text(encoding="utf-8")
-    assert committed == render_schema(), "run `uv run python -m brandkit.schema_gen`"
+    committed = (Path(__file__).parent.parent / "src" / "brandforge" / SCHEMA_FILE).read_text(
+        encoding="utf-8"
+    )
+    assert committed == render_schema(), "run `uv run python -m brandforge.schema_gen`"
 
 
 def test_schema_pins_draft_2020_12() -> None:

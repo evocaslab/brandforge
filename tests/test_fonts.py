@@ -11,12 +11,12 @@ from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from typer.testing import CliRunner
 
-from brandkit.build import build
-from brandkit.check import run_check
-from brandkit.cli import app
-from brandkit.config import ConfigError, load_brand
-from brandkit.fonts import DEFAULT_REQUIRED_CHARS, parse_ranges
-from brandkit.preview import render_fragment, render_preview
+from brandforge.build import build
+from brandforge.check import run_check
+from brandforge.cli import app
+from brandforge.config import ConfigError, load_brand
+from brandforge.fonts import DEFAULT_REQUIRED_CHARS, parse_ranges
+from brandforge.preview import render_fragment, render_preview
 from tests.conftest import edit_brand
 from tests.dtcg import validate
 
@@ -108,7 +108,7 @@ def test_build_writes_fonts_into_tokens_json(font_kit: Path) -> None:
     assert validate(document) == []
     token = document["fonts"]["sans"]
     assert token["$type"] == "fontFamily"
-    sans = token["$extensions"]["dev.brandkit"]
+    sans = token["$extensions"]["dev.brandforge"]
     assert token["$value"] == [sans["family"]] == ["Inter"]
     assert sans["licenseFile"] == "fonts/OFL.txt"
     assert sans["files"][0] == {

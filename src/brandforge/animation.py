@@ -22,7 +22,7 @@ EASE_DEFAULT = {
 }
 EASE_IN_QUAD = "cubic-bezier(.11,0,.5,0)"
 EASE_OUT_QUAD = "cubic-bezier(.5,1,.89,1)"
-LOADER_FILE = "brandkit-animate.js"
+LOADER_FILE = "brandforge-animate.js"
 DRAW_PRESETS = frozenset({"draw-in", "draw-fill"})
 # `draw-fill`: the outline draws (first 64 % of the part), the fill comes in (from 52 %, 28 % long), the outline leaves.
 DRAW_FILL_STEPS = ((0.0, 0.64), (0.52, 0.28), (0.76, 0.24))
@@ -270,15 +270,15 @@ def unguarded_animation(text: str) -> bool:
 def loader(defaults: Mapping[str, Sequence[str]]) -> str:
     """The small script that replays animated `<img>` marks on hover or focus (an `<img>` cannot be hovered inside)."""
     return (
-        '/* Replays brand animations shown with <img data-brandkit-anim="id">. Does nothing under reduced motion. */\n'
+        '/* Replays brand animations shown with <img data-brandforge-anim="id">. Does nothing under reduced motion. */\n'
         "(function () {\n"
         '  "use strict";\n'
         f"  var DEFAULTS = {json.dumps(defaults, sort_keys=True)};\n"
         '  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");\n'
         "  function init(img) {\n"
         "    if (reduce && reduce.matches) { return; }\n"
-        '    var attr = img.getAttribute("data-brandkit-replay");\n'
-        '    var modes = attr !== null ? attr.split(/\\s+/) : (DEFAULTS[img.getAttribute("data-brandkit-anim")] || []);\n'
+        '    var attr = img.getAttribute("data-brandforge-replay");\n'
+        '    var modes = attr !== null ? attr.split(/\\s+/) : (DEFAULTS[img.getAttribute("data-brandforge-anim")] || []);\n'
         '    var base = (img.getAttribute("src") || "").split("?")[0];\n'
         "    var count = 0;\n"
         '    function replay() { count += 1; img.setAttribute("src", base + "?r=" + count); }\n'
@@ -289,7 +289,7 @@ def loader(defaults: Mapping[str, Sequence[str]]) -> str:
         "    }\n"
         "  }\n"
         "  function start() {\n"
-        '    Array.prototype.forEach.call(document.querySelectorAll("img[data-brandkit-anim]"), init);\n'
+        '    Array.prototype.forEach.call(document.querySelectorAll("img[data-brandforge-anim]"), init);\n'
         "  }\n"
         '  if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", start); }\n'
         "  else { start(); }\n"

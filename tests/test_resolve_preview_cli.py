@@ -6,12 +6,12 @@ from typing import TypedDict, cast
 import pytest
 from typer.testing import CliRunner
 
-from brandkit.assets import AssetRecord, resolve
-from brandkit.build import build
-from brandkit.cli import app
-from brandkit.config import load_brand
-from brandkit.preview import render_preview
-from brandkit.preview_text import UI
+from brandforge.assets import AssetRecord, resolve
+from brandforge.build import build
+from brandforge.cli import app
+from brandforge.config import load_brand
+from brandforge.preview import render_preview
+from brandforge.preview_text import UI
 
 
 class Case(TypedDict):
@@ -118,14 +118,14 @@ def test_preview_has_both_languages_and_every_section(html: str) -> None:
 def test_preview_cli_writes_file(kit: Path) -> None:
     result = runner.invoke(app, ["preview", str(kit.parent)])
     assert result.exit_code == 0
-    assert (kit / "generated/brandkit.html").is_file()
+    assert (kit / "generated/brand-book.html").is_file()
 
 
 # --- cli ----------------------------------------------------------------------------------------------------
 
 
 def test_cli_help_and_version() -> None:
-    assert runner.invoke(app, ["--version"]).stdout.startswith("brandkit ")
+    assert runner.invoke(app, ["--version"]).stdout.startswith("brandforge ")
     assert runner.invoke(app, ["--help"]).exit_code == 0
 
 
