@@ -227,6 +227,11 @@ motion animated files are skipped. Test vectors for other implementations: `test
 
 `just q-check` runs format check, ruff, basedpyright and pytest with coverage. See [AGENTS.md](AGENTS.md).
 
+`tests/golden/` freezes the outputs of the sample kit: text files byte-exact, PNG as a committed file plus a hash of
+its decoded RGBA pixels, ICO as directory entries plus a hash per embedded image, and the resvg version used
+(`sample-kit.meta.json`, now 0.45.1, the version of the Docker image). The PNG/ICO test is skipped, with a reason, when
+resvg is absent or another version. `just q-golden-refresh` rewrites the corpus (needs resvg); review the diff.
+
 ## Needs
 
 Generated from `needs.yaml` (`scripts/needs.py render`).

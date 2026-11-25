@@ -13,4 +13,9 @@ q-types:
 q-test:
     uv run pytest --cov --cov-report=term-missing:skip-covered
 
+# Rewrite tests/golden/ from a fresh build of the sample kit (needs resvg; records its version).
+[group('quality')]
+q-golden-refresh:
+    uv run python -m tests.refresh_golden
+
 q-check: q-lint q-types q-test
