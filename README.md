@@ -37,6 +37,7 @@ on purpose (`docker buildx imagetools inspect <tag>`).
 | `brandforge check <dir> [--json] [--strict]` | Validates the kit. Exit 0 ok, 1 findings, 2 no kit or bad usage. |
 | `brandforge build <dir> [--check]` | Writes `brand/generated/`. A second run changes nothing; `--check` lists stale files. |
 | `brandforge book <dir> [--out F] [--fragment F]` | Writes the brand book: `brand/generated/brand-book.html` (kept by `build` and ignored by `check`), or `--out F` elsewhere, or an embeddable fragment with `--fragment F`. |
+| `brandforge dev add-item\|add-variant\|comment\|set-status <dir> ...` | Edits the `development:` block of `brand.yaml` ([In development](#in-development-development-in-brandyaml-optional)). |
 | `brandforge report <registry> [--repos-root D] [--json]` | Read-only. Lists the repos of an HQ registry (`work.yaml`, `personal.yaml`) with their kit status, missing must-have files, stale files, and a summary line. |
 | `brandforge resolve <form> <size> <theme> [--reduced-motion] [--dir D] [--json]` | Prints the file to show. |
 
@@ -96,6 +97,48 @@ CSS of one animation cannot touch another), with its note, whether it plays once
 named after the asset in both languages. Each animation plays once when scrolled into view. Under reduced motion the
 cell shows the still end frame and a note; Replay then plays a short, single run. The fragment carries one small inline
 script (no network, no namespace use); print and `#still` show the end frame.
+
+### In development (`development:` in brand.yaml, optional)
+
+Open brand choices as data in git: a name, a mark, a colour still being weighed. `brandforge book` shows them in a
+second tab, "In development" (a `tablist`; arrows, Home and End move; `#dev` in the URL opens it; the language switch
+applies to titles and comments). The Brand tab is unchanged, and print shows only the Brand tab. A book with
+`audience: client` hides the tab unless `book.show_development: true`. The embeddable fragment has no tab.
+
+```yaml
+development:
+  items:
+    - id: mark-tail
+      title: {uk: Хвостик знака, en: Mark tail curl}   # one text per language
+      kind: mark          # name | mark | lockup | colour | type | image | animation | copy
+      status: exploring   # idea | exploring | candidate | chosen | rejected
+      pick: round         # optional: the leading variant, marked in the book
+      became: mark        # only for status chosen, and then required: the asset id it became
+      variants:           # exactly one of path (an .svg in the kit) | colours (name: "#hex") | text
+        - {id: round, label: Round, author: Ana, date: "2026-11-20", path: dev/round.svg}
+      comments:           # text is at most 2000 characters; a string, or one text per language
+        - {id: c1, author: Bo, date: "2026-11-21", text: Reads better at 16 px.}
+        - {id: c2, author: Ana, date: "2026-11-22", reply_to: c1, text: Agreed.}
+```
+
+Items are grouped by status with counts. Each variant is shown on a light and a dark background by the same renderer as
+the asset cells (an animated SVG keeps its own reduced-motion guard), with author, date and a pick marker. Filter chips
+(kind, status) narrow the list when script runs; without script both tabs are shown one after the other. `check` fails
+on an unknown status or kind, a comment without a date, a `chosen` item with no `became` (or an unknown asset), a
+duplicate id, an unknown `pick` or `reply_to`, and a variant file that is missing, not an SVG, or animates without a
+`prefers-reduced-motion` guard.
+
+Edit it by hand or with helpers that rewrite only this block (order kept, the rest of the file untouched, the whole
+file validated before it is written):
+
+```console
+$ brandforge dev add-item brand --kind mark --title "Mark tail curl" --status idea mark-tail
+$ brandforge dev add-variant brand mark-tail round --label Round --author Ana --path dev/round.svg --pick
+$ brandforge dev comment brand mark-tail --author Bo --text "Reads better at 16 px." --reply-to c1
+$ brandforge dev set-status brand mark-tail chosen --became mark
+```
+
+A sample block for the Mentalang kit is in `examples/mentalang-development.yaml`.
 
 ### Colour overrides, dark masters, extra tokens
 
