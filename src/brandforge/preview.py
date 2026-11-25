@@ -8,7 +8,7 @@ from html import escape
 from importlib import resources
 from pathlib import Path
 
-from . import __version__, animation, booktext, svgtools
+from . import __version__, animation, booktext, devtab, svgtools
 from .assets import AssetRecord, favicon_source, records, resolve
 from .build import dark_version, plan, read_master
 from .config import Asset, Brand, FontFile
@@ -724,6 +724,15 @@ def render_preview(kit: Path, brand: Brand) -> str:
     name_default = brand.name[brand.default_language]
     controls = f"{_language_menu(page)}{_theme_menu(page)}{_print_button(page)}"
     footer = _footer(page)
+    sections = _sections(page, kit, css, hero_tag="h1", standalone=True)
+    with_dev = devtab.tab_visible(brand)
+    if with_dev:
+        ink_light, ink_dark = _role(brand, "ink")
+        css.append(f".dv-light{{color:{ink_light}}}.dv-dark{{color:{ink_dark}}}")
+        sections = (
+            f'{devtab.tablist(page)}<div role="tabpanel" id="panel-brand" class="tabpanel" aria-labelledby="tab-brand">'
+            f"{sections}</div>{devtab.development_panel(page, kit)}{devtab.NOSCRIPT}"
+        )
     body = (
         f'<a class="skip" href="#main">{page.ui("skip")}</a>'
         f'<header class="bar"><div class="bar-inner"><div class="brand">'
@@ -731,7 +740,7 @@ def render_preview(kit: Path, brand: Brand) -> str:
         f'<img class="on-dark" src="{_data_uri(logo_dark)}" alt="{escape(name_default)}">'
         f"<span>{page.ui('page_title')}</span></div>"
         f'<div class="controls">{controls}</div></div></header>'
-        f'<main id="main">{_sections(page, kit, css, hero_tag="h1", standalone=True)}</main>{footer}'
+        f'<main id="main">{sections}</main>{footer}'
     )
     body += _anim_script(body)
     script = (
@@ -740,6 +749,7 @@ def render_preview(kit: Path, brand: Brand) -> str:
         .read_text(encoding="utf-8")
         .replace("__LANGS__", json.dumps(list(codes)))
         .replace("__DEFAULT__", json.dumps(brand.default_language))
+        .replace("__DEV__", json.dumps(with_dev))
     )
     base_css = resources.files("brandforge").joinpath("templates/preview.css").read_text(encoding="utf-8")
     style = _theme_css(brand) + _visibility_css(codes) + base_css + "".join(css)
