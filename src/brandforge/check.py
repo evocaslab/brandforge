@@ -77,7 +77,51 @@ def run_check(kit: Path) -> Report:
         _check_asset(kit, brand, asset, report)
     _check_generated(kit, brand, report)
     _check_book(kit, brand, report)
+    _check_development(kit, brand, report)
     return report
+
+
+def _check_development(kit: Path, brand: Brand, report: Report) -> None:
+    """Every variant file of `development:` exists inside the kit, is a safe SVG, and animates only with a guard."""
+    if brand.development is None:
+        return
+    for item in brand.development.items:
+        for variant in item.variants:
+            if variant.path is None:
+                continue
+            where = f"development.items.{item.id}.variants.{variant.id}"
+            target = _inside(kit, variant.path)
+            if target is None:
+                report.add("dev-variant-path", "error", "variant path leaves the kit directory", where)
+            elif not target.is_file():
+                report.add(
+                    "dev-variant-missing", "error", f"variant file {variant.path!r} does not exist", where
+                )
+            elif target.suffix != ".svg":
+                report.add(
+                    "dev-variant-not-svg", "error", f"variant file {variant.path!r} must be .svg", where
+                )
+            else:
+                _check_variant_svg(target.read_text(encoding="utf-8"), where, report)
+
+
+def _check_variant_svg(text: str, where: str, report: Report) -> None:
+    for issue in svgtools.scan_safety(text):
+        report.add(issue.code, "error", issue.message, where)
+    try:
+        svgtools.parse(text)
+    except svgtools.ParseError as exc:
+        report.add("svg-invalid", "error", f"not well-formed XML: {exc}", where)
+        return
+    if svgtools.is_animated(text) and (
+        not svgtools.has_reduced_motion_block(text) or animation.unguarded_animation(text)
+    ):
+        report.add(
+            "reduced-motion-missing",
+            "error",
+            "the variant animates but is not guarded by `prefers-reduced-motion` (WCAG 2.3.3)",
+            where,
+        )
 
 
 def _check_book(kit: Path, brand: Brand, report: Report) -> None:
