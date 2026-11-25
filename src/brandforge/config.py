@@ -1,6 +1,7 @@
 """The brand.yaml model: parsed once into strict pydantic models (parse, don't validate)."""
 
 import re
+from collections.abc import Callable
 from datetime import date
 from pathlib import Path
 from typing import Annotated, Literal, Self, cast
@@ -16,8 +17,12 @@ from pydantic import (
     model_validator,
 )
 
-from .schema import schema_problems
+from .schema import schema_problems, schema_version
 
+SCHEMA_GROUPED = 2  # the grouped file shape (config2.py); the internal model keeps the schema-1 shape
+# Schema version -> function turning a document of that version into the schema-1 shape. `config2` registers
+# itself when the package is imported (`brandforge/__init__.py`), which avoids an import cycle.
+NORMALISERS: dict[int, Callable[[dict[str, object]], dict[str, object]]] = {}
 BRAND_FILE = "brand.yaml"
 KIT_DIR = "brand"
 GENERATED_DIR = "generated"
@@ -368,6 +373,37 @@ class Development(_Strict):
     items: list[DevItem] = Field(min_length=1)
 
 
+SPDX_RE = r"^(LicenseRef-[A-Za-z0-9.\-]+|[A-Za-z0-9][A-Za-z0-9.\-+]*)$"
+
+type SpdxId = Annotated[str, StringConstraints(pattern=SPDX_RE)]
+
+
+class AssetLegal(_Strict):
+    """A per-asset override of the kit's artwork licence."""
+
+    artwork_license: SpdxId
+    license_file: str | None = None
+
+
+class Legal(_Strict):
+    """Who owns the marks and under which terms the artwork may be reused (two layers: copyright and trademark)."""
+
+    owner: str = Field(min_length=1)
+    artwork_license: (
+        SpdxId  # an SPDX id (`CC-BY-4.0`) or `LicenseRef-<name>` (all rights reserved, custom terms)
+    )
+    license_file: str | None = None  # path in the kit with the text of a `LicenseRef-` licence
+    trademark: Localized | None = None  # the notice: marks of the owner, no endorsement, forks rename
+    assets: dict[Slug, AssetLegal] = {}  # per-asset override, by asset id
+
+    def licence_for(self, asset_id: str) -> tuple[str, str | None]:
+        """The licence id and licence-file path that apply to one asset."""
+        override = self.assets.get(asset_id)
+        if override is not None:
+            return override.artwork_license, override.license_file
+        return self.artwork_license, self.license_file
+
+
 class Book(_Strict):
     """Optional brand-book sections of the preview page. Everything here is for the client-facing reader."""
 
@@ -399,6 +435,7 @@ class Brand(_Strict):
     book: Book = Book()
     development: Development | None = None
     cvd: Cvd | None = None
+    legal: Legal | None = None
     colour_map: dict[
         str, str
     ] = {}  # light colour (hex or role) -> dark colour (hex or role), beats the role map
@@ -434,6 +471,7 @@ class Brand(_Strict):
             if text is not None and set(text) != codes:
                 problems.append(f"{where}: keys {sorted(text)} must equal languages {sorted(codes)}")
         problems.extend(self._book_problems(codes))
+        problems.extend(self._legal_problems(codes))
         problems.extend(self._development_problems(codes))
         problems.extend(
             f"tokens.{group}: the group name is taken by the generated colour and font tokens"
@@ -462,6 +500,20 @@ class Brand(_Strict):
         if problems:
             raise ValueError("; ".join(problems))
         return self
+
+    def _legal_problems(self, codes: set[str]) -> list[str]:
+        if self.legal is None:
+            return []
+        problems: list[str] = []
+        trademark = self.legal.trademark
+        if trademark is not None and set(trademark) != codes:
+            problems.append(f"legal.trademark: keys {sorted(trademark)} must equal languages {sorted(codes)}")
+        problems.extend(
+            f"legal.assets: unknown asset {asset_id!r}"
+            for asset_id in self.legal.assets
+            if self.asset_by_id(asset_id) is None
+        )
+        return problems
 
     def _development_problems(self, codes: set[str]) -> list[str]:
         if self.development is None:
@@ -607,6 +659,8 @@ def parse_brand(text: str) -> Brand:
         document
     ):  # the JSON Schema comes first: shape errors name the schema path
         raise ConfigError(problems)
+    if schema_version(document) == SCHEMA_GROUPED:
+        return _parse_grouped(cast("dict[str, object]", document))
     try:
         return Brand.model_validate(document)
     except ValidationError as exc:
@@ -616,6 +670,47 @@ def parse_brand(text: str) -> Brand:
                 for err in exc.errors()
             ],
         ) from exc
+
+
+# Where a schema-1 field lives in a schema-2 file, for messages of the normalised model (longest prefix first).
+_V2_PATHS: tuple[tuple[str, str], ...] = (
+    ("icons.background_role", "outputs.app_icons.background_role"),
+    ("roles.", "tokens.colour."),
+    ("tokens.", "tokens.custom."),
+    ("fonts.", "tokens.type.families."),
+    ("pairs", "checks.pairs"),
+    ("cvd", "checks.cvd"),
+    ("budgets", "checks.budgets"),
+    ("colour_map", "tokens.colour_map"),
+    ("required_chars", "tokens.type.required_chars"),
+    *((key, f"identity.{key}") for key in ("name", "tagline", "mission", "vision")),
+)
+
+
+def _v2_line(line: str) -> str:
+    return next((new + line[len(old) :] for old, new in _V2_PATHS if line.startswith(old)), line)
+
+
+def _parse_grouped(document: dict[str, object]) -> Brand:
+    """Read a schema-2 document: check its own rules, normalise it, then run the shared model rules."""
+    try:
+        flat = NORMALISERS[SCHEMA_GROUPED](document)
+    except ValidationError as exc:
+        raise ConfigError(_problem_lines(exc)) from exc
+    try:
+        return Brand.model_validate(flat)
+    except ValidationError as exc:
+        raise ConfigError([_v2_line(line) for line in _problem_lines(exc)]) from exc
+
+
+def _problem_lines(exc: ValidationError) -> list[str]:
+    """One line per problem: a field error as `path: message`, a model rule's `; `-joined list split apart."""
+    lines: list[str] = []
+    for err in exc.errors():
+        message = err["msg"].removeprefix("Value error, ")
+        where = ".".join(str(part) for part in err["loc"])
+        lines.extend([f"{where}: {message}"] if where else message.split("; "))
+    return lines
 
 
 def load_brand(kit: Path) -> Brand:

@@ -1,0 +1,50 @@
+# A synthetic schema-1 file that uses every block the migration moves ("Example Co").
+schema: 1
+languages:
+  - {code: en, label: EN, name: English}
+  - {code: uk, label: UA, name: Українська}
+default_language: en
+name: {en: Example Co, uk: Приклад Ко}
+tagline: {en: Plain tools., uk: Прості інструменти.}
+mission: {en: Make tools., uk: Робити інструменти.}
+vision: {en: No manuals., uk: Без інструкцій.}
+roles:
+  paper: {light: "#FFFFFF", dark: "#0B1F1E", meaning: {en: Page, uk: Сторінка}}
+  ink: {light: "#10231F", dark: "#E6F0EE"}
+  primary: {light: "#0F766E", dark: "#5EEAD4"}
+  on-primary: {light: "#FFFFFF", dark: "#0B1F1E"}
+pairs:
+  - {fg: ink, bg: paper, kind: text, level: aaa, use: Body text}
+  - {fg: on-primary, bg: primary, kind: text, level: aa}
+fonts:
+  sans:
+    family: Inter
+    fallback: [system-ui, sans-serif]
+    license: OFL-1.1
+required_chars: "abc"
+assets:
+  - {id: mark, form: mark, path: masters/mark.svg, label: {en: Mark, uk: Знак}}
+  - {id: small-mark, form: small-mark, path: masters/small-mark.svg}
+budgets: {svg_bytes: 4096}
+icons: {background_role: paper}
+colour_map: {"#0F766E": primary}
+tokens:
+  radius: {sm: 4px}
+  weight: {bold: 700}
+cvd:
+  groups: [[primary, ink]]
+  min_delta_e: 8
+book:
+  footer: false
+  usage:
+    rules:
+      - {kind: do, text: {en: Use as supplied., uk: Як є.}}
+      - {kind: dont, treatment: recolour, on: paper, text: {en: Do not recolour., uk: Не змінюйте.}}
+development:
+  items:
+    - id: tail
+      title: {en: Tail, uk: Хвіст}
+      kind: mark
+      status: exploring
+      variants:
+        - {id: round, label: Round, author: Ana, date: "2026-11-20", text: Round tail}

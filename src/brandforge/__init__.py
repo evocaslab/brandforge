@@ -1,3 +1,5 @@
 """brandforge: check and build the brand files of an app from brand.yaml and its master SVGs."""
 
+from . import config2 as config2  # registers the schema-2 reader with `config.parse_brand`
+
 __version__ = "0.2.0"
