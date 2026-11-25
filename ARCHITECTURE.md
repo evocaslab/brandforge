@@ -1,0 +1,115 @@
+# Architecture
+
+brandforge is a command line tool. It reads one `brand.yaml` and a few master SVGs (a "kit"), checks them, and writes
+derived files and a one-file brand book. It has no server, no database and no network use at run time.
+
+## Context
+
+```mermaid
+flowchart LR
+    maintainer([Maintainer or CI])
+    kit[(Kit in the app repo:<br/>brand/brand.yaml + masters + fonts)]
+    registry[(HQ registry YAML<br/>work.yaml, personal.yaml)]
+    resvg[[resvg<br/>optional, external]]
+    bf[brandforge CLI]
+    out[(brand/generated/:<br/>tokens, SVG variants, favicon,<br/>PNG/ICO, brand-book.html)]
+    app[App build or website]
+
+    maintainer -->|runs commands| bf
+    kit -->|read| bf
+    registry -->|read-only, report| bf
+    bf -->|rasterise| resvg
+    bf -->|write| out
+    out --> app
+    out -->|reviewed in a browser| maintainer
+```
+
+- The kit is the only input that matters; `generated/` is always rebuilt from it.
+- `resvg` is the one external tool. Without it `build` writes everything except PNG and ICO files and says so.
+- `report` reads an HQ registry and each listed repo's kit, and never writes.
+
+## Containers (modules)
+
+The package `src/brandforge/` is one Python process. Its parts, by layer:
+
+```mermaid
+flowchart TD
+    cli[cli.py<br/>Typer commands]
+    subgraph commands
+      scaffold[scaffold.py, bootstrap.py<br/>init, init --from]
+      check[check.py<br/>validate]
+      build[build.py<br/>plan + write]
+      preview[preview.py, devtab.py<br/>brand book]
+      report[report.py<br/>registry report]
+      devedit[devedit.py<br/>dev block editor]
+    end
+    subgraph domain
+      config[config.py, schema.py<br/>strict model of brand.yaml]
+      assets[assets.py<br/>asset list, resolver]
+      contrast[contrast.py, cvd.py<br/>WCAG ratios, colour-vision check]
+      svg[svgtools.py, animation.py, scope.py<br/>SVG and CSS transforms]
+      tokens[tokens.py, fonts.py<br/>DTCG tokens, @font-face]
+      text[booktext.py, preview_text.py<br/>safe Markdown, UI strings]
+    end
+
+    cli --> scaffold & check & build & preview & report & devedit
+    check --> build
+    preview --> build
+    report --> check & build
+    check & build & preview & devedit --> config
+    build & preview --> assets
+    check & preview --> contrast
+    build & check & preview --> svg
+    build & preview --> tokens
+    preview & check --> text
+```
+
+Layers: `cli.py` parses arguments and maps results to exit codes (0 ok, 1 findings, 2 no kit or bad usage); the command
+modules do one job each; the domain modules are pure functions of the parsed `Brand` model.
+
+## Key decisions
+
+- **Parse, don't validate.** `brand.yaml` is checked against a generated JSON Schema (`brand.schema.json`, made from the
+  pydantic model by `schema_gen.py`), then parsed once into strict models in `config.py`. Later code takes the model.
+- **Plan, then write.** `build.plan` computes every output as bytes; the writer saves a file only when its bytes
+  change. There are no timestamps, so a second run changes nothing, and `build --check` lists stale files. A test pins
+  this idempotency.
+- **`check` is pure.** It reads files and never writes. It compares `generated/` with a fresh plan to find stale files.
+- **The book loads nothing from the network.** Fonts, images and the replay script are inline; a test pins it. User text
+  goes through a small Markdown subset (`booktext.py`) that refuses external URLs and scripts.
+- **Safe SVG only.** `svgtools.py` rejects external URLs, scripts and `foreignObject`, and every animation sits inside
+  `prefers-reduced-motion: no-preference`.
+- **The resolver is a pure function** (`assets.resolve`) with test vectors in `tests/data/resolve-vectors.json`, so
+  other implementations can copy it.
+
+## Data flow of `build`
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant C as cli.py
+    participant K as config.py
+    participant B as build.py
+    participant R as resvg
+    participant F as generated/
+    U->>C: brandforge build DIR
+    C->>K: load brand.yaml (schema, then model)
+    K-->>C: Brand
+    C->>B: plan(Brand, masters)
+    B-->>C: files as bytes (tokens, SVGs, manifest)
+    C->>R: rasterise sizes (if resvg is found)
+    C->>F: write only changed files
+    C-->>U: summary, exit code
+```
+
+## Files
+
+| Path | Role |
+| --- | --- |
+| `src/brandforge/` | The package (above). `templates/` holds the sample kit and the book's CSS and JS. |
+| `tests/` | Unit, golden and integration tests; `resvg` tests skip when it is absent. |
+| `examples/` | Sample `development:` block. |
+| `Dockerfile` | Pinned toolchain image (resvg, locked dependencies, non-root). |
+| `just/` | `q-check`, the gate, and the Docker recipes. |
+
+See [user stories](docs/user-stories.md) for who uses which command, and the [README](README.md) for every option.
