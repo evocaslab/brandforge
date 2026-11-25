@@ -13,4 +13,10 @@ q-types:
 q-test:
     uv run pytest --cov --cov-report=term-missing:skip-covered
 
+# Rust port: format check, clippy and tests of the workspace (Python stays the reference).
+q-rust:
+    cargo fmt --check
+    cargo clippy --workspace --all-targets -- -D warnings
+    cargo test --workspace
+
 q-check: q-lint q-types q-test
