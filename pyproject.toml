@@ -3,6 +3,8 @@ name = "brandforge"
 version = "0.2.0"
 description = "Check and build the brand files of an app from brand.yaml and its master SVGs."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.14"
 dependencies = [
     "defusedxml>=0.7.1",
