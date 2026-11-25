@@ -27,7 +27,7 @@ Who uses brandforge and what they need. Each story names the command that serves
 - As a designer, I open `brand-book.html` (`brandforge book .`) so that I review every asset on light and dark, at
   small sizes, with contrast ratios, typography and animations, in one file that works offline.
 - As a designer, I record open choices in the `development:` block (`brandforge dev add-item`, `add-variant`,
-  `comment`, `set-status`) so that candidates and their comments live in git and show in the "In development" tab.
+  `comment`, `set-status`) so that candidates and their comments live in git and show in the "Explorations" tab.
 - As a client, I read a book with `audience: client` so that I see the brand rules and downloads without developer
   sections or file paths.
 - As a user with colour-vision deficiency or reduced-motion settings, I get a brand whose key colours stay
