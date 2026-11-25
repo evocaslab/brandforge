@@ -21,6 +21,8 @@ from brandforge.cli import app
 GOLDEN = Path(__file__).parent / "golden"
 KIT_NAME = "sample-kit"
 META = GOLDEN / f"{KIT_NAME}.meta.json"
+# The sample kit's brand.yaml after `brandforge migrate`.
+SCHEMA_2 = GOLDEN / f"{KIT_NAME}.schema-2.brand.yaml"
 FRAGMENT = "brand-book-fragment.html"
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
@@ -46,6 +48,15 @@ def build_sample(root: Path) -> Path:
         result = runner.invoke(app, args)
         assert result.exit_code == 0, (args, result.output)
     return root / "brand"
+
+
+def migrated_sample(root: Path) -> str:
+    """`init` then `migrate` in `root`; the resulting schema-2 brand.yaml."""
+    runner = CliRunner()
+    for args in (["init", str(root)], ["migrate", str(root)]):
+        result = runner.invoke(app, args)
+        assert result.exit_code == 0, (args, result.output)
+    return (root / "brand" / "brand.yaml").read_text(encoding="utf-8")
 
 
 def is_raster(path: Path) -> bool:

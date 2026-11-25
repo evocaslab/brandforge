@@ -9,9 +9,11 @@ from tests.golden_corpus import (
     GOLDEN,
     KIT_NAME,
     META,
+    SCHEMA_2,
     build_sample,
     files,
     meta_text,
+    migrated_sample,
     raster_meta,
     resvg_version,
 )
@@ -31,6 +33,7 @@ def main() -> int:
             (target / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(path, target / name)
         META.write_text(meta_text(raster_meta(built, version)), encoding="utf-8")
+        SCHEMA_2.write_text(migrated_sample(Path(tmp) / "schema-2"), encoding="utf-8")
     sys.stdout.write(f"golden corpus refreshed with {version}\n")
     return 0
 

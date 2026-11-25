@@ -8,14 +8,18 @@ import json
 from pathlib import Path
 
 import pytest
+from typer.testing import CliRunner
 
+from brandforge.cli import app
 from tests.golden_corpus import (
     GOLDEN,
     KIT_NAME,
     META,
+    SCHEMA_2,
     build_sample,
     files,
     is_raster,
+    migrated_sample,
     raster_meta,
     resvg_version,
 )
@@ -50,6 +54,16 @@ def test_golden_corpus_covers_the_sample_kit() -> None:
     assert set(meta["png_rgba_sha256"]) == {n for n in names if n.endswith(".png")}
     assert set(meta["ico"]) == {n for n in names if n.endswith(".ico")}
     assert meta["resvg"]
+
+
+def test_golden_schema_2_file_of_the_sample_kit(tmp_path: Path) -> None:
+    """The sample kit migrated to schema 2 is frozen, and the build from it equals the schema-1 build."""
+    assert migrated_sample(tmp_path) == SCHEMA_2.read_text(encoding="utf-8"), "run `just q-golden-refresh`"
+    assert CliRunner().invoke(app, ["build", str(tmp_path)]).exit_code == 0
+    built = tmp_path / "brand" / "generated"
+    for name, path in files(FROZEN / "generated").items():
+        if not is_raster(path) and name != "brand-book.html":  # the book is not built by `build`
+            assert (built / name).read_bytes() == path.read_bytes(), name
 
 
 def test_golden_png_and_ico(tmp_path: Path) -> None:
