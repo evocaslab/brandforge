@@ -227,6 +227,15 @@ motion animated files are skipped. Test vectors for other implementations: `test
 
 `just q-check` runs format check, ruff, basedpyright and pytest with coverage. See [AGENTS.md](AGENTS.md).
 
+## License
+
+- Code: MIT ([LICENSE](LICENSE)).
+- `brand.schema.json`: CC0.
+- Docs and prose: CC BY 4.0.
+- Any brand name or logo is all rights reserved; fonts keep their own (OFL) licences.
+
+Details: [NOTICE](NOTICE).
+
 ## Needs
 
 Generated from `needs.yaml` (`scripts/needs.py render`).
