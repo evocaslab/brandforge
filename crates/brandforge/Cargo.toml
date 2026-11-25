@@ -1,0 +1,28 @@
+[package]
+name = "evocaslab-brandforge"
+version = "0.0.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Brand kit as code: the typed brand.yaml model, schema and tools"
+
+[lib]
+name = "brandforge"
+
+[dependencies]
+schemars = "1.2.3"
+serde = { version = "1", features = ["derive"] }
+serde-saphyr = "1.1.0"
+serde_json = "1.0.154"
+
+[dev-dependencies]
+jsonschema = { version = "0.61.2", default-features = false }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
