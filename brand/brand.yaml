@@ -1,0 +1,88 @@
+# Brand source of truth for brandforge itself (the tool's own brand kit; R-2611251011-e526).
+# The name lives in brand.config.json; texts below repeat it only where a sentence needs it.
+schema: 1
+
+languages:
+  - {code: uk, label: Укр, name: Українська}
+  - {code: en, label: Eng, name: English}
+default_language: en
+
+name:
+  uk: brandforge
+  en: brandforge
+tagline:
+  uk: Збудовано. Перевірено. Специфіковано.
+  en: Built. Checked. Specified.
+mission:
+  uk: Перетворює один brand.yaml на файли, потрібні застосунку, і доводить, що вони витримують перевірку.
+  en: Turns one brand.yaml into the files an app needs and proves they hold up.
+vision:
+  uk: Бренд кожного продукту — один вихідний файл, згенерований усюди й перевірений на кожному коміті.
+  en: Every product's brand is one source file, generated everywhere and checked on every commit.
+
+# One saturated primary and a contrast-tested pair in light and dark (colours are remapped by value).
+roles:
+  paper:          {light: "#F6F7FB", dark: "#111219", meaning: {uk: Тло сторінки, en: Page background}}
+  surface:        {light: "#FFFFFF", dark: "#1A1C26", meaning: {uk: "Картки, поля", en: "Cards, inputs"}}
+  surface-sunken: {light: "#E4E7F2", dark: "#262938", meaning: {uk: Заглиблена поверхня, en: Sunken surface}}
+  ink:            {light: "#14151F", dark: "#ECEEF8", meaning: {uk: Основний текст і темне поле знака, en: Body text and the dark field of the mark}}
+  muted:          {light: "#545868", dark: "#A9AEC4", meaning: {uk: Другорядний текст, en: Secondary text}}
+  border-strong:  {light: "#7B7F92", dark: "#878CA3", meaning: {uk: Межі полів і елементів керування, en: Input and control borders}}
+  primary:        {light: "#3F4FD1", dark: "#8C98FF", meaning: {uk: "Єдиний акцент: плитка знака, кнопки", en: "The one accent: mark tile, buttons"}}
+  on-primary:     {light: "#FEFEFE", dark: "#121426", meaning: {uk: Текст і світле поле знака на акценті, en: Text and the light field of the mark on the accent}}
+  primary-text:   {light: "#2F3DB0", dark: "#A9B3FF", meaning: {uk: "Посилання й підписи акцентом", en: "Links and accent labels"}}
+  focus:          {light: "#14151E", dark: "#EDEFF8", meaning: {uk: Рамка фокуса клавіатури, en: Keyboard focus ring}}
+
+pairs:
+  - {fg: ink, bg: paper, kind: text, level: aaa, use: Body text on the page}
+  - {fg: ink, bg: surface, kind: text, level: aa, use: Body text on a card}
+  - {fg: ink, bg: surface-sunken, kind: text, level: aa, use: Body text on a sunken area}
+  - {fg: muted, bg: paper, kind: text, level: aa, use: Secondary text on the page}
+  - {fg: muted, bg: surface, kind: text, level: aa, use: Secondary text on a card}
+  - {fg: primary-text, bg: paper, kind: text, level: aa, use: Link on the page}
+  - {fg: primary-text, bg: surface, kind: text, level: aa, use: Link on a card}
+  - {fg: on-primary, bg: primary, kind: text, level: aa, use: Button label on the accent}
+  - {fg: border-strong, bg: paper, kind: ui, level: aa, use: Input border on the page}
+  - {fg: border-strong, bg: surface, kind: ui, level: aa, use: Input border on a card}
+  - {fg: focus, bg: paper, kind: ui, level: aa, use: Focus ring on the page}
+  - {fg: focus, bg: surface, kind: ui, level: aa, use: Focus ring on a card}
+  - {fg: primary, bg: paper, kind: ui, level: aa, use: Accent fill on the page}
+
+cvd:
+  groups: [[primary, ink]]
+  min_delta_e: 10
+
+# One OFL family, self-hosted, Latin and Cyrillic.
+fonts:
+  display:
+    family: Inter
+    fallback: [system-ui, Segoe UI, Roboto, Noto Sans, DejaVu Sans, sans-serif]
+    license: OFL-1.1
+    license_file: fonts/OFL-Inter.txt
+    files:
+      - {path: fonts/Inter-latin-700.woff2, weight: 700, style: normal, unicode_range: "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"}
+      - {path: fonts/Inter-cyrillic-700.woff2, weight: 700, style: normal, unicode_range: "U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116"}
+    note: Headings and the wordmark.
+  body:
+    family: Inter
+    fallback: [system-ui, Segoe UI, Roboto, Noto Sans, DejaVu Sans, sans-serif]
+    license: OFL-1.1
+    license_file: fonts/OFL-Inter.txt
+    files:
+      - {path: fonts/Inter-latin-400.woff2, weight: 400, style: normal, unicode_range: "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"}
+      - {path: fonts/Inter-cyrillic-400.woff2, weight: 400, style: normal, unicode_range: "U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116"}
+    note: Running text.
+
+assets:
+  - {id: mark, form: mark, path: logo-mark.svg, mono: false, label: {uk: Знак, en: Mark}}
+  - {id: small-mark, form: small-mark, path: favicon.svg, mono: false, label: {uk: Малий знак (16-32 px), en: Small mark (16 to 32 px)}}
+  - {id: mono-mark, form: mono, path: logo-mark-mono.svg, label: {uk: Один колір, en: One colour}}
+  - {id: animated-mark, form: mark, path: logo-mark-animated.svg, mono: false, animated: true, label: {uk: Знак з анімацією (іскра), en: Animated mark (spark)}}
+  - {id: lockup, form: lockup, path: logo-full.svg, dark: false, mono: false, label: {uk: Лого з написом (укр), en: Lockup (Ukrainian)}}
+  - {id: lockup-en, form: lockup, path: logo-full-en.svg, dark: false, mono: false, label: {uk: Лого з написом (лат), en: Lockup (Latin)}}
+
+budgets:
+  svg_bytes: 4096
+
+icons:
+  background_role: paper
