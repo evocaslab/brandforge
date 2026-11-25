@@ -151,7 +151,7 @@ td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .anim-stage .on-dark { display: none; }
 :root[data-theme="dark"] .anim-stage .on-light { display: none; }
 
-/* Tabs: "Brand" and "In development". The root attribute data-tab (set by the script, from the URL hash) picks one. */
+/* Tabs: "Brand" and "Explorations". The root attribute data-tab (set by the script, from the URL hash) picks one. */
 .tabs { display: flex; gap: .25rem; padding-top: 1rem; border-bottom: 1px solid var(--bk-line-strong); }
 .tab {
   appearance: none; border: 1px solid transparent; border-bottom: 0; background: transparent; color: var(--bk-ink);

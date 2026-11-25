@@ -449,6 +449,17 @@
           "default": false,
           "title": "Show Development",
           "type": "boolean"
+        },
+        "development_label": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Localized"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "title": "Book",
@@ -1615,7 +1626,8 @@
         "sections": [],
         "footer": true,
         "audience": "developer",
-        "show_development": false
+        "show_development": false,
+        "development_label": null
       }
     },
     "development": {
