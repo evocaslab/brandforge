@@ -6,14 +6,14 @@ one (R-2611240152-8d82, R-2611251011-4303).
 
 ## Last scan: 2026-11-25
 
-One finding, accepted as a false positive.
+One finding on the tree after merging `main` (the `js-innerhtml` hit in the preview script, seen on the earlier
+`feat/v0` tree, is gone with the new code), accepted.
 
 | Rule | Where | Severity | Decision |
 | --- | --- | --- | --- |
-| `js-innerhtml` | `src/brandkit/templates/preview.js:99` (`wire`) | medium | Accepted. |
+| `agent-pipe-to-shell` | `needs.yaml:20` (`fix:` of the `uv` tool) | medium | Accepted. |
 
-Why it is safe: the replay button restarts the preview animation. `original` is the `innerHTML` that the same `#anim`
-element held when the page loaded (the generated, already-checked SVG), and the click handler writes that string back
-after clearing the element. No user input, URL, hash or `localStorage` value reaches the sink. `brandkit check` already
-rejects scripts, `foreignObject` and external URLs in SVG files, and a test pins that the page loads nothing from the
-network. Revisit if the handler ever takes input from anywhere else.
+Why it is safe: the line is the documented install hint for `uv` (the vendor's own installer URL), printed by
+`scripts/needs.py` when `uv` is missing. Nothing runs it: no workflow, hook or recipe executes a `fix:` value. The file
+is generated from HQ's `needs.yaml` template, so a change belongs there. Revisit if a `fix:` value is ever executed
+automatically.
