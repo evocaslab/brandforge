@@ -168,6 +168,24 @@ A sample block for the Mentalang kit is in `examples/mentalang-development.yaml`
   are `dimension`, `200ms` and `1s` are `duration`, a bare number is `number`). A value no DTCG type fits (for example a
   shadow string) stays in `tokens.css` only.
 
+### Artwork licence and trademark (`legal:` in brand.yaml)
+
+Copyright on the logo files and the trademark in the name are two layers; `legal:` records both.
+
+```yaml
+legal:
+  owner: Example Co
+  artwork_license: LicenseRef-All-Rights-Reserved   # an SPDX id (CC-BY-4.0) or LicenseRef-<name>
+  license_file: legal/all-rights-reserved.txt       # the text of a LicenseRef- licence, inside the kit
+  assets: {mark: {artwork_license: CC-BY-4.0}}      # optional per-asset override
+  trademark: {en: "...", uk: "..."}                 # notice per language
+```
+
+`check` warns `licence-missing` without a `legal:` block (so `--strict` fails) and errors `licence-text-missing` when
+a `LicenseRef-` licence has no text file in the kit. `build` writes `generated/REUSE.snippet.toml`
+(`[[annotations]]` for the masters and `brand/generated/**`; paste it below `version = 1` in the repo's `REUSE.toml`,
+and put each `LicenseRef-` text at `LICENSES/<id>.txt`). The book gets a "Use of the name and logo" section.
+
 ### Self-hosted fonts (`fonts:` in brand.yaml)
 
 ```yaml

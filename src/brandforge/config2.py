@@ -24,6 +24,7 @@ from .config import (
     Hex,
     LangCode,
     Language,
+    Legal,
     Localized,
     Pair,
     Slug,
@@ -98,6 +99,7 @@ class Brand2(_Strict):
     checks: Checks = Checks()
     book: Book = Book()
     development: Development | None = None
+    legal: Legal | None = None
 
     @model_validator(mode="after")
     def _aliases_resolve(self) -> Self:
@@ -151,6 +153,8 @@ def normalise(document: dict[str, object]) -> dict[str, object]:
         out["required_chars"] = brand.tokens.type.required_chars
     if brand.development is not None:
         out["development"] = _dump(brand.development)
+    if brand.legal is not None:
+        out["legal"] = _dump(brand.legal)
     if brand.checks.cvd is not None:
         out["cvd"] = _dump(brand.checks.cvd)
     return out

@@ -373,6 +373,37 @@ class Development(_Strict):
     items: list[DevItem] = Field(min_length=1)
 
 
+SPDX_RE = r"^(LicenseRef-[A-Za-z0-9.\-]+|[A-Za-z0-9][A-Za-z0-9.\-+]*)$"
+
+type SpdxId = Annotated[str, StringConstraints(pattern=SPDX_RE)]
+
+
+class AssetLegal(_Strict):
+    """A per-asset override of the kit's artwork licence."""
+
+    artwork_license: SpdxId
+    license_file: str | None = None
+
+
+class Legal(_Strict):
+    """Who owns the marks and under which terms the artwork may be reused (two layers: copyright and trademark)."""
+
+    owner: str = Field(min_length=1)
+    artwork_license: (
+        SpdxId  # an SPDX id (`CC-BY-4.0`) or `LicenseRef-<name>` (all rights reserved, custom terms)
+    )
+    license_file: str | None = None  # path in the kit with the text of a `LicenseRef-` licence
+    trademark: Localized | None = None  # the notice: marks of the owner, no endorsement, forks rename
+    assets: dict[Slug, AssetLegal] = {}  # per-asset override, by asset id
+
+    def licence_for(self, asset_id: str) -> tuple[str, str | None]:
+        """The licence id and licence-file path that apply to one asset."""
+        override = self.assets.get(asset_id)
+        if override is not None:
+            return override.artwork_license, override.license_file
+        return self.artwork_license, self.license_file
+
+
 class Book(_Strict):
     """Optional brand-book sections of the preview page. Everything here is for the client-facing reader."""
 
@@ -404,6 +435,7 @@ class Brand(_Strict):
     book: Book = Book()
     development: Development | None = None
     cvd: Cvd | None = None
+    legal: Legal | None = None
     colour_map: dict[
         str, str
     ] = {}  # light colour (hex or role) -> dark colour (hex or role), beats the role map
@@ -439,6 +471,7 @@ class Brand(_Strict):
             if text is not None and set(text) != codes:
                 problems.append(f"{where}: keys {sorted(text)} must equal languages {sorted(codes)}")
         problems.extend(self._book_problems(codes))
+        problems.extend(self._legal_problems(codes))
         problems.extend(self._development_problems(codes))
         problems.extend(
             f"tokens.{group}: the group name is taken by the generated colour and font tokens"
@@ -467,6 +500,20 @@ class Brand(_Strict):
         if problems:
             raise ValueError("; ".join(problems))
         return self
+
+    def _legal_problems(self, codes: set[str]) -> list[str]:
+        if self.legal is None:
+            return []
+        problems: list[str] = []
+        trademark = self.legal.trademark
+        if trademark is not None and set(trademark) != codes:
+            problems.append(f"legal.trademark: keys {sorted(trademark)} must equal languages {sorted(codes)}")
+        problems.extend(
+            f"legal.assets: unknown asset {asset_id!r}"
+            for asset_id in self.legal.assets
+            if self.asset_by_id(asset_id) is None
+        )
+        return problems
 
     def _development_problems(self, codes: set[str]) -> list[str]:
         if self.development is None:

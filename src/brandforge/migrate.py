@@ -79,8 +79,7 @@ def to_schema_2(document: dict[str, object]) -> dict[str, object]:
         out["checks"] = checks
     if get("book"):
         out["book"] = _background_for_on(document["book"])
-    if get("development"):
-        out["development"] = document["development"]
+    out.update({key: document[key] for key in ("development", "legal") if get(key)})
     return out
 
 
