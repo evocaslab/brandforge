@@ -637,6 +637,26 @@ def _downloads(page: _Page, kit: Path, *, inline: bool) -> str:
     return f'<section {page.sid("downloads")}><h2>{page.ui("sec_downloads")}</h2><ul class="dlist">{"".join(items)}</ul></section>'
 
 
+def _legal(page: _Page) -> str:
+    """The legal section: the owner, the artwork licence and the localized trademark notice."""
+    legal = page.brand.legal
+    if legal is None:
+        return ""
+    notice = (
+        _blocks(
+            page.codes,
+            {c: f'<div class="prose">{booktext.paragraphs(legal.trademark[c])}</div>' for c in page.codes},
+        )
+        if legal.trademark is not None
+        else ""
+    )
+    facts = (
+        f'<dl class="texts"><dt>{page.ui("legal_owner")}</dt><dd>{escape(legal.owner)}</dd>'
+        f"<dt>{page.ui('legal_licence')}</dt><dd><code>{escape(legal.artwork_license)}</code></dd></dl>"
+    )
+    return f"<section {page.sid('legal')}><h2>{page.ui('sec_legal')}</h2>{facts}{notice}</section>"
+
+
 def _custom_sections(page: _Page, kit: Path) -> str:
     out: list[str] = []
     for section in page.brand.book.sections:
@@ -701,6 +721,7 @@ def _sections_html(page: _Page, kit: Path, css: list[str], *, hero_tag: str, sta
         + _typography(page, kit, css)
         + _custom_sections(page, kit)
         + _downloads(page, kit, inline=not standalone)
+        + _legal(page)
         + ("" if page.brand.book.audience == "client" else _resolver(page) + _files(page, sizes))
     )
 

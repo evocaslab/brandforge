@@ -1,0 +1,10 @@
+{
+  "$comment": "The one place for the tool's name and brand strings (decided name, R-2611240038-12db). To rename: change `product` here, then the <text> in logo-full*.svg and the name lines in brand.yaml, then the headings in BRAND.md.",
+  "product": {
+    "id": "brandforge",
+    "name": { "uk": "brandforge", "en": "brandforge" },
+    "wordmark": { "uk": "brandforge", "en": "brandforge" },
+    "descriptor": { "uk": "кузня бренду", "en": "brand forge" },
+    "tagline": { "uk": "Збудовано. Перевірено. Специфіковано.", "en": "Built. Checked. Specified." }
+  }
+}
