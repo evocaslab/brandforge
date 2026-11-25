@@ -12,6 +12,7 @@ from .config import GENERATED_DIR, Asset, Brand, ConfigError, Font, load_brand
 from .contrast import ContrastRow, contrast_rows
 from .cvd import cvd_rows
 from .fonts import WOFF2_MAGIC, is_ofl, missing_chars, required_for
+from .legal import is_license_ref
 from .tokens import is_generic
 
 type Severity = Literal["error", "warning"]
@@ -78,7 +79,37 @@ def run_check(kit: Path) -> Report:
     _check_generated(kit, brand, report)
     _check_book(kit, brand, report)
     _check_development(kit, brand, report)
+    _check_legal(kit, brand, report)
     return report
+
+
+def _check_legal(kit: Path, brand: Brand, report: Report) -> None:
+    """Every master has an artwork licence (`legal:`), and a `LicenseRef-` licence ships its text in the kit."""
+    legal = brand.legal
+    if legal is None:
+        report.add(
+            "licence-missing",
+            "warning",
+            "no `legal:` block: the artwork has no owner or licence (add `legal: {owner, artwork_license}`; "
+            "all rights reserved is `LicenseRef-All-Rights-Reserved`)",
+            "brand.yaml",
+        )
+        return
+    seen: set[tuple[str, str | None]] = set()
+    for asset in brand.assets:
+        licence, text_file = legal.licence_for(asset.id)
+        if not is_license_ref(licence) or (licence, text_file) in seen:
+            continue
+        seen.add((licence, text_file))
+        target = _inside(kit, text_file) if text_file else None
+        if target is None or not target.is_file():
+            report.add(
+                "licence-text-missing",
+                "error",
+                f"licence {licence} needs its text in the kit: set `license_file` to a file in the kit"
+                + (f" ({text_file} not found)" if text_file else ""),
+                f"legal.assets.{asset.id}" if asset.id in legal.assets else "legal",
+            )
 
 
 def _check_development(kit: Path, brand: Brand, report: Report) -> None:

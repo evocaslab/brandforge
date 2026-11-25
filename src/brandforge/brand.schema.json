@@ -340,6 +340,32 @@
       "title": "Asset",
       "type": "object"
     },
+    "AssetLegal": {
+      "additionalProperties": false,
+      "description": "A per-asset override of the kit's artwork licence.",
+      "properties": {
+        "artwork_license": {
+          "$ref": "#/$defs/SpdxId"
+        },
+        "license_file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "License File"
+        }
+      },
+      "required": [
+        "artwork_license"
+      ],
+      "title": "AssetLegal",
+      "type": "object"
+    },
     "Book": {
       "additionalProperties": false,
       "description": "Optional brand-book sections of the preview page. Everything here is for the client-facing reader.",
@@ -974,6 +1000,60 @@
       "title": "Language",
       "type": "object"
     },
+    "Legal": {
+      "additionalProperties": false,
+      "description": "Who owns the marks and under which terms the artwork may be reused (two layers: copyright and trademark).",
+      "properties": {
+        "owner": {
+          "minLength": 1,
+          "title": "Owner",
+          "type": "string"
+        },
+        "artwork_license": {
+          "$ref": "#/$defs/SpdxId"
+        },
+        "license_file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "License File"
+        },
+        "trademark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Localized"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "assets": {
+          "additionalProperties": {
+            "$ref": "#/$defs/AssetLegal"
+          },
+          "default": {},
+          "propertyNames": {
+            "$ref": "#/$defs/Slug"
+          },
+          "title": "Assets",
+          "type": "object"
+        }
+      },
+      "required": [
+        "owner",
+        "artwork_license"
+      ],
+      "title": "Legal",
+      "type": "object"
+    },
     "Localized": {
       "additionalProperties": {
         "type": "string"
@@ -1216,6 +1296,10 @@
       "pattern": "^[a-z][a-z0-9-]*$",
       "type": "string"
     },
+    "SpdxId": {
+      "pattern": "^(LicenseRef-[A-Za-z0-9.\\-]+|[A-Za-z0-9][A-Za-z0-9.\\-+]*)$",
+      "type": "string"
+    },
     "Theme": {
       "enum": [
         "light",
@@ -1392,6 +1476,17 @@
       "anyOf": [
         {
           "$ref": "#/$defs/Cvd"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "legal": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Legal"
         },
         {
           "type": "null"

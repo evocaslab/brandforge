@@ -18,6 +18,7 @@ from pathlib import Path
 from . import animation, svgtools
 from .assets import favicon_source, records
 from .config import GENERATED_DIR, PREVIEW_FILE, Asset, Brand
+from .legal import REUSE_FILE, reuse_snippet
 from .tokens import tokens_css, tokens_json
 
 RESVG_ENV = "BRANDKIT_RESVG"
@@ -102,6 +103,9 @@ def plan(kit: Path, brand: Brand) -> Plan:
         f"{GENERATED_DIR}/tokens.css": tokens_css(brand),
         f"{GENERATED_DIR}/tokens.json": tokens_json(brand),
     }
+    reuse = reuse_snippet(brand)
+    if reuse is not None:
+        texts[REUSE_FILE] = reuse
     masters = {asset.id: read_master(kit, asset.path) for asset in brand.assets}
     animated = animated_masters(brand, masters)
     if animated:
