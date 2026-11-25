@@ -40,7 +40,16 @@ def _diff(built: Path) -> list[str]:
     return problems
 
 
+def _require_corpus_resvg() -> None:
+    """Skip when resvg is absent or differs: the book lists the PNG downloads only when resvg built them."""
+    meta = json.loads(META.read_text(encoding="utf-8"))
+    version = resvg_version()
+    if version != meta["resvg"]:
+        pytest.skip(f"golden text files need the corpus resvg ({meta['resvg']}); this machine has {version}")
+
+
 def test_golden_text_files_are_byte_exact(tmp_path: Path) -> None:
+    _require_corpus_resvg()
     first = build_sample(tmp_path / "a")
     second = build_sample(tmp_path / "b")
     assert _diff(first) == [], "run `just q-golden-refresh` if the change is intended"
