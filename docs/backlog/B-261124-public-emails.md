@@ -1,6 +1,7 @@
 ---
 id: B-261124-public-emails
-status: todo
+status: blocked
+blocked_by: maintainer choice (fresh repo or rewrite; see docs/public-fresh-history-plan.md)
 requested: 2026-11-24
 area: docs
 size: s
