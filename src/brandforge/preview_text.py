@@ -93,8 +93,8 @@ UI: dict[str, dict[str, str]] = {
         "scroll_label": "Scrollable table",
         "tabs_label": "Book parts",
         "tab_brand": "Brand",
-        "tab_dev": "In development",
-        "sec_dev": "In development",
+        "tab_dev": "Explorations",
+        "sec_dev": "Explorations",
         "dev_legend": "Work that is not part of the approved brand yet: ideas and options with their status, "
         "variants on light and dark, and the comments. Nothing here is final until an item is chosen.",
         "filter_kind": "Filter by kind",
@@ -209,8 +209,8 @@ UI: dict[str, dict[str, str]] = {
         "scroll_label": "Таблиця з прокруткою",
         "tabs_label": "Частини книги",
         "tab_brand": "Бренд",
-        "tab_dev": "У розробці",
-        "sec_dev": "У розробці",
+        "tab_dev": "Пошуки",
+        "sec_dev": "Пошуки",
         "dev_legend": "Робота, яка ще не є частиною затвердженого бренду: ідеї та варіанти зі статусом, "
         "варіанти на світлому і темному тлі та коментарі. Нічого з цього не остаточне, доки пункт не обрано.",
         "filter_kind": "Фільтр за видом",
