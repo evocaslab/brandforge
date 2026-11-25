@@ -1,6 +1,7 @@
 ---
 id: B-261124-public-github-settings
-status: todo
+status: blocked
+blocked_by: brandkit#4
 requested: 2026-11-24
 area: docs
 size: s
