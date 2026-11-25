@@ -1,6 +1,8 @@
 ---
 id: B-261124-public-github-settings
-status: todo
+status: blocked
+ready: false
+blocked_by: brandkit#3
 requested: 2026-11-24
 area: docs
 size: s
@@ -18,3 +20,8 @@ The `github-settings` check reports `unknown`: no admin token, or a private repo
 
 - A `manual-action` issue exists for the maintainer with the exact commands.
 - `just repos-public-ready evocaslab/brandkit` (run in evocaslab/hq) prints `ok      github-settings`.
+
+## Update 2026-11-25
+
+Manual-action issue filed: evocaslab/brandkit#3 (exact commands). Left: the maintainer enables the settings, then the
+check is re-run.
