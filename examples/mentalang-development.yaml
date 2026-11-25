@@ -1,0 +1,49 @@
+# A sample `development:` block for the Mentalang kit (docs/design/tool-brands/mentalang in HQ): the open choices of
+# the brand, as items with variants and comments. Append it to that kit's brand.yaml (or paste it under the other
+# top-level keys); it uses languages uk, en, ru and only text and colour variants, so it needs no extra files.
+# `brandforge book` then shows it in the "In development" tab; `brandforge dev comment|add-variant|set-status` edits it.
+
+development:
+  items:
+    - id: wordmark-case
+      title: {uk: Регістр слова, en: Wordmark case, ru: Регистр слова}
+      kind: name
+      status: exploring
+      pick: lower
+      variants:
+        - {id: title, label: Mentalang, author: Ana, date: "2026-11-20", text: Mentalang}
+        - {id: lower, label: mentalang, author: Ana, date: "2026-11-21", text: mentalang}
+      comments:
+        - id: c1
+          author: Bo
+          date: "2026-11-22"
+          text: {uk: "Малі літери спокійніші, але гірше читаються в заголовках.", en: "Lower case is calmer but reads worse in headings.", ru: "Строчные спокойнее, но хуже читаются в заголовках."}
+        - id: c2
+          author: Ana
+          date: "2026-11-23"
+          reply_to: c1
+          text: {uk: "Беремо малі для знака, звичайний регістр у тексті.", en: "Lower case in the logo, normal case in running text.", ru: "Строчные в логотипе, обычный регистр в тексте."}
+    - id: dot-colour
+      title: {uk: Колір крапки, en: Dot colour, ru: Цвет точки}
+      kind: colour
+      status: candidate
+      pick: amber
+      variants:
+        - {id: amber, label: Amber, author: Bo, date: "2026-11-21", colours: {primary: "#3846B8", dot: "#E8941A"}}
+        - {id: coral, label: Coral, author: Bo, date: "2026-11-21", colours: {primary: "#3846B8", dot: "#E0675A"}}
+      comments:
+        - {id: c1, author: Ana, date: "2026-11-22", text: "Amber keeps the contrast with the indigo on dark."}
+    - id: mark-tail
+      title: {uk: Хвостик знака, en: Mark tail curl, ru: Хвостик знака}
+      kind: mark
+      status: idea
+      variants: []
+      comments: []
+    - id: intro-animation
+      title: {uk: Анімація появи, en: Intro animation, ru: Анимация появления}
+      kind: animation
+      status: idea
+      variants:
+        - {id: draw, label: draw-in, author: Ana, date: "2026-11-23", text: "The mark is drawn in one stroke, then the dot settles."}
+        - {id: fade, label: fade, author: Ana, date: "2026-11-23", text: "The mark fades in; no motion."}
+      comments: []

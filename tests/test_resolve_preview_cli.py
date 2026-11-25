@@ -6,12 +6,12 @@ from typing import TypedDict, cast
 import pytest
 from typer.testing import CliRunner
 
-from brandkit.assets import AssetRecord, resolve
-from brandkit.build import build
-from brandkit.cli import app
-from brandkit.config import load_brand
-from brandkit.preview import render_preview
-from brandkit.preview_text import UI
+from brandforge.assets import AssetRecord, resolve
+from brandforge.build import build
+from brandforge.cli import app
+from brandforge.config import load_brand
+from brandforge.preview import render_preview
+from brandforge.preview_text import UI
 
 
 class Case(TypedDict):
@@ -84,13 +84,13 @@ def test_preview_is_self_contained(html: str) -> None:
     assert "XMLHttpRequest" not in html
 
 
-def test_preview_switchers_are_radiogroups(html: str) -> None:
-    assert html.count('role="radiogroup"') == 2
-    assert 'data-group="language"' in html
-    assert 'data-group="theme"' in html
-    assert html.count('role="radio"') == 5
-    assert 'aria-checked="false"' in html
-    for key in ("ArrowRight", "ArrowLeft", "Home", "End"):
+def test_preview_switchers_are_icon_menus(html: str) -> None:
+    assert 'data-menu="language"' in html
+    assert 'data-menu="theme"' in html
+    assert html.count('role="menuitemradio"') == 5
+    assert html.count('aria-haspopup="menu"') == 2
+    assert 'aria-expanded="false"' in html
+    for key in ("ArrowDown", "ArrowUp", "Home", "End", "Escape"):
         assert key in html
     assert "min-height: 44px" in html
     assert ":focus-visible" in html
@@ -107,7 +107,7 @@ def test_preview_has_both_languages_and_every_section(html: str) -> None:
     assert "Приклад Ко" in html
     for section in ("assets", "animation", "colours", "contrast", "type", "resolve", "files"):
         assert f'id="{section}"' in html
-    assert 'id="replay"' in html
+    assert 'class="btn replay"' in html
     assert re.search(r"\d+\.\d\d:1", html)
     for size in ("s16", "s32", "s64"):
         assert size in html
@@ -118,14 +118,14 @@ def test_preview_has_both_languages_and_every_section(html: str) -> None:
 def test_preview_cli_writes_file(kit: Path) -> None:
     result = runner.invoke(app, ["preview", str(kit.parent)])
     assert result.exit_code == 0
-    assert (kit / "generated/brandkit.html").is_file()
+    assert (kit / "generated/brand-book.html").is_file()
 
 
 # --- cli ----------------------------------------------------------------------------------------------------
 
 
 def test_cli_help_and_version() -> None:
-    assert runner.invoke(app, ["--version"]).stdout.startswith("brandkit ")
+    assert runner.invoke(app, ["--version"]).stdout.startswith("brandforge ")
     assert runner.invoke(app, ["--help"]).exit_code == 0
 
 
