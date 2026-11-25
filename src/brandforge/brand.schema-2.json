@@ -1,0 +1,1559 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/evocaslab/brandforge/raw/main/src/brandforge/brand.schema-2.json",
+  "$defs": {
+    "Alias": {
+      "pattern": "^\\{palette\\.[a-z][a-z0-9-]*\\}$",
+      "type": "string"
+    },
+    "AnimPart": {
+      "additionalProperties": false,
+      "description": "One animated part of a master SVG: the elements it targets (`#id` or `.class`) and a preset.",
+      "properties": {
+        "target": {
+          "pattern": "^[#.][A-Za-z_][\\w-]*$",
+          "title": "Target",
+          "type": "string"
+        },
+        "preset": {
+          "$ref": "#/$defs/Preset"
+        },
+        "start": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Start",
+          "type": "number"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration"
+        },
+        "ease": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9(),.\\- ]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ease"
+        },
+        "from_angle": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "From Angle"
+        },
+        "origin": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Origin"
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "enum": [
+                "cw",
+                "ccw"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Direction"
+        },
+        "speed": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Speed"
+        },
+        "spin_up": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Spin Up"
+        },
+        "settle": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Settle"
+        },
+        "end": {
+          "anyOf": [
+            {
+              "enum": [
+                "settle",
+                "idle"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End"
+        },
+        "count": {
+          "anyOf": [
+            {
+              "maximum": 10,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Count"
+        },
+        "scale": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 1,
+              "maximum": 2,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scale"
+        }
+      },
+      "required": [
+        "target",
+        "preset"
+      ],
+      "title": "AnimPart",
+      "type": "object"
+    },
+    "Animation": {
+      "additionalProperties": false,
+      "description": "Declared animation of a master: parts and presets; `build` writes the animated SVG and a loader.",
+      "properties": {
+        "duration": {
+          "exclusiveMinimum": 0,
+          "maximum": 30,
+          "title": "Duration",
+          "type": "number"
+        },
+        "parts": {
+          "items": {
+            "$ref": "#/$defs/AnimPart"
+          },
+          "minItems": 1,
+          "title": "Parts",
+          "type": "array"
+        },
+        "replay": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Replay"
+          },
+          "title": "Replay",
+          "type": "array"
+        }
+      },
+      "required": [
+        "duration",
+        "parts"
+      ],
+      "title": "Animation",
+      "type": "object"
+    },
+    "AppIcons": {
+      "additionalProperties": false,
+      "properties": {
+        "background_role": {
+          "$ref": "#/$defs/Slug",
+          "default": "paper"
+        }
+      },
+      "title": "AppIcons",
+      "type": "object"
+    },
+    "Asset": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Slug"
+        },
+        "form": {
+          "$ref": "#/$defs/Form"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Localized"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "note": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Localized"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "animated": {
+          "default": false,
+          "title": "Animated",
+          "type": "boolean"
+        },
+        "animation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Animation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "dark": {
+          "default": true,
+          "title": "Dark",
+          "type": "boolean"
+        },
+        "dark_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dark Path"
+        },
+        "colour_map": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "title": "Colour Map",
+          "type": "object"
+        },
+        "mono": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mono"
+        },
+        "max_bytes": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Bytes"
+        },
+        "safe_radius": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 0.5,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Safe Radius"
+        }
+      },
+      "required": [
+        "id",
+        "form",
+        "path"
+      ],
+      "title": "Asset",
+      "type": "object"
+    },
+    "Book": {
+      "additionalProperties": false,
+      "description": "Optional brand-book sections of the preview page. Everything here is for the client-facing reader.",
+      "properties": {
+        "story": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Localized"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "candidates": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Candidate"
+          },
+          "title": "Candidates",
+          "type": "array"
+        },
+        "usage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Usage"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "downloads": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Download"
+          },
+          "title": "Downloads",
+          "type": "array"
+        },
+        "sections": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Section"
+          },
+          "title": "Sections",
+          "type": "array"
+        },
+        "footer": {
+          "default": true,
+          "title": "Footer",
+          "type": "boolean"
+        },
+        "audience": {
+          "default": "developer",
+          "enum": [
+            "developer",
+            "client"
+          ],
+          "title": "Audience",
+          "type": "string"
+        },
+        "show_development": {
+          "default": false,
+          "title": "Show Development",
+          "type": "boolean"
+        }
+      },
+      "title": "Book",
+      "type": "object"
+    },
+    "Budgets": {
+      "additionalProperties": false,
+      "properties": {
+        "svg_bytes": {
+          "default": 8192,
+          "exclusiveMinimum": 0,
+          "title": "Svg Bytes",
+          "type": "integer"
+        },
+        "animated_svg_bytes": {
+          "default": 16384,
+          "exclusiveMinimum": 0,
+          "title": "Animated Svg Bytes",
+          "type": "integer"
+        }
+      },
+      "title": "Budgets",
+      "type": "object"
+    },
+    "Candidate": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "chosen": {
+          "default": false,
+          "title": "Chosen",
+          "type": "boolean"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Localized"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Candidate",
+      "type": "object"
+    },
+    "Checks": {
+      "additionalProperties": false,
+      "properties": {
+        "pairs": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Pair"
+          },
+          "title": "Pairs",
+          "type": "array"
+        },
+        "cvd": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Cvd"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "budgets": {
+          "$ref": "#/$defs/Budgets",
+          "default": {
+            "svg_bytes": 8192,
+            "animated_svg_bytes": 16384
+          }
+        }
+      },
+      "title": "Checks",
+      "type": "object"
+    },
+    "ClearSpace": {
+      "additionalProperties": false,
+      "properties": {
+        "asset": {
+          "$ref": "#/$defs/Slug",
+          "default": "mark"
+        },
+        "fraction": {
+          "default": 0.25,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Fraction",
+          "type": "number"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Localized"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "ClearSpace",
+      "type": "object"
+    },
+    "ColourRole": {
+      "additionalProperties": false,
+      "description": "A semantic colour: light and dark are each a `#RRGGBB` literal or an alias `{palette.<name>}`.",
+      "properties": {
+        "light": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hex"
+            },
+            {
+              "$ref": "#/$defs/Alias"
+            }
+          ],
+          "title": "Light"
+        },
+        "dark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Hex"
+            },
+            {
+              "$ref": "#/$defs/Alias"
+            }
+          ],
+          "title": "Dark"
+        },
+        "meaning": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Localized"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "light",
+        "dark"
+      ],
+      "title": "ColourRole",
+      "type": "object"
+    },
+    "CommentText": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "type": "string"
+    },
+    "Cvd": {
+      "additionalProperties": false,
+      "description": "Roles that must stay distinguishable under colour-vision deficiency (CIEDE2000 distance).",
+      "properties": {
+        "groups": {
+          "default": [],
+          "items": {
+            "items": {
+              "$ref": "#/$defs/Slug"
+            },
+            "type": "array"
+          },
+          "title": "Groups",
+          "type": "array"
+        },
+        "min_delta_e": {
+          "default": 10.0,
+          "exclusiveMinimum": 0,
+          "title": "Min Delta E",
+          "type": "number"
+        }
+      },
+      "title": "Cvd",
+      "type": "object"
+    },
+    "Date": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "type": "string"
+    },
+    "DevComment": {
+      "additionalProperties": false,
+      "description": "A plain-text comment: data in git, no server. `reply_to` names another comment of the same item.",
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Slug"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "author": {
+          "$ref": "#/$defs/Short"
+        },
+        "date": {
+          "$ref": "#/$defs/Date"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CommentText"
+            },
+            {
+              "additionalProperties": {
+                "$ref": "#/$defs/CommentText"
+              },
+              "minProperties": 1,
+              "type": "object"
+            }
+          ],
+          "title": "Text"
+        },
+        "reply_to": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Slug"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "author",
+        "date",
+        "text"
+      ],
+      "title": "DevComment",
+      "type": "object"
+    },
+    "DevItem": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Slug"
+        },
+        "title": {
+          "$ref": "#/$defs/Localized"
+        },
+        "kind": {
+          "$ref": "#/$defs/DevKind"
+        },
+        "status": {
+          "$ref": "#/$defs/DevStatus"
+        },
+        "variants": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/DevVariant"
+          },
+          "title": "Variants",
+          "type": "array"
+        },
+        "comments": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/DevComment"
+          },
+          "title": "Comments",
+          "type": "array"
+        },
+        "pick": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Slug"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "became": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Slug"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "kind",
+        "status"
+      ],
+      "title": "DevItem",
+      "type": "object"
+    },
+    "DevKind": {
+      "enum": [
+        "name",
+        "mark",
+        "lockup",
+        "colour",
+        "type",
+        "image",
+        "animation",
+        "copy"
+      ],
+      "type": "string"
+    },
+    "DevStatus": {
+      "enum": [
+        "idea",
+        "exploring",
+        "candidate",
+        "chosen",
+        "rejected"
+      ],
+      "type": "string"
+    },
+    "DevVariant": {
+      "additionalProperties": false,
+      "description": "One option of a development item: an SVG in the kit, a colour set, or a text (a name, a line of copy).",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Slug"
+        },
+        "label": {
+          "$ref": "#/$defs/Short"
+        },
+        "author": {
+          "$ref": "#/$defs/Short"
+        },
+        "date": {
+          "$ref": "#/$defs/Date"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Path"
+        },
+        "colours": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "$ref": "#/$defs/Hex"
+              },
+              "propertyNames": {
+                "$ref": "#/$defs/Slug"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Colours"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Text"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "author",
+        "date"
+      ],
+      "title": "DevVariant",
+      "type": "object"
+    },
+    "Development": {
+      "additionalProperties": false,
+      "description": "Work in progress: ideas and options with status, variants and comments. Shown in the book's own tab.",
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/$defs/DevItem"
+          },
+          "minItems": 1,
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "title": "Development",
+      "type": "object"
+    },
+    "Download": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "label": {
+          "$ref": "#/$defs/Localized"
+        }
+      },
+      "required": [
+        "path",
+        "label"
+      ],
+      "title": "Download",
+      "type": "object"
+    },
+    "Font": {
+      "additionalProperties": false,
+      "properties": {
+        "family": {
+          "minLength": 1,
+          "title": "Family",
+          "type": "string"
+        },
+        "fallback": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Fallback",
+          "type": "array"
+        },
+        "license": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "License"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "files": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/FontFile"
+          },
+          "title": "Files",
+          "type": "array"
+        },
+        "license_file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "License File"
+        },
+        "required_chars": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Required Chars"
+        }
+      },
+      "required": [
+        "family",
+        "fallback"
+      ],
+      "title": "Font",
+      "type": "object"
+    },
+    "FontFile": {
+      "additionalProperties": false,
+      "description": "One self-hosted font file (woff2) of a role: a path inside the kit plus its `@font-face` descriptors.",
+      "properties": {
+        "path": {
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "weight": {
+          "anyOf": [
+            {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "pattern": "^\\d{1,4}( \\d{1,4})?$",
+              "type": "string"
+            }
+          ],
+          "default": 400,
+          "title": "Weight"
+        },
+        "style": {
+          "default": "normal",
+          "enum": [
+            "normal",
+            "italic"
+          ],
+          "title": "Style",
+          "type": "string"
+        },
+        "unicode_range": {
+          "anyOf": [
+            {
+              "pattern": "^U\\+[0-9A-Fa-f?]{1,6}(-[0-9A-Fa-f]{1,6})?(\\s*,\\s*U\\+[0-9A-Fa-f?]{1,6}(-[0-9A-Fa-f]{1,6})?)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unicode Range"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "FontFile",
+      "type": "object"
+    },
+    "Form": {
+      "enum": [
+        "mark",
+        "small-mark",
+        "circle-safe",
+        "still",
+        "animated",
+        "maskable",
+        "mono",
+        "favicon",
+        "lockup"
+      ],
+      "type": "string"
+    },
+    "Hex": {
+      "pattern": "^#[0-9A-Fa-f]{6}$",
+      "type": "string"
+    },
+    "Identity": {
+      "additionalProperties": false,
+      "description": "Brand assertions: prose per language (every key exists for every language).",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/Localized"
+        },
+        "tagline": {
+          "$ref": "#/$defs/Localized"
+        },
+        "mission": {
+          "$ref": "#/$defs/Localized"
+        },
+        "vision": {
+          "$ref": "#/$defs/Localized"
+        }
+      },
+      "required": [
+        "name",
+        "tagline",
+        "mission",
+        "vision"
+      ],
+      "title": "Identity",
+      "type": "object"
+    },
+    "LangCode": {
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)*$",
+      "type": "string"
+    },
+    "Language": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/LangCode"
+        },
+        "label": {
+          "maxLength": 4,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        }
+      },
+      "required": [
+        "code",
+        "label"
+      ],
+      "title": "Language",
+      "type": "object"
+    },
+    "Localized": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "MinSize": {
+      "additionalProperties": false,
+      "properties": {
+        "asset": {
+          "$ref": "#/$defs/Slug"
+        },
+        "px": {
+          "exclusiveMinimum": 0,
+          "title": "Px",
+          "type": "integer"
+        },
+        "mm": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mm"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Localized"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "asset",
+        "px"
+      ],
+      "title": "MinSize",
+      "type": "object"
+    },
+    "Outputs": {
+      "additionalProperties": false,
+      "properties": {
+        "app_icons": {
+          "$ref": "#/$defs/AppIcons",
+          "default": {
+            "background_role": "paper"
+          }
+        }
+      },
+      "title": "Outputs",
+      "type": "object"
+    },
+    "Pair": {
+      "additionalProperties": false,
+      "properties": {
+        "fg": {
+          "$ref": "#/$defs/Slug"
+        },
+        "bg": {
+          "$ref": "#/$defs/Slug"
+        },
+        "kind": {
+          "$ref": "#/$defs/PairKind",
+          "default": "text"
+        },
+        "level": {
+          "$ref": "#/$defs/PairLevel",
+          "default": "aa"
+        },
+        "use": {
+          "default": "",
+          "title": "Use",
+          "type": "string"
+        },
+        "themes": {
+          "default": [
+            "light",
+            "dark"
+          ],
+          "items": {
+            "$ref": "#/$defs/Theme"
+          },
+          "title": "Themes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "fg",
+        "bg"
+      ],
+      "title": "Pair",
+      "type": "object"
+    },
+    "PairKind": {
+      "enum": [
+        "text",
+        "large-text",
+        "ui"
+      ],
+      "type": "string"
+    },
+    "PairLevel": {
+      "enum": [
+        "aa",
+        "aaa"
+      ],
+      "type": "string"
+    },
+    "Preset": {
+      "enum": [
+        "draw-in",
+        "draw-fill",
+        "fade",
+        "settle-rotate",
+        "spin",
+        "pulse"
+      ],
+      "type": "string"
+    },
+    "Replay": {
+      "enum": [
+        "hover",
+        "focus"
+      ],
+      "type": "string"
+    },
+    "Rule": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "do",
+            "dont"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "text": {
+          "$ref": "#/$defs/Localized"
+        },
+        "asset": {
+          "$ref": "#/$defs/Slug",
+          "default": "mark"
+        },
+        "treatment": {
+          "$ref": "#/$defs/Treatment",
+          "default": "normal"
+        },
+        "background": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Slug"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "on": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Slug"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "On",
+          "description": "Alias of `background`."
+        }
+      },
+      "required": [
+        "kind",
+        "text"
+      ],
+      "title": "Rule",
+      "type": "object"
+    },
+    "Section": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Slug"
+        },
+        "title": {
+          "$ref": "#/$defs/Localized"
+        },
+        "files": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/LangCode"
+          },
+          "title": "Files",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "files"
+      ],
+      "title": "Section",
+      "type": "object"
+    },
+    "Short": {
+      "maxLength": 80,
+      "minLength": 1,
+      "type": "string"
+    },
+    "Slug": {
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "type": "string"
+    },
+    "Theme": {
+      "enum": [
+        "light",
+        "dark"
+      ],
+      "type": "string"
+    },
+    "Tokens": {
+      "additionalProperties": false,
+      "description": "Design tokens: values only.",
+      "properties": {
+        "palette": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Hex"
+          },
+          "default": {},
+          "propertyNames": {
+            "$ref": "#/$defs/Slug"
+          },
+          "title": "Palette",
+          "type": "object"
+        },
+        "colour": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ColourRole"
+          },
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/Slug"
+          },
+          "title": "Colour",
+          "type": "object"
+        },
+        "type": {
+          "$ref": "#/$defs/TypeTokens",
+          "default": {
+            "families": {},
+            "required_chars": null
+          }
+        },
+        "custom": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "propertyNames": {
+              "$ref": "#/$defs/Slug"
+            },
+            "type": "object"
+          },
+          "default": {},
+          "propertyNames": {
+            "$ref": "#/$defs/Slug"
+          },
+          "title": "Custom",
+          "type": "object"
+        },
+        "colour_map": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "title": "Colour Map",
+          "type": "object"
+        }
+      },
+      "required": [
+        "colour"
+      ],
+      "title": "Tokens",
+      "type": "object"
+    },
+    "Treatment": {
+      "enum": [
+        "normal",
+        "stretch",
+        "rotate",
+        "recolour",
+        "effects",
+        "low-contrast",
+        "tiny"
+      ],
+      "type": "string"
+    },
+    "TypeTokens": {
+      "additionalProperties": false,
+      "properties": {
+        "families": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Font"
+          },
+          "default": {},
+          "propertyNames": {
+            "$ref": "#/$defs/Slug"
+          },
+          "title": "Families",
+          "type": "object"
+        },
+        "required_chars": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Required Chars"
+        }
+      },
+      "title": "TypeTokens",
+      "type": "object"
+    },
+    "Usage": {
+      "additionalProperties": false,
+      "properties": {
+        "clear_space": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ClearSpace"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "min_sizes": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MinSize"
+          },
+          "title": "Min Sizes",
+          "type": "array"
+        },
+        "rules": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Rule"
+          },
+          "title": "Rules",
+          "type": "array"
+        }
+      },
+      "title": "Usage",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The grouped file shape. Cross-field rules run on the normalised model (`config.Brand`).",
+  "properties": {
+    "schema": {
+      "const": 2,
+      "title": "Schema",
+      "type": "integer"
+    },
+    "languages": {
+      "items": {
+        "$ref": "#/$defs/Language"
+      },
+      "minItems": 1,
+      "title": "Languages",
+      "type": "array"
+    },
+    "default_language": {
+      "$ref": "#/$defs/LangCode"
+    },
+    "identity": {
+      "$ref": "#/$defs/Identity"
+    },
+    "tokens": {
+      "$ref": "#/$defs/Tokens"
+    },
+    "assets": {
+      "items": {
+        "$ref": "#/$defs/Asset"
+      },
+      "minItems": 1,
+      "title": "Assets",
+      "type": "array"
+    },
+    "outputs": {
+      "$ref": "#/$defs/Outputs",
+      "default": {
+        "app_icons": {
+          "background_role": "paper"
+        }
+      }
+    },
+    "checks": {
+      "$ref": "#/$defs/Checks",
+      "default": {
+        "pairs": [],
+        "cvd": null,
+        "budgets": {
+          "animated_svg_bytes": 16384,
+          "svg_bytes": 8192
+        }
+      }
+    },
+    "book": {
+      "$ref": "#/$defs/Book",
+      "default": {
+        "story": null,
+        "candidates": [],
+        "usage": null,
+        "downloads": [],
+        "sections": [],
+        "footer": true,
+        "audience": "developer",
+        "show_development": false
+      }
+    },
+    "development": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Development"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "schema",
+    "languages",
+    "default_language",
+    "identity",
+    "tokens",
+    "assets"
+  ],
+  "title": "brand.yaml (schema 2, pre-release)",
+  "type": "object"
+}

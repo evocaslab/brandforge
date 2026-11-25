@@ -22,6 +22,7 @@ from .config import (
     load_brand,
 )
 from .fonts import embedded_size, size_text
+from .migrate import MigrateError, migrate
 from .preview import render_fragment, render_preview
 from .report import make_report, to_dict, to_text
 from .scaffold import ScaffoldError, init_kit
@@ -360,6 +361,49 @@ def dev_set_status(
     kit = _kit(directory)
     _dev_call(lambda: devedit.set_status(kit, item_id, status, became=became))
     typer.echo(f"{item_id} is now {status}")
+
+
+@app.command("migrate")
+def migrate_command(
+    directory: DirArg,
+    *,
+    dry_run: Annotated[
+        bool, typer.Option("--dry-run", help="Show what would change; write nothing.")
+    ] = False,
+    as_json: Annotated[bool, typer.Option("--json", help="Print the result as JSON.")] = False,
+) -> None:
+    """Rewrite brand.yaml from schema 1 to the grouped schema 2 (pre-release). Exit 0 ok, 1 not migratable, 2 no kit."""
+    kit = _kit(directory)
+    try:
+        result = migrate(kit, dry_run=dry_run)
+    except MigrateError as exc:
+        raise _fail(str(exc), EXIT_FINDINGS) from exc
+    if as_json:
+        typer.echo(
+            json.dumps(
+                {
+                    "file": str(result.path),
+                    "from": 2 if result.already else 1,
+                    "to": 2,
+                    "already_schema_2": result.already,
+                    "dry_run": dry_run,
+                    "written": result.written,
+                    "diff": result.diff(),
+                },
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
+        return
+    if result.already:
+        typer.echo(f"{result.path} is already schema 2; nothing to do")
+    elif dry_run:
+        typer.echo(result.diff())
+        typer.echo(f"dry run: {result.path} would become schema 2 (nothing written)")
+    else:
+        typer.echo(
+            f"migrated {result.path} to schema 2 (pre-release); comments were not carried over, see git"
+        )
 
 
 def main() -> None:
