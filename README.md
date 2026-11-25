@@ -266,6 +266,15 @@ its decoded RGBA pixels, ICO as directory entries plus a hash per embedded image
 (`sample-kit.meta.json`, now 0.45.1, the version of the Docker image). The PNG/ICO test is skipped, with a reason, when
 resvg is absent or another version. `just q-golden-refresh` rewrites the corpus (needs resvg); review the diff.
 
+## License
+
+- Code: MIT ([LICENSE](LICENSE)).
+- `brand.schema.json`: CC0.
+- Docs and prose: CC BY 4.0.
+- Any brand name or logo is all rights reserved; fonts keep their own (OFL) licences.
+
+Details: [NOTICE](NOTICE).
+
 ## Needs
 
 Generated from `needs.yaml` (`scripts/needs.py render`).
