@@ -1,4 +1,4 @@
-"""The brand book's "In development" tab: items with status, variants side by side on light and dark, comments.
+"""The brand book's "Explorations" tab: items with status, variants side by side on light and dark, comments.
 
 Everything is data from `brand.yaml` (`development:`); the page stays one static file. Variants use the same
 building blocks as the asset cells (`read_master`, `dark_version`, `svgtools.recolour`, data-URI `<img>`s), so an
@@ -42,6 +42,18 @@ def plain(page: PageLike, key: str) -> str:
     return escape(table[key])
 
 
+def label(page: PageLike, key: str) -> str:
+    """The tab or section name: `book.development_label` per language when the kit sets it, else the interface string."""
+    custom = page.brand.book.development_label
+    if not custom:
+        return page.ui(key)
+    return page.loc({code: custom.get(code) or _default(code, key) for code in page.codes})
+
+
+def _default(code: str, key: str) -> str:
+    return (UI.get(code) or UI.get(code.split("-", maxsplit=1)[0]) or UI["en"])[key]
+
+
 def _data_uri(svg: str) -> str:
     return "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
 
@@ -53,7 +65,7 @@ def tablist(page: PageLike) -> str:
         f'<button type="button" role="tab" id="tab-brand" class="tab" data-tab="brand" aria-controls="panel-brand" '
         f'aria-selected="true" tabindex="0">{page.ui("tab_brand")}</button>'
         f'<button type="button" role="tab" id="tab-dev" class="tab" data-tab="dev" aria-controls="panel-dev" '
-        f'aria-selected="false" tabindex="-1">{page.ui("tab_dev")}</button></div>'
+        f'aria-selected="false" tabindex="-1">{label(page, "tab_dev")}</button></div>'
     )
 
 
@@ -180,6 +192,6 @@ def development_panel(page: PageLike, kit: Path) -> str:
     )
     return (
         '<div role="tabpanel" id="panel-dev" class="tabpanel" aria-labelledby="tab-dev">'
-        f'<section id="dev"><h2>{page.ui("sec_dev")}</h2><p class="legend">{page.ui("dev_legend")}</p>'
+        f'<section id="dev"><h2>{label(page, "sec_dev")}</h2><p class="legend">{page.ui("dev_legend")}</p>'
         f"{filters}{''.join(groups)}</section></div>"
     )

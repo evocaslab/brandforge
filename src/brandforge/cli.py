@@ -261,7 +261,7 @@ def report_command(
 
 dev_app = typer.Typer(
     no_args_is_help=True,
-    help='Edit the `development:` block of brand.yaml (the book\'s "In development" tab) in one command.',
+    help='Edit the `development:` block of brand.yaml (the book\'s "Explorations" tab) in one command.',
 )
 app.add_typer(dev_app, name="dev")
 

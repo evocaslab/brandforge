@@ -22,7 +22,7 @@
       if (THEMES.indexOf(token) >= 0) { out.theme = token; }
       else if (LANGS.indexOf(token) >= 0) { out.lang = token; }
       else if (token === "still") { out.still = true; }
-      else if (HAS_DEV && (token === "dev" || token === "brand")) { out.tab = token; }
+      else if (HAS_DEV && (token === "dev" || token === "explorations" || token === "brand")) { out.tab = token === "explorations" ? "dev" : token; }
     });
     return out;
   }
@@ -170,7 +170,7 @@
     });
   }
 
-  // Filters of the "In development" tab: pressed chips of one group are OR-ed, the groups are AND-ed; none pressed = all.
+  // Filters of the "Explorations" tab: pressed chips of one group are OR-ed, the groups are AND-ed; none pressed = all.
   function wireFilters() {
     var bar = document.querySelector(".dv-filter");
     if (!bar) { return; }

@@ -1,5 +1,5 @@
 # pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false
-"""Real-browser checks of the "In development" tab: keyboard, hash, filters, print. Skipped without a browser."""
+"""Real-browser checks of the "Explorations" tab: keyboard, hash, filters, print. Skipped without a browser."""
 
 import functools
 import http.server

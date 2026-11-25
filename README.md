@@ -38,7 +38,7 @@ on purpose (`docker buildx imagetools inspect <tag>`).
 | `brandforge build <dir> [--check]` | Writes `brand/generated/`. A second run changes nothing; `--check` lists stale files. |
 | `brandforge book <dir> [--out F] [--fragment F]` | Writes the brand book: `brand/generated/brand-book.html` (kept by `build` and ignored by `check`), or `--out F` elsewhere, or an embeddable fragment with `--fragment F`. |
 | `brandforge migrate <dir> [--dry-run] [--json]` | Rewrites `brand.yaml` from schema 1 to the grouped [schema 2](#schema-2-pre-release) (pre-release). `--dry-run` prints the diff and writes nothing; the result is proven to read back as the same brand before it is written; YAML comments are not carried over (the old file is in git). A schema-2 file is left alone. Exit 0 ok, 1 not migratable, 2 no kit. |
-| `brandforge dev add-item\|add-variant\|comment\|set-status <dir> ...` | Edits the `development:` block of `brand.yaml` ([In development](#in-development-development-in-brandyaml-optional)). |
+| `brandforge dev add-item\|add-variant\|comment\|set-status <dir> ...` | Edits the `development:` block of `brand.yaml` ([Explorations](#explorations-development-in-brandyaml-optional)). |
 | `brandforge report <registry> [--repos-root D] [--json]` | Read-only. Lists the repos of an HQ registry (`work.yaml`, `personal.yaml`) with their kit status, missing must-have files, stale files, and a summary line. |
 | `brandforge resolve <form> <size> <theme> [--reduced-motion] [--dir D] [--json]` | Prints the file to show. |
 
@@ -114,10 +114,10 @@ named after the asset in both languages. Each animation plays once when scrolled
 cell shows the still end frame and a note; Replay then plays a short, single run. The fragment carries one small inline
 script (no network, no namespace use); print and `#still` show the end frame.
 
-### In development (`development:` in brand.yaml, optional)
+### Explorations (`development:` in brand.yaml, optional)
 
 Open brand choices as data in git: a name, a mark, a colour still being weighed. `brandforge book` shows them in a
-second tab, "In development" (a `tablist`; arrows, Home and End move; `#dev` in the URL opens it; the language switch
+second tab, "Explorations" (a `tablist`; arrows, Home and End move; `#dev` or `#explorations` in the URL opens it; `book.development_label: {en: ..., uk: ...}` renames it; the language switch
 applies to titles and comments). The Brand tab is unchanged, and print shows only the Brand tab. A book with
 `audience: client` hides the tab unless `book.show_development: true`. The embeddable fragment has no tab.
 
