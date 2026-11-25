@@ -1,0 +1,45 @@
+{
+  "ico": {
+    "generated/favicon.ico": [
+      {
+        "bpp": 32,
+        "bytes": 714,
+        "colours": 0,
+        "height": 16,
+        "planes": 1,
+        "sha256": "c7ec7b9e82e3587d218be45a08ff09753ba7f5d91fc11a5e8efd4f5640b92bf2",
+        "width": 16
+      },
+      {
+        "bpp": 32,
+        "bytes": 1487,
+        "colours": 0,
+        "height": 32,
+        "planes": 1,
+        "sha256": "bd896695d9641d119234a93672455cf3822066272213fd43012ea1f24e0293dd",
+        "width": 32
+      },
+      {
+        "bpp": 32,
+        "bytes": 2228,
+        "colours": 0,
+        "height": 48,
+        "planes": 1,
+        "sha256": "fd16f2863fea6bc2869351227d390395bea8e4970b830962283327b609dccbed",
+        "width": 48
+      }
+    ]
+  },
+  "png_rgba_sha256": {
+    "generated/png/apple-touch-icon.png": "af9e3e8b5e97f4185925393581418758a4e615984fa3f556f116206cb56eed89",
+    "generated/png/avatar-1024.png": "02a134248f27925ff51b9f87e789564e8e8b3916124c62d5c6ce8c2190c54adb",
+    "generated/png/avatar-400.png": "73ef356d9a84867bd63e456e24b1992b26be1e573f115f00ed3206c5975ad304",
+    "generated/png/favicon-16.png": "a32f10fc9cbf65a2b667bfee92ee7c0bad67e7ac596076692404a4e0d4ea80bf",
+    "generated/png/favicon-32.png": "00865aa5b70930e4ae331e5038e025e28278560e739ce69125f39112f7cfbee8",
+    "generated/png/favicon-48.png": "c00e90402c01d814081c4f8f475a92d2a454457eff9e752dc5ed8e8226a2461d",
+    "generated/png/icon-192.png": "a89152863f01f408ea955e552a4eaa80fb539c3d571fb6981dfb2f1ec86f80e6",
+    "generated/png/icon-512.png": "7df0644173659ab33cc2aec7f7823fc8d2794993937fd92a643612084a075bed",
+    "generated/png/icon-maskable-512.png": "dab0a48363a701fa8ef8299c63a6689a5677c64ef674fdff7eccdc612f660557"
+  },
+  "resvg": "0.45.1"
+}
