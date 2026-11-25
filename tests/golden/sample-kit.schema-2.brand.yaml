@@ -323,3 +323,12 @@ book:
     files:
       en: book/voice.en.md
       uk: book/voice.uk.md
+legal:
+  owner: Example Co
+  artwork_license: LicenseRef-All-Rights-Reserved
+  license_file: legal/all-rights-reserved.txt
+  trademark:
+    en: Example Co and the Example Co mark are trademarks of Example Co. Do not use them in a way that suggests
+      endorsement. A fork must use another name and mark.
+    uk: Example Co і знак Example Co є торговельними марками Example Co. Не використовуйте їх так, ніби вони підтверджують
+      схвалення. Форк має мати іншу назву і знак.
