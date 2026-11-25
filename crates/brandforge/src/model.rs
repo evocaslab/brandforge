@@ -14,6 +14,7 @@ pub type Localized = BTreeMap<String, String>;
 const HEX: &str = r"^#[0-9A-Fa-f]{6}$";
 const SLUG: &str = r"^[a-z][a-z0-9-]*$";
 const LANG: &str = r"^[a-z]{2,3}(-[A-Za-z0-9]+)*$";
+const SPDX: &str = r"^(LicenseRef-[A-Za-z0-9.\-]+|[A-Za-z0-9][A-Za-z0-9.\-+]*)$";
 const SELECTOR: &str = r"^[#.][A-Za-z_][\w-]*$";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -325,6 +326,33 @@ impl Default for Icons {
     }
 }
 
+/// A per-asset override of the kit's artwork licence.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct AssetLegal {
+    #[schemars(regex(pattern = SPDX))]
+    pub artwork_license: String,
+    #[serde(default)]
+    pub license_file: Option<String>,
+}
+
+/// Who owns the marks and under which terms the artwork may be reused.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Legal {
+    #[schemars(length(min = 1))]
+    pub owner: String,
+    #[schemars(regex(pattern = SPDX))]
+    pub artwork_license: String,
+    #[serde(default)]
+    pub license_file: Option<String>,
+    #[serde(default)]
+    pub trademark: Option<Localized>,
+    #[serde(default)]
+    #[schemars(extend("propertyNames" = {"pattern": "^[a-z][a-z0-9-]*$"}))]
+    pub assets: BTreeMap<String, AssetLegal>,
+}
+
 const fn ten() -> f64 {
     10.0
 }
@@ -542,6 +570,8 @@ pub struct Brand {
     pub book: Book,
     #[serde(default)]
     pub cvd: Option<Cvd>,
+    #[serde(default)]
+    pub legal: Option<Legal>,
     #[serde(default)]
     pub colour_map: BTreeMap<String, String>,
     #[serde(default)]
