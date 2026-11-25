@@ -19,4 +19,9 @@ q-rust:
     cargo clippy --workspace --all-targets -- -D warnings
     cargo test --workspace
 
+# Rewrite tests/golden/ from a fresh build of the sample kit (needs resvg; records its version).
+[group('quality')]
+q-golden-refresh:
+    uv run python -m tests.refresh_golden
+
 q-check: q-lint q-types q-test

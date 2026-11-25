@@ -12,6 +12,7 @@ from .config import GENERATED_DIR, Asset, Brand, ConfigError, Font, load_brand
 from .contrast import ContrastRow, contrast_rows
 from .cvd import cvd_rows
 from .fonts import WOFF2_MAGIC, is_ofl, missing_chars, required_for
+from .legal import is_license_ref
 from .tokens import is_generic
 
 type Severity = Literal["error", "warning"]
@@ -77,7 +78,81 @@ def run_check(kit: Path) -> Report:
         _check_asset(kit, brand, asset, report)
     _check_generated(kit, brand, report)
     _check_book(kit, brand, report)
+    _check_development(kit, brand, report)
+    _check_legal(kit, brand, report)
     return report
+
+
+def _check_legal(kit: Path, brand: Brand, report: Report) -> None:
+    """Every master has an artwork licence (`legal:`), and a `LicenseRef-` licence ships its text in the kit."""
+    legal = brand.legal
+    if legal is None:
+        report.add(
+            "licence-missing",
+            "warning",
+            "no `legal:` block: the artwork has no owner or licence (add `legal: {owner, artwork_license}`; "
+            "all rights reserved is `LicenseRef-All-Rights-Reserved`)",
+            "brand.yaml",
+        )
+        return
+    seen: set[tuple[str, str | None]] = set()
+    for asset in brand.assets:
+        licence, text_file = legal.licence_for(asset.id)
+        if not is_license_ref(licence) or (licence, text_file) in seen:
+            continue
+        seen.add((licence, text_file))
+        target = _inside(kit, text_file) if text_file else None
+        if target is None or not target.is_file():
+            report.add(
+                "licence-text-missing",
+                "error",
+                f"licence {licence} needs its text in the kit: set `license_file` to a file in the kit"
+                + (f" ({text_file} not found)" if text_file else ""),
+                f"legal.assets.{asset.id}" if asset.id in legal.assets else "legal",
+            )
+
+
+def _check_development(kit: Path, brand: Brand, report: Report) -> None:
+    """Every variant file of `development:` exists inside the kit, is a safe SVG, and animates only with a guard."""
+    if brand.development is None:
+        return
+    for item in brand.development.items:
+        for variant in item.variants:
+            if variant.path is None:
+                continue
+            where = f"development.items.{item.id}.variants.{variant.id}"
+            target = _inside(kit, variant.path)
+            if target is None:
+                report.add("dev-variant-path", "error", "variant path leaves the kit directory", where)
+            elif not target.is_file():
+                report.add(
+                    "dev-variant-missing", "error", f"variant file {variant.path!r} does not exist", where
+                )
+            elif target.suffix != ".svg":
+                report.add(
+                    "dev-variant-not-svg", "error", f"variant file {variant.path!r} must be .svg", where
+                )
+            else:
+                _check_variant_svg(target.read_text(encoding="utf-8"), where, report)
+
+
+def _check_variant_svg(text: str, where: str, report: Report) -> None:
+    for issue in svgtools.scan_safety(text):
+        report.add(issue.code, "error", issue.message, where)
+    try:
+        svgtools.parse(text)
+    except svgtools.ParseError as exc:
+        report.add("svg-invalid", "error", f"not well-formed XML: {exc}", where)
+        return
+    if svgtools.is_animated(text) and (
+        not svgtools.has_reduced_motion_block(text) or animation.unguarded_animation(text)
+    ):
+        report.add(
+            "reduced-motion-missing",
+            "error",
+            "the variant animates but is not guarded by `prefers-reduced-motion` (WCAG 2.3.3)",
+            where,
+        )
 
 
 def _check_book(kit: Path, brand: Brand, report: Report) -> None:

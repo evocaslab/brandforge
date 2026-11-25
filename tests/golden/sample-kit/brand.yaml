@@ -1,0 +1,144 @@
+# The brand source of truth. Edit this file and the SVGs in masters/, then run:
+#   brandforge check .    validate the kit (contrast, assets, SVG rules)
+#   brandforge build .    write generated/ (tokens, variants, favicon, PNG/ICO)
+#   brandforge book .  write generated/brand-book.html
+# Everything below is a synthetic sample ("Example Co"); replace it with your own brand.
+schema: 1
+
+# Texts are written per language, not translated: every key below must exist for every language in `languages`.
+languages:
+  - {code: uk, label: UA, name: Українська}
+  - {code: en, label: EN, name: English}
+default_language: en
+
+name:
+  en: Example Co
+  uk: Приклад Ко
+tagline:
+  en: Plain tools for plain work.
+  uk: Прості інструменти для простої роботи.
+mission:
+  en: We make everyday tools that explain themselves.
+  uk: Ми робимо щоденні інструменти, які пояснюють себе самі.
+vision:
+  en: A workplace where nobody needs a manual for the basics.
+  uk: Робоче місце, де ніхто не читає інструкцію до простих речей.
+
+# Colours by role, not by name. A role may change value in dark mode; a colour name cannot.
+# Master SVGs use the light values; the dark variants are made by mapping light value -> dark value.
+roles:
+  paper:      {light: "#FFFFFF", dark: "#0B1F1E", meaning: {en: Page background, uk: Тло сторінки}}
+  surface:    {light: "#F1F5F4", dark: "#12302E", meaning: {en: Cards and panels, uk: Картки та панелі}}
+  ink:        {light: "#10231F", dark: "#E6F0EE", meaning: {en: Body text, uk: Основний текст}}
+  muted:      {light: "#4B5F5A", dark: "#A9BDB8", meaning: {en: Secondary text, uk: Другорядний текст}}
+  primary:    {light: "#0F766E", dark: "#5EEAD4", meaning: {en: "Brand colour for links, marks and buttons", uk: "Колір бренду для посилань, знака та кнопок"}}
+  on-primary: {light: "#FFFFFF", dark: "#0B1F1E", meaning: {en: Text on a primary fill, uk: Текст на тлі основного кольору}}
+  accent:     {light: "#B45309", dark: "#FBBF24", meaning: {en: Rare warm highlight, uk: Рідкісний теплий акцент}}
+  on-accent:  {light: "#FFFFFF", dark: "#0B1F1E", meaning: {en: Text on an accent fill, uk: Текст на тлі акценту}}
+  danger:     {light: "#B91C1C", dark: "#FCA5A5", meaning: {en: Errors and destructive actions, uk: Помилки та небезпечні дії}}
+  focus:      {light: "#1D4ED8", dark: "#8AB4FF", meaning: {en: Keyboard focus ring, uk: Рамка фокуса клавіатури}}
+
+# Every pair you will actually use. kind: text (4.5:1 AA, 7:1 AAA) | large-text (3:1, 4.5:1) | ui (3:1).
+pairs:
+  - {fg: ink, bg: paper, kind: text, level: aaa, use: Body text on the page}
+  - {fg: ink, bg: surface, kind: text, level: aa, use: Body text on a card}
+  - {fg: muted, bg: paper, kind: text, level: aa, use: Secondary text on the page}
+  - {fg: muted, bg: surface, kind: text, level: aa, use: Secondary text on a card}
+  - {fg: primary, bg: paper, kind: text, level: aa, use: Links and labels}
+  - {fg: on-primary, bg: primary, kind: text, level: aa, use: Button label}
+  - {fg: on-accent, bg: accent, kind: text, level: aa, use: Highlight label}
+  - {fg: danger, bg: paper, kind: text, level: aa, use: Error text}
+  - {fg: focus, bg: paper, kind: ui, level: aa, use: Focus ring on the page}
+  - {fg: primary, bg: surface, kind: ui, level: aa, use: Active indicator on a card}
+
+# Offline fallback stacks: the page must look right even when the brand font cannot load.
+fonts:
+  sans:
+    family: Inter
+    fallback: [system-ui, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif]
+    license: OFL-1.1
+    note: Latin, Latin Extended and Cyrillic (self-host the files).
+  mono:
+    family: JetBrains Mono
+    fallback: [ui-monospace, Cascadia Mono, DejaVu Sans Mono, Consolas, monospace]
+    license: OFL-1.1
+
+# Master SVGs (paths relative to this directory). `form` says what the file is for; `dark` and `mono` variants are
+# generated into generated/. Add `max_bytes` for a custom budget or `safe_radius` (fraction of the width) for a
+# custom safe zone.
+assets:
+  - {id: mark, form: mark, path: masters/mark.svg, label: {en: Mark, uk: Знак}}
+  - {id: small-mark, form: small-mark, path: masters/small-mark.svg, label: {en: Small mark (16 to 24 px), uk: Малий знак (16-24 px)}}
+  - {id: circle-safe, form: circle-safe, path: masters/circle-safe.svg, label: {en: Avatar (circle-safe), uk: Аватар (безпечний для кола)}}
+  - {id: still, form: still, path: masters/still.svg, label: {en: Still frame, uk: Статичний кадр}}
+  # The animated master is the still frame (ids on the parts). `build` writes generated/animated.svg from the
+  # `animation` block: every effect runs only under `prefers-reduced-motion: no-preference`, so reduced motion shows
+  # this still frame. Presets: draw-in, fade, settle-rotate, spin (direction cw|ccw, speed in turns per second,
+  # spin_up and settle in seconds, end: settle|idle), pulse (count, scale). Targets are `#id` or `.class`.
+  - id: animated
+    form: animated
+    path: masters/animated.svg
+    label: {en: Animated mark, uk: Анімований знак}
+    animation:
+      duration: 3.2          # seconds for the whole sequence; no part may end later
+      replay: [hover, focus] # restart on hover or keyboard focus (inline SVG; `<img>` uses the loader script)
+      parts:
+        - {target: "#ring", preset: draw-in, start: 0, duration: 1.0}
+        - {target: "#blades", preset: spin, direction: cw, speed: 1.5, spin_up: 0.8, settle: 0.9, start: 0.6, duration: 2.6, origin: [32, 32]}
+        - {target: "#hub", preset: pulse, start: 0.3, duration: 0.7, count: 1}
+  - {id: maskable, form: maskable, path: masters/maskable.svg, mono: false, label: {en: Maskable app icon, uk: Іконка застосунку (maskable)}}
+
+budgets:
+  svg_bytes: 8192
+  animated_svg_bytes: 16384
+
+# Opaque PNGs (apple-touch icon, avatar) sit on this role's light value.
+icons:
+  background_role: paper
+
+# Who owns the marks and the terms for reusing the artwork. `artwork_license` is an SPDX id (CC-BY-4.0) or a
+# `LicenseRef-<name>` whose text is `license_file`. `assets.<id>.artwork_license` overrides it for one master.
+legal:
+  owner: Example Co
+  artwork_license: LicenseRef-All-Rights-Reserved
+  license_file: legal/all-rights-reserved.txt
+  trademark:
+    en: "Example Co and the Example Co mark are trademarks of Example Co. Do not use them in a way that suggests endorsement. A fork must use another name and mark."
+    uk: "Example Co і знак Example Co є торговельними марками Example Co. Не використовуйте їх так, ніби вони підтверджують схвалення. Форк має мати іншу назву і знак."
+
+# Optional brand-book sections shown on the preview page (all optional; texts per language). The page can then be
+# handed to a client as the brand book. `footer: false` hides the small "generated by" line.
+book:
+  footer: true
+  story:
+    en: "Example Co makes small tools for everyday work. The name says what we sell: a company that is an example of how plain tools should behave.\n\nThe mark is a fan: air moving quietly, work that keeps going without noise."
+    uk: "Example Co робить невеликі інструменти для щоденної роботи. Назва каже, що ми пропонуємо: компанію, яка є прикладом того, як мають поводитися прості інструменти.\n\nЗнак - вентилятор: повітря, що тихо рухається, і робота, яка триває без шуму."
+  candidates:
+    - name: Example Co
+      chosen: true
+      note: {en: "Short, easy to say in both languages.", uk: "Коротка назва, легко вимовляється обома мовами."}
+    - name: Plainware
+      note: {en: "Dropped, the domain was taken.", uk: "Відхилено, домен зайнятий."}
+  usage:
+    clear_space:
+      asset: mark
+      fraction: 0.25
+      note: {en: Keep a quarter of the mark's width free on every side., uk: Залишайте вільною чверть ширини знака з кожного боку.}
+    min_sizes:
+      - {asset: small-mark, px: 16, note: {en: Favicons and tabs., uk: Фавікони та вкладки.}}
+      - {asset: mark, px: 32, mm: 8, note: {en: Print and app icons., uk: Друк та іконки застосунків.}}
+    rules:
+      - {kind: do, treatment: normal, text: {en: Use the mark as supplied., uk: Використовуйте знак у наданому вигляді.}}
+      - {kind: do, treatment: normal, background: surface, text: {en: Place it on a calm background with enough contrast., uk: "Розміщуйте на спокійному тлі з достатнім контрастом."}}
+      - {kind: dont, treatment: stretch, text: {en: Do not stretch or squash it., uk: Не розтягуйте і не стискайте.}}
+      - {kind: dont, treatment: rotate, text: {en: Do not rotate it., uk: Не повертайте.}}
+      - {kind: dont, treatment: recolour, text: {en: Do not change its colours., uk: Не змінюйте кольори.}}
+      - {kind: dont, treatment: effects, text: {en: Do not add shadows or outlines., uk: Не додавайте тіней чи обведення.}}
+  downloads:
+    - {path: masters/mark.svg, label: {en: Mark (SVG), uk: Знак (SVG)}}
+    - {path: generated/mark-mono.svg, label: {en: "Mark, one colour (SVG)", uk: "Знак, один колір (SVG)"}}
+    - {path: generated/png/icon-512.png, label: {en: App icon 512 px (PNG), uk: Іконка застосунку 512 px (PNG)}}
+  sections:
+    - id: voice
+      title: {en: Voice, uk: Голос}
+      files: {en: book/voice.en.md, uk: book/voice.uk.md}

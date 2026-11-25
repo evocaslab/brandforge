@@ -8,7 +8,7 @@ from html import escape
 from importlib import resources
 from pathlib import Path
 
-from . import __version__, animation, booktext, svgtools
+from . import __version__, animation, booktext, devtab, svgtools
 from .assets import AssetRecord, favicon_source, records, resolve
 from .build import dark_version, plan, read_master
 from .config import Asset, Brand, FontFile
@@ -637,6 +637,26 @@ def _downloads(page: _Page, kit: Path, *, inline: bool) -> str:
     return f'<section {page.sid("downloads")}><h2>{page.ui("sec_downloads")}</h2><ul class="dlist">{"".join(items)}</ul></section>'
 
 
+def _legal(page: _Page) -> str:
+    """The legal section: the owner, the artwork licence and the localized trademark notice."""
+    legal = page.brand.legal
+    if legal is None:
+        return ""
+    notice = (
+        _blocks(
+            page.codes,
+            {c: f'<div class="prose">{booktext.paragraphs(legal.trademark[c])}</div>' for c in page.codes},
+        )
+        if legal.trademark is not None
+        else ""
+    )
+    facts = (
+        f'<dl class="texts"><dt>{page.ui("legal_owner")}</dt><dd>{escape(legal.owner)}</dd>'
+        f"<dt>{page.ui('legal_licence')}</dt><dd><code>{escape(legal.artwork_license)}</code></dd></dl>"
+    )
+    return f"<section {page.sid('legal')}><h2>{page.ui('sec_legal')}</h2>{facts}{notice}</section>"
+
+
 def _custom_sections(page: _Page, kit: Path) -> str:
     out: list[str] = []
     for section in page.brand.book.sections:
@@ -701,6 +721,7 @@ def _sections_html(page: _Page, kit: Path, css: list[str], *, hero_tag: str, sta
         + _typography(page, kit, css)
         + _custom_sections(page, kit)
         + _downloads(page, kit, inline=not standalone)
+        + _legal(page)
         + ("" if page.brand.book.audience == "client" else _resolver(page) + _files(page, sizes))
     )
 
@@ -724,6 +745,15 @@ def render_preview(kit: Path, brand: Brand) -> str:
     name_default = brand.name[brand.default_language]
     controls = f"{_language_menu(page)}{_theme_menu(page)}{_print_button(page)}"
     footer = _footer(page)
+    sections = _sections(page, kit, css, hero_tag="h1", standalone=True)
+    with_dev = devtab.tab_visible(brand)
+    if with_dev:
+        ink_light, ink_dark = _role(brand, "ink")
+        css.append(f".dv-light{{color:{ink_light}}}.dv-dark{{color:{ink_dark}}}")
+        sections = (
+            f'{devtab.tablist(page)}<div role="tabpanel" id="panel-brand" class="tabpanel" aria-labelledby="tab-brand">'
+            f"{sections}</div>{devtab.development_panel(page, kit)}{devtab.NOSCRIPT}"
+        )
     body = (
         f'<a class="skip" href="#main">{page.ui("skip")}</a>'
         f'<header class="bar"><div class="bar-inner"><div class="brand">'
@@ -731,7 +761,7 @@ def render_preview(kit: Path, brand: Brand) -> str:
         f'<img class="on-dark" src="{_data_uri(logo_dark)}" alt="{escape(name_default)}">'
         f"<span>{page.ui('page_title')}</span></div>"
         f'<div class="controls">{controls}</div></div></header>'
-        f'<main id="main">{_sections(page, kit, css, hero_tag="h1", standalone=True)}</main>{footer}'
+        f'<main id="main">{sections}</main>{footer}'
     )
     body += _anim_script(body)
     script = (
@@ -740,6 +770,7 @@ def render_preview(kit: Path, brand: Brand) -> str:
         .read_text(encoding="utf-8")
         .replace("__LANGS__", json.dumps(list(codes)))
         .replace("__DEFAULT__", json.dumps(brand.default_language))
+        .replace("__DEV__", json.dumps(with_dev))
     )
     base_css = resources.files("brandforge").joinpath("templates/preview.css").read_text(encoding="utf-8")
     style = _theme_css(brand) + _visibility_css(codes) + base_css + "".join(css)

@@ -340,6 +340,32 @@
       "title": "Asset",
       "type": "object"
     },
+    "AssetLegal": {
+      "additionalProperties": false,
+      "description": "A per-asset override of the kit's artwork licence.",
+      "properties": {
+        "artwork_license": {
+          "$ref": "#/$defs/SpdxId"
+        },
+        "license_file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "License File"
+        }
+      },
+      "required": [
+        "artwork_license"
+      ],
+      "title": "AssetLegal",
+      "type": "object"
+    },
     "Book": {
       "additionalProperties": false,
       "description": "Optional brand-book sections of the preview page. Everything here is for the client-facing reader.",
@@ -403,6 +429,11 @@
           ],
           "title": "Audience",
           "type": "string"
+        },
+        "show_development": {
+          "default": false,
+          "title": "Show Development",
+          "type": "boolean"
         }
       },
       "title": "Book",
@@ -487,6 +518,11 @@
       "title": "ClearSpace",
       "type": "object"
     },
+    "CommentText": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "type": "string"
+    },
     "Cvd": {
       "additionalProperties": false,
       "description": "Roles that must stay distinguishable under colour-vision deficiency (CIEDE2000 distance).",
@@ -510,6 +546,241 @@
         }
       },
       "title": "Cvd",
+      "type": "object"
+    },
+    "Date": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "type": "string"
+    },
+    "DevComment": {
+      "additionalProperties": false,
+      "description": "A plain-text comment: data in git, no server. `reply_to` names another comment of the same item.",
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Slug"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "author": {
+          "$ref": "#/$defs/Short"
+        },
+        "date": {
+          "$ref": "#/$defs/Date"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CommentText"
+            },
+            {
+              "additionalProperties": {
+                "$ref": "#/$defs/CommentText"
+              },
+              "minProperties": 1,
+              "type": "object"
+            }
+          ],
+          "title": "Text"
+        },
+        "reply_to": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Slug"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "author",
+        "date",
+        "text"
+      ],
+      "title": "DevComment",
+      "type": "object"
+    },
+    "DevItem": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Slug"
+        },
+        "title": {
+          "$ref": "#/$defs/Localized"
+        },
+        "kind": {
+          "$ref": "#/$defs/DevKind"
+        },
+        "status": {
+          "$ref": "#/$defs/DevStatus"
+        },
+        "variants": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/DevVariant"
+          },
+          "title": "Variants",
+          "type": "array"
+        },
+        "comments": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/DevComment"
+          },
+          "title": "Comments",
+          "type": "array"
+        },
+        "pick": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Slug"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "became": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Slug"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "kind",
+        "status"
+      ],
+      "title": "DevItem",
+      "type": "object"
+    },
+    "DevKind": {
+      "enum": [
+        "name",
+        "mark",
+        "lockup",
+        "colour",
+        "type",
+        "image",
+        "animation",
+        "copy"
+      ],
+      "type": "string"
+    },
+    "DevStatus": {
+      "enum": [
+        "idea",
+        "exploring",
+        "candidate",
+        "chosen",
+        "rejected"
+      ],
+      "type": "string"
+    },
+    "DevVariant": {
+      "additionalProperties": false,
+      "description": "One option of a development item: an SVG in the kit, a colour set, or a text (a name, a line of copy).",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Slug"
+        },
+        "label": {
+          "$ref": "#/$defs/Short"
+        },
+        "author": {
+          "$ref": "#/$defs/Short"
+        },
+        "date": {
+          "$ref": "#/$defs/Date"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Path"
+        },
+        "colours": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "$ref": "#/$defs/Hex"
+              },
+              "propertyNames": {
+                "$ref": "#/$defs/Slug"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Colours"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Text"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "author",
+        "date"
+      ],
+      "title": "DevVariant",
+      "type": "object"
+    },
+    "Development": {
+      "additionalProperties": false,
+      "description": "Work in progress: ideas and options with status, variants and comments. Shown in the book's own tab.",
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/$defs/DevItem"
+          },
+          "minItems": 1,
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "title": "Development",
       "type": "object"
     },
     "Download": {
@@ -727,6 +998,60 @@
         "label"
       ],
       "title": "Language",
+      "type": "object"
+    },
+    "Legal": {
+      "additionalProperties": false,
+      "description": "Who owns the marks and under which terms the artwork may be reused (two layers: copyright and trademark).",
+      "properties": {
+        "owner": {
+          "minLength": 1,
+          "title": "Owner",
+          "type": "string"
+        },
+        "artwork_license": {
+          "$ref": "#/$defs/SpdxId"
+        },
+        "license_file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "License File"
+        },
+        "trademark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Localized"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "assets": {
+          "additionalProperties": {
+            "$ref": "#/$defs/AssetLegal"
+          },
+          "default": {},
+          "propertyNames": {
+            "$ref": "#/$defs/Slug"
+          },
+          "title": "Assets",
+          "type": "object"
+        }
+      },
+      "required": [
+        "owner",
+        "artwork_license"
+      ],
+      "title": "Legal",
       "type": "object"
     },
     "Localized": {
@@ -962,8 +1287,17 @@
       "title": "Section",
       "type": "object"
     },
+    "Short": {
+      "maxLength": 80,
+      "minLength": 1,
+      "type": "string"
+    },
     "Slug": {
       "pattern": "^[a-z][a-z0-9-]*$",
+      "type": "string"
+    },
+    "SpdxId": {
+      "pattern": "^(LicenseRef-[A-Za-z0-9.\\-]+|[A-Za-z0-9][A-Za-z0-9.\\-+]*)$",
       "type": "string"
     },
     "Theme": {
@@ -1123,13 +1457,36 @@
         "downloads": [],
         "sections": [],
         "footer": true,
-        "audience": "developer"
+        "audience": "developer",
+        "show_development": false
       }
+    },
+    "development": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Development"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "cvd": {
       "anyOf": [
         {
           "$ref": "#/$defs/Cvd"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "legal": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Legal"
         },
         {
           "type": "null"

@@ -151,6 +151,55 @@ td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .anim-stage .on-dark { display: none; }
 :root[data-theme="dark"] .anim-stage .on-light { display: none; }
 
+/* Tabs: "Brand" and "In development". The root attribute data-tab (set by the script, from the URL hash) picks one. */
+.tabs { display: flex; gap: .25rem; padding-top: 1rem; border-bottom: 1px solid var(--bk-line-strong); }
+.tab {
+  appearance: none; border: 1px solid transparent; border-bottom: 0; background: transparent; color: var(--bk-ink);
+  font: inherit; font-weight: 600; min-height: 44px; padding: 0 1rem; border-radius: 10px 10px 0 0; cursor: pointer;
+}
+.tab:hover { background: color-mix(in srgb, var(--bk-primary) 14%, transparent); }
+.tab[aria-selected="true"] { background: var(--bk-surface); border-color: var(--bk-line-strong); box-shadow: inset 0 -3px 0 var(--bk-primary); }
+.tab:focus-visible, .chip:focus-visible { outline: 3px solid var(--bk-focus); outline-offset: 2px; }
+#panel-dev { display: none; }
+:root[data-tab="dev"] #panel-dev { display: block; }
+:root[data-tab="dev"] #panel-brand { display: none; }
+
+.dv-filter { display: grid; gap: .25rem; margin-bottom: 1rem; }
+.dv-filter[hidden] { display: none; }
+.dv-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chip {
+  appearance: none; border: 1px solid var(--bk-line-strong); background: var(--bk-surface); color: var(--bk-ink); font: inherit;
+  min-height: 40px; padding: 0 .8rem; border-radius: 999px; cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--bk-ink); color: var(--bk-bg); border-color: var(--bk-ink); }
+.chip[aria-pressed="true"]::before { content: "✓ "; }
+@media (pointer: coarse) { .chip { min-height: 44px; } }
+.dv-group h3 { margin: 2rem 0 .75rem; }
+.dv-group[hidden], .dv-item[hidden] { display: none; }
+.dv-item { border: 1px solid var(--bk-line); border-radius: 14px; background: var(--bk-surface); padding: 1rem; margin-bottom: 1rem; }
+.dv-item h4 { font-size: 1.15rem; margin: 0 0 .3rem; }
+.dv-item h5 { font-size: .95rem; margin: 1rem 0 .5rem; }
+.dv-item .meta { color: var(--bk-muted); font-size: .85rem; margin: 0 0 .5rem; overflow-wrap: anywhere; }
+.dv-variants { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 1rem; }
+.dv-variant { margin: 0; border: 1px solid var(--bk-line); border-radius: 12px; padding: .75rem; background: var(--bk-bg); }
+.dv-variant.is-picked { border: 2px solid var(--bk-primary); }
+.dv-variant figcaption { display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: baseline; margin-top: .6rem; }
+.dv-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.dv-pair .row-title { margin-top: 0; }
+.dv-panel { min-height: 120px; border: 1px solid var(--bk-line); border-radius: 10px; padding: .6rem; display: grid; place-items: center; }
+.dv-light { background: var(--tile-light); }
+.dv-dark { background: var(--tile-dark); }
+.dv-panel img { width: min(100%, 140px); height: auto; display: block; }
+.dv-sample { font-size: 1.3rem; font-weight: 700; margin: 0; text-align: center; overflow-wrap: anywhere; }
+.dv-swatches { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; font-size: .8rem; }
+.dv-sw { display: inline-block; width: 22px; height: 22px; border-radius: 6px; border: 1px solid currentColor; vertical-align: middle; margin-inline-end: .35rem; }
+.dv-comments { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.dv-comment { border-inline-start: 3px solid var(--bk-line-strong); padding: .15rem .75rem; }
+.dv-comment.is-reply { margin-inline-start: 1.5rem; }
+.dv-comment p { margin: 0; }
+.dv-text { white-space: pre-wrap; }
+@media (max-width: 480px) { .dv-pair { grid-template-columns: 1fr; } }
+
 footer { max-width: 1100px; margin: 0 auto; padding: 1rem 16px 3rem; color: var(--bk-muted); font-size: .875rem; border-top: 1px solid var(--bk-line); }
 
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
@@ -159,6 +208,8 @@ footer { max-width: 1100px; margin: 0 auto; padding: 1rem 16px 3rem; color: var(
 @media print {
   header.bar { position: static; }
   .controls, .skip, .replay, .loop, #print-note, .motion-note { display: none !important; }
+  .tabs, #panel-dev { display: none !important; }
+  :root[data-tab="dev"] #panel-brand { display: block !important; }
   .on-dark { display: none !important; }
   .on-light { display: inline !important; }
   .anim-stage .on-light { display: block !important; }

@@ -1,18 +1,28 @@
 """Command line: init, check, build, preview, resolve."""
 
 import json
+from collections.abc import Callable
 from pathlib import Path
 from typing import Annotated
 
 import typer
 
-from . import __version__
+from . import __version__, devedit
 from .assets import records, resolve
 from .bootstrap import bootstrap
 from .build import BuildError, build
 from .check import run_check
-from .config import GENERATED_DIR, PREVIEW_FILE, ConfigError, find_kit, load_brand
+from .config import (
+    DEV_KINDS,
+    DEV_STATUSES,
+    GENERATED_DIR,
+    PREVIEW_FILE,
+    ConfigError,
+    find_kit,
+    load_brand,
+)
 from .fonts import embedded_size, size_text
+from .migrate import MigrateError, migrate
 from .preview import render_fragment, render_preview
 from .report import make_report, to_dict, to_text
 from .scaffold import ScaffoldError, init_kit
@@ -247,6 +257,153 @@ def report_command(
         typer.echo(json.dumps(to_dict(items), indent=2, ensure_ascii=False))
     else:
         typer.echo(to_text(items))
+
+
+dev_app = typer.Typer(
+    no_args_is_help=True,
+    help='Edit the `development:` block of brand.yaml (the book\'s "In development" tab) in one command.',
+)
+app.add_typer(dev_app, name="dev")
+
+ItemArg = Annotated[str, typer.Argument(help="The development item id.")]
+WhenOpt = Annotated[str | None, typer.Option("--date", help="YYYY-MM-DD (default: today).")]
+
+
+def _dev_call(action: Callable[[], None]) -> None:
+    try:
+        action()
+    except (devedit.DevEditError, ConfigError, OSError) as exc:
+        raise _fail(str(exc), EXIT_FINDINGS) from exc
+
+
+@dev_app.command("add-item")
+def dev_add_item(
+    directory: DirArg,
+    item_id: ItemArg,
+    *,
+    kind: Annotated[str, typer.Option(help=f"One of: {', '.join(DEV_KINDS)}.")],
+    title: Annotated[str, typer.Option(help="The title; the same text is used for every language.")],
+    status: Annotated[str, typer.Option(help=f"One of: {', '.join(DEV_STATUSES)}.")] = "idea",
+) -> None:
+    """Add an item (a thing in development) with no variants and no comments yet."""
+    kit = _kit(directory)
+    codes = load_brand(kit).codes
+    _dev_call(lambda: devedit.add_item(kit, item_id, kind=kind, title=title, status=status, codes=codes))
+    typer.echo(f"added item {item_id}")
+
+
+@dev_app.command("add-variant")
+def dev_add_variant(
+    directory: DirArg,
+    item_id: ItemArg,
+    variant_id: Annotated[str, typer.Argument(help="The new variant id (lower-case slug).")],
+    *,
+    label: Annotated[str, typer.Option(help="Short label.")],
+    author: Annotated[str, typer.Option(help="Who made it.")],
+    path: Annotated[str | None, typer.Option(help="An .svg in the kit (relative path).")] = None,
+    colours: Annotated[str | None, typer.Option(help="A colour set: name=#RRGGBB,name=#RRGGBB")] = None,
+    text: Annotated[str | None, typer.Option(help="A name or a line of copy.")] = None,
+    when: WhenOpt = None,
+    pick: Annotated[bool, typer.Option("--pick", help="Mark it as the leading variant.")] = False,
+) -> None:
+    """Add a variant to an item: exactly one of --path, --colours, --text."""
+    kit = _kit(directory)
+    given = [(k, v) for k, v in (("path", path), ("colours", colours), ("text", text)) if v is not None]
+    if len(given) != 1:
+        msg = "give exactly one of --path, --colours, --text"
+        raise _fail(msg)
+    key, value = given[0]
+    source: object = value
+    if key == "colours":
+        pairs = [part.split("=", maxsplit=1) for part in str(value).split(",") if part.strip()]
+        if any(len(pair) != 2 for pair in pairs):
+            msg = "--colours wants name=#RRGGBB pairs separated by commas"
+            raise _fail(msg)
+        source = {name.strip(): hex_.strip() for name, hex_ in pairs}
+    _dev_call(
+        lambda: devedit.add_variant(
+            kit, item_id, variant_id, label=label, author=author, source=(key, source), when=when, pick=pick
+        )
+    )
+    typer.echo(f"added variant {variant_id} to {item_id}")
+
+
+@dev_app.command("comment")
+def dev_comment(
+    directory: DirArg,
+    item_id: ItemArg,
+    *,
+    author: Annotated[str, typer.Option(help="Who writes it.")],
+    text: Annotated[str, typer.Option(help="Plain text, at most 2000 characters.")],
+    reply_to: Annotated[str | None, typer.Option(help="The id of the comment this answers.")] = None,
+    when: WhenOpt = None,
+) -> None:
+    """Add a comment to an item; prints the new comment's id."""
+    kit = _kit(directory)
+    made: list[str] = []
+    _dev_call(
+        lambda: made.append(
+            devedit.add_comment(kit, item_id, author=author, text=text, reply_to=reply_to, when=when)
+        )
+    )
+    typer.echo(f"added comment {made[0]} to {item_id}")
+
+
+@dev_app.command("set-status")
+def dev_set_status(
+    directory: DirArg,
+    item_id: ItemArg,
+    status: Annotated[str, typer.Argument(help=f"One of: {', '.join(DEV_STATUSES)}.")],
+    *,
+    became: Annotated[str | None, typer.Option(help="For `chosen`: the asset id it became.")] = None,
+) -> None:
+    """Set an item's status; `chosen` needs --became <asset id> unless the item already has it."""
+    kit = _kit(directory)
+    _dev_call(lambda: devedit.set_status(kit, item_id, status, became=became))
+    typer.echo(f"{item_id} is now {status}")
+
+
+@app.command("migrate")
+def migrate_command(
+    directory: DirArg,
+    *,
+    dry_run: Annotated[
+        bool, typer.Option("--dry-run", help="Show what would change; write nothing.")
+    ] = False,
+    as_json: Annotated[bool, typer.Option("--json", help="Print the result as JSON.")] = False,
+) -> None:
+    """Rewrite brand.yaml from schema 1 to the grouped schema 2 (pre-release). Exit 0 ok, 1 not migratable, 2 no kit."""
+    kit = _kit(directory)
+    try:
+        result = migrate(kit, dry_run=dry_run)
+    except MigrateError as exc:
+        raise _fail(str(exc), EXIT_FINDINGS) from exc
+    if as_json:
+        typer.echo(
+            json.dumps(
+                {
+                    "file": str(result.path),
+                    "from": 2 if result.already else 1,
+                    "to": 2,
+                    "already_schema_2": result.already,
+                    "dry_run": dry_run,
+                    "written": result.written,
+                    "diff": result.diff(),
+                },
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
+        return
+    if result.already:
+        typer.echo(f"{result.path} is already schema 2; nothing to do")
+    elif dry_run:
+        typer.echo(result.diff())
+        typer.echo(f"dry run: {result.path} would become schema 2 (nothing written)")
+    else:
+        typer.echo(
+            f"migrated {result.path} to schema 2 (pre-release); comments were not carried over, see git"
+        )
 
 
 def main() -> None:

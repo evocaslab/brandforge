@@ -1,6 +1,8 @@
 """The brand.yaml model: parsed once into strict pydantic models (parse, don't validate)."""
 
 import re
+from collections.abc import Callable
+from datetime import date
 from pathlib import Path
 from typing import Annotated, Literal, Self, cast
 
@@ -15,8 +17,12 @@ from pydantic import (
     model_validator,
 )
 
-from .schema import schema_problems
+from .schema import schema_problems, schema_version
 
+SCHEMA_GROUPED = 2  # the grouped file shape (config2.py); the internal model keeps the schema-1 shape
+# Schema version -> function turning a document of that version into the schema-1 shape. `config2` registers
+# itself when the package is imported (`brandforge/__init__.py`), which avoids an import cycle.
+NORMALISERS: dict[int, Callable[[dict[str, object]], dict[str, object]]] = {}
 BRAND_FILE = "brand.yaml"
 KIT_DIR = "brand"
 GENERATED_DIR = "generated"
@@ -305,6 +311,99 @@ class Section(_Strict):
     ]  # per language a local .md or .html file; a missing language uses the default's
 
 
+type DevKind = Literal["name", "mark", "lockup", "colour", "type", "image", "animation", "copy"]
+type DevStatus = Literal["idea", "exploring", "candidate", "chosen", "rejected"]
+DEV_KINDS: tuple[str, ...] = ("name", "mark", "lockup", "colour", "type", "image", "animation", "copy")
+DEV_STATUSES: tuple[str, ...] = ("idea", "exploring", "candidate", "chosen", "rejected")
+DATE_RE = r"^\d{4}-\d{2}-\d{2}$"
+MAX_COMMENT = 2000
+
+type Date = Annotated[str, StringConstraints(pattern=DATE_RE)]
+type Short = Annotated[str, StringConstraints(min_length=1, max_length=80)]
+type CommentText = Annotated[str, StringConstraints(min_length=1, max_length=MAX_COMMENT)]
+
+
+class DevVariant(_Strict):
+    """One option of a development item: an SVG in the kit, a colour set, or a text (a name, a line of copy)."""
+
+    id: Slug
+    label: Short
+    author: Short
+    date: Date
+    path: str | None = None  # an .svg in the kit, shown on light and dark (animations play in the cell)
+    colours: dict[Slug, Hex] | None = None  # a colour set: name -> #RRGGBB, shown as swatches
+    text: Annotated[str, StringConstraints(min_length=1, max_length=200)] | None = None  # a name or copy line
+
+    @model_validator(mode="after")
+    def _one_source(self) -> Self:
+        sources = [name for name in ("path", "colours", "text") if getattr(self, name) is not None]
+        if len(sources) != 1:
+            msg = f"variant {self.id!r} needs exactly one of path, colours, text (has {sources or 'none'})"
+            raise ValueError(msg)
+        if self.colours is not None and not self.colours:
+            msg = f"variant {self.id!r}: colours must not be empty"
+            raise ValueError(msg)
+        return self
+
+
+class DevComment(_Strict):
+    """A plain-text comment: data in git, no server. `reply_to` names another comment of the same item."""
+
+    id: Slug | None = None
+    author: Short
+    date: Date
+    text: CommentText | Annotated[dict[str, CommentText], Field(min_length=1)]
+    reply_to: Slug | None = None
+
+
+class DevItem(_Strict):
+    id: Slug
+    title: Localized
+    kind: DevKind
+    status: DevStatus
+    variants: list[DevVariant] = []
+    comments: list[DevComment] = []
+    pick: Slug | None = None  # the variant that leads (marker in the book)
+    became: Slug | None = None  # a `chosen` item names the asset it became
+
+
+class Development(_Strict):
+    """Work in progress: ideas and options with status, variants and comments. Shown in the book's own tab."""
+
+    items: list[DevItem] = Field(min_length=1)
+
+
+SPDX_RE = r"^(LicenseRef-[A-Za-z0-9.\-]+|[A-Za-z0-9][A-Za-z0-9.\-+]*)$"
+
+type SpdxId = Annotated[str, StringConstraints(pattern=SPDX_RE)]
+
+
+class AssetLegal(_Strict):
+    """A per-asset override of the kit's artwork licence."""
+
+    artwork_license: SpdxId
+    license_file: str | None = None
+
+
+class Legal(_Strict):
+    """Who owns the marks and under which terms the artwork may be reused (two layers: copyright and trademark)."""
+
+    owner: str = Field(min_length=1)
+    artwork_license: (
+        SpdxId  # an SPDX id (`CC-BY-4.0`) or `LicenseRef-<name>` (all rights reserved, custom terms)
+    )
+    license_file: str | None = None  # path in the kit with the text of a `LicenseRef-` licence
+    trademark: Localized | None = None  # the notice: marks of the owner, no endorsement, forks rename
+    assets: dict[Slug, AssetLegal] = {}  # per-asset override, by asset id
+
+    def licence_for(self, asset_id: str) -> tuple[str, str | None]:
+        """The licence id and licence-file path that apply to one asset."""
+        override = self.assets.get(asset_id)
+        if override is not None:
+            return override.artwork_license, override.license_file
+        return self.artwork_license, self.license_file
+
+
 class Book(_Strict):
     """Optional brand-book sections of the preview page. Everything here is for the client-facing reader."""
 
@@ -315,6 +414,7 @@ class Book(_Strict):
     sections: list[Section] = []
     footer: bool = True  # the small "generated by" footer; set false to hide it
     audience: Literal["developer", "client"] = "developer"  # client: no footer, no developer sections
+    show_development: bool = False  # the "In development" tab is hidden for a client book unless this is true
 
 
 class Brand(_Strict):
@@ -333,7 +433,9 @@ class Brand(_Strict):
     budgets: Budgets = Budgets()
     icons: Icons = Icons()
     book: Book = Book()
+    development: Development | None = None
     cvd: Cvd | None = None
+    legal: Legal | None = None
     colour_map: dict[
         str, str
     ] = {}  # light colour (hex or role) -> dark colour (hex or role), beats the role map
@@ -369,6 +471,8 @@ class Brand(_Strict):
             if text is not None and set(text) != codes:
                 problems.append(f"{where}: keys {sorted(text)} must equal languages {sorted(codes)}")
         problems.extend(self._book_problems(codes))
+        problems.extend(self._legal_problems(codes))
+        problems.extend(self._development_problems(codes))
         problems.extend(
             f"tokens.{group}: the group name is taken by the generated colour and font tokens"
             for group in self.tokens
@@ -396,6 +500,62 @@ class Brand(_Strict):
         if problems:
             raise ValueError("; ".join(problems))
         return self
+
+    def _legal_problems(self, codes: set[str]) -> list[str]:
+        if self.legal is None:
+            return []
+        problems: list[str] = []
+        trademark = self.legal.trademark
+        if trademark is not None and set(trademark) != codes:
+            problems.append(f"legal.trademark: keys {sorted(trademark)} must equal languages {sorted(codes)}")
+        problems.extend(
+            f"legal.assets: unknown asset {asset_id!r}"
+            for asset_id in self.legal.assets
+            if self.asset_by_id(asset_id) is None
+        )
+        return problems
+
+    def _development_problems(self, codes: set[str]) -> list[str]:
+        if self.development is None:
+            return []
+        problems: list[str] = []
+        items = self.development.items
+        if len({item.id for item in items}) != len(items):
+            problems.append("development.items: duplicate id")
+        for item in items:
+            where = f"development.items.{item.id}"
+            if set(item.title) != codes:
+                problems.append(
+                    f"{where}.title: keys {sorted(item.title)} must equal languages {sorted(codes)}"
+                )
+            problems.extend(self._item_problems(item, where, codes))
+        return problems
+
+    def _item_problems(self, item: DevItem, where: str, codes: set[str]) -> list[str]:
+        problems: list[str] = []
+        variant_ids = [v.id for v in item.variants]
+        if len(set(variant_ids)) != len(variant_ids):
+            problems.append(f"{where}.variants: duplicate id")
+        if item.pick is not None and item.pick not in variant_ids:
+            problems.append(f"{where}.pick: unknown variant {item.pick!r}")
+        if item.status == "chosen" and item.became is None:
+            problems.append(f"{where}: a chosen item must name the asset it became (`became: <asset id>`)")
+        if item.became is not None and item.status != "chosen":
+            problems.append(f"{where}.became: only a chosen item names the asset it became")
+        if item.became is not None and self.asset_by_id(item.became) is None:
+            problems.append(f"{where}.became: unknown asset {item.became!r}")
+        comment_ids = [c.id for c in item.comments if c.id is not None]
+        if len(set(comment_ids)) != len(comment_ids):
+            problems.append(f"{where}.comments: duplicate id")
+        for index, comment in enumerate(item.comments):
+            spot = f"{where}.comments[{index}]"
+            if comment.reply_to is not None and comment.reply_to not in comment_ids:
+                problems.append(f"{spot}.reply_to: unknown comment {comment.reply_to!r}")
+            if isinstance(comment.text, dict) and set(comment.text) != codes:
+                problems.append(
+                    f"{spot}.text: keys {sorted(comment.text)} must equal languages {sorted(codes)}"
+                )
+        return problems
 
     def _cvd_problems(self) -> list[str]:
         if self.cvd is None:
@@ -474,7 +634,9 @@ def find_kit(directory: Path) -> Path:
 
 
 def _unbool_keys(node: object) -> object:
-    """YAML 1.1 reads an unquoted `on:` or `off:` key as a boolean; give the key back its word."""
+    """YAML 1.1 reads an unquoted `on:` or `off:` key as a boolean and `2026-11-24` as a date; give both back."""
+    if isinstance(node, date):
+        return node.isoformat()
     if isinstance(node, dict):
         return {
             ("on" if k is True else "off" if k is False else k): _unbool_keys(v)
@@ -497,6 +659,8 @@ def parse_brand(text: str) -> Brand:
         document
     ):  # the JSON Schema comes first: shape errors name the schema path
         raise ConfigError(problems)
+    if schema_version(document) == SCHEMA_GROUPED:
+        return _parse_grouped(cast("dict[str, object]", document))
     try:
         return Brand.model_validate(document)
     except ValidationError as exc:
@@ -506,6 +670,47 @@ def parse_brand(text: str) -> Brand:
                 for err in exc.errors()
             ],
         ) from exc
+
+
+# Where a schema-1 field lives in a schema-2 file, for messages of the normalised model (longest prefix first).
+_V2_PATHS: tuple[tuple[str, str], ...] = (
+    ("icons.background_role", "outputs.app_icons.background_role"),
+    ("roles.", "tokens.colour."),
+    ("tokens.", "tokens.custom."),
+    ("fonts.", "tokens.type.families."),
+    ("pairs", "checks.pairs"),
+    ("cvd", "checks.cvd"),
+    ("budgets", "checks.budgets"),
+    ("colour_map", "tokens.colour_map"),
+    ("required_chars", "tokens.type.required_chars"),
+    *((key, f"identity.{key}") for key in ("name", "tagline", "mission", "vision")),
+)
+
+
+def _v2_line(line: str) -> str:
+    return next((new + line[len(old) :] for old, new in _V2_PATHS if line.startswith(old)), line)
+
+
+def _parse_grouped(document: dict[str, object]) -> Brand:
+    """Read a schema-2 document: check its own rules, normalise it, then run the shared model rules."""
+    try:
+        flat = NORMALISERS[SCHEMA_GROUPED](document)
+    except ValidationError as exc:
+        raise ConfigError(_problem_lines(exc)) from exc
+    try:
+        return Brand.model_validate(flat)
+    except ValidationError as exc:
+        raise ConfigError([_v2_line(line) for line in _problem_lines(exc)]) from exc
+
+
+def _problem_lines(exc: ValidationError) -> list[str]:
+    """One line per problem: a field error as `path: message`, a model rule's `; `-joined list split apart."""
+    lines: list[str] = []
+    for err in exc.errors():
+        message = err["msg"].removeprefix("Value error, ")
+        where = ".".join(str(part) for part in err["loc"])
+        lines.extend([f"{where}: {message}"] if where else message.split("; "))
+    return lines
 
 
 def load_brand(kit: Path) -> Brand:
