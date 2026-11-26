@@ -10,9 +10,9 @@ from typing import override
 import pytest
 from typer.testing import CliRunner
 
-from brandforge.cli import app
-from brandforge.config import load_brand
-from brandforge.folio import render_folio
+from evocaslab_brandkit.cli import app
+from evocaslab_brandkit.config import load_brand
+from evocaslab_brandkit.folio import render_folio
 
 runner = CliRunner()
 REPO_KIT = Path(__file__).resolve().parents[1] / "brand"
@@ -103,7 +103,7 @@ def page(kit: Path) -> Path:
 def test_the_pair_conforms(page: Path) -> None:
     assert _problems(page) == []
     manifest = json.loads((page / "brand.fragment.json").read_text(encoding="utf-8"))
-    assert manifest["generator"]["name"] == "brandforge"
+    assert manifest["generator"]["name"] == "brandkit"
     assert manifest["languages"] == ["uk", "en"]
     assert {s["id"] for s in manifest["sections"]} >= {"brand-assets", "brand-colours", "brand-type"}
     assert all(s["level"] == 3 for s in manifest["sections"])

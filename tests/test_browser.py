@@ -17,7 +17,7 @@ import pytest
 from playwright.sync_api import Page, sync_playwright
 from typer.testing import CliRunner
 
-from brandforge.cli import app
+from evocaslab_brandkit.cli import app
 
 
 def _chrome() -> str | None:

@@ -1,4 +1,4 @@
-"""A small validator for the parts of the W3C DTCG 2025.10 format that brandforge writes.
+"""A small validator for the parts of the W3C DTCG 2025.10 format that brandkit writes.
 
 Covers color, dimension, duration, number and fontFamily. It returns the problems found; an empty list means valid.
 """

@@ -10,7 +10,7 @@ import pytest
 from playwright.sync_api import Page, sync_playwright
 from typer.testing import CliRunner
 
-from brandforge.cli import app
+from evocaslab_brandkit.cli import app
 from tests.test_browser import CHROME, _Quiet  # pyright: ignore[reportPrivateUsage]
 from tests.test_development import _kit_with  # pyright: ignore[reportPrivateUsage]
 

@@ -1,7 +1,7 @@
 Licenses at a glance
 
 - Code (src/, tests/, scripts/): MIT (LICENSE).
-- The JSON Schema src/brandforge/brand.schema.json: CC0 1.0 (public domain dedication).
+- The JSON Schema src/evocaslab_brandkit/brand.schema.json: CC0 1.0 (public domain dedication).
 - Documentation and prose (docs/, README.md, ARCHITECTURE.md): CC BY 4.0.
 
 All rights reserved, not licensed for reuse:
@@ -9,7 +9,7 @@ All rights reserved, not licensed for reuse:
 A fork must remove or replace these and must not suggest endorsement by the author.
 
 Third-party material keeps its own license:
-- Fonts that a kit bundles keep their own licences (for example the SIL Open Font License); `brandforge check` flags a
+- Fonts that a kit bundles keep their own licences (for example the SIL Open Font License); `brandkit check` flags a
   font that is not OFL.
 - Python dependencies are open source under their own licenses (see uv.lock).
 

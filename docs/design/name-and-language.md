@@ -62,7 +62,12 @@ Port plan (each step its own item, Python stays the reference until the last one
 Fonts need care: `check` reads the font's cmap (fontTools today); the Rust equivalent is a font-parsing crate, picked in
 step 2 after a docs check.
 
+## Update 2026-11-26
+
+The maintainer chose `brandkit` under the `evocaslab-` prefix (R-2611262105-f46c): package `evocaslab-brandkit`, CLI
+`brandkit`, so the repo name already matches and no GitHub rename is needed. The `brandforge` name above is history.
+
 ## Open
 
-- Maintainer question: the final name (default `brandforge`).
+- Maintainer question: the final name (default `brandforge`). Answered 2026-11-26: `evocaslab-brandkit`, see above.
 - Rename item and port items: filed in HQ with `repo: evocaslab/brandkit`.

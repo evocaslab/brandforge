@@ -1,4 +1,4 @@
-"""`brandforge report` and `brandforge init --from`, on synthetic registries and apps."""
+"""`brandkit report` and `brandkit init --from`, on synthetic registries and apps."""
 
 import json
 import re
@@ -6,11 +6,11 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from brandforge.bootstrap import darken, lighten
-from brandforge.cli import app
-from brandforge.config import load_brand, parse_brand
-from brandforge.jsonout import JSON_SCHEMA_VERSION
-from brandforge.report import make_report, read_registry, summary
+from evocaslab_brandkit.bootstrap import darken, lighten
+from evocaslab_brandkit.cli import app
+from evocaslab_brandkit.config import load_brand, parse_brand
+from evocaslab_brandkit.jsonout import JSON_SCHEMA_VERSION
+from evocaslab_brandkit.report import make_report, read_registry, summary
 from tests.dtcg import validate
 
 runner = CliRunner()
@@ -136,7 +136,7 @@ def test_client_audience_hides_developer_parts(tmp_path: Path) -> None:
     result = runner.invoke(app, ["preview", str(tmp_path), "--out", str(out)])
     assert result.exit_code == 0, result.output
     html = re.sub(r"<(script|style)>.*?</\1>", "", out.read_text(encoding="utf-8"), flags=re.DOTALL)
-    for banned in ("brandforge", "Fallback picks", "tokens.css", "<footer"):
+    for banned in ("brandkit", "Fallback picks", "tokens.css", "<footer"):
         assert banned not in html, banned
     assert not (kit / "generated" / "brand-book.html").exists()
 
@@ -205,7 +205,7 @@ def test_token_group_names_still_start_with_a_letter(tmp_path: Path) -> None:
 
 
 def test_unquoted_on_key_is_accepted() -> None:
-    sample = (Path(__file__).parent.parent / "src/brandforge/templates/init/brand.yaml").read_text(
+    sample = (Path(__file__).parent.parent / "src/evocaslab_brandkit/templates/init/brand.yaml").read_text(
         encoding="utf-8"
     )
     assert "background: surface" in sample

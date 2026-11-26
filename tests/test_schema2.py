@@ -6,12 +6,12 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from brandforge.check import run_check
-from brandforge.cli import app
-from brandforge.config import BRAND_FILE, ConfigError, load_brand, parse_brand
-from brandforge.scaffold import init_kit
-from brandforge.schema import SCHEMA_FILE_2, load_schema, schema_problems
-from brandforge.schema_gen import SCHEMA_DIALECT, render_schema
+from evocaslab_brandkit.check import run_check
+from evocaslab_brandkit.cli import app
+from evocaslab_brandkit.config import BRAND_FILE, ConfigError, load_brand, parse_brand
+from evocaslab_brandkit.scaffold import init_kit
+from evocaslab_brandkit.schema import SCHEMA_FILE_2, load_schema, schema_problems
+from evocaslab_brandkit.schema_gen import SCHEMA_DIALECT, render_schema
 
 V2 = """\
 schema: 2
@@ -75,10 +75,10 @@ def _kit(tmp_path: Path, text: str = V2) -> Path:
 
 
 def test_committed_schema_2_matches_the_model() -> None:
-    committed = (Path(__file__).parent.parent / "src" / "brandforge" / SCHEMA_FILE_2).read_text(
+    committed = (Path(__file__).parent.parent / "src" / "evocaslab_brandkit" / SCHEMA_FILE_2).read_text(
         encoding="utf-8"
     )
-    assert committed == render_schema(2), "run `uv run python -m brandforge.schema_gen`"
+    assert committed == render_schema(2), "run `uv run python -m evocaslab_brandkit.schema_gen`"
     assert load_schema(2)["$schema"] == SCHEMA_DIALECT
 
 

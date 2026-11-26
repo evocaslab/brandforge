@@ -3,10 +3,10 @@ from pathlib import Path
 import pytest
 import yaml
 
-from brandforge.check import run_check
-from brandforge.config import BRAND_FILE, ConfigError, parse_brand
-from brandforge.schema import SCHEMA_FILE, load_schema, schema_problems
-from brandforge.schema_gen import SCHEMA_DIALECT, render_schema
+from evocaslab_brandkit.check import run_check
+from evocaslab_brandkit.config import BRAND_FILE, ConfigError, parse_brand
+from evocaslab_brandkit.schema import SCHEMA_FILE, load_schema, schema_problems
+from evocaslab_brandkit.schema_gen import SCHEMA_DIALECT, render_schema
 from tests.conftest import edit_brand
 
 
@@ -15,10 +15,10 @@ def _document(kit: Path) -> dict[str, object]:
 
 
 def test_committed_schema_matches_the_model() -> None:
-    committed = (Path(__file__).parent.parent / "src" / "brandforge" / SCHEMA_FILE).read_text(
+    committed = (Path(__file__).parent.parent / "src" / "evocaslab_brandkit" / SCHEMA_FILE).read_text(
         encoding="utf-8"
     )
-    assert committed == render_schema(), "run `uv run python -m brandforge.schema_gen`"
+    assert committed == render_schema(), "run `uv run python -m evocaslab_brandkit.schema_gen`"
 
 
 def test_schema_pins_draft_2020_12() -> None:
