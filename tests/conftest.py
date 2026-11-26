@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from brandforge.config import BRAND_FILE, Brand, load_brand
-from brandforge.scaffold import init_kit
+from evocaslab_brandkit.config import BRAND_FILE, Brand, load_brand
+from evocaslab_brandkit.scaffold import init_kit
 
 FAKE_RESVG = """#!/usr/bin/env python3
 import struct, sys, zlib

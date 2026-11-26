@@ -1,6 +1,6 @@
 # Architecture
 
-brandforge is a command line tool. It reads one `brand.yaml` and a few master SVGs (a "kit"), checks them, and writes
+brandkit is a command line tool. It reads one `brand.yaml` and a few master SVGs (a "kit"), checks them, and writes
 derived files and a one-file brand book. It has no server, no database and no network use at run time.
 
 ## Context
@@ -11,7 +11,7 @@ flowchart LR
     kit[(Kit in the app repo:<br/>brand/brand.yaml + masters + fonts)]
     registry[(HQ registry YAML<br/>work.yaml, personal.yaml)]
     resvg[[resvg<br/>optional, external]]
-    bf[brandforge CLI]
+    bf[brandkit CLI]
     out[(brand/generated/:<br/>tokens, SVG variants, favicon,<br/>PNG/ICO, brand-book.html)]
     app[App build or website]
 
@@ -30,7 +30,7 @@ flowchart LR
 
 ## Containers (modules)
 
-The package `src/brandforge/` is one Python process. Its parts, by layer:
+The package `src/evocaslab_brandkit/` is one Python process. Its parts, by layer:
 
 ```mermaid
 flowchart TD
@@ -92,7 +92,7 @@ sequenceDiagram
     participant B as build.py
     participant R as resvg
     participant F as generated/
-    U->>C: brandforge build DIR
+    U->>C: brandkit build DIR
     C->>K: load brand.yaml (schema, then model)
     K-->>C: Brand
     C->>B: plan(Brand, masters)
@@ -106,7 +106,7 @@ sequenceDiagram
 
 | Path | Role |
 | --- | --- |
-| `src/brandforge/` | The package (above). `templates/` holds the sample kit and the book's CSS and JS. |
+| `src/evocaslab_brandkit/` | The package (above). `templates/` holds the sample kit and the book's CSS and JS. |
 | `tests/` | Unit, golden and integration tests; `resvg` tests skip when it is absent. |
 | `examples/` | Sample `development:` block. |
 | `Dockerfile` | Pinned toolchain image (resvg, locked dependencies, non-root). |

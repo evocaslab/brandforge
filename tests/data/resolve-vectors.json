@@ -1,5 +1,5 @@
 {
-  "about": "Test vectors for the brandforge resolver. Any implementation (Python, Rust, JS) must return `path` and `form` for each case. `form` is the form that matched, which may differ from the requested one. `null` means nothing fits. Themes are light or dark; a record with theme `any` fits both, a record made for the page theme wins.",
+  "about": "Test vectors for the brandkit resolver. Any implementation (Python, Rust, JS) must return `path` and `form` for each case. `form` is the form that matched, which may differ from the requested one. `null` means nothing fits. Themes are light or dark; a record with theme `any` fits both, a record made for the page theme wins.",
   "records": [
     {"id": "mark", "form": "mark", "theme": "light", "path": "masters/mark.svg", "animated": false},
     {"id": "mark-dark", "form": "mark", "theme": "dark", "path": "generated/mark-dark.svg", "animated": false},

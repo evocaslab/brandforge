@@ -4,9 +4,9 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from brandforge import animation
-from brandforge.cli import app
-from brandforge.config import Animation
+from evocaslab_brandkit import animation
+from evocaslab_brandkit.cli import app
+from evocaslab_brandkit.config import Animation
 
 runner = CliRunner()
 
@@ -19,7 +19,7 @@ def test_animated_svg_is_guarded_and_build_is_idempotent(tmp_path: Path) -> None
     assert "prefers-reduced-motion:no-preference" in animated.replace(" ", "")
     assert "@keyframes" in animated
     before = {p.name: p.read_bytes() for p in generated.rglob("*") if p.is_file()}
-    assert "brandforge-animate.js" in before
+    assert "brandkit-animate.js" in before
     second = runner.invoke(app, ["build", str(tmp_path)])
     assert second.exit_code == 0
     assert before == {p.name: p.read_bytes() for p in generated.rglob("*") if p.is_file()}

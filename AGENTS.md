@@ -1,4 +1,4 @@
-# brandforge: rules for agents
+# brandkit: rules for agents
 
 Read [README.md](README.md) first. Binding rules:
 

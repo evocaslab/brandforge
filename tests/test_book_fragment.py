@@ -9,10 +9,10 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from brandforge.cli import app
-from brandforge.config import load_brand
-from brandforge.preview import _language_menu, _Page, render_fragment, render_preview
-from brandforge.scope import _blocks, scope_css
+from evocaslab_brandkit.cli import app
+from evocaslab_brandkit.config import load_brand
+from evocaslab_brandkit.preview import _language_menu, _Page, render_fragment, render_preview
+from evocaslab_brandkit.scope import _blocks, scope_css
 from tests.conftest import edit_brand
 
 runner = CliRunner()
@@ -90,18 +90,18 @@ def test_language_menu_is_hidden_with_one_language(kit: Path) -> None:
 
 
 def test_tool_is_not_named_when_the_footer_is_off(kit: Path) -> None:
-    assert "brandforge" in _visible_text(render_preview(kit, load_brand(kit))).lower()  # the footer
+    assert "brandkit" in _visible_text(render_preview(kit, load_brand(kit))).lower()  # the footer
     edit_brand(kit, "  footer: true", "  footer: false")
     page = render_preview(kit, load_brand(kit))
-    assert "brandforge" not in _visible_text(page).lower()
+    assert "brandkit" not in _visible_text(page).lower()
     title = re.search(r"<title>(.*?)</title>", page, flags=re.DOTALL)
     assert title is not None
-    assert "brandforge" not in title.group(1).lower()
+    assert "brandkit" not in title.group(1).lower()
 
 
 def test_tool_is_not_named_in_the_fragment_when_the_footer_is_off(kit: Path) -> None:
     edit_brand(kit, "  footer: true", "  footer: false")
-    assert "brandforge" not in _visible_text(render_fragment(kit, load_brand(kit))).lower()
+    assert "brandkit" not in _visible_text(render_fragment(kit, load_brand(kit))).lower()
 
 
 def test_print_button_and_note_are_present(html: str) -> None:
