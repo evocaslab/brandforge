@@ -9,6 +9,7 @@ from typer.testing import CliRunner
 from brandforge.bootstrap import darken, lighten
 from brandforge.cli import app
 from brandforge.config import load_brand, parse_brand
+from brandforge.jsonout import JSON_SCHEMA_VERSION
 from brandforge.report import make_report, read_registry, summary
 from tests.dtcg import validate
 
@@ -57,6 +58,7 @@ def test_report_finds_a_kit_and_is_read_only(tmp_path: Path) -> None:
     result = runner.invoke(app, ["report", str(registry), "--json"])
     assert result.exit_code == 0, result.output
     document = json.loads(result.output)
+    assert document["schema_version"] == JSON_SCHEMA_VERSION
     assert document["summary"]["with_kit"] == 1
     repo = next(r for r in document["repos"] if r["repo"] == "acme/web-app")
     assert repo["kits"][0]["path"] == "brand"

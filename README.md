@@ -41,6 +41,7 @@ on purpose (`docker buildx imagetools inspect <tag>`).
 | `brandforge dev add-item\|add-variant\|comment\|set-status <dir> ...` | Edits the `development:` block of `brand.yaml` ([Explorations](#explorations-development-in-brandyaml-optional)). |
 | `brandforge report <registry> [--repos-root D] [--json]` | Read-only. Lists the repos of an HQ registry (`work.yaml`, `personal.yaml`) with their kit status, missing must-have files, stale files, and a summary line. |
 | `brandforge resolve <form> <size> <theme> [--reduced-motion] [--dir D] [--json]` | Prints the file to show. |
+| `brandforge agent-help` | Prints a plain-text page for AI agents: commands, flags, exit codes, the `--json` shapes ([Use with AI agents](#use-with-ai-agents)). |
 
 `check` covers: strict schema, WCAG 2.2 AA/AAA contrast of the declared pairs in light and dark, every asset exists,
 SVG size budget, no external URLs, scripts or `foreignObject`, colours that are not roles, maskable and circle-safe
@@ -273,6 +274,21 @@ generated/still-dark.svg
 `resolve` is a pure function (`brandforge.assets.resolve`). Forms fall back as animated, still, mark; avatar (circle-safe),
 mark; favicon, small-mark, mark; maskable has no fallback. At 24 px or less a mark prefers the small mark. Under reduced
 motion animated files are skipped. Test vectors for other implementations: `tests/data/resolve-vectors.json`.
+
+## Use with AI agents
+
+brandforge ships what a coding agent needs: one skill, [skills/brandkit/SKILL.md](skills/brandkit/SKILL.md) (Agent
+Skills format, no scripts), and `brandforge agent-help`, a plain-text page with every command, flag, exit code and
+`--json` shape. Needs brandforge 0.2.0 or newer.
+
+```bash
+npx skills add evocaslab/brandkit
+```
+
+Or point the agent at `skills/brandkit/SKILL.md` in a clone. The `--json` contract: `check`, `resolve`, `report` and
+`migrate` take `--json`; every output carries `schema_version` (now 1), bumped only when a key is removed, renamed or
+retyped. Exit codes: 0 ok, 1 findings or failure, 2 usage error. The agent should not install or upgrade brandforge
+itself: the user does (see Install).
 
 ## Development
 

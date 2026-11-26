@@ -8,6 +8,7 @@ from typing import Annotated
 import typer
 
 from . import __version__, devedit
+from .agenthelp import AGENT_HELP
 from .assets import records, resolve
 from .bootstrap import bootstrap
 from .build import BuildError, build
@@ -23,6 +24,7 @@ from .config import (
 )
 from .folio import render_folio, write_folio
 from .fonts import embedded_size, size_text
+from .jsonout import JSON_SCHEMA_VERSION
 from .migrate import MigrateError, migrate
 from .preview import render_fragment, render_preview
 from .report import make_report, to_dict, to_text
@@ -257,10 +259,16 @@ def resolve_command(
     picked = resolve(records(brand), form, size, theme, reduced_motion=reduced_motion)
     if picked is None:
         if as_json:
-            typer.echo(json.dumps({"path": None}))
+            typer.echo(json.dumps({"schema_version": JSON_SCHEMA_VERSION, "path": None}))
         raise typer.Exit(EXIT_FINDINGS)
     if as_json:
-        typer.echo(json.dumps({"path": picked.record.path, "form": picked.form, "id": picked.record.id}))
+        document = {
+            "schema_version": JSON_SCHEMA_VERSION,
+            "path": picked.record.path,
+            "form": picked.form,
+            "id": picked.record.id,
+        }
+        typer.echo(json.dumps(document))
     else:
         typer.echo(picked.record.path)
 
@@ -409,6 +417,7 @@ def migrate_command(
         typer.echo(
             json.dumps(
                 {
+                    "schema_version": JSON_SCHEMA_VERSION,
                     "file": str(result.path),
                     "from": 2 if result.already else 1,
                     "to": 2,
@@ -431,6 +440,12 @@ def migrate_command(
         typer.echo(
             f"migrated {result.path} to schema 2 (pre-release); comments were not carried over, see git"
         )
+
+
+@app.command("agent-help")
+def agent_help_command() -> None:
+    """Print a plain-text page for AI agents: commands, flags, exit codes, the JSON shapes."""
+    typer.echo(AGENT_HELP.format(json_schema_version=JSON_SCHEMA_VERSION), nl=False)
 
 
 def main() -> None:
