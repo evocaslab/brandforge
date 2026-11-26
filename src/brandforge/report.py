@@ -14,6 +14,7 @@ import yaml
 from .build import build
 from .check import run_check
 from .config import BRAND_FILE, GENERATED_DIR, ConfigError, load_brand
+from .jsonout import JSON_SCHEMA_VERSION
 
 SKIP_DIRS = frozenset(
     {"node_modules", ".git", ".venv", "target", ".worktrees", "dist", "build", "__pycache__", "templates"}
@@ -183,6 +184,7 @@ def summary(items: list[RepoReport]) -> dict[str, int]:
 
 def to_dict(items: list[RepoReport]) -> dict[str, object]:
     return {
+        "schema_version": JSON_SCHEMA_VERSION,
         "summary": summary(items),
         "repos": [{**asdict(i), "status": i.status} for i in items],
     }

@@ -9,6 +9,7 @@ from brandforge.build import build
 from brandforge.check import run_check
 from brandforge.cli import app
 from brandforge.config import BRAND_FILE, load_brand, parse_brand
+from brandforge.jsonout import JSON_SCHEMA_VERSION
 from brandforge.migrate import migrate
 from brandforge.scaffold import init_kit
 
@@ -47,6 +48,7 @@ def test_json_output(tmp_path: Path) -> None:
     document = json.loads(result.stdout)
     assert (document["from"], document["to"], document["dry_run"], document["written"]) == (1, 2, True, False)
     assert document["already_schema_2"] is False
+    assert document["schema_version"] == JSON_SCHEMA_VERSION
     assert "+schema: 2" in document["diff"]
 
 
