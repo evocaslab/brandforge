@@ -162,8 +162,9 @@ A sample block for the Mentalang kit is in `examples/mentalang-development.yaml`
   it with `colour_map: {"#0F766E": primary}` (hex or role to hex or role) at the top level or per asset
   (`assets[].colour_map`).
 - `assets[].dark_path: masters/mark-night.svg` uses a hand-made dark master instead of a remap.
-- `tokens:` holds non-colour tokens, for example `radius: {sm: 4px}` and `weight: {bold: 700}`. They become
-  `--radius-sm: 4px;` in `tokens.css` and a `radius` group in `tokens.json`. `tokens.json` is valid W3C DTCG 2025.10:
+- `tokens:` holds non-colour tokens, for example `radius: {sm: 4px}` and `weight: {bold: 700}`. A group name starts
+  with a letter; a token name inside it may start with a digit (`space: {"1": 4px}`, `text: {2xl: 2.25rem}`; quote a
+  bare number in YAML). They become `--radius-sm: 4px;` in `tokens.css` and a `radius` group in `tokens.json`. `tokens.json` is valid W3C DTCG 2025.10:
   colours are colour objects (`{colorSpace: srgb, components, hex}`), and a custom value gets a `$type` (`4px` and `1rem`
   are `dimension`, `200ms` and `1s` are `duration`, a bare number is `number`). A value no DTCG type fits (for example a
   shadow string) stays in `tokens.css` only.
