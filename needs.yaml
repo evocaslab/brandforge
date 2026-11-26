@@ -17,7 +17,7 @@ needs:
     level: required
     why: runs scripts/needs.py and the other uv scripts
     check: command
-    fix: curl -LsSf https://astral.sh/uv/install.sh | sh
+    fix: "install uv: https://docs.astral.sh/uv/getting-started/installation/"
   - kind: tool
     name: prek
     contexts: [develop, ci]
