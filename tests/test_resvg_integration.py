@@ -1,4 +1,4 @@
-"""PNG and ICO export with a real resvg: the binary on PATH or the `brandforge:local` Docker image.
+"""PNG and ICO export with a real resvg: the binary on PATH or the `brandkit:local` Docker image.
 
 Skipped when neither exists (`just docker-build` creates the image). The container runs as the calling user, so the files it writes
 stay removable.
@@ -13,10 +13,10 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from brandforge.build import find_resvg
-from brandforge.cli import app
+from evocaslab_brandkit.build import find_resvg
+from evocaslab_brandkit.cli import app
 
-IMAGE = "brandforge:local"
+IMAGE = "brandkit:local"
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 EXPECTED = {
     "favicon-16.png": 16,
@@ -68,7 +68,7 @@ def _build(root: Path) -> None:
 
 @pytest.mark.skipif(
     find_resvg() is None and not _have_image(),
-    reason="neither resvg nor the brandforge:local image is available",
+    reason="neither resvg nor the brandkit:local image is available",
 )
 def test_build_writes_valid_pngs_and_ico(tmp_path: Path) -> None:
     assert CliRunner().invoke(app, ["init", str(tmp_path)]).exit_code == 0

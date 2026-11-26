@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from brandforge.cli import app
+from evocaslab_brandkit.cli import app
 from tests.golden_corpus import (
     GOLDEN,
     KIT_NAME,

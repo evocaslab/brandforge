@@ -6,12 +6,12 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from brandforge.build import build
-from brandforge.check import run_check
-from brandforge.cli import app
-from brandforge.config import BRAND_FILE, ConfigError, load_brand
-from brandforge.legal import REUSE_FILE
-from brandforge.preview import render_preview
+from evocaslab_brandkit.build import build
+from evocaslab_brandkit.check import run_check
+from evocaslab_brandkit.cli import app
+from evocaslab_brandkit.config import BRAND_FILE, ConfigError, load_brand
+from evocaslab_brandkit.legal import REUSE_FILE
+from evocaslab_brandkit.preview import render_preview
 from tests.conftest import edit_brand
 
 runner = CliRunner()

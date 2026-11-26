@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from brandforge.config import BRAND_FILE, ConfigError, find_kit, load_brand, parse_brand
-from brandforge.contrast import contrast_rows, ratio
+from evocaslab_brandkit.config import BRAND_FILE, ConfigError, find_kit, load_brand, parse_brand
+from evocaslab_brandkit.contrast import contrast_rows, ratio
 from tests.conftest import edit_brand
 
 
@@ -20,7 +20,7 @@ def test_find_kit_accepts_project_or_kit_dir(kit: Path) -> None:
 
 
 def test_find_kit_missing(tmp_path: Path) -> None:
-    with pytest.raises(FileNotFoundError, match="brandforge init"):
+    with pytest.raises(FileNotFoundError, match="brandkit init"):
         find_kit(tmp_path)
 
 

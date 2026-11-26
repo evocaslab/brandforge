@@ -1,10 +1,10 @@
 {
-  "generator": "brandforge",
+  "generator": "brandkit",
   "files": [
     {
       "path": "generated/REUSE.snippet.toml",
-      "bytes": 651,
-      "sha256": "00b7da2804da3b472467223835832e07400c2990a6fc3bba87c93b0677051786"
+      "bytes": 649,
+      "sha256": "1382907487041aa0348394dadee700ed994e8d52ba8560f3b23e000efd2cd23c"
     },
     {
       "path": "generated/animated-dark.svg",
@@ -17,9 +17,9 @@
       "sha256": "16b424bacaf4942a103302b8dde9efbd14f8172c8d316e180449e57102e42594"
     },
     {
-      "path": "generated/brandforge-animate.js",
-      "bytes": 1179,
-      "sha256": "387d7d54df2668aa06f14a264474c1f0ebf24a6dfc4b2ad8b67ad50dcf30d907"
+      "path": "generated/brandkit-animate.js",
+      "bytes": 1171,
+      "sha256": "e00ae5daa95507729c3e0acce28bd1a8354069b148d6748cdf39c103a14d068d"
     },
     {
       "path": "generated/circle-safe-dark.svg",
@@ -73,13 +73,13 @@
     },
     {
       "path": "generated/tokens.css",
-      "bytes": 1657,
-      "sha256": "7b5115d7c552b4e0e1c9530c7ba232dd7dd81c2c23364dfc28b6407469540393"
+      "bytes": 1653,
+      "sha256": "0e1d939d628a4c57e25d1c2e498673d6c0e07208da74048d3ccf9bbe4a85d10d"
     },
     {
       "path": "generated/tokens.json",
-      "bytes": 6522,
-      "sha256": "fdbc0ae5e178bf19c116045e1fd94041d3d7514c07215f343fc2233438fdab2f"
+      "bytes": 6518,
+      "sha256": "a01f7d067db4c9c289686147a0113486bb7ef1e47439297d1cc9cf7ec28bc0a2"
     }
   ],
   "rasters": [

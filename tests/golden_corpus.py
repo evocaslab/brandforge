@@ -15,13 +15,13 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from brandforge.build import find_resvg
-from brandforge.cli import app
+from evocaslab_brandkit.build import find_resvg
+from evocaslab_brandkit.cli import app
 
 GOLDEN = Path(__file__).parent / "golden"
 KIT_NAME = "sample-kit"
 META = GOLDEN / f"{KIT_NAME}.meta.json"
-# The sample kit's brand.yaml after `brandforge migrate`.
+# The sample kit's brand.yaml after `brandkit migrate`.
 SCHEMA_2 = GOLDEN / f"{KIT_NAME}.schema-2.brand.yaml"
 FRAGMENT = "brand-book-fragment.html"
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"

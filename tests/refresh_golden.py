@@ -24,7 +24,7 @@ def main() -> int:
     if version is None:
         sys.stderr.write("refresh_golden: resvg not found (PATH, ~/.cargo/bin or BRANDKIT_RESVG)\n")
         return 2
-    with tempfile.TemporaryDirectory(prefix="brandforge-golden-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="brandkit-golden-") as tmp:
         built = build_sample(Path(tmp))
         target = GOLDEN / KIT_NAME
         if target.exists():
