@@ -1,7 +1,7 @@
 # A sample `development:` block for the Mentalang kit (docs/design/tool-brands/mentalang in HQ): the open choices of
 # the brand, as items with variants and comments. Append it to that kit's brand.yaml (or paste it under the other
 # top-level keys); it uses languages uk, en, ru and only text and colour variants, so it needs no extra files.
-# `brandforge book` then shows it in the "In development" tab; `brandforge dev comment|add-variant|set-status` edits it.
+# `brandkit book` then shows it in the "In development" tab; `brandkit dev comment|add-variant|set-status` edits it.
 
 development:
   items:

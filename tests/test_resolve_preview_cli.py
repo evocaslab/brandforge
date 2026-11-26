@@ -6,13 +6,13 @@ from typing import TypedDict, cast
 import pytest
 from typer.testing import CliRunner
 
-from brandforge.assets import AssetRecord, resolve
-from brandforge.build import build
-from brandforge.cli import app
-from brandforge.config import load_brand
-from brandforge.jsonout import JSON_SCHEMA_VERSION
-from brandforge.preview import render_preview
-from brandforge.preview_text import UI
+from evocaslab_brandkit.assets import AssetRecord, resolve
+from evocaslab_brandkit.build import build
+from evocaslab_brandkit.cli import app
+from evocaslab_brandkit.config import load_brand
+from evocaslab_brandkit.jsonout import JSON_SCHEMA_VERSION
+from evocaslab_brandkit.preview import render_preview
+from evocaslab_brandkit.preview_text import UI
 
 
 class Case(TypedDict):
@@ -127,7 +127,7 @@ def test_preview_cli_writes_file(kit: Path) -> None:
 
 
 def test_cli_help_and_version() -> None:
-    assert runner.invoke(app, ["--version"]).stdout.startswith("brandforge ")
+    assert runner.invoke(app, ["--version"]).stdout.startswith("brandkit ")
     assert runner.invoke(app, ["--help"]).exit_code == 0
 
 
@@ -161,7 +161,7 @@ def test_cli_agent_help_names_every_command_and_the_json_contract() -> None:
     assert len(lines) < AGENT_HELP_MAX_LINES
     commands = {c.name for c in app.registered_commands if not c.hidden} | {"dev"}
     for name in commands:
-        assert f"brandforge {name}" in result.stdout, name
+        assert f"brandkit {name}" in result.stdout, name
     assert f"schema_version {JSON_SCHEMA_VERSION}" in result.stdout
     assert "EXIT CODES" in result.stdout
 

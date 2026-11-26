@@ -1,4 +1,4 @@
-# brand.yaml, schema 2 (pre-release). Migrated by `brandforge migrate`; comments of the schema-1 file are
+# brand.yaml, schema 2 (pre-release). Migrated by `brandkit migrate`; comments of the schema-1 file are
 # not carried over (see git history).
 schema: 2
 languages:

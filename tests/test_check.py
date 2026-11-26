@@ -2,10 +2,10 @@ import json
 import re
 from pathlib import Path
 
-from brandforge.build import build
-from brandforge.check import Report, run_check
-from brandforge.config import load_brand
-from brandforge.svgtools import measure_extent, parse, path_points
+from evocaslab_brandkit.build import build
+from evocaslab_brandkit.check import Report, run_check
+from evocaslab_brandkit.config import load_brand
+from evocaslab_brandkit.svgtools import measure_extent, parse, path_points
 from tests.conftest import edit_brand
 
 

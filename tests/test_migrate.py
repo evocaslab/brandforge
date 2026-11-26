@@ -1,17 +1,17 @@
-"""`brandforge migrate`: schema 1 to schema 2 (pre-release), with a fixture pair and the check-after-migrate proof."""
+"""`brandkit migrate`: schema 1 to schema 2 (pre-release), with a fixture pair and the check-after-migrate proof."""
 
 import json
 from pathlib import Path
 
 from typer.testing import CliRunner
 
-from brandforge.build import build
-from brandforge.check import run_check
-from brandforge.cli import app
-from brandforge.config import BRAND_FILE, load_brand, parse_brand
-from brandforge.jsonout import JSON_SCHEMA_VERSION
-from brandforge.migrate import migrate
-from brandforge.scaffold import init_kit
+from evocaslab_brandkit.build import build
+from evocaslab_brandkit.check import run_check
+from evocaslab_brandkit.cli import app
+from evocaslab_brandkit.config import BRAND_FILE, load_brand, parse_brand
+from evocaslab_brandkit.jsonout import JSON_SCHEMA_VERSION
+from evocaslab_brandkit.migrate import migrate
+from evocaslab_brandkit.scaffold import init_kit
 
 DATA = Path(__file__).parent / "data" / "migrate"
 runner = CliRunner()

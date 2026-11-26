@@ -38,7 +38,7 @@ Copied as they are:
 
 | Path | Files | Note |
 | --- | --- | --- |
-| `src/brandforge/` | 37 | the package, templates, generated `brand.schema.json` |
+| `src/evocaslab_brandkit/` | 37 | the package, templates, generated `brand.schema.json` |
 | `tests/` | 18 | synthetic fixtures only ("Example Co") |
 | `docs/changelog/`, `docs/design/`, `docs/README.md` | 11 | changelog entries and the name decision |
 | `scripts/needs.py`, `needs.yaml`, `just/`, `justfile`, `pyproject.toml`, `uv.lock`, `Dockerfile`, `.dockerignore`, `.gitignore`, `.python-version` | 11 | tooling |
@@ -51,7 +51,7 @@ Left behind (or to review before the first commit):
 | `docs/backlog/` (8 files) | internal planning items; the public repo starts its own backlog |
 | `.claude/settings.json` | agent settings of this checkout; recreate in the public repo only if wanted |
 | `examples/mentalang-development.yaml` | its header names another brand kit that lives in HQ and has Ukrainian and Russian sample texts; decide whether Mentalang is a public name before copying, else replace with an "Example Co" sample |
-| `docs/changelog/2026-11-24-feat-rename-brandforge.md` | cites internal question ids (`hq#178`); reword before copying |
+| `docs/changelog/2026-11-24-feat-rename-brandkit.md` | cites internal question ids (`hq#178`); reword before copying |
 
 Scrub checks to run on the new tree before the first push: `just q-bulwark` (see `docs/security.md`), a search for
 `/home/`, tailnet names and the personal mailbox, and `just repos-public-ready` for the new repo, which must print

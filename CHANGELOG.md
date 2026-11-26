@@ -6,9 +6,16 @@ this file is the summary per version.
 
 ## [Unreleased]
 
+### Changed
+
+- The tool is named `brandkit` again, under the `evocaslab-` prefix: the Python package is `evocaslab-brandkit`
+  (import `evocaslab_brandkit`), the CLI command is `brandkit`, the Rust crate is `evocaslab-brandkit` (lib
+  `brandkit`). Generated names follow: `generated/brandkit-animate.js`, `data-brandkit-anim`,
+  `data-brandkit-replay`, the DTCG extension key `dev.brandkit` (R-2611262105-f46c).
+
 ### Added
 
-- `brandforge agent-help`: a plain-text page for AI agents (commands, flags, exit codes, the `--json` shapes).
+- `brandkit agent-help`: a plain-text page for AI agents (commands, flags, exit codes, the `--json` shapes).
 - Every `--json` output (`check`, `resolve`, `report`, `migrate`) carries `schema_version` (now 1).
 - The skill [skills/brandkit/SKILL.md](skills/brandkit/SKILL.md) and the README section "Use with AI agents".
 - `dossier.yaml` and keyed user stories, checked by `dossier check`.

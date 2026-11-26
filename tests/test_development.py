@@ -8,12 +8,12 @@ import pytest
 import yaml
 from typer.testing import CliRunner
 
-from brandforge.check import run_check
-from brandforge.cli import app
-from brandforge.config import BRAND_FILE, ConfigError, load_brand, parse_brand
-from brandforge.devtab import development_panel
-from brandforge.preview import _Page, render_fragment, render_preview  # pyright: ignore[reportPrivateUsage]
-from brandforge.schema import schema_problems
+from evocaslab_brandkit.check import run_check
+from evocaslab_brandkit.cli import app
+from evocaslab_brandkit.config import BRAND_FILE, ConfigError, load_brand, parse_brand
+from evocaslab_brandkit.devtab import development_panel
+from evocaslab_brandkit.preview import _Page, render_fragment, render_preview  # pyright: ignore[reportPrivateUsage]
+from evocaslab_brandkit.schema import schema_problems
 from tests.conftest import edit_brand
 
 runner = CliRunner()
@@ -236,9 +236,9 @@ def test_page_is_deterministic(dev_kit: Path) -> None:
 
 def test_golden_panel_with_three_variants_and_two_comments(dev_kit: Path) -> None:
     panel = development_panel(_Page(load_brand(dev_kit)), dev_kit)
-    if os.environ.get("BRANDFORGE_UPDATE_GOLDEN"):
+    if os.environ.get("BRANDKIT_UPDATE_GOLDEN"):
         GOLDEN.write_text(panel + "\n", encoding="utf-8")
-    assert panel + "\n" == GOLDEN.read_text(encoding="utf-8"), "BRANDFORGE_UPDATE_GOLDEN=1 uv run pytest"
+    assert panel + "\n" == GOLDEN.read_text(encoding="utf-8"), "BRANDKIT_UPDATE_GOLDEN=1 uv run pytest"
 
 
 # --- the dev helpers ----------------------------------------------------------------------------------------

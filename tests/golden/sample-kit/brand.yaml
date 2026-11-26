@@ -1,7 +1,7 @@
 # The brand source of truth. Edit this file and the SVGs in masters/, then run:
-#   brandforge check .    validate the kit (contrast, assets, SVG rules)
-#   brandforge build .    write generated/ (tokens, variants, favicon, PNG/ICO)
-#   brandforge book .  write generated/brand-book.html
+#   brandkit check .    validate the kit (contrast, assets, SVG rules)
+#   brandkit build .    write generated/ (tokens, variants, favicon, PNG/ICO)
+#   brandkit book .  write generated/brand-book.html
 # Everything below is a synthetic sample ("Example Co"); replace it with your own brand.
 schema: 1
 
