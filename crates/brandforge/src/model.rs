@@ -528,10 +528,11 @@ pub enum TokenValue {
     Text(String),
 }
 
-/// One group of non-colour tokens (radius, spacing, ...): slug keys, number or text values.
+/// One group of non-colour tokens (radius, spacing, ...): number or text values. A name may start with a digit
+/// (`space: {"1": 4px}`, `text: {2xl: 2.25rem}`): it is only the tail of `--<group>-<name>`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(transparent)]
-#[schemars(extend("propertyNames" = {"pattern": "^[a-z][a-z0-9-]*$"}))]
+#[schemars(extend("propertyNames" = {"pattern": "^[a-z0-9][a-z0-9-]*$"}))]
 pub struct TokenGroup(pub BTreeMap<String, TokenValue>);
 
 /// The whole `brand.yaml` (schema 1).
