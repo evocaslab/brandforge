@@ -10,6 +10,7 @@ from brandforge.assets import AssetRecord, resolve
 from brandforge.build import build
 from brandforge.cli import app
 from brandforge.config import load_brand
+from brandforge.jsonout import JSON_SCHEMA_VERSION
 from brandforge.preview import render_preview
 from brandforge.preview_text import UI
 
@@ -26,6 +27,7 @@ class Case(TypedDict):
 
 VECTORS = json.loads((Path(__file__).parent / "data/resolve-vectors.json").read_text(encoding="utf-8"))
 runner = CliRunner()
+AGENT_HELP_MAX_LINES = 150
 
 
 def _records() -> list[AssetRecord]:
@@ -149,6 +151,19 @@ def test_cli_check_json(kit: Path) -> None:
     result = runner.invoke(app, ["check", str(kit.parent), "--json"])
     document = json.loads(result.stdout)
     assert document["ok"] is True
+    assert document["schema_version"] == JSON_SCHEMA_VERSION
+
+
+def test_cli_agent_help_names_every_command_and_the_json_contract() -> None:
+    result = runner.invoke(app, ["agent-help"])
+    assert result.exit_code == 0
+    lines = result.stdout.splitlines()
+    assert len(lines) < AGENT_HELP_MAX_LINES
+    commands = {c.name for c in app.registered_commands if not c.hidden} | {"dev"}
+    for name in commands:
+        assert f"brandforge {name}" in result.stdout, name
+    assert f"schema_version {JSON_SCHEMA_VERSION}" in result.stdout
+    assert "EXIT CODES" in result.stdout
 
 
 def test_cli_build_and_build_check(kit: Path, monkeypatch: pytest.MonkeyPatch, fake_resvg: Path) -> None:
@@ -185,13 +200,14 @@ def test_cli_resolve(kit: Path) -> None:
         app, ["resolve", "animated", "64", "dark", "--reduced-motion", "--json", "--dir", str(kit.parent)]
     )
     assert json.loads(reduced.stdout)["path"] == "generated/still-dark.svg"
+    assert json.loads(reduced.stdout)["schema_version"] == JSON_SCHEMA_VERSION
     nothing = runner.invoke(app, ["resolve", "banner", "64", "light", "--dir", str(kit.parent)])
     assert nothing.exit_code == 1
     assert (
         runner.invoke(
             app, ["resolve", "banner", "64", "light", "--json", "--dir", str(kit.parent)]
         ).stdout.strip()
-        == '{"path": null}'
+        == f'{{"schema_version": {JSON_SCHEMA_VERSION}, "path": null}}'
     )
 
 
