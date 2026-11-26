@@ -71,10 +71,14 @@ def _blocks(codes: tuple[str, ...], html_by_code: dict[str, str]) -> str:
 
 
 class _Page:
-    def __init__(self, brand: Brand, idp: str = "") -> None:
+    def __init__(
+        self, brand: Brand, idp: str = "", *, scripted: bool = True, embed_fonts: bool = True
+    ) -> None:
         self.brand = brand
         self.codes = brand.codes
         self.idp = idp
+        self.scripted = scripted  # False: no replay or loop buttons (nothing would run them)
+        self.embed_fonts = embed_fonts  # False: no `@font-face` rules; the host inlines the font files
 
     def ui(self, key: str) -> str:
         return _spans(self.codes, {code: _text_for(UI, code)[key] for code in self.codes})
@@ -402,7 +406,8 @@ def _typography(page: _Page, kit: Path, css: list[str]) -> str:
         path = locate(kit, file.path)
         return data_uri(path) if path is not None and path.is_file() else None
 
-    css.extend(font_faces(brand, embedded))
+    if page.embed_fonts:
+        css.extend(font_faces(brand, embedded))
     count, size = embedded_size(kit, brand)
     note = (
         _spans(
@@ -462,10 +467,11 @@ def _anim_cell(page: _Page, kit: Path, asset: Asset, text: str) -> str:
         button += (
             f' <button type="button" class="btn loop" aria-pressed="false">{page.ui("loop")}{sr}</button>'
         )
+    actions = f"<div class='anim-actions'>{button}</div>" if page.scripted else ""
     classes = "anim-cell" + (" is-wide" if wide else "") + (" is-loop" if loops else "")
     return (
         f'<figure class="{classes}"><div class="anim-stage">{images}</div>'
-        f"<figcaption><h3>{page.loc(label)}</h3>{note}{meta}<div class='anim-actions'>{button}</div></figcaption></figure>"
+        f"<figcaption><h3>{page.loc(label)}</h3>{note}{meta}{actions}</figcaption></figure>"
     )
 
 
@@ -792,23 +798,47 @@ def render_fragment(
     The host picks the language with `[lang_attr]` and the theme with `[theme_attr]` on the root element (or the
     system preference when that attribute is absent). Text is rendered for every language.
     """
+    page = _Page(brand, idp="bk-")
+    inner, style = fragment_parts(kit, page, lang_attr=lang_attr, theme_attr=theme_attr)
+    return (
+        f'<section class="bk-book" aria-labelledby="bk-title"><style>{style}</style>{inner}'
+        f"{_anim_script(inner)}</section>\n"
+    )
+
+
+_HTML_HEADING = re.compile(r"<(/?)h([1-6])(?=[\s>])")
+_CSS_HEADING = re.compile(r"(?<![\w-])h([1-6])(?![\w-])")
+
+
+def _deeper(level: str, by: int) -> str:
+    return str(min(6, int(level) + by))
+
+
+def fragment_parts(
+    kit: Path, page: _Page, *, lang_attr: str, theme_attr: str, heading_shift: int = 0
+) -> tuple[str, str]:
+    """(inner HTML with the footer, scoped CSS) of the fragment; ids and in-page links carry `page.idp`.
+
+    `heading_shift` moves every heading that many levels down (capped at h6), in the HTML and the template CSS alike.
+    """
     for name in (lang_attr, theme_attr):
         if not _ATTR.match(name):
             msg = f"not an attribute name: {name!r}"
             raise ValueError(msg)
-    page = _Page(brand, idp="bk-")
+    brand = page.brand
     css: list[str] = []
-    inner = _sections(page, kit, css, hero_tag="h2", standalone=False).replace('href="#', 'href="#bk-')
-    footer = _footer(page)
+    inner = _sections(page, kit, css, hero_tag="h2", standalone=False).replace(
+        'href="#', f'href="#{page.idp}'
+    )
     base = resources.files("brandforge").joinpath("templates/preview.css").read_text(encoding="utf-8")
-    base = strip_comments(base).replace("[data-theme", f"[{theme_attr}").replace("[data-lang", "[data-lang")
+    base = strip_comments(base).replace("[data-theme", f"[{theme_attr}")
+    if heading_shift:
+        inner = _HTML_HEADING.sub(lambda m: f"<{m.group(1)}h{_deeper(m.group(2), heading_shift)}", inner)
+        base = _CSS_HEADING.sub(lambda m: f"h{_deeper(m.group(1), heading_shift)}", base)
     style = (
         _theme_css_scoped(brand, theme_attr)
         + _visibility_css_scoped(brand, lang_attr)
         + scope_css(base, FRAGMENT_ROOT)
         + scope_css("".join(css), FRAGMENT_ROOT)
     )
-    return (
-        f'<section class="bk-book" aria-labelledby="bk-title"><style>{style}</style>{inner}{footer}'
-        f"{_anim_script(inner)}</section>\n"
-    )
+    return inner + _footer(page), style
