@@ -1318,6 +1318,10 @@
       ],
       "type": "string"
     },
+    "TokenName": {
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "type": "string"
+    },
     "Treatment": {
       "enum": [
         "normal",
@@ -1530,7 +1534,7 @@
           ]
         },
         "propertyNames": {
-          "$ref": "#/$defs/Slug"
+          "$ref": "#/$defs/TokenName"
         },
         "type": "object"
       },

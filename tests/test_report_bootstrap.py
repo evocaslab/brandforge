@@ -184,6 +184,24 @@ def test_extra_tokens_reach_css_and_json(tmp_path: Path) -> None:
     assert validate(document) == []
 
 
+def test_token_names_may_start_with_a_digit(tmp_path: Path) -> None:
+    kit = _kit(tmp_path)
+    _edit(kit, "roles:\n", 'tokens:\n  space: {"1": 4px, "7": 48px}\n  text: {2xl: 2.25rem}\nroles:\n')
+    assert runner.invoke(app, ["check", str(tmp_path)]).exit_code == 0
+    assert runner.invoke(app, ["build", str(tmp_path)]).exit_code == 0
+    css = (kit / "generated" / "tokens.css").read_text(encoding="utf-8")
+    assert "--space-1: 4px;" in css
+    assert "--text-2xl: 2.25rem;" in css
+    document = json.loads((kit / "generated" / "tokens.json").read_text(encoding="utf-8"))
+    assert validate(document) == []
+
+
+def test_token_group_names_still_start_with_a_letter(tmp_path: Path) -> None:
+    kit = _kit(tmp_path)
+    _edit(kit, "roles:\n", "tokens:\n  2col: {sm: 4px}\nroles:\n")
+    assert runner.invoke(app, ["check", str(tmp_path)]).exit_code != 0
+
+
 def test_unquoted_on_key_is_accepted() -> None:
     sample = (Path(__file__).parent.parent / "src/brandforge/templates/init/brand.yaml").read_text(
         encoding="utf-8"

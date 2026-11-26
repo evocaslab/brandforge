@@ -47,6 +47,9 @@ type PairLevel = Literal["aa", "aaa"]
 
 type Hex = Annotated[str, StringConstraints(pattern=HEX_RE.pattern)]
 type Slug = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9-]*$")]
+# A token's name inside its group may start with a digit (`space: {"1": 4px}`, `text: {2xl: 2.25rem}`): it is only ever
+# the tail of `--<group>-<name>`, which is a valid custom property either way. Quote a bare number in YAML.
+type TokenName = Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9-]*$")]
 type LangCode = Annotated[str, StringConstraints(pattern=r"^[a-z]{2,3}(-[A-Za-z0-9]+)*$")]
 type Localized = dict[str, str]
 
@@ -441,7 +444,7 @@ class Brand(_Strict):
         str, str
     ] = {}  # light colour (hex or role) -> dark colour (hex or role), beats the role map
     tokens: dict[
-        Slug, dict[Slug, str | int | float]
+        Slug, dict[TokenName, str | int | float]
     ] = {}  # non-colour tokens: radius, spacing, sizes, weights
 
     @property
