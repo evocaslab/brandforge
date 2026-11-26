@@ -12,6 +12,7 @@ from .config import GENERATED_DIR, Asset, Brand, ConfigError, Font, load_brand
 from .contrast import ContrastRow, contrast_rows
 from .cvd import cvd_rows
 from .fonts import WOFF2_MAGIC, is_ofl, missing_chars, required_for
+from .jsonout import JSON_SCHEMA_VERSION
 from .legal import is_license_ref
 from .tokens import is_generic
 
@@ -53,6 +54,7 @@ class Report:
 
     def to_json(self, *, strict: bool = False) -> str:
         document = {
+            "schema_version": JSON_SCHEMA_VERSION,
             "ok": self.exit_code(strict=strict) == 0,
             "errors": len(self.errors),
             "warnings": len(self.warnings),
