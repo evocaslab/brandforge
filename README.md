@@ -36,7 +36,7 @@ on purpose (`docker buildx imagetools inspect <tag>`).
 | `brandforge init <dir> [--from <app>]` | Creates `<dir>/brand/` with a sample `brand.yaml` and master SVGs; `--from` guesses name, colours and masters from an existing app (favicon, logo, manifest, `index.html`) and prints what it guessed. |
 | `brandforge check <dir> [--json] [--strict]` | Validates the kit. Exit 0 ok, 1 findings, 2 no kit or bad usage. |
 | `brandforge build <dir> [--check]` | Writes `brand/generated/`. A second run changes nothing; `--check` lists stale files. |
-| `brandforge book <dir> [--out F] [--fragment F]` | Writes the brand book: `brand/generated/brand-book.html` (kept by `build` and ignored by `check`), or `--out F` elsewhere, or an embeddable fragment with `--fragment F`. |
+| `brandforge book <dir> [--out F] [--fragment F] [--folio D]` | Writes the brand book: `brand/generated/brand-book.html` (kept by `build` and ignored by `check`), or `--out F` elsewhere, or an embeddable fragment with `--fragment F`, or a [folio fragment pair](#a-folio-fragment-an-overviews-brand-tab) into the page folder `D`. |
 | `brandforge migrate <dir> [--dry-run] [--json]` | Rewrites `brand.yaml` from schema 1 to the grouped [schema 2](#schema-2-pre-release) (pre-release). `--dry-run` prints the diff and writes nothing; the result is proven to read back as the same brand before it is written; YAML comments are not carried over (the old file is in git). A schema-2 file is left alone. Exit 0 ok, 1 not migratable, 2 no kit. |
 | `brandforge dev add-item\|add-variant\|comment\|set-status <dir> ...` | Edits the `development:` block of `brand.yaml` ([Explorations](#explorations-development-in-brandyaml-optional)). |
 | `brandforge report <registry> [--repos-root D] [--json]` | Read-only. Lists the repos of an HQ registry (`work.yaml`, `personal.yaml`) with their kit status, missing must-have files, stale files, and a summary line. |
@@ -228,6 +228,22 @@ fonts:
   the language with `lang` on any ancestor, for example `<html lang="uk">`. Text is rendered for every language and
   the host's attributes pick one. The attribute names are configurable with the two options above.
 - It prints cleanly, and the same input gives the same bytes.
+
+### A folio fragment (an overview's Brand tab)
+
+`brandforge book <dir> --folio <page-folder> [--id brand]` writes the pair that
+folio (the overview page builder) includes with `- include: {id: brand}` (manifest `folio_fragment: 1`):
+
+- `brand.fragment.html`: one `<section class="bk-book" id="brand-book">`, no `<style>`, no script (so no Replay
+  buttons), every id prefixed `brand-`, headings from `h3` down (the tab holds the `h2`), language spans with
+  `data-lang` and `lang`.
+- `brand.tokens.css`: the scoped CSS. `brand.fragment.json`: languages, titles, the sections with their titles, the
+  fonts by SHA-256 (folio writes one `@font-face` per file) and the sources by SHA-256 (`brand.yaml`, the masters, the
+  book section files, the fonts), so folio reports a stale fragment after an edit.
+- Paths are relative to the page folder and may not leave it. Put the page folder above the kit (for example the repo
+  root with the kit in `brand/`): a font outside it is copied to `fonts/`, a source outside it is not listed (a note
+  says so). folio takes one numeric weight per font and writes no `unicode-range`.
+- Only files whose bytes change are written.
 
 ## Adopting brandforge in an app
 

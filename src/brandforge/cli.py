@@ -21,6 +21,7 @@ from .config import (
     find_kit,
     load_brand,
 )
+from .folio import render_folio, write_folio
 from .fonts import embedded_size, size_text
 from .migrate import MigrateError, migrate
 from .preview import render_fragment, render_preview
@@ -175,9 +176,20 @@ def book_command(
     theme_attr: Annotated[
         str, typer.Option("--theme-attr", help="Host attribute that carries light or dark (fragment).")
     ] = "data-theme",
+    folio_dir: Annotated[
+        Path | None,
+        typer.Option(
+            "--folio",
+            help="Write a folio fragment pair (<id>.fragment.html/.json, <id>.tokens.css) into this page folder.",
+        ),
+    ] = None,
+    frag_id: Annotated[str, typer.Option("--id", help="Fragment id and id prefix (folio).")] = "brand",
 ) -> None:
     """Write the brand book: one self-contained brand-book.html (no network) into brand/generated, or a fragment."""
     kit = _kit(directory)
+    if folio_dir is not None:
+        _book_folio(kit, folio_dir, frag_id)
+        return
     try:
         brand = load_brand(kit)
         if fragment is not None:
@@ -201,6 +213,21 @@ def book_command(
     count, size = embedded_size(kit, brand)
     note = f" (fonts embedded as base64: {size_text(count, size)})" if count else ""
     typer.echo(f"wrote {target}{note}")
+
+
+def _book_folio(kit: Path, folio_dir: Path, frag_id: str) -> None:
+    try:
+        result = render_folio(kit, load_brand(kit), folio_dir, frag_id)
+    except ValueError as exc:
+        raise _fail(str(exc)) from exc
+    except (ConfigError, BuildError) as exc:
+        raise _fail(str(exc), EXIT_FINDINGS) from exc
+    written = write_folio(result, folio_dir)
+    for rel in written:
+        typer.echo(f"wrote {folio_dir / rel}")
+    typer.echo(f"{len(written)} written, {len(result.files) - len(written)} unchanged")
+    for note in result.notes:
+        typer.echo(f"note: {note}", err=True)
 
 
 # `preview` is the old name of `book`; kept as a hidden alias so existing scripts keep working.
