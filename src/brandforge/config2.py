@@ -28,6 +28,7 @@ from .config import (
     Localized,
     Pair,
     Slug,
+    TokenName,
 )
 
 ALIAS_RE = r"^\{palette\.[a-z][a-z0-9-]*\}$"
@@ -68,7 +69,7 @@ class Tokens(_Strict):
     palette: dict[Slug, Hex] = {}  # primitives, named by the maintainer (`teal-700`)
     colour: dict[Slug, ColourRole] = Field(min_length=1)  # semantic roles, by role not by name
     type: TypeTokens = TypeTokens()
-    custom: dict[Slug, dict[Slug, str | int | float]] = {}  # non-colour tokens: radius, spacing, weights
+    custom: dict[Slug, dict[TokenName, str | int | float]] = {}  # non-colour tokens: radius, spacing, weights
     colour_map: dict[str, str] = {}  # light colour (hex or role) -> dark colour (hex or role) for the SVGs
 
 
