@@ -167,7 +167,7 @@ def test_cli_agent_help_names_every_command_and_the_json_contract() -> None:
 
 
 def test_cli_build_and_build_check(kit: Path, monkeypatch: pytest.MonkeyPatch, fake_resvg: Path) -> None:
-    monkeypatch.setenv("BRANDKIT_RESVG", str(fake_resvg))
+    monkeypatch.setenv("BRANDFORGE_RESVG", str(fake_resvg))
     assert runner.invoke(app, ["build", str(kit.parent), "--check"]).exit_code == 1
     first = runner.invoke(app, ["build", str(kit.parent)])
     assert first.exit_code == 0
@@ -177,7 +177,9 @@ def test_cli_build_and_build_check(kit: Path, monkeypatch: pytest.MonkeyPatch, f
     assert "0 written" in second.stdout
 
 
-def test_cli_build_reports_missing_resvg(kit: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_cli_build_reports_missing_resvg(kit: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path))  # no ~/.cargo/bin/resvg from the machine
+    monkeypatch.delenv("BRANDFORGE_RESVG", raising=False)
     monkeypatch.delenv("BRANDKIT_RESVG", raising=False)
     monkeypatch.setenv("PATH", "")
     result = runner.invoke(app, ["build", str(kit.parent)])
