@@ -14,8 +14,10 @@ parts:
   contract:
     present: [README.md, CHANGELOG.md, src/brandforge/brand.schema.json]
   trust:
-    present: [LICENSE, NOTICE, docs/security.md]
+    present: [LICENSE, NOTICE, SECURITY.md, docs/security.md]
   help:
     exempt: one maintainer and no outside contributions yet; the README Development section covers setup
   agents:
     present: [AGENTS.md, skills/brandforge/SKILL.md]
+boundaries: # the layer rules of ARCHITECTURE.md: domain modules stay below the commands, no network, check is pure
+  cmd: [bash, scripts/boundaries.sh]
