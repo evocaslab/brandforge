@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>brandforge</title>
+<meta name="description" content="A CLI that builds and checks brand kits from one brand.yaml and a few master SVGs.">
+<link rel="canonical" href="https://docs.evocaslab.com/brandforge/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>brandforge</h1>
+<p>A CLI that builds and checks brand kits: from one <code>brand.yaml</code> and a few master SVGs it writes colour
+tokens for light and dark, SVG variants, a favicon, PNG and ICO icons, a contrast report and a one-file brand book
+page. <code>brandforge check</code> verifies an existing kit without writing anything.</p>
+
+<h2>Install</h2>
+<pre><code>uv tool install git+https://github.com/evocaslab/brandforge.git</code></pre>
+<p>Python 3.14 and <a href="https://docs.astral.sh/uv/">uv</a>. PNG and ICO output needs
+<a href="https://github.com/linebender/resvg">resvg</a> on <code>PATH</code>.</p>
+
+<h2>Links</h2>
+<ul>
+<li><a href="https://github.com/evocaslab/brandforge">Source and README</a> (commands, the resolver, use with AI agents)</li>
+<li><a href="schemas/brand.schema.json">brand.yaml JSON Schema</a> (CC0)</li>
+<li><a href="https://github.com/evocaslab/brandforge/blob/main/SECURITY.md">Security policy</a></li>
+</ul>
+
+<p class="small">Code: MIT. Docs: CC BY 4.0. Brand names and logos: all rights reserved.</p>
+</main>
+</body>
+</html>

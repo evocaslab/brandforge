@@ -24,4 +24,8 @@ q-rust:
 q-golden-refresh:
     uv run python -m tests.refresh_golden
 
-q-check: q-lint q-types q-test
+# Layer rules of ARCHITECTURE.md (text matching, no build); also run by `dossier check`.
+q-boundaries:
+    bash scripts/boundaries.sh
+
+q-check: q-lint q-types q-test q-boundaries

@@ -4,13 +4,16 @@ A CLI that builds and checks brand kits (command `brandforge`): the brand files 
 few master SVGs: colour tokens for light and dark, SVG variants, favicon, PNG/ICO icons, a contrast report, and a
 one-file brand book page.
 
-Status: v0.2 (private). Python 3.14, [uv](https://docs.astral.sh/uv/), Typer.
+Status: v0.2, early: the command set may still change between minor versions. Python 3.14,
+[uv](https://docs.astral.sh/uv/), Typer. A Rust port lives in `crates/brandforge`; the Python CLI stays the reference.
 
 ## Install
 
 ```bash
-uv tool install git+ssh://git@github.com/evocaslab/brandforge.git   # or: uv sync in a clone, then `uv run brandforge`
+uv tool install git+https://github.com/evocaslab/brandforge.git   # or: uv sync in a clone, then `uv run brandforge`
 ```
+
+PNG and ICO output needs [resvg](https://github.com/linebender/resvg) on `PATH`; everything else is pure Python.
 
 PNG and ICO files need [resvg](https://github.com/linebender/resvg) on `PATH`, in `~/.cargo/bin`, or at
 `BRANDFORGE_RESVG=/path/to/resvg` (`cargo install --locked resvg`, or a release binary; the old name
@@ -294,12 +297,19 @@ itself: the user does (see Install).
 
 ## Development
 
-`just q-check` runs format check, ruff, basedpyright and pytest with coverage. See [AGENTS.md](AGENTS.md).
+`just q-check` runs format check, ruff, basedpyright, pytest with coverage and the layer rules
+(`scripts/boundaries.sh`); `just q-rust` checks the Rust port. CI runs both on every pull request. See
+[AGENTS.md](AGENTS.md) and [ARCHITECTURE.md](ARCHITECTURE.md).
 
 `tests/golden/` freezes the outputs of the sample kit: text files byte-exact, PNG as a committed file plus a hash of
 its decoded RGBA pixels, ICO as directory entries plus a hash per embedded image, and the resvg version used
 (`sample-kit.meta.json`, now 0.45.1, the version of the Docker image). The PNG/ICO test is skipped, with a reason, when
 resvg is absent or another version. `just q-golden-refresh` rewrites the corpus (needs resvg); review the diff.
+
+## Security
+
+Report a vulnerability privately, never in a public issue: see [SECURITY.md](SECURITY.md). The last scan record is in
+[docs/security.md](docs/security.md).
 
 ## License
 
