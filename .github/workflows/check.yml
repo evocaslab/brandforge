@@ -11,7 +11,9 @@ permissions:
 
 jobs:
   gate:
-    runs-on: ubuntu-24.04
+    # Private repo: the org's self-hosted runners when the repo variable RUNNER is set (["self-hosted","hq-ci"]),
+    # GitHub-hosted otherwise (HQ practices/github-actions-runners.md, rule 6).
+    runs-on: ${{ vars.RUNNER && fromJSON(vars.RUNNER) || 'ubuntu-24.04' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
