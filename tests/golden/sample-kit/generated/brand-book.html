@@ -152,7 +152,7 @@ td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .anim-stage .on-dark { display: none; }
 :root[data-theme="dark"] .anim-stage .on-light { display: none; }
 
-/* Tabs: "Brand" and "In development". The root attribute data-tab (set by the script, from the URL hash) picks one. */
+/* Tabs: "Brand" and "Explorations". The root attribute data-tab (set by the script, from the URL hash) picks one. */
 .tabs { display: flex; gap: .25rem; padding-top: 1rem; border-bottom: 1px solid var(--bk-line-strong); }
 .tab {
   appearance: none; border: 1px solid transparent; border-bottom: 0; background: transparent; color: var(--bk-ink);
@@ -245,7 +245,7 @@ footer { max-width: 1100px; margin: 0 auto; padding: 1rem 16px 3rem; color: var(
       if (THEMES.indexOf(token) >= 0) { out.theme = token; }
       else if (LANGS.indexOf(token) >= 0) { out.lang = token; }
       else if (token === "still") { out.still = true; }
-      else if (HAS_DEV && (token === "dev" || token === "brand")) { out.tab = token; }
+      else if (HAS_DEV && (token === "dev" || token === "explorations" || token === "brand")) { out.tab = token === "explorations" ? "dev" : token; }
     });
     return out;
   }
@@ -393,7 +393,7 @@ footer { max-width: 1100px; margin: 0 auto; padding: 1rem 16px 3rem; color: var(
     });
   }
 
-  // Filters of the "In development" tab: pressed chips of one group are OR-ed, the groups are AND-ed; none pressed = all.
+  // Filters of the "Explorations" tab: pressed chips of one group are OR-ed, the groups are AND-ed; none pressed = all.
   function wireFilters() {
     var bar = document.querySelector(".dv-filter");
     if (!bar) { return; }

@@ -22,7 +22,7 @@ from tests.golden_corpus import (
 def main() -> int:
     version = resvg_version()
     if version is None:
-        sys.stderr.write("refresh_golden: resvg not found (PATH, ~/.cargo/bin or BRANDKIT_RESVG)\n")
+        sys.stderr.write("refresh_golden: resvg not found (PATH, ~/.cargo/bin or BRANDFORGE_RESVG)\n")
         return 2
     with tempfile.TemporaryDirectory(prefix="brandforge-golden-") as tmp:
         built = build_sample(Path(tmp))
