@@ -1,7 +1,8 @@
-# brandforge
+# evocaslab-brandforge
 
-Check and build the brand files of an app from one `brand.yaml` and a few master SVGs: colour tokens for light and
-dark, SVG variants, favicon, PNG/ICO icons, a contrast report, and a one-file brand book page.
+A CLI that builds and checks brand kits (command `brandforge`): the brand files of an app from one `brand.yaml` and a
+few master SVGs: colour tokens for light and dark, SVG variants, favicon, PNG/ICO icons, a contrast report, and a
+one-file brand book page.
 
 Status: v0.2 (private). Python 3.14, [uv](https://docs.astral.sh/uv/), Typer.
 
@@ -12,7 +13,8 @@ uv tool install git+ssh://git@github.com/evocaslab/brandforge.git   # or: uv syn
 ```
 
 PNG and ICO files need [resvg](https://github.com/linebender/resvg) on `PATH`, in `~/.cargo/bin`, or at
-`BRANDKIT_RESVG=/path/to/resvg` (`cargo install --locked resvg`, or a release binary). Without it `build` still writes
+`BRANDFORGE_RESVG=/path/to/resvg` (`cargo install --locked resvg`, or a release binary; the old name
+`BRANDKIT_RESVG` still works for one release, with a warning). Without it `build` still writes
 everything else and says so. For a pinned, reproducible toolchain use the Docker image below.
 
 ### Docker
@@ -277,15 +279,15 @@ motion animated files are skipped. Test vectors for other implementations: `test
 
 ## Use with AI agents
 
-brandforge ships what a coding agent needs: one skill, [skills/brandkit/SKILL.md](skills/brandkit/SKILL.md) (Agent
+brandforge ships what a coding agent needs: one skill, [skills/brandforge/SKILL.md](skills/brandforge/SKILL.md) (Agent
 Skills format, no scripts), and `brandforge agent-help`, a plain-text page with every command, flag, exit code and
 `--json` shape. Needs brandforge 0.2.0 or newer.
 
 ```bash
-npx skills add evocaslab/brandkit
+npx skills add evocaslab/brandforge
 ```
 
-Or point the agent at `skills/brandkit/SKILL.md` in a clone. The `--json` contract: `check`, `resolve`, `report` and
+Or point the agent at `skills/brandforge/SKILL.md` in a clone. The `--json` contract: `check`, `resolve`, `report` and
 `migrate` take `--json`; every output carries `schema_version` (now 1), bumped only when a key is removed, renamed or
 retyped. Exit codes: 0 ok, 1 findings or failure, 2 usage error. The agent should not install or upgrade brandforge
 itself: the user does (see Install).

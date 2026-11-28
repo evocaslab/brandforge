@@ -1,7 +1,7 @@
 """`brandforge build`: tokens, SVG variants, favicon, and PNG/ICO exports into `<kit>/generated/`.
 
 The build is a pure plan (`plan`) plus a writer that touches only files whose bytes changed, so a second run
-changes nothing. PNGs need `resvg` on PATH (or `BRANDKIT_RESVG`); without it they are skipped with a message.
+changes nothing. PNGs need `resvg` on PATH (or `BRANDFORGE_RESVG`); without it they are skipped with a message.
 """
 
 import hashlib
@@ -10,6 +10,7 @@ import os
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -21,7 +22,8 @@ from .config import GENERATED_DIR, PREVIEW_FILE, Asset, Brand
 from .legal import REUSE_FILE, reuse_snippet
 from .tokens import tokens_css, tokens_json
 
-RESVG_ENV = "BRANDKIT_RESVG"
+RESVG_ENV = "BRANDFORGE_RESVG"
+LEGACY_RESVG_ENV = "BRANDKIT_RESVG"  # deprecated alias, read for one release (0.3.x) with a warning
 ICON_SCALE = 0.7  # the mark fills about 70 % of an opaque app icon (branding practice)
 
 
@@ -198,6 +200,10 @@ def find_resvg() -> str | None:
     override = os.environ.get(RESVG_ENV)
     if override:
         return override
+    legacy = os.environ.get(LEGACY_RESVG_ENV)
+    if legacy:
+        sys.stderr.write(f"brandforge: {LEGACY_RESVG_ENV} is deprecated, set {RESVG_ENV} instead\n")
+        return legacy
     found = shutil.which("resvg")
     if found:
         return found
