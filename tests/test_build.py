@@ -155,9 +155,22 @@ def test_failing_resvg_is_a_build_error(tmp_path: Path) -> None:
         render_png(str(broken), RasterJob("generated/x.png", "<svg/>", 8, 8))
 
 
-def test_resvg_env_override(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("BRANDKIT_RESVG", "/opt/resvg")
+def test_resvg_env_override(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path))  # no ~/.cargo/bin/resvg from the machine
+    monkeypatch.delenv("BRANDKIT_RESVG", raising=False)
+    monkeypatch.setenv("BRANDFORGE_RESVG", "/opt/resvg")
     assert find_resvg() == "/opt/resvg"
-    monkeypatch.delenv("BRANDKIT_RESVG")
+    monkeypatch.delenv("BRANDFORGE_RESVG")
     monkeypatch.setenv("PATH", "")
     assert find_resvg() is None
+
+
+def test_resvg_legacy_env_still_read_with_a_warning(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.delenv("BRANDFORGE_RESVG", raising=False)
+    monkeypatch.setenv("BRANDKIT_RESVG", "/opt/old-resvg")
+    assert find_resvg() == "/opt/old-resvg"
+    assert "BRANDKIT_RESVG is deprecated" in capsys.readouterr().err
+    monkeypatch.setenv("BRANDFORGE_RESVG", "/opt/resvg")
+    assert find_resvg() == "/opt/resvg"

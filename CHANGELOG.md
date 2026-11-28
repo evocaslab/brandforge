@@ -10,8 +10,15 @@ this file is the summary per version.
 
 - `brandforge agent-help`: a plain-text page for AI agents (commands, flags, exit codes, the `--json` shapes).
 - Every `--json` output (`check`, `resolve`, `report`, `migrate`) carries `schema_version` (now 1).
-- The skill [skills/brandkit/SKILL.md](skills/brandkit/SKILL.md) and the README section "Use with AI agents".
+- The skill [skills/brandforge/SKILL.md](skills/brandforge/SKILL.md) and the README section "Use with AI agents".
 - `dossier.yaml` and keyed user stories, checked by `dossier check`.
+
+### Changed
+
+- The package is `evocaslab-brandforge` (the command and the import stay `brandforge`); the repo is
+  `evocaslab/brandforge` (it was `evocaslab/brandkit`; GitHub redirects the old URL).
+- The resvg override is `BRANDFORGE_RESVG`. `BRANDKIT_RESVG` is still read for this release, with a deprecation
+  warning, and goes away in the next one.
 
 ### Security
 

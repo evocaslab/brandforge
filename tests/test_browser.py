@@ -1,7 +1,7 @@
 # pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false
 """Real-browser checks of the preview page: menus, persistence, replay, print, tiles.
 
-They run in Playwright's chrome-headless-shell (found in `~/.cache/ms-playwright` or via `BRANDKIT_CHROME`) and are
+They run in Playwright's chrome-headless-shell (found in `~/.cache/ms-playwright` or via `BRANDFORGE_CHROME`) and are
 skipped when no browser is present. A tiny local HTTP server gives the page a real origin (storage works).
 """
 
@@ -21,7 +21,7 @@ from brandforge.cli import app
 
 
 def _chrome() -> str | None:
-    override = os.environ.get("BRANDKIT_CHROME")
+    override = os.environ.get("BRANDFORGE_CHROME") or os.environ.get("BRANDKIT_CHROME")
     if override and Path(override).is_file():
         return override
     found = sorted(
