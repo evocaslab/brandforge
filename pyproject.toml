@@ -1,5 +1,5 @@
 [project]
-name = "brandforge"
+name = "evocaslab-brandforge"
 version = "0.2.0"
 description = "Check and build the brand files of an app from brand.yaml and its master SVGs."
 readme = "README.md"

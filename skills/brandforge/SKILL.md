@@ -1,11 +1,11 @@
 ---
-name: brandkit
+name: brandforge
 description: Check and build an app's brand files with the brandforge CLI from brand/brand.yaml and master SVGs - colour tokens for light and dark, SVG variants, favicon, PNG/ICO icons, a contrast and colour-vision report and a one-file brand book. Use when adding or changing a logo, favicon, brand colour or brand book in a repo that has a brand/ folder, or when asked which brand asset to show at a size and theme.
 license: MIT
 compatibility: brandforge 0.2.0 or newer (agent-help and schema_version 1 in every --json output); Python 3.14 with uv; resvg on PATH for PNG and ICO.
 allowed-tools: Bash(brandforge check *) Bash(brandforge resolve *) Bash(brandforge report *) Bash(brandforge agent-help) Bash(brandforge --version)
 metadata:
-  repo: evocaslab/brandkit
+  repo: evocaslab/brandforge
 ---
 
 # Using brandforge
