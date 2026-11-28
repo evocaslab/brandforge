@@ -8,7 +8,7 @@ parts:
   purpose:
     present: [README.md]
   reasoning:
-    present: [docs/design/]
+    present: [docs/decisions/, docs/design/]
   design:
     present: [ARCHITECTURE.md, docs/user-stories.md]
   contract:
