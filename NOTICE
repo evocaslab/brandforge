@@ -12,6 +12,8 @@ Third-party material keeps its own license:
 - Fonts that a kit bundles keep their own licences (for example the SIL Open Font License); `brandforge check` flags a
   font that is not OFL.
 - Python dependencies are open source under their own licenses (see uv.lock).
+- tests/fixtures/brand-yml/: the brand.yml schema files of posit-dev/brand-yml, MIT, Copyright (c) 2024 Posit
+  Software, PBC (notice and source in that directory).
 
 The sample kit and fixtures are synthetic ("Example Co") and carry no third-party rights.
 

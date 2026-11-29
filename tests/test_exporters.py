@@ -138,7 +138,8 @@ def test_the_model_names_unknown_and_duplicate_formats(brand: Brand) -> None:
     with pytest.raises(ValidationError) as caught:
         Brand.model_validate({**document, "exports": ["nope", "dtcg", "dtcg"]})
     message = str(caught.value)
-    assert "exports: unknown format 'nope' (known: dtcg; see `brandforge formats`)" in message
+    known = ", ".join(sorted(config.EXPORT_NAMES))
+    assert f"exports: unknown format 'nope' (known: {known}; see `brandforge formats`)" in message
     assert "exports: duplicate format" in message
 
 
@@ -242,7 +243,13 @@ def test_cli_formats_text_lists_dtcg() -> None:
     assert result.exit_code == 0
     assert f"dtcg  always on  {dtcg.SPEC} {dtcg.SPEC_VERSION}" in result.stdout
     assert "outputs: generated/tokens.json" in result.stdout
-    assert "1 format(s), 0 opt-in" in result.stdout
+    assert _summary() in result.stdout
+
+
+def _summary() -> str:
+    """The count line of `brandforge formats` for the registry in effect."""
+    opt_in = sum(not e.always_on for e in exporters.REGISTRY)
+    return f"{len(exporters.REGISTRY)} format(s), {opt_in} opt-in"
 
 
 def test_cli_formats_json(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -264,7 +271,7 @@ def test_cli_formats_json(monkeypatch: pytest.MonkeyPatch) -> None:
     assert rows["fake"]["always_on"] is False
     text = runner.invoke(app, ["formats"]).stdout
     assert "fake  opt-in  Example spec 1.0" in text
-    assert "2 format(s), 1 opt-in" in text
+    assert _summary() in text
 
 
 # endregion
