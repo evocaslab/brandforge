@@ -45,6 +45,7 @@ flowchart TD
     end
     subgraph domain
       config[config.py, schema.py, profiles.py<br/>strict model of brand.yaml, must-haves per profile]
+      inherit[inherit.py<br/>extends: merge, rebase, chain]
       assets[assets.py<br/>asset list, resolver]
       contrast[contrast.py, cvd.py, terminal.py<br/>WCAG ratios, colour-vision check, terminal palette]
       svg[svgtools.py, animation.py, scope.py<br/>SVG and CSS transforms]
@@ -57,6 +58,7 @@ flowchart TD
     preview --> build
     report --> check & build
     check & build & preview & devedit --> config
+    config --> inherit
     build & preview --> assets
     build & check & preview --> contrast
     build & check & preview --> svg
@@ -79,6 +81,28 @@ modules do one job each; the domain modules are pure functions of the parsed `Br
   goes through a small Markdown subset (`booktext.py`) that refuses external URLs and scripts.
 - **Safe SVG only.** `svgtools.py` rejects external URLs, scripts and `foreignObject`, and every animation sits inside
   `prefers-reduced-motion: no-preference`.
+- **Family kits merge before parsing.** `extends:` names a family brand file in the repo. `inherit.resolve` follows
+  the chain with an injected file reader, rebases the family's file paths onto the kit, and merges (`inherit.merge`:
+  maps by key, lists and scalars replace, `null` unsets). The merged document then goes through the JSON Schema and the
+  model like any kit; the family directories travel as validation context, so inherited files may live there and only
+  there.
+
+```mermaid
+flowchart LR
+    core[(core/brand.yaml)]
+    family[(family/brand.yaml<br/>extends: ../core/brand.yaml)]
+    kit[(lib/brand.yaml<br/>extends: ../family/brand.yaml)]
+    rebase[rebase paths<br/>onto the kit]
+    merge[merge<br/>maps by key, replace, null unsets]
+    model[schema + model checks<br/>context: family dirs]
+    out[(lib/generated/)]
+    core --> rebase
+    family --> rebase
+    rebase --> merge
+    kit --> merge
+    merge --> model --> out
+```
+
 - **The resolver is a pure function** (`assets.resolve`) with test vectors in `tests/data/resolve-vectors.json`, so
   other implementations can copy it.
 
