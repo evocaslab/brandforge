@@ -569,8 +569,9 @@ itself: the user does (see Install).
 
 ## Development
 
-`just q-check` runs format check, ruff, basedpyright, pytest with coverage and the layer rules
-(`scripts/boundaries.sh`); `just q-rust` checks the Rust port. CI runs both on every pull request. See
+`just q-check` is the gate: `just q-py` (format check, ruff, basedpyright, pytest with coverage and the layer rules,
+`scripts/boundaries.sh`) and `just q-rust` (cargo fmt, clippy and tests of the Rust port, whose parity test pins the
+Python schema). CI runs the two halves as two jobs on every pull request. See
 [AGENTS.md](AGENTS.md) and [ARCHITECTURE.md](ARCHITECTURE.md).
 
 `tests/golden/` freezes the outputs of the sample kit: text files byte-exact, PNG as a committed file plus a hash of
