@@ -50,10 +50,14 @@ flowchart TD
       contrast[contrast.py, cvd.py, terminal.py<br/>WCAG ratios, colour-vision check, terminal palette]
       svg[svgtools.py, animation.py, scope.py<br/>SVG and CSS transforms]
       tokens[tokens.py, fonts.py<br/>DTCG tokens, @font-face]
+      exporters[exporters/<br/>one module per export format, REGISTRY]
       text[booktext.py, preview_text.py<br/>safe Markdown, UI strings]
     end
 
     cli --> scaffold & check & build & preview & report & devedit
+    cli -->|formats| exporters
+    build --> exporters
+    exporters --> tokens
     check --> build
     preview --> build
     report --> check & build
@@ -101,6 +105,27 @@ flowchart LR
     rebase --> merge
     kit --> merge
     merge --> model --> out
+```
+
+- **One module per export format.** `exporters/` holds a registry of `Exporter` entries (name, spec and version,
+  declared outputs, `always_on`, a pure `render(brand) -> {path: text}`). `build.plan` renders the always-on ones
+  (`dtcg`: `tokens.json`) plus those `exports:` names, and refuses a path outside `generated/`, an undeclared path, or a
+  path another output writes. `config.EXPORT_NAMES` is filled from the registry when the package is imported (as
+  `NORMALISERS` is by `config2`), so the model checks names without importing the exporters; `schema_gen` writes the
+  names as the `exports` enum. A contract test runs over every entry and needs a validator per format.
+
+```mermaid
+flowchart LR
+    yaml[(brand.yaml<br/>exports: or outputs.exports)]
+    model[config.Brand.exports<br/>checked against EXPORT_NAMES]
+    registry[exporters.REGISTRY<br/>dtcg always on, others opt-in]
+    pick[selected: always-on + listed]
+    render[render each: path -> text<br/>under generated/, declared, no clash]
+    plan[build.plan texts<br/>+ manifest]
+    formats[brandforge formats<br/>text or --json]
+    yaml --> model --> pick
+    registry --> pick --> render --> plan
+    registry --> formats
 ```
 
 - **The resolver is a pure function** (`assets.resolve`) with test vectors in `tests/data/resolve-vectors.json`, so
