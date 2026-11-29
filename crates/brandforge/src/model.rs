@@ -582,6 +582,13 @@ pub enum TokenValue {
 #[schemars(extend("propertyNames" = {"pattern": "^[a-z0-9][a-z0-9-]*$"}))]
 pub struct TokenGroup(pub BTreeMap<String, TokenValue>);
 
+/// The export format names `exports:` may list: the Python registry's names (`brandforge formats`), in its order.
+/// A new Python exporter needs its name here; the parity test compares this list with `brand.schema.json`.
+pub const EXPORT_NAMES: &[&str] = &["dtcg", "brand-yml", "vale"];
+
+/// `exports:` names that need a `voice:` block (the exporter has nothing to write without one).
+pub const VOICE_EXPORTS: &[&str] = &["vale"];
+
 /// The whole `brand.yaml` (schema 1).
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -627,6 +634,13 @@ pub struct Brand {
     #[serde(default)]
     #[schemars(extend("propertyNames" = {"pattern": "^[a-z][a-z0-9-]*$"}))]
     pub tokens: BTreeMap<String, TokenGroup>,
+    /// Extra export formats `build` writes; always-on ones need no entry.
+    #[serde(default)]
+    #[schemars(extend(
+        "uniqueItems" = true,
+        "items" = {"type": "string", "enum": EXPORT_NAMES},
+    ))]
+    pub exports: Vec<String>,
 }
 
 fn is_hex(text: &str) -> bool {
@@ -797,6 +811,35 @@ impl Brand {
         }
         if section_ids.len() != self.book.sections.len() {
             out.push("book.sections: duplicate id".to_owned());
+        }
+        self.export_problems(out);
+    }
+
+    fn export_problems(&self, out: &mut Vec<String>) {
+        let mut sorted = EXPORT_NAMES.to_vec();
+        sorted.sort_unstable();
+        let known = sorted.join(", ");
+        for name in self
+            .exports
+            .iter()
+            .filter(|n| !EXPORT_NAMES.contains(&n.as_str()))
+        {
+            out.push(format!(
+                "exports: unknown format {name:?} (known: {known}; see `brandforge formats`)"
+            ));
+        }
+        let unique: BTreeSet<&str> = self.exports.iter().map(String::as_str).collect();
+        if unique.len() != self.exports.len() {
+            out.push("exports: duplicate format".to_owned());
+        }
+        if self.voice.is_none() {
+            for name in self
+                .exports
+                .iter()
+                .filter(|n| VOICE_EXPORTS.contains(&n.as_str()))
+            {
+                out.push(format!("exports: {name:?} needs a `voice:` block"));
+            }
         }
     }
 }
