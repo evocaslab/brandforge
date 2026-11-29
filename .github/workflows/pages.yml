@@ -1,7 +1,6 @@
-# Draft: GitHub runs workflows only from .github/workflows/. Move this file there once the repo is public (Pages needs
-# a public repo on the free plan). The site is served at https://docs.evocaslab.com/brandforge/ through the org site's
-# custom domain; never link the github.io URL.
-# Repo settings, once: Pages source "GitHub Actions"
+# The docs site (Pages needs a public repo on the free plan). It is served at https://docs.evocaslab.com/brandforge/
+# through the org site's custom domain; never link the github.io URL.
+# Repo settings (done 2026-11-29): Pages source "GitHub Actions"
 #   gh api -X POST repos/evocaslab/brandforge/pages -f build_type=workflow
 # and the `github-pages` environment limited to the `main` branch (Settings > Environments > github-pages).
 # Actions are pinned by commit SHA (the tag in the comment); Dependabot's github-actions updates keep them current.
