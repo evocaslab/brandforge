@@ -85,7 +85,7 @@ cvd:
 A pair under the minimum should differ by an icon or a label too, not by colour alone.
 
 `build` writes: `tokens.css` (`:root`, `prefers-color-scheme`, `[data-theme]`), `tokens.json` (DTCG), `*-dark.svg`,
-`*-mono.svg` (`currentColor`), `favicon.svg` (adapts to the colour scheme), `manifest.json`, and with resvg the PNG sizes
+`*-mono.svg` (`currentColor`), `favicon.svg` (adapts to the colour scheme), `terminal.json` (below), `manifest.json`, and with resvg the PNG sizes
 (favicon 16/32/48, apple-touch 180, icon 192/512, maskable 512, avatar 400/1024) and `favicon.ico`.
 
 ### Browser extension icons (`generated/extension/`)
@@ -105,6 +105,47 @@ the 16 to 32 px sizes use the `small-mark` when there is one.
 `check` adds the 16 px icon and action icon to the contrast report against a light (`#FFFFFF`) and a dark
 (`#3C3C3C`) toolbar: an icon passes when its plate or one of its mark colours reaches 3:1 (WCAG 1.4.11). A failure is
 the warning `extension-contrast` (an error under `--strict`). Store listing images are not built.
+
+### Terminal palette (`generated/terminal.json`)
+
+`build` writes the colours for the brand's CLI tools. For every role and theme (`roles.<role>.light|dark`):
+
+| Key | What it is |
+| --- | --- |
+| `truecolor` | `hex` (`#RRGGBB`) and the SGR parameters `fg` (`38;2;r;g;b`) and `bg` (`48;2;r;g;b`). |
+| `xterm256` | The nearest fixed xterm-256 colour (indices 16-255: the cube and the grey ramp): `index`, `hex`, `fg` (`38;5;n`), `bg`. |
+| `ansi16` | The nearest ANSI-16 colour by xterm's default values: `index`, `name`, `hex`, `fg` (30-37, 90-97). A hint only: every terminal theme redefines these. |
+| `contrast` | The ratio on the assumed `dark` (`#1E1E1E`) and `light` (`#FFFFFF`) terminal backgrounds. |
+
+"Nearest" is the smallest CIEDE2000 distance (the same one as the colour-vision check), ties to the lower index. The
+file also lists `backgrounds`, `distance`, `text_roles` and a `no_color` field.
+
+`check` reads every text role (a role used as `fg` of a `kind: text` pair) in both themes on both terminal
+backgrounds; a value under 4.5:1 on both is unreadable in any terminal: the error `terminal-contrast`. The contrast
+report shows one row per role and theme (the better background) with both ratios.
+
+**`NO_COLOR`.** A tool must print no colour when the `NO_COLOR` environment variable is set and not empty
+([no-color.org](https://no-color.org)). A minimal consumer:
+
+```python
+import json
+import os
+import sys
+
+palette = json.load(open("brand/generated/terminal.json", encoding="utf-8"))
+
+
+def paint(text: str, role: str, theme: str = "dark") -> str:
+    if os.environ.get("NO_COLOR") or not sys.stdout.isatty():
+        return text
+    colour = palette["roles"][role][theme]
+    truecolor = os.environ.get("COLORTERM") in {"truecolor", "24bit"}
+    sgr = colour["truecolor"]["fg"] if truecolor else colour["xterm256"]["fg"]
+    return f"\x1b[{sgr}m{text}\x1b[0m"
+
+
+print(paint("Done", "primary"))
+```
 
 `book` shows every asset on light and dark, circle and rounded crops at 16/32/64 px, colour roles and contrast ratios,
 typography, the brand texts, the animation with a replay button, and the resolver's picks. Language (from `brand.yaml`,

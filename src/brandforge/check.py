@@ -15,6 +15,7 @@ from .extension import toolbar_rows
 from .fonts import WOFF2_MAGIC, is_ofl, missing_chars, required_for
 from .jsonout import JSON_SCHEMA_VERSION
 from .legal import is_license_ref
+from .terminal import terminal_rows
 from .tokens import is_generic
 
 type Severity = Literal["error", "warning"]
@@ -213,6 +214,17 @@ def _check_contrast(kit: Path, brand: Brand, report: Report) -> None:
                 f"{row.fg} on the {row.bg} {row.bg_hex}: its best colour {row.fg_hex} is {row.ratio:.2f}:1, "
                 f"needs {row.required}:1 (change icons.background_role or the mark colours)",
                 "brand.yaml",
+            )
+    terminal = terminal_rows(brand)
+    report.contrast.extend(terminal)
+    for row in terminal:
+        if not row.passes_declared:
+            report.add(
+                "terminal-contrast",
+                "error",
+                f"{row.theme}: text role {row.fg} {row.fg_hex} is under {row.required}:1 on both terminal "
+                f"backgrounds ({row.use.removeprefix('Terminal text (').removesuffix(')')})",
+                f"roles.{row.fg}",
             )
 
 
