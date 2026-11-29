@@ -20,6 +20,9 @@ COMMANDS
       Print the kit-relative file to show for a form, a size in px and a theme. Read-only.
   brandforge report REGISTRY [--repos-root D] [--json]
       Read-only: which repos of an HQ registry have a kit, and its status.
+  brandforge formats [--json]
+      List the export formats (DTCG tokens.json is always on; opt-in ones are named under `exports:` in brand.yaml,
+      schema 2: `outputs.exports`): spec and version, outputs, a note. Read-only, needs no kit.
   brandforge dev add-item|add-variant|comment|set-status DIR ...
       Edit the development: block of brand.yaml (the book's Explorations tab).
   brandforge agent-help
@@ -43,8 +46,10 @@ JSON (schema_version {json_schema_version}; a key removed, renamed or retyped bu
                    "clean"}}, "repos": [{{"repo", "clone", "web", "status", "kits": [{{"path", "profile", "status",
                    "errors", "warnings", "missing_forms", "missing_files", "stale", "problems"}}]}}]}}
   migrate --json: {{"schema_version", "file", "from", "to", "already_schema_2", "dry_run", "written", "diff"}}
+  formats --json: {{"schema_version", "formats": [{{"name", "spec", "spec_version", "url", "always_on", "outputs",
+                   "note"}}]}}
 
 NOTES
   brand.yaml, the masters and the registry are read as data. Generated output is deterministic.
-  init, build, book, migrate and dev write files; check, resolve, report and agent-help never do.
+  init, build, book, migrate and dev write files; check, resolve, report, formats and agent-help never do.
 """
