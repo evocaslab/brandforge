@@ -11,6 +11,7 @@ from .build import BuildError, build, dark_mapping
 from .config import GENERATED_DIR, Asset, Brand, ConfigError, Font, load_brand
 from .contrast import ContrastRow, contrast_rows
 from .cvd import cvd_rows
+from .extension import toolbar_rows
 from .fonts import WOFF2_MAGIC, is_ofl, missing_chars, required_for
 from .jsonout import JSON_SCHEMA_VERSION
 from .legal import is_license_ref
@@ -72,7 +73,7 @@ def run_check(kit: Path) -> Report:
         for problem in exc.problems:
             report.add("config-invalid", "error", problem, "brand.yaml")
         return report
-    _check_contrast(brand, report)
+    _check_contrast(kit, brand, report)
     _check_palette(brand, report)
     _check_cvd(brand, report)
     _check_fonts(kit, brand, report)
@@ -187,7 +188,7 @@ def _check_book(kit: Path, brand: Brand, report: Report) -> None:
                 )
 
 
-def _check_contrast(brand: Brand, report: Report) -> None:
+def _check_contrast(kit: Path, brand: Brand, report: Report) -> None:
     report.contrast = contrast_rows(brand)
     if not report.contrast:
         report.add(
@@ -200,6 +201,17 @@ def _check_contrast(brand: Brand, report: Report) -> None:
                 "error",
                 f"{row.theme}: {row.fg} {row.fg_hex} on {row.bg} {row.bg_hex} is {row.ratio:.2f}:1, "
                 f"needs {row.required}:1 ({row.kind}, {row.level.upper()})",
+                "brand.yaml",
+            )
+    toolbar = toolbar_rows(kit, brand)
+    report.contrast.extend(toolbar)
+    for row in toolbar:
+        if not row.passes_declared:
+            report.add(
+                "extension-contrast",
+                "warning",
+                f"{row.fg} on the {row.bg} {row.bg_hex}: its best colour {row.fg_hex} is {row.ratio:.2f}:1, "
+                f"needs {row.required}:1 (change icons.background_role or the mark colours)",
                 "brand.yaml",
             )
 
