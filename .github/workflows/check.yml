@@ -1,7 +1,7 @@
 name: check
 
-# The same gate as the local one: `just q-check` (ruff, basedpyright, pytest, boundaries), plus the Rust port
-# (`just q-rust`). Runner: GitHub-hosted once the repo is public; while it is private, the repository variable RUNNER
+# The same gate as the local one, `just q-check`, split in two jobs: `just q-py` (ruff, basedpyright, pytest,
+# boundaries) and the Rust port (`just q-rust`). Runner: GitHub-hosted once the repo is public; while it is private, the repository variable RUNNER
 # (e.g. ["self-hosted","hq-ci"]) may name a self-hosted one. A public repo never runs a pull request on a self-hosted
 # runner.
 on:
@@ -27,7 +27,7 @@ jobs:
         with:
           tool: just@1.59.0
       - run: uv sync --locked
-      - run: just q-check
+      - run: just q-py
 
   rust:
     runs-on: ${{ github.event.repository.private && vars.RUNNER && fromJSON(vars.RUNNER) || 'ubuntu-24.04' }}

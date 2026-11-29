@@ -17,6 +17,6 @@ Gate: `just q-check`. Prefix table (one prefix per concern, see the HQ practices
 
 | Prefix | Meaning |
 | --- | --- |
-| `q-` | quality: `q-fmt`, `q-lint`, `q-types`, `q-test`, `q-check` (the gate) |
+| `q-` | quality: `q-fmt`, `q-lint`, `q-types`, `q-test`, `q-py`, `q-rust`, `q-check` (the gate: `q-py` + `q-rust`) |
 
 The root `justfile` imports `just/*.just`.
