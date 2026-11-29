@@ -15,22 +15,13 @@ from .build import build
 from .check import run_check
 from .config import BRAND_FILE, GENERATED_DIR, ConfigError, load_brand
 from .jsonout import JSON_SCHEMA_VERSION
+from .profiles import MUST_HAVES
 
 SKIP_DIRS = frozenset(
     {"node_modules", ".git", ".venv", "target", ".worktrees", "dist", "build", "__pycache__", "templates"}
 )
 MAX_DEPTH = 5
 WEB_TAGS = frozenset({"vue", "web", "react", "svelte", "html", "frontend", "nuxt", "next"})
-MUST_FORMS = ("mark", "maskable")
-MUST_FILES = (
-    "favicon.svg",
-    "favicon.ico",
-    "png/apple-touch-icon.png",
-    "png/icon-192.png",
-    "png/icon-512.png",
-    "png/icon-maskable-512.png",
-    "tokens.css",
-)
 _URL = re.compile(r"[:/]([^/:]+)/([^/]+?)(?:\.git)?/?$")
 
 type Status = Literal["ok", "warnings", "errors", "invalid", "no-kit", "not-cloned"]
@@ -39,6 +30,7 @@ type Status = Literal["ok", "warnings", "errors", "invalid", "no-kit", "not-clon
 @dataclass
 class KitReport:
     path: str
+    profile: str | None = None  # `profile:` of brand.yaml; None when the file does not load
     status: Status = "ok"
     errors: int = 0
     warnings: int = 0
@@ -141,9 +133,11 @@ def inspect_kit(kit: Path, clone: Path) -> KitReport:
         return result
     found = run_check(kit)
     result.errors, result.warnings = len(found.errors), len(found.warnings)
+    result.profile = brand.profile
+    must = MUST_HAVES[brand.profile]
     forms = {asset.form for asset in brand.assets}
-    result.missing_forms = [form for form in MUST_FORMS if form not in forms]
-    result.missing_files = [name for name in MUST_FILES if not (kit / GENERATED_DIR / name).is_file()]
+    result.missing_forms = [form for form in must.forms if form not in forms]
+    result.missing_files = [name for name in must.files if not (kit / GENERATED_DIR / name).is_file()]
     try:
         # Text files only: PNG bytes depend on the resvg version, so they are never called stale here.
         result.stale = sorted(build(kit, brand, dry=True, resvg_finder=lambda: None).stale)
@@ -197,8 +191,10 @@ def to_text(items: list[RepoReport]) -> str:
             lines.append(f"{item.repo}: {item.status}{' (web app)' if item.web else ''}")
             continue
         for kit in item.kits:
+            profile = kit.profile or "-"
             lines.append(
-                f"{item.repo}: {kit.status} (kit {kit.path}, {kit.errors} errors, {kit.warnings} warnings)"
+                f"{item.repo}: {kit.status} (kit {kit.path}, profile {profile}, "
+                f"{kit.errors} errors, {kit.warnings} warnings)"
             )
             lines.extend(f"    problem: {p}" for p in kit.problems)
             if kit.missing_forms:

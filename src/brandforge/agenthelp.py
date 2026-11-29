@@ -40,8 +40,8 @@ JSON (schema_version {json_schema_version}; a key removed, renamed or retyped bu
                                  "passes_declared", "passes_aa", "passes_aaa"}}]}}
   resolve --json: {{"schema_version", "path", "form", "id"}}; {{"schema_version", "path": null}} when nothing fits
   report --json:  {{"schema_version", "summary": {{"repos", "cloned", "web_apps", "with_kit", "web_apps_with_kit",
-                   "clean"}}, "repos": [{{"repo", "clone", "web", "status", "kits": [{{"path", "status", "errors",
-                   "warnings", "missing_forms", "missing_files", "stale", "problems"}}]}}]}}
+                   "clean"}}, "repos": [{{"repo", "clone", "web", "status", "kits": [{{"path", "profile", "status",
+                   "errors", "warnings", "missing_forms", "missing_files", "stale", "problems"}}]}}]}}
   migrate --json: {{"schema_version", "file", "from", "to", "already_schema_2", "dry_run", "written", "diff"}}
 
 NOTES

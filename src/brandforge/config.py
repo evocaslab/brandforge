@@ -44,6 +44,8 @@ type Form = Literal[
 type Theme = Literal["light", "dark"]
 type PairKind = Literal["text", "large-text", "ui"]
 type PairLevel = Literal["aa", "aaa"]
+# What the kit is for; it picks the must-have forms and files (`profiles.MUST_HAVES`). Default `web`.
+type Profile = Literal["web", "cli", "library", "docs"]
 
 type Hex = Annotated[str, StringConstraints(pattern=HEX_RE.pattern)]
 type Slug = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9-]*$")]
@@ -423,6 +425,7 @@ class Book(_Strict):
 
 class Brand(_Strict):
     schema_version: Literal[1] = Field(alias="schema")
+    profile: Profile = "web"
     name: Localized
     tagline: Localized
     mission: Localized
