@@ -12,6 +12,8 @@ this file is the summary per version.
 - Every `--json` output (`check`, `resolve`, `report`, `migrate`) carries `schema_version` (now 1).
 - The skill [skills/brandforge/SKILL.md](skills/brandforge/SKILL.md) and the README section "Use with AI agents".
 - `dossier.yaml` and keyed user stories, checked by `dossier check`.
+- `exports:` in brand.yaml (schema 2: `outputs.exports`) and `brandforge formats [--json]`: one module per export
+  format under `src/brandforge/exporters/`; DTCG `tokens.json` is always on, nothing else ships yet.
 
 ### Changed
 

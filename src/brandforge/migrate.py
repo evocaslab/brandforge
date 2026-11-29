@@ -73,9 +73,8 @@ def to_schema_2(document: dict[str, object]) -> dict[str, object]:
         "tokens": tokens,
         "assets": document["assets"],
     }
-    icons = cast("dict[str, object]", get("icons") or {})
-    if "background_role" in icons:
-        out["outputs"] = {"app_icons": {"background_role": icons["background_role"]}}
+    if outputs := _outputs(document):
+        out["outputs"] = outputs
     checks = {key: document[key] for key in ("pairs", "cvd", "budgets") if get(key) not in (None, [], {})}
     if checks:
         out["checks"] = checks
@@ -83,6 +82,17 @@ def to_schema_2(document: dict[str, object]) -> dict[str, object]:
         out["book"] = _background_for_on(document["book"])
     out.update({key: document[key] for key in ("development", "legal") if get(key)})
     return out
+
+
+def _outputs(document: dict[str, object]) -> dict[str, object]:
+    """The schema-2 `outputs` block: `icons.background_role` and `exports` (empty when the file has neither)."""
+    icons = cast("dict[str, object]", document.get("icons") or {})
+    outputs: dict[str, object] = {}
+    if "background_role" in icons:
+        outputs["app_icons"] = {"background_role": icons["background_role"]}
+    if document.get("exports"):
+        outputs["exports"] = document["exports"]
+    return outputs
 
 
 def _background_for_on(node: object) -> object:

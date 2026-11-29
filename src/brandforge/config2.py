@@ -2,7 +2,7 @@
 
 The file is grouped by what a block is for: `profile` (top level: web, cli, library or docs), `identity`
 (assertions), `tokens` (values a program applies: a palette of primitives plus semantic colour roles, type, custom
-tokens), `assets`, `outputs` (build targets), `checks` (policy) and `book`. `normalise` turns a validated schema-2 document into the schema-1 shape that the rest of the tool
+tokens), `assets`, `outputs` (build targets, `exports` among them), `checks` (policy) and `book`. `normalise` turns a validated schema-2 document into the schema-1 shape that the rest of the tool
 (`Brand` in `config.py`) works on, so check, build and book read both versions through one internal model.
 Design: HQ `docs/design/brandforge-model-schema-rust.md`, section 1.
 """
@@ -81,6 +81,8 @@ class AppIcons(_Strict):
 
 class Outputs(_Strict):
     app_icons: AppIcons = AppIcons()
+    # Extra export formats (`brandforge formats`): a build target, so it lives here, not at the top level.
+    exports: list[Slug] = Field(default=[], json_schema_extra={"uniqueItems": True})
 
 
 class Checks(_Strict):
@@ -156,6 +158,7 @@ def normalise(document: dict[str, object], context: Context | None = None) -> di
         "assets": [_dump(asset) for asset in brand.assets],
         "budgets": _dump(brand.checks.budgets),
         "icons": {"background_role": brand.outputs.app_icons.background_role},
+        "exports": list(brand.outputs.exports),
         "book": _dump(brand.book),
         "tokens": brand.tokens.custom,
         "colour_map": brand.tokens.colour_map,

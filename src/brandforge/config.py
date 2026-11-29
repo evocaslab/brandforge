@@ -30,6 +30,9 @@ type Context = dict[str, object]
 # Schema version -> function turning a document of that version into the schema-1 shape. `config2` registers
 # itself when the package is imported (`brandforge/__init__.py`), which avoids an import cycle.
 NORMALISERS: dict[int, Callable[[dict[str, object], Context], dict[str, object]]] = {}
+# The export format names `exports:` may list. `exporters/__init__.py` fills it from its registry when the package is
+# imported (the registry renders a `Brand`, so it cannot be imported here without a cycle).
+EXPORT_NAMES: list[str] = []
 BRAND_FILE = "brand.yaml"
 KIT_DIR = "brand"
 GENERATED_DIR = "generated"
@@ -474,6 +477,8 @@ class Brand(_Strict):
     tokens: dict[
         Slug, dict[TokenName, str | int | float]
     ] = {}  # non-colour tokens: radius, spacing, sizes, weights
+    # Extra export formats `build` writes (`brandforge formats` lists them); always-on ones need no entry.
+    exports: list[Slug] = Field(default=[], json_schema_extra={"uniqueItems": True})
     _family_dirs: tuple[str, ...] = PrivateAttr(default=())
 
     @property
@@ -540,9 +545,21 @@ class Brand(_Strict):
         ids = [asset.id for asset in self.assets]
         if len(set(ids)) != len(ids):
             problems.append("assets: duplicate id")
+        problems.extend(self._export_problems())
         if problems:
             raise ValueError("; ".join(problems))
         return self
+
+    def _export_problems(self) -> list[str]:
+        known = ", ".join(sorted(EXPORT_NAMES)) or "none"
+        problems = [
+            f"exports: unknown format {name!r} (known: {known}; see `brandforge formats`)"
+            for name in self.exports
+            if name not in EXPORT_NAMES
+        ]
+        if len(set(self.exports)) != len(self.exports):
+            problems.append("exports: duplicate format")
+        return problems
 
     def _legal_problems(self, codes: set[str]) -> list[str]:
         if self.legal is None:
@@ -754,6 +771,7 @@ _V2_PATHS: tuple[tuple[str, str], ...] = (
     ("budgets", "checks.budgets"),
     ("colour_map", "tokens.colour_map"),
     ("required_chars", "tokens.type.required_chars"),
+    ("exports", "outputs.exports"),
     *((key, f"identity.{key}") for key in ("name", "tagline", "mission", "vision")),
 )
 
