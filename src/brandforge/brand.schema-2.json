@@ -1289,6 +1289,7 @@
           "items": {
             "enum": [
               "dtcg",
+              "brand-yml",
               "vale"
             ],
             "type": "string"
