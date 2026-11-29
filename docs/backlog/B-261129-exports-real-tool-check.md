@@ -1,6 +1,7 @@
 ---
 id: B-261129-exports-real-tool-check
-status: todo
+status: blocked
+blocked_by: evocaslab/brandforge#7
 requested: 2026-11-29
 area: quality
 size: s
@@ -24,3 +25,8 @@ pinned tarball) and run the two skipped tests there. If the Cyrillic word does n
 ## Done when
 
 Both real-tool tests run (not skip) in CI and pass; the README's Cyrillic warning is either removed or confirmed.
+
+## Progress
+
+- 2026-11-29: parked. The session sandbox refused downloading and running the two third-party binaries; asked in
+  brandforge#7 (default: CI only, pinned and sha256-checked).
