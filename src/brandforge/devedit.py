@@ -79,7 +79,7 @@ def edit(kit: Path, change: Change) -> None:
         before = before.rstrip("\n") + "\n\n"
     new_text = before + _render(data) + (("\n" + after.lstrip("\n")) if after else "")
     try:
-        parse_brand(new_text)
+        parse_brand(new_text, path)
     except ConfigError as exc:
         raise DevEditError("; ".join(exc.problems)) from exc
     if new_text != text:
