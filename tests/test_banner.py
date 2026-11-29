@@ -100,6 +100,20 @@ def test_low_contrast_banner_text_warns(kit: Path) -> None:
     assert "banner-contrast" in codes
 
 
+def test_sample_kit_has_every_banner_glyph(kit: Path) -> None:
+    assert "banner-glyph-missing" not in [f.code for f in run_check(kit).findings]
+
+
+def test_a_tagline_glyph_outside_the_font_warns(kit: Path) -> None:
+    brand = load_brand(kit)
+    tagline = brand.tagline[brand.default_language]
+    edit_brand(kit, tagline, tagline + " 漢 → 漢")
+    found = [f for f in run_check(kit).findings if f.code == "banner-glyph-missing"]
+    assert len(found) == 1
+    assert found[0].severity == "warning"
+    assert "'漢→'" in found[0].message
+
+
 def test_without_a_font_the_banner_is_the_mark_only(kit: Path) -> None:
     strip_sample_font(kit)
     brand = load_brand(kit)

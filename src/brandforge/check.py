@@ -231,7 +231,8 @@ def _check_contrast(kit: Path, brand: Brand, report: Report) -> None:
 
 def _check_banner(kit: Path, brand: Brand, report: Report) -> None:
     """The README banner text reads on GitHub's light and dark page; a banner without a font is the mark only."""
-    if banner.load_face(kit, brand) is None:
+    face = banner.load_face(kit, brand)
+    if face is None:
         if any(asset.form == "mark" for asset in brand.assets):
             report.add(
                 "banner-no-font",
@@ -241,6 +242,16 @@ def _check_banner(kit: Path, brand: Brand, report: Report) -> None:
                 "brand.yaml",
             )
         return
+    language = brand.default_language
+    missing = face.missing(brand.name[language] + brand.tagline[language])
+    if missing:
+        report.add(
+            "banner-glyph-missing",
+            "warning",
+            f"the banner font has no glyph for {missing!r} in the {language} name or tagline: it draws an empty box "
+            "(use a font file that covers them)",
+            "brand.yaml",
+        )
     rows = banner.contrast_rows(kit, brand)
     report.contrast.extend(rows)
     for row in rows:
