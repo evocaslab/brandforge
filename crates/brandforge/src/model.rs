@@ -584,7 +584,7 @@ pub struct TokenGroup(pub BTreeMap<String, TokenValue>);
 
 /// The export format names `exports:` may list: the Python registry's names (`brandforge formats`), in its order.
 /// A new Python exporter needs its name here; the parity test compares this list with `brand.schema.json`.
-pub const EXPORT_NAMES: &[&str] = &["dtcg", "brand-yml", "vale"];
+pub const EXPORT_NAMES: &[&str] = &["dtcg", "brand-yml", "vale", "design-md"];
 
 /// `exports:` names that need a `voice:` block (the exporter has nothing to write without one).
 pub const VOICE_EXPORTS: &[&str] = &["vale"];
