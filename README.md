@@ -171,7 +171,8 @@ The text is drawn as SVG paths, not `<text>`, so it looks the same without the f
 `fonts` family (`sans` first, then the order in brand.yaml) with a `files` entry that exists in the kit, and of its
 files the one with the weight closest to 600. Widths come from the font's advances and its GPOS `kern` pairs; there is
 no other shaping (no ligatures, left to right only). Without a font file the banner and cards show the mark only, and
-`check` warns `banner-no-font`. The text colour is the `ink` role (else the `fg` of the first `text` pair): its light
+`check` warns `banner-no-font`; a character of the name or tagline the font lacks is drawn as an empty box, and
+`check` warns `banner-glyph-missing`. The text colour is the `ink` role (else the `fg` of the first `text` pair): its light
 value on `banner.svg` and the cards, its dark value on `banner-dark.svg`, where the mark also takes its dark colours.
 `check` adds the text colour on GitHub's light (`#FFFFFF`) and dark (`#0D1117`) page to the contrast report; under
 4.5:1 is the warning `banner-contrast`.
