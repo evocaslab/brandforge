@@ -21,7 +21,7 @@ problem() {
 }
 
 # The domain layer: pure functions of the parsed Brand model and their helpers.
-domain=" config config2 schema schema_gen assets contrast cvd svgtools animation scope tokens fonts booktext preview_text legal jsonout "
+domain=" config config2 profiles schema schema_gen assets contrast cvd svgtools animation scope tokens fonts booktext preview_text legal jsonout "
 
 for module in ${domain}; do
     [[ -f "${module}.py" ]] || continue

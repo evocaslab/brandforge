@@ -1,8 +1,8 @@
 """The `schema: 2` file shape of brand.yaml (pre-release until the first public tag).
 
-The file is grouped by what a block is for: `identity` (assertions), `tokens` (values a program applies: a palette of
-primitives plus semantic colour roles, type, custom tokens), `assets`, `outputs` (build targets), `checks` (policy)
-and `book`. `normalise` turns a validated schema-2 document into the schema-1 shape that the rest of the tool
+The file is grouped by what a block is for: `profile` (top level: web, cli, library or docs), `identity`
+(assertions), `tokens` (values a program applies: a palette of primitives plus semantic colour roles, type, custom
+tokens), `assets`, `outputs` (build targets), `checks` (policy) and `book`. `normalise` turns a validated schema-2 document into the schema-1 shape that the rest of the tool
 (`Brand` in `config.py`) works on, so check, build and book read both versions through one internal model.
 Design: HQ `docs/design/brandforge-model-schema-rust.md`, section 1.
 """
@@ -27,6 +27,7 @@ from .config import (
     Legal,
     Localized,
     Pair,
+    Profile,
     Slug,
     TokenName,
 )
@@ -91,6 +92,9 @@ class Brand2(_Strict):
     """The grouped file shape. Cross-field rules run on the normalised model (`config.Brand`)."""
 
     schema_version: Literal[2] = Field(alias="schema")
+    profile: Profile = (
+        "web"  # top level: what the kit is for, read by report and the outputs, not a token or text
+    )
     languages: list[Language] = Field(min_length=1)
     default_language: LangCode
     identity: Identity
@@ -137,6 +141,7 @@ def normalise(document: dict[str, object]) -> dict[str, object]:
     }
     out: dict[str, object] = {
         "schema": 1,
+        "profile": brand.profile,
         "languages": [_dump(lang) for lang in brand.languages],
         "default_language": brand.default_language,
         **brand.identity.model_dump(),
