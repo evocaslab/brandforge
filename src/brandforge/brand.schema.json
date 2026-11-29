@@ -1181,6 +1181,15 @@
       ],
       "type": "string"
     },
+    "Profile": {
+      "enum": [
+        "web",
+        "cli",
+        "library",
+        "docs"
+      ],
+      "type": "string"
+    },
     "Replay": {
       "enum": [
         "hover",
@@ -1375,6 +1384,10 @@
       "const": 1,
       "title": "Schema",
       "type": "integer"
+    },
+    "profile": {
+      "$ref": "#/$defs/Profile",
+      "default": "web"
     },
     "name": {
       "$ref": "#/$defs/Localized"
