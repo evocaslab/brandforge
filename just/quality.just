@@ -28,4 +28,8 @@ q-golden-refresh:
 q-boundaries:
     bash scripts/boundaries.sh
 
-q-check: q-lint q-types q-test q-boundaries
+# Python half of the gate (CI's `gate` job; its `rust` job runs `q-rust`).
+q-py: q-lint q-types q-test q-boundaries
+
+# The gate: the Python reference and the Rust port (a Python change can break the Rust parity test; warm cargo ~1 s).
+q-check: q-py q-rust
