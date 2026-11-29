@@ -22,6 +22,39 @@ identity:
   vision:
     en: A workplace where nobody needs a manual for the basics.
     uk: Робоче місце, де ніхто не читає інструкцію до простих речей.
+  voice:
+    personality:
+    - is:
+        en: plain
+        uk: простий
+      not:
+        en: bland
+        uk: прісний
+    - is:
+        en: helpful
+        uk: корисний
+      not:
+        en: pushy
+        uk: нав'язливий
+    do_dont:
+    - do:
+        en: Save your changes.
+        uk: Збережіть зміни.
+      dont:
+        en: Your changes can be persisted by clicking here.
+        uk: Ваші зміни можуть бути збережені натисканням тут.
+    banned:
+      en:
+      - word: utilize
+        use: use
+      - word: leverage
+        use: use
+      - word: synergy
+      uk:
+      - word: юзати
+        use: використовувати
+    spellings:
+    - Example Co
 tokens:
   colour:
     paper:
