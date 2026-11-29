@@ -434,6 +434,41 @@ class Legal(_Strict):
         return self.artwork_license, self.license_file
 
 
+# A voice text or word: not empty, no space at either end (a banned word or spelling becomes a Vale pattern).
+type VoiceWord = Annotated[str, StringConstraints(pattern=r"^\S([\s\S]*\S)?$")]
+type VoiceText = dict[LangCode, VoiceWord]
+# `exports:` names that need a `voice:` block (the exporter has nothing to write without one).
+VOICE_EXPORTS: tuple[str, ...] = ("vale",)
+
+
+class Trait(_Strict):
+    """A personality adjective with the opposite it must not slide into: "plain, not bland"."""
+
+    is_: VoiceText = Field(alias="is")
+    not_: VoiceText = Field(alias="not")
+
+
+class DoDont(_Strict):
+    """A writing rule as a pair of examples, per language."""
+
+    do: VoiceText
+    dont: VoiceText
+
+
+class BannedWord(_Strict):
+    word: VoiceWord
+    use: VoiceWord | None = None  # the replacement to suggest; without it the word is only flagged
+
+
+class Voice(_Strict):
+    """How the brand writes. Tone stays prose (a `book.sections` file); only checkable rules live here."""
+
+    personality: list[Trait] = []
+    do_dont: list[DoDont] = []
+    banned: dict[LangCode, list[BannedWord]] = {}  # per language code
+    spellings: list[VoiceWord] = []  # product names exactly as written (`Example Co`, not `ExampleCo`)
+
+
 class Book(_Strict):
     """Optional brand-book sections of the preview page. Everything here is for the client-facing reader."""
 
@@ -471,6 +506,7 @@ class Brand(_Strict):
     development: Development | None = None
     cvd: Cvd | None = None
     legal: Legal | None = None
+    voice: Voice | None = None  # schema 2: `identity.voice`
     colour_map: dict[
         str, str
     ] = {}  # light colour (hex or role) -> dark colour (hex or role), beats the role map
@@ -520,6 +556,7 @@ class Brand(_Strict):
                 problems.append(f"{where}: keys {sorted(text)} must equal languages {sorted(codes)}")
         problems.extend(self._book_problems(codes))
         problems.extend(self._legal_problems(codes))
+        problems.extend(self._voice_problems(codes))
         problems.extend(self._development_problems(codes))
         problems.extend(
             f"tokens.{group}: the group name is taken by the generated colour and font tokens"
@@ -559,6 +596,39 @@ class Brand(_Strict):
         ]
         if len(set(self.exports)) != len(self.exports):
             problems.append("exports: duplicate format")
+        if self.voice is None:
+            problems.extend(
+                f"exports: {name!r} needs a `voice:` block" for name in self.exports if name in VOICE_EXPORTS
+            )
+        return problems
+
+    def _voice_problems(self, codes: set[str]) -> list[str]:
+        voice = self.voice
+        if voice is None:
+            return []
+        texts: dict[str, dict[str, str]] = {}
+        for i, trait in enumerate(voice.personality):
+            texts[f"voice.personality[{i}].is"] = trait.is_
+            texts[f"voice.personality[{i}].not"] = trait.not_
+        for i, pair in enumerate(voice.do_dont):
+            texts[f"voice.do_dont[{i}].do"] = pair.do
+            texts[f"voice.do_dont[{i}].dont"] = pair.dont
+        problems = [
+            f"{where}: keys {sorted(text)} must equal languages {sorted(codes)}"
+            for where, text in texts.items()
+            if set(text) != codes
+        ]
+        for code, words in voice.banned.items():
+            if code not in codes:
+                problems.append(f"voice.banned: {code!r} is not in languages")
+            seen: set[str] = set()
+            for entry in words:
+                key = entry.word.casefold()  # the Vale rule ignores case, so `Utilize` repeats `utilize`
+                if key in seen:
+                    problems.append(f"voice.banned.{code}: duplicate word {entry.word!r}")
+                seen.add(key)
+        if len(set(voice.spellings)) != len(voice.spellings):
+            problems.append("voice.spellings: duplicate spelling")
         return problems
 
     def _legal_problems(self, codes: set[str]) -> list[str]:
@@ -772,7 +842,7 @@ _V2_PATHS: tuple[tuple[str, str], ...] = (
     ("colour_map", "tokens.colour_map"),
     ("required_chars", "tokens.type.required_chars"),
     ("exports", "outputs.exports"),
-    *((key, f"identity.{key}") for key in ("name", "tagline", "mission", "vision")),
+    *((key, f"identity.{key}") for key in ("name", "tagline", "mission", "vision", "voice")),
 )
 
 

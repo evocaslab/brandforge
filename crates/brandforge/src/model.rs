@@ -336,6 +336,53 @@ pub struct AssetLegal {
     pub license_file: Option<String>,
 }
 
+/// A voice text or word: not empty, no space at either end.
+const VOICE_WORD: &str = r"^\S([\s\S]*\S)?$";
+
+/// A personality adjective with the opposite it must not slide into.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Trait {
+    #[serde(rename = "is")]
+    pub is_: Localized,
+    #[serde(rename = "not")]
+    pub not_: Localized,
+}
+
+/// A writing rule as a pair of examples, per language.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct DoDont {
+    pub r#do: Localized,
+    pub dont: Localized,
+}
+
+/// A word the brand does not use, with an optional replacement.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct BannedWord {
+    #[schemars(regex(pattern = VOICE_WORD))]
+    pub word: String,
+    #[serde(default)]
+    #[schemars(regex(pattern = VOICE_WORD))]
+    pub r#use: Option<String>,
+}
+
+/// How the brand writes: personality, do/don't, banned words per language, product-name spellings.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Voice {
+    #[serde(default)]
+    pub personality: Vec<Trait>,
+    #[serde(default)]
+    pub do_dont: Vec<DoDont>,
+    #[serde(default)]
+    pub banned: BTreeMap<String, Vec<BannedWord>>,
+    #[serde(default)]
+    #[schemars(inner(regex(pattern = VOICE_WORD)))]
+    pub spellings: Vec<String>,
+}
+
 /// Who owns the marks and under which terms the artwork may be reused.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -573,6 +620,8 @@ pub struct Brand {
     pub cvd: Option<Cvd>,
     #[serde(default)]
     pub legal: Option<Legal>,
+    #[serde(default)]
+    pub voice: Option<Voice>,
     #[serde(default)]
     pub colour_map: BTreeMap<String, String>,
     #[serde(default)]
