@@ -4,7 +4,9 @@ Checks the shape the spec states: front matter between `---` lines that parses a
 and `name` a string; `colors` maps names to CSS colours (here: `#RRGGBB`) or to one level of groups; a `light` group
 and a `dark` group hold the same names, and no name is both flat and grouped (the linter rejects such a collision);
 `typography` tokens use only the spec's properties, `fontWeight` a number, `fontSize`/`letterSpacing` dimensions;
-`rounded`/`spacing` are dimensions (spacing also numbers); `motion` tokens have `duration`/`delay` in ms. The body
+`rounded`/`spacing` are dimensions (spacing also numbers); `motion` tokens have `duration`/`delay` in ms; every
+`{path}` reference in `components` resolves to a defined token (a primitive leaf such as `colors.light.primary`, or a
+whole typography/motion token, which the spec allows inside components). The body
 has no duplicate `##` heading, and the known sections come in the spec's order. Returns the problems; empty = valid.
 """
 
@@ -40,6 +42,7 @@ MOTION_KEYS = frozenset({"duration", "delay", "timingFunction"})
 _HEX = re.compile(r"^#[0-9A-F]{6}$")
 _DIMENSION = re.compile(r"^-?\d+(?:\.\d+)?(?:px|em|rem)$")
 _DURATION = re.compile(r"^\d+(?:\.\d+)?ms$")
+_REF = re.compile(r"^\{([A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+)\}$")
 _FRONT = re.compile(r"\A---\n(.*?\n)---\n", re.DOTALL)
 
 
@@ -157,6 +160,54 @@ def _motion(value: object) -> list[str]:
     return problems
 
 
+def _leaves(tree: dict[str, object], prefix: str) -> set[str]:
+    """Dot paths of the tree's leaves, as the linter's symbol table flattens groups (`colors.light.primary`)."""
+    out: set[str] = set()
+    for key, value in tree.items():
+        group = _mapping(value)
+        if group is None:
+            out.add(f"{prefix}.{key}")
+        else:
+            out |= _leaves(group, f"{prefix}.{key}")
+    return out
+
+
+def _token_paths(tree: dict[str, object]) -> set[str]:
+    """Every path a component may reference: primitive leaves, plus whole typography/motion tokens (composites)."""
+    paths: set[str] = set()
+    for category in ("colors", "rounded", "spacing"):
+        group = _mapping(tree.get(category))
+        if group is not None:
+            paths |= _leaves(group, category)
+    for category in ("typography", "motion"):
+        group = _mapping(tree.get(category))
+        if group is not None:
+            paths |= {f"{category}.{name}" for name in group}
+    return paths
+
+
+def _components(tree: dict[str, object]) -> list[str]:
+    components = _mapping(tree["components"])
+    if components is None:
+        return ["components: not a mapping"]
+    paths = _token_paths(tree)
+    problems: list[str] = []
+    for name, value in components.items():
+        props = _mapping(value)
+        if props is None or not props:
+            problems.append(f"components.{name}: not a token object")
+            continue
+        for key, item in props.items():
+            if not isinstance(item, str):
+                continue
+            match = _REF.match(item)
+            if item.startswith("{") and match is None:
+                problems.append(f"components.{name}.{key}: {item!r} is not a {{path}} reference")
+            elif match is not None and match[1] not in paths:
+                problems.append(f"components.{name}.{key}: {item!r} does not resolve to a token")
+    return problems
+
+
 def headings(body: str) -> list[str]:
     return [line[3:].strip() for line in body.splitlines() if line.startswith("## ")]
 
@@ -191,5 +242,7 @@ def validate(text: str) -> list[str]:
         problems.extend(_scale("spacing", tree["spacing"], numbers=True))
     if "motion" in tree:
         problems.extend(_motion(tree["motion"]))
+    if "components" in tree:
+        problems.extend(_components(tree))
     problems.extend(_body(body))
     return problems

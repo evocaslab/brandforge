@@ -53,6 +53,7 @@ def test_every_role_is_in_light_and_dark(brand: Brand) -> None:
         "Colors",
         "Typography",
         "Voice & Content Strategy",
+        "Components",
         "Do's and Don'ts",
     ]
 
@@ -60,8 +61,50 @@ def test_every_role_is_in_light_and_dark(brand: Brand) -> None:
 def test_a_kit_without_voice_has_no_voice_sections(brand: Brand) -> None:
     text = _text(_document(brand, voice=None))
     assert validate(text) == []
-    assert headings(split(text)[1]) == ["Overview", "Colors", "Typography"]
+    assert headings(split(text)[1]) == ["Overview", "Colors", "Typography", "Components"]
     assert "Banned" not in text
+
+
+def test_every_pair_becomes_a_light_and_a_dark_component(brand: Brand) -> None:
+    components = design_md.components(brand)
+    assert split(_text(brand))[0]["components"] == components
+    expected: list[str] = []
+    for pair in brand.pairs:
+        expected += [f"{pair.bg}-{pair.fg}", f"{pair.bg}-{pair.fg}-dark"]
+    assert list(components) == expected
+    assert components["primary-on-primary"] == {
+        "backgroundColor": "{colors.light.primary}",
+        "textColor": "{colors.light.on-primary}",
+    }
+    assert components["primary-on-primary-dark"] == {
+        "backgroundColor": "{colors.dark.primary}",
+        "textColor": "{colors.dark.on-primary}",
+    }
+
+
+def test_a_kit_without_pairs_has_no_components(brand: Brand) -> None:
+    text = _text(_document(brand, pairs=[]))
+    assert validate(text) == []
+    tree, body = split(text)
+    assert "components" not in tree
+    assert "Components" not in headings(body)
+
+
+def test_components_reference_flat_colours_at_the_top_level(brand: Brand) -> None:
+    roles = {name: {"light": role.light, "dark": role.dark} for name, role in brand.roles.items()}
+    roles["paper"] = {"light": "#ffffff", "dark": "#FFFFFF"}
+    roles["ink"] = {"light": "#10231f", "dark": "#10231F"}
+    pairs = [
+        {"fg": "ink", "bg": "paper"},
+        {"fg": "ink", "bg": "paper", "kind": "ui"},
+        {"fg": "primary", "bg": "paper", "themes": ["dark"]},
+    ]
+    text = _text(_document(brand, roles=roles, pairs=pairs))
+    assert validate(text) == []
+    assert split(text)[0]["components"] == {
+        "paper-ink": {"backgroundColor": "{colors.paper}", "textColor": "{colors.ink}"},
+        "paper-primary-dark": {"backgroundColor": "{colors.paper}", "textColor": "{colors.dark.primary}"},
+    }
 
 
 def test_a_kit_without_dark_values_has_only_flat_colours(brand: Brand) -> None:
@@ -118,6 +161,13 @@ def test_the_validator_catches_spec_breaks(brand: Brand) -> None:
     assert "typography.sans-400.fontWeight: not a number" in validate(
         text.replace("fontWeight: 400", "fontWeight: regular")
     )
+    dangling = text.replace("textColor: '{colors.dark.focus}'", "textColor: '{colors.dark.nope}'")
+    assert (
+        "components.paper-focus-dark.textColor: '{colors.dark.nope}' does not resolve to a token"
+        in validate(dangling)
+    )
+    group = text.replace("textColor: '{colors.light.ink}'", "textColor: '{colors.light}'", 1)
+    assert "components.paper-ink.textColor: '{colors.light}' does not resolve to a token" in validate(group)
 
 
 def test_build_with_design_md_writes_it_and_a_second_build_changes_nothing(kit: Path) -> None:
