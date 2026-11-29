@@ -1707,7 +1707,8 @@
         "enum": [
           "dtcg",
           "brand-yml",
-          "vale"
+          "vale",
+          "design-md"
         ],
         "type": "string"
       },

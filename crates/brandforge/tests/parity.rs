@@ -77,7 +77,7 @@ fn export_problems_are_reported() {
     assert_eq!(
         check("[nope]"),
         [
-            "exports: unknown format \"nope\" (known: brand-yml, dtcg, vale; see `brandforge formats`)"
+            "exports: unknown format \"nope\" (known: brand-yml, design-md, dtcg, vale; see `brandforge formats`)"
         ]
     );
     assert_eq!(check("[vale, vale]"), ["exports: duplicate format"]);

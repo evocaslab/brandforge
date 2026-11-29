@@ -11,8 +11,9 @@ from typing import cast
 
 import yaml
 
-from brandforge.exporters import brand_yml, dtcg, vale
+from brandforge.exporters import brand_yml, design_md, dtcg, vale
 from tests.brand_yml import validate as validate_brand_yml
+from tests.design_md import validate as validate_design_md
 from tests.dtcg import validate as validate_dtcg
 
 type Validator = Callable[[dict[str, str]], list[str]]
@@ -82,8 +83,14 @@ def _vale(files: dict[str, str]) -> list[str]:
     return problems
 
 
+def _design_md(files: dict[str, str]) -> list[str]:
+    unexpected = [f"{path}: unexpected file" for path in files if path != design_md.OUTPUT]
+    return [*unexpected, *validate_design_md(files[design_md.OUTPUT])]
+
+
 VALIDATORS: dict[str, Validator] = {
     dtcg.NAME: _dtcg,
     brand_yml.NAME: _brand_yml,
     vale.NAME: _vale,
+    design_md.NAME: _design_md,
 }

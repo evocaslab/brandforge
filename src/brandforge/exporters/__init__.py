@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 from brandforge.config import EXPORT_NAMES, GENERATED_DIR, Brand
 
-from . import brand_yml, dtcg, vale
+from . import brand_yml, design_md, dtcg, vale
 
 
 class ExportError(Exception):
@@ -61,6 +61,16 @@ REGISTRY: tuple[Exporter, ...] = (
         outputs=vale.OUTPUTS,
         always_on=False,
         render=vale.render,
+    ),
+    Exporter(
+        name=design_md.NAME,
+        spec=design_md.SPEC,
+        spec_version=design_md.SPEC_VERSION,
+        url=design_md.URL,
+        note=design_md.NOTE,
+        outputs=(design_md.OUTPUT,),
+        always_on=False,
+        render=design_md.render,
     ),
 )
 

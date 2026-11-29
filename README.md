@@ -162,6 +162,7 @@ the known names; the JSON Schemas hold them as an enum, so an editor completes t
 | `dtcg` | `generated/tokens.json` | W3C DTCG 2025.10 | always on |
 | `brand-yml` | `generated/_brand.yml` | [brand.yml](https://posit-dev.github.io/brand-yml/) (Posit; Quarto 1.6.37 schema) | opt-in |
 | `vale` | `generated/vale/` from [`voice:`](#voice-voice-in-brandyaml-optional) | Vale 3 styles and vocabularies | opt-in |
+| `design-md` | `generated/DESIGN.md` | [DESIGN.md](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md) (Google Labs) `alpha` | opt-in |
 
 **`vale`** writes a Vale style named `Brand` and a vocabulary named `Brand` (it needs a `voice:` block; without one,
 listing it is a config error). Each file is written only when the voice has something for it:
@@ -204,7 +205,11 @@ vale  opt-in  Vale styles and vocabularies 3
   outputs: generated/vale/Brand/Banned.yml, generated/vale/Brand/BannedWords.yml, generated/vale/config/vocabularies/Brand/accept.txt
   voice: banned words as error rules (substitution or existence) and the spellings as an accept vocabulary.
   https://vale.sh/docs/styles
-2 format(s), 1 opt-in (list them under `exports:` in brand.yaml)
+design-md  opt-in  DESIGN.md (Google Labs) alpha
+  outputs: generated/DESIGN.md
+  Design system file for coding agents: colour, typography and motion tokens, plus voice and do's and don'ts.
+  https://github.com/google-labs-code/design.md/blob/main/docs/spec.md
+4 format(s), 3 opt-in (list them under `exports:` in brand.yaml)
 ```
 
 `brand-yml` writes the `_brand.yml` that Quarto and Shiny read; point Quarto at it (`brand: brand/generated/_brand.yml`
@@ -221,6 +226,23 @@ in `_quarto.yml`) or copy it next to your project. Paths in it are relative to `
 
 Keys the kit cannot fill are left out. The test suite validates the output against brand.yml's published JSON Schema,
 vendored in `tests/fixtures/brand-yml/` (MIT, source and version in its `SOURCE.md`).
+
+`design-md` writes `generated/DESIGN.md` for coding agents (Google Labs DESIGN.md, spec version `alpha`): YAML front
+matter with the tokens, then Markdown sections in the spec's order. Copy or link it to the app repo's root. The first
+front matter line is a YAML comment saying the file is generated.
+
+| brand.yaml | `DESIGN.md` |
+| --- | --- |
+| `name`, `tagline` (default language) | `version: alpha`, `name`, `description`; `## Overview` adds mission and vision |
+| `roles` | `colors`: a role with the same light and dark value at the top level, the others under `light` and `dark` (same names in both); `## Colors` lists each with its meaning |
+| `fonts` | `typography.<role>` (`fontFamily`) and `<role>-<weight>` (`fontWeight`) per numeric weight of its files; `## Typography` gives the CSS stack, licence and file paths |
+| `tokens.rounded`/`radius`/`radii`, `tokens.spacing`/`space` | `rounded`, `spacing` (px/em/rem; spacing also numbers), with `## Shapes` and `## Layout` |
+| `tokens.motion`/`duration`/`durations` | `motion.<name>.duration` in ms, with `## Motion` |
+| `voice:` | `## Voice & Content Strategy` (personality as "plain, not bland", spellings, banned words per language) and `## Do's and Don'ts` (`- Do:` / `- Don't:` lines); both left out without a `voice:` block |
+
+A token value the spec cannot type is left out, and so is an empty category or section. The tests check the shape the
+spec states (`tests/design_md.py`) and run `design.md lint` when the CLI is on `PATH`
+(`npm install -g @google/design.md`, or `npx @google/design.md lint generated/DESIGN.md` by hand).
 
 `brandforge formats --json` prints `{"schema_version", "formats": [{"name", "spec", "spec_version", "url",
 "always_on", "outputs", "note"}]}`.
