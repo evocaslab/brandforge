@@ -5,7 +5,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Literal
 
-from . import animation, booktext, svgtools
+from . import animation, banner, booktext, svgtools
 from .assets import records
 from .build import BuildError, build, dark_mapping
 from .config import GENERATED_DIR, Asset, Brand, ConfigError, Font, load_brand
@@ -225,6 +225,32 @@ def _check_contrast(kit: Path, brand: Brand, report: Report) -> None:
                 f"{row.theme}: text role {row.fg} {row.fg_hex} is under {row.required}:1 on both terminal "
                 f"backgrounds ({row.use.removeprefix('Terminal text (').removesuffix(')')})",
                 f"roles.{row.fg}",
+            )
+    _check_banner(kit, brand, report)
+
+
+def _check_banner(kit: Path, brand: Brand, report: Report) -> None:
+    """The README banner text reads on GitHub's light and dark page; a banner without a font is the mark only."""
+    if banner.load_face(kit, brand) is None:
+        if any(asset.form == "mark" for asset in brand.assets):
+            report.add(
+                "banner-no-font",
+                "warning",
+                "no font file in the kit: the README banner and social cards show the mark only "
+                "(add `files` to a `fonts` family)",
+                "brand.yaml",
+            )
+        return
+    rows = banner.contrast_rows(kit, brand)
+    report.contrast.extend(rows)
+    for row in rows:
+        if not row.passes_declared:
+            report.add(
+                "banner-contrast",
+                "warning",
+                f"{row.fg} {row.fg_hex} on the {row.bg} page {row.bg_hex} is {row.ratio:.2f}:1, "
+                f"needs {row.required}:1 (change the `ink` role)",
+                "brand.yaml",
             )
 
 

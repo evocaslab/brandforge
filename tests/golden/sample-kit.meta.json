@@ -59,7 +59,9 @@
     "generated/png/favicon-48.png": "c00e90402c01d814081c4f8f475a92d2a454457eff9e752dc5ed8e8226a2461d",
     "generated/png/icon-192.png": "a89152863f01f408ea955e552a4eaa80fb539c3d571fb6981dfb2f1ec86f80e6",
     "generated/png/icon-512.png": "7df0644173659ab33cc2aec7f7823fc8d2794993937fd92a643612084a075bed",
-    "generated/png/icon-maskable-512.png": "dab0a48363a701fa8ef8299c63a6689a5677c64ef674fdff7eccdc612f660557"
+    "generated/png/icon-maskable-512.png": "dab0a48363a701fa8ef8299c63a6689a5677c64ef674fdff7eccdc612f660557",
+    "generated/png/social-1200x630.png": "ff6fa4c2e96e2280cceda58c24ebfdb24e9a286c9567a0ffe9b5181ac121b337",
+    "generated/png/social-1280x640.png": "b0b40524dc6596335715552cdc11ae0c37089b18797378be1bc975d0a607f8f9"
   },
   "resvg": "0.45.1"
 }
