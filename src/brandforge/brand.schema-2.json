@@ -381,6 +381,30 @@
       "title": "AssetLegal",
       "type": "object"
     },
+    "BannedWord": {
+      "additionalProperties": false,
+      "properties": {
+        "word": {
+          "$ref": "#/$defs/VoiceWord"
+        },
+        "use": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VoiceWord"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "word"
+      ],
+      "title": "BannedWord",
+      "type": "object"
+    },
     "Book": {
       "additionalProperties": false,
       "description": "Optional brand-book sections of the preview page. Everything here is for the client-facing reader.",
@@ -887,6 +911,24 @@
       "title": "Development",
       "type": "object"
     },
+    "DoDont": {
+      "additionalProperties": false,
+      "description": "A writing rule as a pair of examples, per language.",
+      "properties": {
+        "do": {
+          "$ref": "#/$defs/VoiceText"
+        },
+        "dont": {
+          "$ref": "#/$defs/VoiceText"
+        }
+      },
+      "required": [
+        "do",
+        "dont"
+      ],
+      "title": "DoDont",
+      "type": "object"
+    },
     "Download": {
       "additionalProperties": false,
       "properties": {
@@ -1072,6 +1114,17 @@
         },
         "vision": {
           "$ref": "#/$defs/Localized"
+        },
+        "voice": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Voice"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -1235,7 +1288,8 @@
           "default": [],
           "items": {
             "enum": [
-              "dtcg"
+              "dtcg",
+              "vale"
             ],
             "type": "string"
           },
@@ -1512,6 +1566,24 @@
       "title": "Tokens",
       "type": "object"
     },
+    "Trait": {
+      "additionalProperties": false,
+      "description": "A personality adjective with the opposite it must not slide into: \"plain, not bland\".",
+      "properties": {
+        "is": {
+          "$ref": "#/$defs/VoiceText"
+        },
+        "not": {
+          "$ref": "#/$defs/VoiceText"
+        }
+      },
+      "required": [
+        "is",
+        "not"
+      ],
+      "title": "Trait",
+      "type": "object"
+    },
     "Treatment": {
       "enum": [
         "normal",
@@ -1588,6 +1660,65 @@
       },
       "title": "Usage",
       "type": "object"
+    },
+    "Voice": {
+      "additionalProperties": false,
+      "description": "How the brand writes. Tone stays prose (a `book.sections` file); only checkable rules live here.",
+      "properties": {
+        "personality": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Trait"
+          },
+          "title": "Personality",
+          "type": "array"
+        },
+        "do_dont": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/DoDont"
+          },
+          "title": "Do Dont",
+          "type": "array"
+        },
+        "banned": {
+          "additionalProperties": {
+            "items": {
+              "$ref": "#/$defs/BannedWord"
+            },
+            "type": "array"
+          },
+          "default": {},
+          "propertyNames": {
+            "$ref": "#/$defs/LangCode"
+          },
+          "title": "Banned",
+          "type": "object"
+        },
+        "spellings": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/VoiceWord"
+          },
+          "title": "Spellings",
+          "type": "array"
+        }
+      },
+      "title": "Voice",
+      "type": "object"
+    },
+    "VoiceText": {
+      "additionalProperties": {
+        "$ref": "#/$defs/VoiceWord"
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/LangCode"
+      },
+      "type": "object"
+    },
+    "VoiceWord": {
+      "pattern": "^\\S([\\s\\S]*\\S)?$",
+      "type": "string"
     }
   },
   "additionalProperties": false,

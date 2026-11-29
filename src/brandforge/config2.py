@@ -31,6 +31,7 @@ from .config import (
     Profile,
     Slug,
     TokenName,
+    Voice,
 )
 
 ALIAS_RE = r"^\{palette\.[a-z][a-z0-9-]*\}$"
@@ -50,6 +51,7 @@ class Identity(_Strict):
     tagline: Localized
     mission: Localized
     vision: Localized
+    voice: Voice | None = None  # how the brand writes: personality, do/don't, banned words, spellings
 
 
 class ColourRole(_Strict):
@@ -151,7 +153,7 @@ def normalise(document: dict[str, object], context: Context | None = None) -> di
         "profile": brand.profile,
         "languages": [_dump(lang) for lang in brand.languages],
         "default_language": brand.default_language,
-        **brand.identity.model_dump(),
+        **brand.identity.model_dump(exclude={"voice"}),
         "roles": roles,
         "pairs": [_dump(pair) for pair in brand.checks.pairs],
         "fonts": {key: _dump(font) for key, font in brand.tokens.type.families.items()},
@@ -169,6 +171,8 @@ def normalise(document: dict[str, object], context: Context | None = None) -> di
         out["development"] = _dump(brand.development)
     if brand.legal is not None:
         out["legal"] = _dump(brand.legal)
+    if brand.identity.voice is not None:
+        out["voice"] = _dump(brand.identity.voice)
     if brand.checks.cvd is not None:
         out["cvd"] = _dump(brand.checks.cvd)
     return out
