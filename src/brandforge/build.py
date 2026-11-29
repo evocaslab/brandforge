@@ -16,7 +16,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import animation, extension, svgtools
+from . import animation, banner, extension, svgtools
 from .assets import favicon_source, records
 from .config import GENERATED_DIR, PREVIEW_FILE, Asset, Brand
 from .legal import REUSE_FILE, reuse_snippet
@@ -141,10 +141,7 @@ def plan(kit: Path, brand: Brand) -> Plan:
         )
 
     rasters, ico = _raster_plan(brand, masters, favicon_id)
-    rasters += [RasterJob(job.path, job.svg, job.size, job.size) for job in extension.jobs(brand, masters)]
-    ext_fragment = extension.fragment(brand)
-    if ext_fragment is not None:
-        texts[extension.FRAGMENT_FILE] = ext_fragment
+    rasters += _extension_and_banners(kit, brand, masters, texts)
     manifest = {
         "generator": "brandforge",
         "files": [
@@ -160,6 +157,30 @@ def plan(kit: Path, brand: Brand) -> Plan:
     }
     texts[f"{GENERATED_DIR}/manifest.json"] = json.dumps(manifest, indent=2) + "\n"
     return Plan(texts, tuple(rasters), ico)
+
+
+def _extension_and_banners(
+    kit: Path, brand: Brand, masters: dict[str, str], texts: dict[str, str]
+) -> list[RasterJob]:
+    """Add the extension fragment and the banner texts to `texts`; return the extension icons and social cards."""
+    rasters = [RasterJob(job.path, job.svg, job.size, job.size) for job in extension.jobs(brand, masters)]
+    ext_fragment = extension.fragment(brand)
+    if ext_fragment is not None:
+        texts[extension.FRAGMENT_FILE] = ext_fragment
+    banners = _banners(kit, brand, masters)
+    if banners is not None:
+        texts.update(banners.texts)
+        rasters += [RasterJob(card.path, card.svg, card.width, card.height) for card in banners.cards]
+    return rasters
+
+
+def _banners(kit: Path, brand: Brand, masters: dict[str, str]) -> banner.Banners | None:
+    """The README banners and social cards from the first `mark` master (dark colours for the dark banner)."""
+    mark = next((asset for asset in brand.assets if asset.form == "mark"), None)
+    if mark is None:
+        return banner.render(kit, brand, None, None)
+    light = svgtools.recolour(masters[mark.id], {})
+    return banner.render(kit, brand, light, dark_version(kit, brand, mark, masters[mark.id]))
 
 
 def _raster_plan(

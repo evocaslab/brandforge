@@ -106,6 +106,28 @@ the 16 to 32 px sizes use the `small-mark` when there is one.
 (`#3C3C3C`) toolbar: an icon passes when its plate or one of its mark colours reaches 3:1 (WCAG 1.4.11). A failure is
 the warning `extension-contrast` (an error under `--strict`). Store listing images are not built.
 
+### README banner and social cards
+
+`build` also writes a header for the app repo's README and the social preview images:
+
+| File | What it is |
+| --- | --- |
+| `banner.svg`, `banner-dark.svg` | Transparent banner for GitHub's light and dark theme: the mark at left, the name (default language) and a smaller tagline. |
+| `readme-header.md` | A `<picture>` that shows `banner-dark.svg` under `prefers-color-scheme: dark`, else `banner.svg`; paste it at the top of the README. |
+| `png/social-1200x630.png`, `png/social-1280x640.png` | Opaque cards on the `icons.background_role` colour (Open Graph, and GitHub's social preview). |
+
+The text is drawn as SVG paths, not `<text>`, so it looks the same without the font installed. The font is the first
+`fonts` family (`sans` first, then the order in brand.yaml) with a `files` entry that exists in the kit, and of its
+files the one with the weight closest to 600. Widths come from the font's advances and its GPOS `kern` pairs; there is
+no other shaping (no ligatures, left to right only). Without a font file the banner and cards show the mark only, and
+`check` warns `banner-no-font`. The text colour is the `ink` role (else the `fg` of the first `text` pair): its light
+value on `banner.svg` and the cards, its dark value on `banner-dark.svg`, where the mark also takes its dark colours.
+`check` adds the text colour on GitHub's light (`#FFFFFF`) and dark (`#0D1117`) page to the contrast report; under
+4.5:1 is the warning `banner-contrast`.
+
+The sample kit ships a 16 KB subset of Inter SemiBold (`fonts/inter-semibold-subset.woff2`, OFL, licence in
+`legal/OFL-Inter.txt`; Inter 4.1 by rsms, Latin, Latin-1 and Cyrillic) so its banner has text.
+
 `book` shows every asset on light and dark, circle and rounded crops at 16/32/64 px, colour roles and contrast ratios,
 typography, the brand texts, the animation with a replay button, and the resolver's picks. Language (from `brand.yaml`,
 hidden when there is one) and theme (Light, Dark, System) are compact icon menus (Enter, Space or the arrow keys open
