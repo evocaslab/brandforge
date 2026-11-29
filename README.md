@@ -238,6 +238,7 @@ front matter line is a YAML comment saying the file is generated.
 | `fonts` | `typography.<role>` (`fontFamily`) and `<role>-<weight>` (`fontWeight`) per numeric weight of its files; `## Typography` gives the CSS stack, licence and file paths |
 | `tokens.rounded`/`radius`/`radii`, `tokens.spacing`/`space` | `rounded`, `spacing` (px/em/rem; spacing also numbers), with `## Shapes` and `## Layout` |
 | `tokens.motion`/`duration`/`durations` | `motion.<name>.duration` in ms, with `## Motion` |
+| `pairs` | `components.<bg>-<fg>` (and `<bg>-<fg>-dark` when a role differs by mode) with `backgroundColor`/`textColor` as references (`{colors.<role>}` or `{colors.light.<role>}`/`{colors.dark.<role>}`), so `design.md lint` checks their contrast; `## Components` names each pair's kind, level and use |
 | `voice:` | `## Voice & Content Strategy` (personality as "plain, not bland", spellings, banned words per language) and `## Do's and Don'ts` (`- Do:` / `- Don't:` lines); both left out without a `voice:` block |
 
 A token value the spec cannot type is left out, and so is an empty category or section. The tests check the shape the
