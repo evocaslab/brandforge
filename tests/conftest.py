@@ -54,6 +54,19 @@ def edit_brand(kit: Path, old: str, new: str) -> None:
     path.write_text(text.replace(old, new, 1), encoding="utf-8")
 
 
+SAMPLE_FONT_START = "    license_file: legal/OFL-Inter.txt\n"
+SAMPLE_FONT_END = "      - {path: fonts/inter-semibold-subset.woff2, weight: 600}\n"
+
+
+def strip_sample_font(kit: Path) -> None:
+    """Drop the sample's own font file (`license_file` and `files` of `sans`): a kit without self-hosted fonts."""
+    path = kit / BRAND_FILE
+    text = path.read_text(encoding="utf-8")
+    start = text.index(SAMPLE_FONT_START)
+    end = text.index(SAMPLE_FONT_END) + len(SAMPLE_FONT_END)
+    path.write_text(text[:start] + text[end:], encoding="utf-8")
+
+
 def make_png(width: int, height: int) -> bytes:
     def chunk(kind: bytes, data: bytes) -> bytes:
         body = kind + data
