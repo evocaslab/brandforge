@@ -16,7 +16,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import animation, banner, extension, svgtools
+from . import animation, banner, extension, svgtools, terminal
 from .assets import favicon_source, records
 from .config import GENERATED_DIR, PREVIEW_FILE, Asset, Brand
 from .legal import REUSE_FILE, reuse_snippet
@@ -142,6 +142,7 @@ def plan(kit: Path, brand: Brand) -> Plan:
 
     rasters, ico = _raster_plan(brand, masters, favicon_id)
     rasters += _extension_and_banners(kit, brand, masters, texts)
+    texts[terminal.TERMINAL_FILE] = terminal.palette_json(brand)
     manifest = {
         "generator": "brandforge",
         "files": [
