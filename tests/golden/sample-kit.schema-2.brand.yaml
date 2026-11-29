@@ -99,6 +99,8 @@ tokens:
         note: Latin, Latin-1 and Cyrillic (self-host the files).
         license_file: legal/OFL-Inter.txt
         files:
+        - path: fonts/inter-regular-subset.woff2
+          weight: 400
         - path: fonts/inter-semibold-subset.woff2
           weight: 600
       mono:
