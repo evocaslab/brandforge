@@ -1235,7 +1235,8 @@
           "default": [],
           "items": {
             "enum": [
-              "dtcg"
+              "dtcg",
+              "brand-yml"
             ],
             "type": "string"
           },
