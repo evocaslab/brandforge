@@ -24,6 +24,24 @@ vision:
   en: A workplace where nobody needs a manual for the basics.
   uk: Робоче місце, де ніхто не читає інструкцію до простих речей.
 
+# How the brand writes (optional). Tone stays prose (the `voice` book section below); these are the checkable parts.
+# The book shows them; `exports: [vale]` writes them as a Vale style (banned words are errors) and a vocabulary.
+voice:
+  personality:   # an adjective and the opposite it must not slide into
+    - {is: {en: plain, uk: простий}, not: {en: bland, uk: прісний}}
+    - {is: {en: helpful, uk: корисний}, not: {en: pushy, uk: нав'язливий}}
+  do_dont:
+    - do: {en: Save your changes., uk: Збережіть зміни.}
+      dont: {en: Your changes can be persisted by clicking here., uk: Ваші зміни можуть бути збережені натисканням тут.}
+  banned:        # per language; `use` is the replacement to suggest
+    en:
+      - {word: utilize, use: use}
+      - {word: leverage, use: use}
+      - {word: synergy}
+    uk:
+      - {word: юзати, use: використовувати}
+  spellings: [Example Co]   # product names exactly as written
+
 # Colours by role, not by name. A role may change value in dark mode; a colour name cannot.
 # Master SVGs use the light values; the dark variants are made by mapping light value -> dark value.
 roles:
