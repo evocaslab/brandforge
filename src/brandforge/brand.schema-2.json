@@ -1230,6 +1230,19 @@
           "default": {
             "background_role": "paper"
           }
+        },
+        "exports": {
+          "default": [],
+          "items": {
+            "enum": [
+              "dtcg"
+            ],
+            "type": "string"
+          },
+          "title": "Exports",
+          "type": "array",
+          "uniqueItems": true,
+          "description": "Extra export formats `build` writes; `brandforge formats` lists them."
         }
       },
       "title": "Outputs",
@@ -1632,7 +1645,8 @@
       "default": {
         "app_icons": {
           "background_role": "paper"
-        }
+        },
+        "exports": []
       }
     },
     "checks": {

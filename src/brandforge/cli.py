@@ -7,7 +7,7 @@ from typing import Annotated
 
 import typer
 
-from . import __version__, devedit
+from . import __version__, devedit, exporters
 from .agenthelp import AGENT_HELP
 from .assets import records, resolve
 from .bootstrap import bootstrap
@@ -440,6 +440,39 @@ def migrate_command(
         typer.echo(
             f"migrated {result.path} to schema 2 (pre-release); comments were not carried over, see git"
         )
+
+
+@app.command("formats")
+def formats_command(
+    *,
+    as_json: Annotated[bool, typer.Option("--json", help="Print JSON.")] = False,
+) -> None:
+    """List the export formats: spec and version, always on or opt-in (`exports:` in brand.yaml), outputs."""
+    registry = exporters.REGISTRY
+    if as_json:
+        rows = [
+            {
+                "name": e.name,
+                "spec": e.spec,
+                "spec_version": e.spec_version,
+                "url": e.url,
+                "always_on": e.always_on,
+                "outputs": list(e.outputs),
+                "note": e.note,
+            }
+            for e in registry
+        ]
+        document = {"schema_version": JSON_SCHEMA_VERSION, "formats": rows}
+        typer.echo(json.dumps(document, indent=2, ensure_ascii=False))
+        return
+    for e in registry:
+        mode = "always on" if e.always_on else "opt-in"
+        typer.echo(f"{e.name}  {mode}  {e.spec} {e.spec_version}")
+        typer.echo(f"  outputs: {', '.join(e.outputs)}")
+        typer.echo(f"  {e.note}")
+        typer.echo(f"  {e.url}")
+    opt_in = sum(not e.always_on for e in registry)
+    typer.echo(f"{len(registry)} format(s), {opt_in} opt-in (list them under `exports:` in brand.yaml)")
 
 
 @app.command("agent-help")

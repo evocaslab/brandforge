@@ -16,11 +16,11 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import animation, banner, extension, svgtools, terminal
+from . import animation, banner, exporters, extension, svgtools, terminal
 from .assets import favicon_source, records
 from .config import GENERATED_DIR, PREVIEW_FILE, Asset, Brand
 from .legal import REUSE_FILE, reuse_snippet
-from .tokens import tokens_css, tokens_json
+from .tokens import tokens_css
 
 RESVG_ENV = "BRANDFORGE_RESVG"
 LEGACY_RESVG_ENV = "BRANDKIT_RESVG"  # deprecated alias, read for one release (0.3.x) with a warning
@@ -100,11 +100,31 @@ def animated_masters(brand: Brand, masters: dict[str, str]) -> dict[str, str]:
     }
 
 
+CSS_FILE = f"{GENERATED_DIR}/tokens.css"
+MANIFEST_FILE = f"{GENERATED_DIR}/manifest.json"
+
+
+def _with_exports(
+    brand: Brand, texts: dict[str, str], rasters: list[RasterJob], ico: dict[str, tuple[str, ...]]
+) -> dict[str, str]:
+    """`texts` with the export formats' files (tokens.json and the `exports:` ones) after tokens.css.
+
+    A path an exporter shares with another output is an error, as is anything `exporters` refuses.
+    """
+    try:
+        exported = exporters.render_selected(brand)
+    except exporters.ExportError as exc:
+        raise BuildError(str(exc)) from exc
+    taken = set(texts) | {job.path for job in rasters} | set(ico) | {MANIFEST_FILE}
+    if clash := sorted(taken & set(exported)):
+        msg = f"an export format writes a path another output writes: {', '.join(clash)}"
+        raise BuildError(msg)
+    rest = {path: text for path, text in texts.items() if path != CSS_FILE}
+    return {CSS_FILE: texts[CSS_FILE], **exported, **rest}
+
+
 def plan(kit: Path, brand: Brand) -> Plan:
-    texts: dict[str, str] = {
-        f"{GENERATED_DIR}/tokens.css": tokens_css(brand),
-        f"{GENERATED_DIR}/tokens.json": tokens_json(brand),
-    }
+    texts: dict[str, str] = {CSS_FILE: tokens_css(brand)}
     reuse = reuse_snippet(brand)
     if reuse is not None:
         texts[REUSE_FILE] = reuse
@@ -143,6 +163,7 @@ def plan(kit: Path, brand: Brand) -> Plan:
     rasters, ico = _raster_plan(brand, masters, favicon_id)
     rasters += _extension_and_banners(kit, brand, masters, texts)
     texts[terminal.TERMINAL_FILE] = terminal.palette_json(brand)
+    texts = _with_exports(brand, texts, rasters, ico)
     manifest = {
         "generator": "brandforge",
         "files": [
@@ -156,7 +177,7 @@ def plan(kit: Path, brand: Brand) -> Plan:
         "rasters": [{"path": job.path, "width": job.width, "height": job.height} for job in rasters]
         + [{"path": path, "embeds": list(parts)} for path, parts in ico.items()],
     }
-    texts[f"{GENERATED_DIR}/manifest.json"] = json.dumps(manifest, indent=2) + "\n"
+    texts[MANIFEST_FILE] = json.dumps(manifest, indent=2) + "\n"
     return Plan(texts, tuple(rasters), ico)
 
 
