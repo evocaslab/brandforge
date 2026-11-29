@@ -663,6 +663,46 @@ def _legal(page: _Page) -> str:
     return f"<section {page.sid('legal')}><h2>{page.ui('sec_legal')}</h2>{facts}{notice}</section>"
 
 
+def _voice(page: _Page) -> str:
+    """The voice section: personality pairs, do/don't examples, banned words (per language) and spellings."""
+    voice = page.brand.voice
+    if voice is None:
+        return ""
+    parts: list[str] = []
+    if voice.personality:
+        rows = "".join(
+            f"<dt>{page.loc(t.is_)}</dt><dd>{page.ui('voice_not')} {page.loc(t.not_)}</dd>"
+            for t in voice.personality
+        )
+        parts.append(f'<h3>{page.ui("voice_personality")}</h3><dl class="texts">{rows}</dl>')
+    if voice.do_dont:
+        rows = "".join(
+            f"<tr><td>{page.loc(p.do)}</td><td>{page.loc(p.dont)}</td></tr>" for p in voice.do_dont
+        )
+        parts.append(
+            f'<h3>{page.ui("voice_do_dont")}</h3><div class="scroll" tabindex="0" role="region" '
+            f'aria-label="{escape(UI["en"]["scroll_label"])}"><table><thead><tr><th>{page.ui("do")}</th>'
+            f"<th>{page.ui('dont')}</th></tr></thead><tbody>{rows}</tbody></table></div>"
+        )
+    if any(voice.banned.values()):
+        by_code: dict[str, str] = {}
+        for code in page.codes:
+            rows = "".join(
+                f"<dt><code>{escape(b.word)}</code></dt><dd>"
+                + (f"{page.ui('voice_use')}: <strong>{escape(b.use)}</strong>" if b.use else "-")
+                + "</dd>"
+                for b in voice.banned.get(code, [])
+            )
+            by_code[code] = f'<dl class="texts">{rows}</dl>' if rows else ""
+        parts.append(f"<h3>{page.ui('voice_banned')}</h3>{_blocks(page.codes, by_code)}")
+    if voice.spellings:
+        names = " ".join(f"<code>{escape(s)}</code>" for s in voice.spellings)
+        parts.append(f"<h3>{page.ui('voice_spellings')}</h3><p>{names}</p>")
+    if not parts:
+        return ""
+    return f"<section {page.sid('brand-voice')}><h2>{page.ui('sec_voice')}</h2>{''.join(parts)}</section>"
+
+
 def _custom_sections(page: _Page, kit: Path) -> str:
     out: list[str] = []
     for section in page.brand.book.sections:
@@ -725,6 +765,7 @@ def _sections_html(page: _Page, kit: Path, css: list[str], *, hero_tag: str, sta
         + _usage(page, kit)
         + _colour_tables(page, css)
         + _typography(page, kit, css)
+        + _voice(page)
         + _custom_sections(page, kit)
         + _downloads(page, kit, inline=not standalone)
         + _legal(page)

@@ -107,6 +107,18 @@ fn schemas_agree_on_sample_and_mutations() {
             Box::new(|d| d["default_language"] = json!("EN!")),
         ),
         (
+            "unknown voice key",
+            Box::new(|d| d["voice"]["tone"] = json!("calm")),
+        ),
+        (
+            "empty banned word",
+            Box::new(|d| d["voice"]["banned"]["en"][0]["word"] = json!("")),
+        ),
+        (
+            "padded spelling",
+            Box::new(|d| d["voice"]["spellings"] = json!(["Example Co "])),
+        ),
+        (
             "budget ok",
             Box::new(|d| d["budgets"] = json!({"svg_bytes": 100})),
         ),
