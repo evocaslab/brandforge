@@ -59,11 +59,13 @@ fonts:
     license: OFL-1.1
     note: Latin, Latin-1 and Cyrillic (self-host the files).
     license_file: legal/OFL-Inter.txt
-    # A 16 KB subset of Inter SemiBold: rsms/inter release v4.1 (Inter-4.1.zip, sha256
-    # 9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e), made with
+    # 16 KB subsets of Inter Regular and SemiBold: rsms/inter release v4.1 (Inter-4.1.zip, sha256
+    # 9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e), each made with
     # `pyftsubset --unicodes=U+0020-007E,U+00A0-00FF,U+0400-045F,U+0490-0491,U+2010-2027,U+2116
-    # --flavor=woff2 --layout-features=kern,liga`. `build` draws the README banner's text from it.
+    # --flavor=woff2 --layout-features=kern,liga`. Body text uses the 400 face (a family with
+    # only a 600 face draws normal text at 600); `build` draws the README banner from the 600 one.
     files:
+      - {path: fonts/inter-regular-subset.woff2, weight: 400}
       - {path: fonts/inter-semibold-subset.woff2, weight: 600}
   mono:
     family: JetBrains Mono

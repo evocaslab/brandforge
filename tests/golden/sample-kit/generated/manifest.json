@@ -98,13 +98,13 @@
     },
     {
       "path": "generated/tokens.css",
-      "bytes": 1829,
-      "sha256": "ad784fd19d99be8befdf5f14f08c6d845fad14efbadeade37b0d56d02b506497"
+      "bytes": 2000,
+      "sha256": "8482af76f59604bc4a17bc91528635e802abbf2c300743cb01d12b325d816d87"
     },
     {
       "path": "generated/tokens.json",
-      "bytes": 7052,
-      "sha256": "cb0528e62724ec4252a3b7c8f83adfe71c811b001ba4255cc4ec4368c066b7f9"
+      "bytes": 7260,
+      "sha256": "4a160be54857e4c827afd1853f6dc1c55bd9326c5590197f69794a5671e81e1a"
     }
   ],
   "rasters": [

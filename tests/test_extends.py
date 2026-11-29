@@ -326,7 +326,7 @@ def test_schema_2_child_and_family(tmp_path: Path) -> None:
     kit = _child(tmp_path, "schema: 2\nprofile: library\nextends: ../family/brand.yaml\n")
     brand = load_brand(kit)
     assert brand.extends == "../family/brand.yaml"
-    assert brand.fonts["sans"].files[0].path == "../family/fonts/inter-semibold-subset.woff2"
+    assert "../family/fonts/inter-semibold-subset.woff2" in [f.path for f in brand.fonts["sans"].files]
     assert plan(kit, brand).texts[BANNER_FILE].count("<path ") == 2
     mixed = _child(tmp_path, LIBRARY, "mixed")
     with pytest.raises(ConfigError, match="same schema version"):

@@ -147,6 +147,14 @@ def test_font_file_prefers_sans_and_weight_600(kit: Path) -> None:
     assert font_file(kit, load_brand(kit)) == (kit / "fonts/bold.woff2").resolve()
 
 
+def test_sample_body_text_has_a_regular_face(kit: Path, brand: Brand) -> None:
+    css = plan(kit, brand).texts["generated/tokens.css"]
+    assert (
+        'font-weight: 400;\n  font-display: swap;\n  src: url("../fonts/inter-regular-subset.woff2")' in css
+    )
+    assert font_file(kit, brand) == (kit / SAMPLE_FONT).resolve()  # the banner still draws SemiBold
+
+
 def testweight_distance_handles_ranges() -> None:
     assert banner.weight_distance(FontFile(path="a.woff2", weight=400)) == 200
     assert banner.weight_distance(FontFile(path="a.woff2", weight="100 900")) == 0
