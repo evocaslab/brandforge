@@ -157,10 +157,11 @@ always-on format is allowed and changes nothing. An unknown name or a name liste
 the known names; the JSON Schemas hold them as an enum, so an editor completes them. A format never writes outside
 `generated/` and never writes a file another output writes; `build` refuses both.
 
-| Name | Opt-in | Spec | Writes |
+| Format | Output | Spec | Default |
 | --- | --- | --- | --- |
-| `dtcg` | no (always on) | W3C DTCG 2025.10 | `generated/tokens.json` |
-| `vale` | yes | Vale 3 styles and vocabularies | `generated/vale/` from [`voice:`](#voice-voice-in-brandyaml-optional) |
+| `dtcg` | `generated/tokens.json` | W3C DTCG 2025.10 | always on |
+| `brand-yml` | `generated/_brand.yml` | [brand.yml](https://posit-dev.github.io/brand-yml/) (Posit; Quarto 1.6.37 schema) | opt-in |
+| `vale` | `generated/vale/` from [`voice:`](#voice-voice-in-brandyaml-optional) | Vale 3 styles and vocabularies | opt-in |
 
 **`vale`** writes a Vale style named `Brand` and a vocabulary named `Brand` (it needs a `voice:` block; without one,
 listing it is a config error). Each file is written only when the voice has something for it:
@@ -195,12 +196,31 @@ dtcg  always on  W3C Design Tokens Format Module (DTCG) 2025.10
   outputs: generated/tokens.json
   Colour roles (light and dark), font families, self-hosted fonts and typed custom tokens.
   https://www.designtokens.org/tr/2025.10/format/
+brand-yml  opt-in  brand.yml (Posit) Quarto 1.6.37 schema
+  outputs: generated/_brand.yml
+  Quarto and Shiny brand file: name, logos (light and dark), colour palette and theme, self-hosted fonts.
+  https://posit-dev.github.io/brand-yml/
 vale  opt-in  Vale styles and vocabularies 3
   outputs: generated/vale/Brand/Banned.yml, generated/vale/Brand/BannedWords.yml, generated/vale/config/vocabularies/Brand/accept.txt
   voice: banned words as error rules (substitution or existence) and the spellings as an accept vocabulary.
   https://vale.sh/docs/styles
 2 format(s), 1 opt-in (list them under `exports:` in brand.yaml)
 ```
+
+`brand-yml` writes the `_brand.yml` that Quarto and Shiny read; point Quarto at it (`brand: brand/generated/_brand.yml`
+in `_quarto.yml`) or copy it next to your project. Paths in it are relative to `generated/`. What it holds:
+
+| brand.yaml | `_brand.yml` |
+| --- | --- |
+| `name` (default language) | `meta.name` (brand.yaml has no web address, so no `meta.link`) |
+| still assets: small mark (else mark), mark, lockup (else mark) | `logo.small`, `logo.medium`, `logo.large`, each `{light, dark}` when a dark file exists, naming `logo.images` entries (`path`, `alt` = the name) |
+| `roles.*.light` | `color.palette.<role>` (dark values are not exported: brand.yml has one colour set) |
+| roles `ink`, `paper`, `primary`, `muted`, `surface-sunken`/`surface`, `success`, `info`, `warning`, `danger`, `primary-text` | `color.foreground`, `background`, `primary`, `secondary`, `tertiary`, `success`, `info`, `warning`, `danger`, `link`, naming the palette entry (the hex value when the role is named like a theme key) |
+| `fonts.*.files` (self-hosted) | `typography.fonts` (`source: file`, one entry per family, `path`, `weight` 100 to 900, `style`) |
+| font roles `body`/`sans`, `display`/`heading`, `mono`/`code` | `typography.base`, `headings`, `monospace` (`family`) |
+
+Keys the kit cannot fill are left out. The test suite validates the output against brand.yml's published JSON Schema,
+vendored in `tests/fixtures/brand-yml/` (MIT, source and version in its `SOURCE.md`).
 
 `brandforge formats --json` prints `{"schema_version", "formats": [{"name", "spec", "spec_version", "url",
 "always_on", "outputs", "note"}]}`.

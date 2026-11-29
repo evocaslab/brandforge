@@ -243,7 +243,13 @@ def test_cli_formats_text_lists_dtcg() -> None:
     assert result.exit_code == 0
     assert f"dtcg  always on  {dtcg.SPEC} {dtcg.SPEC_VERSION}" in result.stdout
     assert "outputs: generated/tokens.json" in result.stdout
-    assert f"{len(REGISTRY)} format(s), {sum(not e.always_on for e in REGISTRY)} opt-in" in result.stdout
+    assert _summary() in result.stdout
+
+
+def _summary() -> str:
+    """The count line of `brandforge formats` for the registry in effect."""
+    opt_in = sum(not e.always_on for e in exporters.REGISTRY)
+    return f"{len(exporters.REGISTRY)} format(s), {opt_in} opt-in"
 
 
 def test_cli_formats_json(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -265,7 +271,7 @@ def test_cli_formats_json(monkeypatch: pytest.MonkeyPatch) -> None:
     assert rows["fake"]["always_on"] is False
     text = runner.invoke(app, ["formats"]).stdout
     assert "fake  opt-in  Example spec 1.0" in text
-    assert f"{len(REGISTRY) + 1} format(s), {sum(not e.always_on for e in REGISTRY) + 1} opt-in" in text
+    assert _summary() in text
 
 
 # endregion
