@@ -123,6 +123,10 @@ class Face:
         self.cap_height = int(getattr(self._font["OS/2"], "sCapHeight", 0) or self.upm * 0.7)
         self._kern = _kern_subtables(self._font)
 
+    def missing(self, text: str) -> str:
+        """The characters of `text` the font has no glyph for, each once, in order (spaces are never missing)."""
+        return "".join(dict.fromkeys(c for c in text if not c.isspace() and ord(c) not in self._cmap))
+
     def _names(self, text: str) -> list[str]:
         return [self._cmap.get(ord(char), ".notdef") for char in text]
 
