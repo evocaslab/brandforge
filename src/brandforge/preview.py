@@ -403,7 +403,7 @@ def _typography(page: _Page, kit: Path, css: list[str]) -> str:
     cards: list[str] = []
 
     def embedded(file: FontFile) -> str | None:
-        path = locate(kit, file.path)
+        path = locate(kit, file.path, brand.family_dirs)
         return data_uri(path) if path is not None and path.is_file() else None
 
     if page.embed_fonts:
