@@ -77,6 +77,11 @@
       "sha256": "8994f159d8bfd0aa22690eb0c25ad5e7b66bf14b8d701f9eaac8bdbc492fce11"
     },
     {
+      "path": "generated/terminal.json",
+      "bytes": 10926,
+      "sha256": "ea9a07b7a84512bbe9f5c8f94dcdc972dc8729791ed040f2456b8d6981713ba4"
+    },
+    {
       "path": "generated/tokens.css",
       "bytes": 1657,
       "sha256": "7b5115d7c552b4e0e1c9530c7ba232dd7dd81c2c23364dfc28b6407469540393"
