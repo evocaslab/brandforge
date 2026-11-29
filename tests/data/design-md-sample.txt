@@ -37,6 +37,67 @@ typography:
     fontWeight: 600
   mono:
     fontFamily: JetBrains Mono
+components:
+  paper-ink:
+    backgroundColor: '{colors.light.paper}'
+    textColor: '{colors.light.ink}'
+  paper-ink-dark:
+    backgroundColor: '{colors.dark.paper}'
+    textColor: '{colors.dark.ink}'
+  surface-ink:
+    backgroundColor: '{colors.light.surface}'
+    textColor: '{colors.light.ink}'
+  surface-ink-dark:
+    backgroundColor: '{colors.dark.surface}'
+    textColor: '{colors.dark.ink}'
+  paper-muted:
+    backgroundColor: '{colors.light.paper}'
+    textColor: '{colors.light.muted}'
+  paper-muted-dark:
+    backgroundColor: '{colors.dark.paper}'
+    textColor: '{colors.dark.muted}'
+  surface-muted:
+    backgroundColor: '{colors.light.surface}'
+    textColor: '{colors.light.muted}'
+  surface-muted-dark:
+    backgroundColor: '{colors.dark.surface}'
+    textColor: '{colors.dark.muted}'
+  paper-primary:
+    backgroundColor: '{colors.light.paper}'
+    textColor: '{colors.light.primary}'
+  paper-primary-dark:
+    backgroundColor: '{colors.dark.paper}'
+    textColor: '{colors.dark.primary}'
+  primary-on-primary:
+    backgroundColor: '{colors.light.primary}'
+    textColor: '{colors.light.on-primary}'
+  primary-on-primary-dark:
+    backgroundColor: '{colors.dark.primary}'
+    textColor: '{colors.dark.on-primary}'
+  accent-on-accent:
+    backgroundColor: '{colors.light.accent}'
+    textColor: '{colors.light.on-accent}'
+  accent-on-accent-dark:
+    backgroundColor: '{colors.dark.accent}'
+    textColor: '{colors.dark.on-accent}'
+  paper-danger:
+    backgroundColor: '{colors.light.paper}'
+    textColor: '{colors.light.danger}'
+  paper-danger-dark:
+    backgroundColor: '{colors.dark.paper}'
+    textColor: '{colors.dark.danger}'
+  paper-focus:
+    backgroundColor: '{colors.light.paper}'
+    textColor: '{colors.light.focus}'
+  paper-focus-dark:
+    backgroundColor: '{colors.dark.paper}'
+    textColor: '{colors.dark.focus}'
+  surface-primary:
+    backgroundColor: '{colors.light.surface}'
+    textColor: '{colors.light.primary}'
+  surface-primary-dark:
+    backgroundColor: '{colors.dark.surface}'
+    textColor: '{colors.dark.primary}'
 ---
 
 ## Overview
@@ -74,6 +135,21 @@ Colours are roles, not names. Use the role that matches the purpose; dark mode s
 - **Terminology:** write product names exactly as "Example Co".
 - **Banned words (uk):** "юзати" (use "використовувати").
 - **Banned words (en):** "utilize" (use "use"); "leverage" (use "use"); "synergy".
+
+## Components
+
+Each component is a declared foreground-on-background pair; `brandforge check` holds it to the stated WCAG level. The `-dark` variant is the same pair in dark mode.
+
+- `paper-ink`, `paper-ink-dark`: ink on paper (text, AAA). Body text on the page.
+- `surface-ink`, `surface-ink-dark`: ink on surface (text, AA). Body text on a card.
+- `paper-muted`, `paper-muted-dark`: muted on paper (text, AA). Secondary text on the page.
+- `surface-muted`, `surface-muted-dark`: muted on surface (text, AA). Secondary text on a card.
+- `paper-primary`, `paper-primary-dark`: primary on paper (text, AA). Links and labels.
+- `primary-on-primary`, `primary-on-primary-dark`: on-primary on primary (text, AA). Button label.
+- `accent-on-accent`, `accent-on-accent-dark`: on-accent on accent (text, AA). Highlight label.
+- `paper-danger`, `paper-danger-dark`: danger on paper (text, AA). Error text.
+- `paper-focus`, `paper-focus-dark`: focus on paper (ui, AA). Focus ring on the page.
+- `surface-primary`, `surface-primary-dark`: primary on surface (ui, AA). Active indicator on a card.
 
 ## Do's and Don'ts
 
