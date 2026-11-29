@@ -10,6 +10,7 @@ from pydantic import BaseModel
 
 from .config import Brand
 from .config2 import Brand2
+from .exporters import names
 from .schema import SCHEMA_FILES
 
 SCHEMA_DIALECT = "https://json-schema.org/draft/2020-12/schema"
@@ -27,6 +28,10 @@ def generate_schema(version: int = 1) -> dict[str, object]:
     generated = model.model_json_schema(by_alias=True, mode="validation")
     rule = generated["$defs"]["Rule"]["properties"]
     rule["on"] = rule["background"] | {"title": "On", "description": "Alias of `background`."}
+    exports = (generated if version == 1 else generated["$defs"]["Outputs"])["properties"]["exports"]
+    # The registry's names (`brandforge formats`) as an enum, so editors complete them.
+    exports["items"] = {"enum": list(names()), "type": "string"}
+    exports["description"] = "Extra export formats `build` writes; `brandforge formats` lists them."
     return {"$schema": SCHEMA_DIALECT, "$id": schema_id, **generated, "title": title}
 
 
