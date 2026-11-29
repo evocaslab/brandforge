@@ -42,6 +42,48 @@ fn sample_kit_loads_and_is_consistent() {
 }
 
 #[test]
+fn export_names_match_the_python_registry() {
+    let python = python_schema();
+    let python_names: Vec<&str> = python["properties"]["exports"]["items"]["enum"]
+        .as_array()
+        .expect("brand.schema.json: properties.exports.items.enum")
+        .iter()
+        .map(|v| v.as_str().expect("export name is a string"))
+        .collect();
+    assert_eq!(
+        python_names,
+        brandforge::model::EXPORT_NAMES,
+        "the Python exporter registry changed: copy its names (left, from brand.schema.json) into \
+         EXPORT_NAMES in crates/brandforge/src/model.rs (right)"
+    );
+}
+
+#[test]
+fn kit_with_opt_in_exports_parses() {
+    let text = format!("{}\nexports: [brand-yml, vale]\n", sample_text());
+    let brand = brandforge::model::parse_brand(&text).expect("kit with exports loads");
+    assert_eq!(brand.exports, ["brand-yml", "vale"]);
+}
+
+#[test]
+fn export_problems_are_reported() {
+    let check = |list: &str| {
+        let text = format!("{}\nexports: {list}\n", sample_text());
+        match brandforge::model::parse_brand(&text) {
+            Err(brandforge::model::LoadError::Inconsistent(problems)) => problems,
+            other => panic!("expected cross-field problems for {list}, got {other:?}"),
+        }
+    };
+    assert_eq!(
+        check("[nope]"),
+        [
+            "exports: unknown format \"nope\" (known: brand-yml, dtcg, vale; see `brandforge formats`)"
+        ]
+    );
+    assert_eq!(check("[vale, vale]"), ["exports: duplicate format"]);
+}
+
+#[test]
 fn generated_schema_is_stable() {
     assert_eq!(
         brandforge::model::json_schema(),
@@ -118,6 +160,23 @@ fn schemas_agree_on_sample_and_mutations() {
             "padded spelling",
             Box::new(|d| d["voice"]["spellings"] = json!(["Example Co "])),
         ),
+        (
+            "unknown export format",
+            Box::new(|d| d["exports"] = json!(["nope"])),
+        ),
+        (
+            "duplicate export format",
+            Box::new(|d| d["exports"] = json!(["vale", "vale"])),
+        ),
+        (
+            "export not a slug",
+            Box::new(|d| d["exports"] = json!(["Brand YML"])),
+        ),
+        (
+            "valid export list",
+            Box::new(|d| d["exports"] = json!(["brand-yml", "vale"])),
+        ),
+        ("empty export list", Box::new(|d| d["exports"] = json!([]))),
         (
             "budget ok",
             Box::new(|d| d["budgets"] = json!({"svg_bytes": 100})),
