@@ -44,9 +44,9 @@ flowchart TD
       devedit[devedit.py<br/>dev block editor]
     end
     subgraph domain
-      config[config.py, schema.py<br/>strict model of brand.yaml]
+      config[config.py, schema.py, profiles.py<br/>strict model of brand.yaml, must-haves per profile]
       assets[assets.py<br/>asset list, resolver]
-      contrast[contrast.py, cvd.py<br/>WCAG ratios, colour-vision check]
+      contrast[contrast.py, cvd.py, terminal.py<br/>WCAG ratios, colour-vision check, terminal palette]
       svg[svgtools.py, animation.py, scope.py<br/>SVG and CSS transforms]
       tokens[tokens.py, fonts.py<br/>DTCG tokens, @font-face]
       text[booktext.py, preview_text.py<br/>safe Markdown, UI strings]
@@ -58,7 +58,7 @@ flowchart TD
     report --> check & build
     check & build & preview & devedit --> config
     build & preview --> assets
-    check & preview --> contrast
+    build & check & preview --> contrast
     build & check & preview --> svg
     build & preview --> tokens
     preview & check --> text

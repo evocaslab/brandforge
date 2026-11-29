@@ -65,6 +65,7 @@ def to_schema_2(document: dict[str, object]) -> dict[str, object]:
         tokens["colour_map"] = document["colour_map"]
     out: dict[str, object] = {
         "schema": 2,
+        **({"profile": document["profile"]} if "profile" in document else {}),
         "languages": document["languages"],
         "default_language": document["default_language"],
         "identity": {key: document[key] for key in IDENTITY_KEYS},
