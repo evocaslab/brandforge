@@ -12,7 +12,7 @@ from .config import GENERATED_DIR, Asset, Brand, ConfigError, Font, load_brand
 from .contrast import ContrastRow, contrast_rows
 from .cvd import cvd_rows
 from .extension import toolbar_rows
-from .fonts import WOFF2_MAGIC, is_ofl, missing_chars, required_for
+from .fonts import WOFF2_MAGIC, is_ofl, locate, missing_chars, required_for
 from .jsonout import JSON_SCHEMA_VERSION
 from .legal import is_license_ref
 from .terminal import terminal_rows
@@ -105,7 +105,7 @@ def _check_legal(kit: Path, brand: Brand, report: Report) -> None:
         if not is_license_ref(licence) or (licence, text_file) in seen:
             continue
         seen.add((licence, text_file))
-        target = _inside(kit, text_file) if text_file else None
+        target = _inside(kit, text_file, brand.family_dirs) if text_file else None
         if target is None or not target.is_file():
             report.add(
                 "licence-text-missing",
@@ -125,7 +125,7 @@ def _check_development(kit: Path, brand: Brand, report: Report) -> None:
             if variant.path is None:
                 continue
             where = f"development.items.{item.id}.variants.{variant.id}"
-            target = _inside(kit, variant.path)
+            target = _inside(kit, variant.path, brand.family_dirs)
             if target is None:
                 report.add("dev-variant-path", "error", "variant path leaves the kit directory", where)
             elif not target.is_file():
@@ -161,7 +161,7 @@ def _check_variant_svg(text: str, where: str, report: Report) -> None:
 
 def _check_book(kit: Path, brand: Brand, report: Report) -> None:
     for download in brand.book.downloads:
-        target = _inside(kit, download.path)
+        target = _inside(kit, download.path, brand.family_dirs)
         if target is None:
             report.add("download-path", "error", "download path leaves the kit directory", download.path)
         elif not target.is_file() and not download.path.startswith(f"{GENERATED_DIR}/"):
@@ -174,7 +174,7 @@ def _check_book(kit: Path, brand: Brand, report: Report) -> None:
     for section in brand.book.sections:
         for code, rel in section.files.items():
             where = f"book.sections.{section.id}.files.{code}"
-            target = _inside(kit, rel)
+            target = _inside(kit, rel, brand.family_dirs)
             if target is None or not target.is_file():
                 report.add(
                     "section-missing", "error", f"section file {rel!r} is missing or outside the kit", where
@@ -304,7 +304,7 @@ def _check_fonts(kit: Path, brand: Brand, report: Report) -> None:
 
 def _check_font_files(kit: Path, brand: Brand, name: str, font: Font, report: Report) -> None:
     if is_ofl(font):
-        licence = _inside(kit, font.license_file) if font.license_file else None
+        licence = _inside(kit, font.license_file, brand.family_dirs) if font.license_file else None
         if licence is None or not licence.is_file():
             report.add(
                 "font-license-missing",
@@ -315,7 +315,7 @@ def _check_font_files(kit: Path, brand: Brand, name: str, font: Font, report: Re
             )
     required = required_for(brand, font)
     for file in font.files:
-        path = _inside(kit, file.path)
+        path = _inside(kit, file.path, brand.family_dirs)
         if path is None or not path.is_file():
             report.add(
                 "font-file-missing", "error", f"font {name!r}: file {file.path} does not exist", file.path
@@ -349,9 +349,8 @@ def _listed(chars: str) -> str:
     return " ".join(f"{c} (U+{ord(c):04X})" for c in chars)
 
 
-def _inside(kit: Path, rel: str) -> Path | None:
-    target = (kit / rel).resolve()
-    return target if target.is_relative_to(kit.resolve()) else None
+def _inside(kit: Path, rel: str, family_dirs: tuple[str, ...] = ()) -> Path | None:
+    return locate(kit, rel, family_dirs)
 
 
 def _animated_text(text: str, asset: Asset, report: Report) -> str:
@@ -365,7 +364,7 @@ def _animated_text(text: str, asset: Asset, report: Report) -> str:
 
 def _check_asset(kit: Path, brand: Brand, asset: Asset, report: Report) -> None:
     where = asset.path
-    target = _inside(kit, asset.path)
+    target = _inside(kit, asset.path, brand.family_dirs)
     if target is None:
         report.add("asset-path", "error", f"asset {asset.id!r} path leaves the kit directory", where)
         return
@@ -402,7 +401,7 @@ def _check_asset(kit: Path, brand: Brand, asset: Asset, report: Report) -> None:
             where,
         )
     _check_colours(brand, asset, text, report, where)
-    _check_dark_master(kit, asset, report)
+    _check_dark_master(kit, brand, asset, report)
     _check_motion(asset, text, report, where)
     _check_safe_zone(asset, root, report, where)
 
@@ -426,11 +425,11 @@ def _check_colours(brand: Brand, asset: Asset, text: str, report: Report, where:
         )
 
 
-def _check_dark_master(kit: Path, asset: Asset, report: Report) -> None:
+def _check_dark_master(kit: Path, brand: Brand, asset: Asset, report: Report) -> None:
     if asset.dark_path is None:
         return
     where = asset.dark_path
-    target = _inside(kit, where)
+    target = _inside(kit, where, brand.family_dirs)
     if target is None or target.suffix != ".svg" or not target.is_file():
         report.add(
             "dark-master",

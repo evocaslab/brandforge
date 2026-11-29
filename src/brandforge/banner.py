@@ -91,7 +91,7 @@ def font_file(kit: Path, brand: Brand) -> Path | None:
         found = [
             (path, file)
             for file in font.files
-            if (path := locate(kit, file.path)) is not None and path.is_file()
+            if (path := locate(kit, file.path, brand.family_dirs)) is not None and path.is_file()
         ]
         if found:
             return min(found, key=lambda item: weight_distance(item[1]))[0]

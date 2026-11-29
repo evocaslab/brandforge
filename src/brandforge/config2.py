@@ -18,6 +18,7 @@ from .config import (
     Asset,
     Book,
     Budgets,
+    Context,
     Cvd,
     Development,
     Font,
@@ -92,6 +93,9 @@ class Brand2(_Strict):
     """The grouped file shape. Cross-field rules run on the normalised model (`config.Brand`)."""
 
     schema_version: Literal[2] = Field(alias="schema")
+    extends: str | None = Field(
+        default=None, min_length=1
+    )  # a family brand file, relative to this file (inherit.py)
     profile: Profile = (
         "web"  # top level: what the kit is for, read by report and the outputs, not a token or text
     )
@@ -127,9 +131,9 @@ def _dump(model: object) -> dict[str, object]:
     return cast("dict[str, object]", model.model_dump(by_alias=True, exclude_none=True))  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
 
 
-def normalise(document: dict[str, object]) -> dict[str, object]:
+def normalise(document: dict[str, object], context: Context | None = None) -> dict[str, object]:
     """A schema-2 document (already shape-checked) as the schema-1 document the internal model reads."""
-    brand = Brand2.model_validate(document)
+    brand = Brand2.model_validate(document, context=context)
     palette = brand.tokens.palette
     roles = {
         name: {
@@ -141,6 +145,7 @@ def normalise(document: dict[str, object]) -> dict[str, object]:
     }
     out: dict[str, object] = {
         "schema": 1,
+        **({} if brand.extends is None else {"extends": brand.extends}),
         "profile": brand.profile,
         "languages": [_dump(lang) for lang in brand.languages],
         "default_language": brand.default_language,

@@ -1385,6 +1385,19 @@
       "title": "Schema",
       "type": "integer"
     },
+    "extends": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Extends"
+    },
     "profile": {
       "$ref": "#/$defs/Profile",
       "default": "web"

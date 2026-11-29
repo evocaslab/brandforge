@@ -28,10 +28,11 @@ def font_files(brand: Brand) -> Iterator[tuple[str, Font, FontFile]]:
             yield name, font, file
 
 
-def locate(kit: Path, rel: str) -> Path | None:
-    """The file inside the kit, or None when the path leaves it."""
+def locate(kit: Path, rel: str, family_dirs: tuple[str, ...] = ()) -> Path | None:
+    """The file inside the kit or one of its family directories (`extends:`), or None when the path leaves them."""
     target = (kit / rel).resolve()
-    return target if target.is_relative_to(kit.resolve()) else None
+    bases = (kit, *(kit / d for d in family_dirs))
+    return target if any(target.is_relative_to(base.resolve()) for base in bases) else None
 
 
 def _css_string(value: str) -> str:
@@ -77,7 +78,7 @@ def embedded_size(kit: Path, brand: Brand) -> tuple[int, int]:
     sizes = [
         p.stat().st_size
         for _n, _f, file in font_files(brand)
-        if (p := locate(kit, file.path)) and p.is_file()
+        if (p := locate(kit, file.path, brand.family_dirs)) and p.is_file()
     ]
     return len(sizes), sum(sizes)
 

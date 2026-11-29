@@ -13,6 +13,7 @@ from typing import cast
 import yaml
 
 from .config import BRAND_FILE, ConfigError, _unbool_keys, parse_brand  # pyright: ignore[reportPrivateUsage]
+from .inherit import EXTENDS_KEY
 from .schema import schema_version
 
 HEADER = (
@@ -112,6 +113,11 @@ def migrate(kit: Path, *, dry_run: bool = False) -> Migration:
         msg = f"{path}: must be a mapping at the top level"
         raise MigrateError(msg)
     document = cast("dict[str, object]", _unbool_keys(cast("dict[object, object]", raw)))
+    if document.get(EXTENDS_KEY) is not None:  # the kit and its family must change schema together
+        msg = (
+            f"{path}: a kit with `extends:` is not migrated; convert it and its family files together by hand"
+        )
+        raise MigrateError(msg)
     version = schema_version(document)
     if document.get("schema") == version == 2:
         parse_or_fail(old, path)

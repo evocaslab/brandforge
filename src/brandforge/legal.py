@@ -1,5 +1,7 @@
 """Artwork licence and trademark notice: the REUSE snippet `build` writes and the licence facts `check` reads."""
 
+import posixpath
+
 from .config import GENERATED_DIR, KIT_DIR, Brand
 
 REUSE_FILE = f"{GENERATED_DIR}/REUSE.snippet.toml"
@@ -19,6 +21,12 @@ def _quote(text: str) -> str:
     return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
+def _repo_path(rel: str) -> str:
+    """A kit path as seen from the repo root; an inherited master (`../family/x.svg`) is normalised."""
+    joined = f"{KIT_DIR}/{rel}"
+    return posixpath.normpath(joined) if ".." in rel.split("/") else joined
+
+
 def reuse_snippet(brand: Brand) -> str | None:
     """`[[annotations]]` for the masters and the generated files, or None when the kit has no `legal:` block."""
     legal = brand.legal
@@ -28,7 +36,7 @@ def reuse_snippet(brand: Brand) -> str | None:
     for asset in brand.assets:
         licence, _ = legal.licence_for(asset.id)
         paths = by_licence.setdefault(licence, [])
-        paths.extend(f"{KIT_DIR}/{rel}" for rel in (asset.path, asset.dark_path) if rel is not None)
+        paths.extend(_repo_path(rel) for rel in (asset.path, asset.dark_path) if rel is not None)
     by_licence.setdefault(legal.artwork_license, []).append(f"{KIT_DIR}/{GENERATED_DIR}/**")
     blocks: list[str] = []
     for licence in sorted(by_licence):

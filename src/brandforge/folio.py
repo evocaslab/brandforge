@@ -74,7 +74,7 @@ def _source_paths(kit: Path, brand: Brand) -> list[Path]:
     rels += [file.path for _, _, file in font_files(brand)]
     paths: list[Path] = []
     for rel in dict.fromkeys(rels):
-        path = locate(kit, rel)
+        path = locate(kit, rel, brand.family_dirs)
         if path is not None and path.is_file():
             paths.append(path)
     return paths
@@ -84,7 +84,7 @@ def _fonts(kit: Path, brand: Brand, out: Path, result: FolioOutput) -> list[dict
     fonts: list[dict[str, object]] = []
     seen: set[str] = set()
     for _, font, file in font_files(brand):
-        path = locate(kit, file.path)
+        path = locate(kit, file.path, brand.family_dirs)
         if path is None or not path.is_file():
             continue
         weight = str(file.weight)

@@ -12,17 +12,24 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    PrivateAttr,
     StringConstraints,
     ValidationError,
+    ValidationInfo,
     model_validator,
 )
 
+from .inherit import EXTENDS_KEY, ExtendsError, resolve
 from .schema import schema_problems, schema_version
 
 SCHEMA_GROUPED = 2  # the grouped file shape (config2.py); the internal model keeps the schema-1 shape
+# Validation context key: the family directories (relative to the kit) of an `extends:` chain, where inherited files
+# live. Empty for a kit without `extends:`, so its path rules are unchanged.
+FAMILY_DIRS = "family_dirs"
+type Context = dict[str, object]
 # Schema version -> function turning a document of that version into the schema-1 shape. `config2` registers
 # itself when the package is imported (`brandforge/__init__.py`), which avoids an import cycle.
-NORMALISERS: dict[int, Callable[[dict[str, object]], dict[str, object]]] = {}
+NORMALISERS: dict[int, Callable[[dict[str, object], Context], dict[str, object]]] = {}
 BRAND_FILE = "brand.yaml"
 KIT_DIR = "brand"
 GENERATED_DIR = "generated"
@@ -74,6 +81,19 @@ class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
 
+def family_dirs_of(info: ValidationInfo) -> tuple[str, ...]:
+    context = cast("object", info.context)
+    if not isinstance(context, dict):
+        return ()
+    dirs = cast("Context", context).get(FAMILY_DIRS, ())
+    return tuple(cast("tuple[str, ...]", dirs))
+
+
+def in_family_dir(rel: str, family_dirs: tuple[str, ...]) -> str:
+    """`rel` without the family directory it starts with (an inherited file), else `rel` unchanged."""
+    return next((rel[len(d) + 1 :] for d in family_dirs if rel.startswith(f"{d}/")), rel)
+
+
 class Language(_Strict):
     code: LangCode
     label: Annotated[str, StringConstraints(min_length=1, max_length=4)]
@@ -115,8 +135,10 @@ class FontFile(_Strict):
     unicode_range: Annotated[str, StringConstraints(pattern=UNICODE_RANGE_RE)] | None = None
 
     @model_validator(mode="after")
-    def _relative_path(self) -> Self:
-        parts = self.path.replace("\\", "/").split("/")
+    def _relative_path(self, info: ValidationInfo) -> Self:
+        # An inherited file sits in a family directory (`../family/fonts/x.woff2`); below it the same rule holds.
+        rel = in_family_dir(self.path.replace("\\", "/"), family_dirs_of(info))
+        parts = rel.split("/")
         if self.path.startswith(("/", "\\")) or ".." in parts or ":" in parts[0]:
             msg = f"font path {self.path!r} must be relative to the kit and stay inside it"
             raise ValueError(msg)
@@ -425,6 +447,9 @@ class Book(_Strict):
 
 class Brand(_Strict):
     schema_version: Literal[1] = Field(alias="schema")
+    extends: str | None = Field(
+        default=None, min_length=1
+    )  # a family brand file, relative to this file (inherit.py)
     profile: Profile = "web"
     name: Localized
     tagline: Localized
@@ -449,6 +474,17 @@ class Brand(_Strict):
     tokens: dict[
         Slug, dict[TokenName, str | int | float]
     ] = {}  # non-colour tokens: radius, spacing, sizes, weights
+    _family_dirs: tuple[str, ...] = PrivateAttr(default=())
+
+    @property
+    def family_dirs(self) -> tuple[str, ...]:
+        """Directories (relative to the kit) of the `extends:` chain; inherited files may live there."""
+        return self._family_dirs
+
+    @model_validator(mode="after")
+    def _remember_family(self, info: ValidationInfo) -> Self:
+        self._family_dirs = family_dirs_of(info)
+        return self
 
     @property
     def codes(self) -> tuple[str, ...]:
@@ -654,22 +690,50 @@ def _unbool_keys(node: object) -> object:
     return node
 
 
-def parse_brand(text: str) -> Brand:
+def _document(text: str, where: str = "") -> dict[str, object]:
     try:
         raw: object = yaml.safe_load(text)
     except yaml.YAMLError as exc:
-        raise ConfigError([f"not valid YAML: {exc}"]) from exc
+        raise ConfigError([f"{where}not valid YAML: {exc}"]) from exc
     if not isinstance(raw, dict):
-        raise ConfigError(["brand.yaml must be a mapping at the top level"])
-    document = _unbool_keys(cast("dict[object, object]", raw))
+        raise ConfigError([f"{where or 'brand.yaml: '}must be a mapping at the top level"])
+    return cast("dict[str, object]", _unbool_keys(cast("dict[object, object]", raw)))
+
+
+def _read_family(path: Path) -> dict[str, object]:
+    """A family brand file as a document (`OSError` when it cannot be read)."""
+    return _document(path.read_text(encoding="utf-8"), f"family file {path}: ")
+
+
+def repo_root(directory: Path) -> Path:
+    """The repository holding `directory` (the nearest parent with `.git`); without one, the parent of `directory`."""
+    start = directory.resolve()
+    return next((c for c in (start, *start.parents) if (c / ".git").exists()), start.parent)
+
+
+def parse_brand(text: str, source: Path | None = None) -> Brand:
+    """Parse brand.yaml text; `source` (the file's path) is needed to follow an `extends:` chain."""
+    document = _document(text)
+    context: Context = {}
+    if document.get(EXTENDS_KEY) is not None:
+        if source is None:
+            raise ConfigError(
+                [f"{EXTENDS_KEY}: a kit that extends a family file is read from its path (load_brand)"]
+            )
+        try:
+            resolved = resolve(document, source.resolve(), repo_root(source.parent), _read_family)
+        except ExtendsError as exc:
+            raise ConfigError([f"{EXTENDS_KEY}: {exc}"]) from exc
+        document = resolved.document
+        context[FAMILY_DIRS] = resolved.family_dirs
     if problems := schema_problems(
         document
     ):  # the JSON Schema comes first: shape errors name the schema path
         raise ConfigError(problems)
     if schema_version(document) == SCHEMA_GROUPED:
-        return _parse_grouped(cast("dict[str, object]", document))
+        return _parse_grouped(document, context)
     try:
-        return Brand.model_validate(document)
+        return Brand.model_validate(document, context=context)
     except ValidationError as exc:
         raise ConfigError(
             [
@@ -698,14 +762,14 @@ def _v2_line(line: str) -> str:
     return next((new + line[len(old) :] for old, new in _V2_PATHS if line.startswith(old)), line)
 
 
-def _parse_grouped(document: dict[str, object]) -> Brand:
+def _parse_grouped(document: dict[str, object], context: Context) -> Brand:
     """Read a schema-2 document: check its own rules, normalise it, then run the shared model rules."""
     try:
-        flat = NORMALISERS[SCHEMA_GROUPED](document)
+        flat = NORMALISERS[SCHEMA_GROUPED](document, context)
     except ValidationError as exc:
         raise ConfigError(_problem_lines(exc)) from exc
     try:
-        return Brand.model_validate(flat)
+        return Brand.model_validate(flat, context=context)
     except ValidationError as exc:
         raise ConfigError([_v2_line(line) for line in _problem_lines(exc)]) from exc
 
@@ -721,4 +785,5 @@ def _problem_lines(exc: ValidationError) -> list[str]:
 
 
 def load_brand(kit: Path) -> Brand:
-    return parse_brand((kit / BRAND_FILE).read_text(encoding="utf-8"))
+    path = kit / BRAND_FILE
+    return parse_brand(path.read_text(encoding="utf-8"), path)
