@@ -17,6 +17,16 @@
       "sha256": "16b424bacaf4942a103302b8dde9efbd14f8172c8d316e180449e57102e42594"
     },
     {
+      "path": "generated/banner-dark.svg",
+      "bytes": 13066,
+      "sha256": "fe5d819703b4f769f8f1bb82a2365df1ae54e0a39ffc27cecd0521d341762a36"
+    },
+    {
+      "path": "generated/banner.svg",
+      "bytes": 13066,
+      "sha256": "1accca2023bf40f9815c01c2d3d55280a10d4ba6c42b7ce2d26ba8fbb6ff7f35"
+    },
+    {
       "path": "generated/brandforge-animate.js",
       "bytes": 1179,
       "sha256": "387d7d54df2668aa06f14a264474c1f0ebf24a6dfc4b2ad8b67ad50dcf30d907"
@@ -57,6 +67,11 @@
       "sha256": "6547802744249762d8ba501f7ee42097c2c693dc8c2597a66819a66cc8c90c21"
     },
     {
+      "path": "generated/readme-header.md",
+      "bytes": 180,
+      "sha256": "17891071357adcfe99fa927b30864da14b57507c7871c54947e8477c77b4e9e0"
+    },
+    {
       "path": "generated/small-mark-dark.svg",
       "bytes": 253,
       "sha256": "095bcf1661b9c7f5f13e1d88de5624943f94c8e208c5b7c4d0ce91187218dd13"
@@ -78,13 +93,13 @@
     },
     {
       "path": "generated/tokens.css",
-      "bytes": 1657,
-      "sha256": "7b5115d7c552b4e0e1c9530c7ba232dd7dd81c2c23364dfc28b6407469540393"
+      "bytes": 1829,
+      "sha256": "ad784fd19d99be8befdf5f14f08c6d845fad14efbadeade37b0d56d02b506497"
     },
     {
       "path": "generated/tokens.json",
-      "bytes": 6522,
-      "sha256": "fdbc0ae5e178bf19c116045e1fd94041d3d7514c07215f343fc2233438fdab2f"
+      "bytes": 7052,
+      "sha256": "cb0528e62724ec4252a3b7c8f83adfe71c811b001ba4255cc4ec4368c066b7f9"
     }
   ],
   "rasters": [
@@ -232,6 +247,16 @@
       "path": "generated/extension/wxt/icon/action-off-32.png",
       "width": 32,
       "height": 32
+    },
+    {
+      "path": "generated/png/social-1200x630.png",
+      "width": 1200,
+      "height": 630
+    },
+    {
+      "path": "generated/png/social-1280x640.png",
+      "width": 1280,
+      "height": 640
     },
     {
       "path": "generated/favicon.ico",

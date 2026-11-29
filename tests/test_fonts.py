@@ -17,11 +17,11 @@ from brandforge.cli import app
 from brandforge.config import ConfigError, load_brand
 from brandforge.fonts import DEFAULT_REQUIRED_CHARS, parse_ranges
 from brandforge.preview import render_fragment, render_preview
-from tests.conftest import edit_brand
+from tests.conftest import edit_brand, strip_sample_font
 from tests.dtcg import validate
 
 runner = CliRunner()
-SANS_NOTE = "note: Latin, Latin Extended and Cyrillic (self-host the files)."
+SANS_NOTE = "note: Latin, Latin-1 and Cyrillic (self-host the files)."
 FULL = DEFAULT_REQUIRED_CHARS
 FILES_YAML = """
     license_file: fonts/OFL.txt
@@ -52,6 +52,13 @@ def make_font(path: Path, chars: str, *, flavor: str | None = "woff2") -> None:
     builder.font.flavor = flavor
     path.parent.mkdir(parents=True, exist_ok=True)
     builder.save(path)
+
+
+@pytest.fixture
+def kit(kit: Path) -> Path:
+    """The sample kit without its own font file, so each test declares the files it needs."""
+    strip_sample_font(kit)
+    return kit
 
 
 @pytest.fixture
