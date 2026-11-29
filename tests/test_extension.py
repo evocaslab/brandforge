@@ -3,6 +3,7 @@
 import json
 import struct
 from pathlib import Path
+from typing import cast
 
 from brandforge.build import build, plan
 from brandforge.check import run_check
@@ -67,7 +68,7 @@ def _check_mv3_icons(document: dict[str, object]) -> list[str]:
         if not isinstance(value, dict) or not value:
             problems.append(f"{where}: not a non-empty object")
             return
-        for key, path in value.items():
+        for key, path in cast("dict[object, object]", value).items():
             if not (isinstance(key, str) and key.isdigit() and int(key) > 0):
                 problems.append(f"{where}: size key {key!r}")
             if not (isinstance(path, str) and path.endswith(".png") and not path.startswith(("/", "http"))):
@@ -75,10 +76,14 @@ def _check_mv3_icons(document: dict[str, object]) -> list[str]:
 
     icon_map(document.get("icons"), "icons")
     action = document.get("action")
-    if not isinstance(action, dict) or set(action) != {"default_icon"}:
+    if not isinstance(action, dict):
+        problems.append("action: not an object")
+        return problems
+    block = cast("dict[str, object]", action)
+    if set(block) != {"default_icon"}:
         problems.append("action: only default_icon expected")
     else:
-        icon_map(action["default_icon"], "action.default_icon")
+        icon_map(block["default_icon"], "action.default_icon")
     return problems
 
 

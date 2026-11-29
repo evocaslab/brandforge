@@ -29,7 +29,9 @@ STORE_SIZE = 128
 STORE_PADDING = 16  # Chrome Web Store: 96 px art inside 16 px of transparent padding
 PLATE_RADIUS = 0.22  # corner radius as a fraction of the plate side
 MARK_SCALE = 0.78  # the mark's share of the plate side
-OFF_COLOUR = "#808080"  # the grey "inactive" action: 3.9:1 on a white plate; the plate carries the dark toolbar
+OFF_COLOUR = (
+    "#808080"  # the grey "inactive" action: 3.9:1 on a white plate; the plate carries the dark toolbar
+)
 BRAND_ROLE = "primary"  # the action icon's colour when the kit has this role
 # Assumed toolbar backgrounds: Chrome's light toolbar and the lightest common dark one (Chrome, Firefox, Edge).
 TOOLBARS: dict[Theme, str] = {"light": "#FFFFFF", "dark": "#3C3C3C"}
@@ -101,14 +103,13 @@ def jobs(brand: Brand, masters: dict[str, str]) -> list[IconJob]:
     large, small = (masters[asset_id] for asset_id in sources)
     plate = _plate_colour(brand)
     brand_colour = action_colour(brand, small)
-    files: list[tuple[str, str, int]] = []
-    for size in ICON_SIZES:
-        source = small if size <= SMALL_LIMIT else large
-        files.append((f"icon-{size}.png", on_plate(svgtools.recolour(source, {}), plate, size), size))
-    for size in ACTION_SIZES:
-        files.append((f"action-{size}.png", on_plate(_solid(small, brand_colour), plate, size), size))
-    for size in ACTION_SIZES:
-        files.append((f"action-off-{size}.png", on_plate(_solid(small, OFF_COLOUR), plate, size), size))
+    files = [
+        (f"icon-{size}.png", svgtools.recolour(small if size <= SMALL_LIMIT else large, {}), size)
+        for size in ICON_SIZES
+    ]
+    files += [(f"action-{size}.png", _solid(small, brand_colour), size) for size in ACTION_SIZES]
+    files += [(f"action-off-{size}.png", _solid(small, OFF_COLOUR), size) for size in ACTION_SIZES]
+    files = [(name, on_plate(svg, plate, size), size) for name, svg, size in files]
     out = [IconJob(f"{EXT_DIR}/{name}", svg, size) for name, svg, size in files]
     out += [IconJob(f"{EXT_DIR}/wxt/icon/{wxt_name(name)}", svg, size) for name, svg, size in files]
     return out
