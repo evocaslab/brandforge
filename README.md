@@ -88,6 +88,24 @@ A pair under the minimum should differ by an icon or a label too, not by colour 
 `*-mono.svg` (`currentColor`), `favicon.svg` (adapts to the colour scheme), `manifest.json`, and with resvg the PNG sizes
 (favicon 16/32/48, apple-touch 180, icon 192/512, maskable 512, avatar 400/1024) and `favicon.ico`.
 
+### Browser extension icons (`generated/extension/`)
+
+With a `mark` asset, `build` also writes the icon set of a Manifest V3 (Chrome, Firefox) extension. Each icon draws
+the mark on a rounded plate in the `icons.background_role` colour, so it keeps an edge on light and dark toolbars;
+the 16 to 32 px sizes use the `small-mark` when there is one.
+
+| File | What it is |
+| --- | --- |
+| `icon-16.png`, `icon-32.png`, `icon-48.png`, `icon-128.png` | The extension icons; 128 px is the store icon (96 px art in 16 px transparent padding). |
+| `action-16.png`, `action-24.png`, `action-32.png` | Toolbar button, the mark in the brand colour (the `primary` role). |
+| `action-off-16.png`, `action-off-24.png`, `action-off-32.png` | The same in grey: not connected, or a page the extension does not serve (`chrome.action.setIcon`). |
+| `wxt/icon/` | The same files in [WXT](https://wxt.dev)'s `public/icon/` layout (`16.png` ... `128.png`, `action-*.png`): copy the folder to `public/icon/`. |
+| `extension-icons.json` | The `icons` and `action.default_icon` blocks to merge into `manifest.json`, with paths in that `icon/` folder. |
+
+`check` adds the 16 px icon and action icon to the contrast report against a light (`#FFFFFF`) and a dark
+(`#3C3C3C`) toolbar: an icon passes when its plate or one of its mark colours reaches 3:1 (WCAG 1.4.11). A failure is
+the warning `extension-contrast` (an error under `--strict`). Store listing images are not built.
+
 `book` shows every asset on light and dark, circle and rounded crops at 16/32/64 px, colour roles and contrast ratios,
 typography, the brand texts, the animation with a replay button, and the resolver's picks. Language (from `brand.yaml`,
 hidden when there is one) and theme (Light, Dark, System) are compact icon menus (Enter, Space or the arrow keys open

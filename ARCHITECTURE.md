@@ -38,7 +38,7 @@ flowchart TD
     subgraph commands
       scaffold[scaffold.py, bootstrap.py<br/>init, init --from]
       check[check.py<br/>validate]
-      build[build.py<br/>plan + write]
+      build[build.py, extension.py<br/>plan + write, extension icons]
       preview[preview.py, devtab.py<br/>brand book]
       report[report.py<br/>registry report]
       devedit[devedit.py<br/>dev block editor]

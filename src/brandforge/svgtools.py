@@ -151,18 +151,21 @@ def with_dark_style(text: str, mapping: dict[str, str]) -> str:
     return normal[: opening.end()] + style + normal[opening.end() :]
 
 
-def compose_on_background(text: str, background: str, scale: float, size: int = 512) -> str:
-    """Wrap a master in an opaque square of `background`, the mark centred at `scale` of the canvas."""
-    root = parse(text)
-    box = view_box(root)
+def inner_and_box(text: str) -> tuple[str, str]:
+    """The markup inside a master's root `<svg>` and its viewBox as text; ValueError without a viewBox."""
+    box = view_box(parse(text))
     opening = _SVG_OPEN.search(text)
     if box is None or opening is None:
         msg = "master has no viewBox"
         raise ValueError(msg)
-    inner = text[opening.end() : text.rindex("</svg>")]
+    return text[opening.end() : text.rindex("</svg>")], " ".join(f"{v:g}" for v in box)
+
+
+def compose_on_background(text: str, background: str, scale: float, size: int = 512) -> str:
+    """Wrap a master in an opaque square of `background`, the mark centred at `scale` of the canvas."""
+    inner, vb = inner_and_box(text)
     side = size * scale
     offset = (size - side) / 2
-    vb = " ".join(f"{v:g}" for v in box)
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" width="{size}" height="{size}">'
         f'<rect width="{size}" height="{size}" fill="{background}"/>'
