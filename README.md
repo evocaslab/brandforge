@@ -1,8 +1,13 @@
 # evocaslab-brandforge
 
-A CLI that builds and checks brand kits (command `brandforge`): the brand files of an app from one `brand.yaml` and a
-few master SVGs: colour tokens for light and dark, SVG variants, favicon, PNG/ICO icons, a contrast report, and a
-one-file brand book page.
+brandforge is a CLI that builds and checks the brand files of an app from one `brand.yaml` and a few master SVGs.
+
+<img src="brand/logo-full-en.svg" alt="brandforge: the brandforge logo" height="64">
+
+- **What.** Colour tokens for light and dark, SVG variants, a favicon, PNG/ICO icons, a contrast report and a one-file
+  brand book page, from the command `brandforge`.
+- **Why.** One source file instead of hand-made copies; a second `build` changes nothing, and `check` catches drift.
+- **How.** `uv tool install git+https://github.com/evocaslab/brandforge.git`, then `brandforge build .`.
 
 Status: v0.2, early: the command set may still change between minor versions. Python 3.14,
 [uv](https://docs.astral.sh/uv/), Typer. A Rust port lives in `crates/brandforge`; the Python CLI stays the reference.
