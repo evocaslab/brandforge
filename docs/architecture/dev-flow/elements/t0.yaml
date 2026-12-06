@@ -1,0 +1,7 @@
+id: t0
+kind: container
+name: "T0 commit: no hooks yet (just q-fmt by hand)"
+parent: brandkit
+tech: "just"
+sources:
+  - {kind: file, ref: just/quality.just}

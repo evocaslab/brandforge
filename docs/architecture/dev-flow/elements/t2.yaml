@@ -1,0 +1,7 @@
+id: t2
+kind: container
+name: "T2 landing: pull request check, jobs gate and rust"
+parent: brandkit
+tech: "GitHub Actions"
+sources:
+  - {kind: file, ref: .github/workflows/check.yml}

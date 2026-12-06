@@ -1,0 +1,4 @@
+id: t3--deploys--pages
+from: t3
+to: pages
+label: "docs site"

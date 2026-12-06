@@ -20,3 +20,25 @@ Gate: `just q-check`. Prefix table (one prefix per concern, see the HQ practices
 | `q-` | quality: `q-fmt`, `q-lint`, `q-types`, `q-test`, `q-py`, `q-rust`, `q-check` (the gate: `q-py` + `q-rust`) |
 
 The root `justfile` imports `just/*.just`.
+
+## Dev flow
+
+Repo kind: **library** (a Python package and CLI, consumed by tag; no deployed environment). Flow:
+[HQ dev-flow](https://github.com/evocaslab/hq/blob/main/practices/dev-flow.md), tiers in
+[gate-tiers](https://github.com/evocaslab/hq/blob/main/practices/gate-tiers.md); the model is
+`docs/architecture/dev-flow` (Atlas; `atlas check docs/architecture/dev-flow --repo-root .`).
+
+| Tier | Where | What runs |
+| --- | --- | --- |
+| T0 commit | none yet (no prek hooks in this repo) | nothing; `just q-fmt` by hand |
+| T1 push | `just q-check` | the whole gate (`q-py` + `q-rust`) before hand-back |
+| T2 landing | `check.yml` on a pull request | jobs `gate` (`q-py`) and `rust` (`q-rust`); both are light, so nothing is skipped |
+| T3 main | `check.yml` on push to main | the same two jobs; `pages.yml` publishes the docs site |
+| T4 nightly | none | the gate is fast and deterministic; no heavy suite to schedule |
+
+- Environments: none deployed except the docs site (`pages.yml`). Promotion is by tag `vX.Y.Z`; `release.yml` runs the
+  gate and builds the wheel, sdist, checksums and provenance (no publish step yet). Cut a tag only from a green main.
+- Changelog: every user-visible change adds its entry under `## [Unreleased]` in `CHANGELOG.md` in the same commit
+  (one note per landed branch also goes in `docs/changelog/`); internal-only changes are not listed.
+
+- Conformance: dev-flow
