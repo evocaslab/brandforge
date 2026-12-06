@@ -1,0 +1,4 @@
+id: dev-flow
+title: "brandkit: commit to release"
+direction: LR
+include: ["parent = brandkit", "neighbours(parent = brandkit)"]

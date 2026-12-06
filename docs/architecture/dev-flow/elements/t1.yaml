@@ -1,0 +1,7 @@
+id: t1
+kind: container
+name: "T1 local gate: just q-check (q-py + q-rust)"
+parent: brandkit
+tech: "just"
+sources:
+  - {kind: file, ref: just/quality.just}
