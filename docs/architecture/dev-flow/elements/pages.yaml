@@ -1,0 +1,7 @@
+id: pages
+kind: container
+name: "Docs site (pages.yml)"
+parent: brandkit
+tech: "GitHub Actions"
+sources:
+  - {kind: file, ref: .github/workflows/pages.yml}
