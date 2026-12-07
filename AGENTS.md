@@ -40,5 +40,8 @@ Repo kind: **library** (a Python package and CLI, consumed by tag; no deployed e
   gate and builds the wheel, sdist, checksums and provenance (no publish step yet). Cut a tag only from a green main.
 - Changelog: every user-visible change adds its entry under `## [Unreleased]` in `CHANGELOG.md` in the same commit
   (one note per landed branch also goes in `docs/changelog/`); internal-only changes are not listed.
-
+- A refusal at commit or landing is fixed at its cause on the branch, then run again. Never `--no-verify` or `SKIP=`,
+  never a hand-written push to main; a weakened gate needs a `Gate-change:` line.
+- WIP is committed and pushed to the work branch too. An unlanded or WIP branch merges `origin/main` first, then
+  continues, and lands only by the dev flow.
 - Conformance: dev-flow
