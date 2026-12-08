@@ -33,3 +33,7 @@ q-py: q-lint q-types q-test q-boundaries
 
 # The gate: the Python reference and the Rust port (a Python change can break the Rust parity test; warm cargo ~1 s).
 q-check: q-py q-rust
+
+# Scan the whole git history for secrets (gitleaks).
+q-secrets:
+    prek run gitleaks-history --hook-stage manual --all-files
