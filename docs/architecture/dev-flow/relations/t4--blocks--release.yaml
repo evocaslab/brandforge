@@ -1,0 +1,4 @@
+id: t4--blocks--release
+from: t4
+to: release
+label: "a red night blocks the next tag"

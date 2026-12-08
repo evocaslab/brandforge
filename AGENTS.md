@@ -17,7 +17,7 @@ Gate: `just q-check`. Prefix table (one prefix per concern, see the HQ practices
 
 | Prefix | Meaning |
 | --- | --- |
-| `q-` | quality: `q-fmt`, `q-lint`, `q-types`, `q-test`, `q-py`, `q-rust`, `q-check` (the gate: `q-py` + `q-rust`) |
+| `q-` | quality: `q-fmt`, `q-lint`, `q-types`, `q-test`, `q-py`, `q-rust`, `q-check` (the gate: `q-py` + `q-rust`), `q-secrets` (whole-history secret scan) |
 
 The root `justfile` imports `just/*.just`.
 
@@ -30,11 +30,11 @@ Repo kind: **library** (a Python package and CLI, consumed by tag; no deployed e
 
 | Tier | Where | What runs |
 | --- | --- | --- |
-| T0 commit | none yet (no prek hooks in this repo) | nothing; `just q-fmt` by hand |
+| T0 commit | the prek commit hooks (`.pre-commit-config.yaml`; once per clone: `prek install`) | file basics, gitleaks, justfile format, zizmor, ruff, cargo fmt, needs lint |
 | T1 push | `just q-check` | the whole gate (`q-py` + `q-rust`) before hand-back |
 | T2 landing | `check.yml` on a pull request | jobs `gate` (`q-py`) and `rust` (`q-rust`); both are light, so nothing is skipped |
 | T3 main | `check.yml` on push to main | the same two jobs; `pages.yml` publishes the docs site |
-| T4 nightly | none | the gate is fast and deterministic; no heavy suite to schedule |
+| T4 nightly | `nightly.yml` on `main`, daily | `just q-check`, the commit hooks on all files, `just q-secrets`; a red run blocks the next tag |
 
 - Environments: none deployed except the docs site (`pages.yml`). Promotion is by tag `vX.Y.Z`; `release.yml` runs the
   gate and builds the wheel, sdist, checksums and provenance (no publish step yet). Cut a tag only from a green main.

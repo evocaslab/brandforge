@@ -1,0 +1,7 @@
+id: t4
+kind: container
+name: "T4 nightly: gate and secret history"
+parent: brandkit
+tech: "GitHub Actions"
+sources:
+  - {kind: file, ref: .github/workflows/nightly.yml}

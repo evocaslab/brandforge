@@ -1,7 +1,7 @@
 id: t0
 kind: container
-name: "T0 commit: no hooks yet (just q-fmt by hand)"
+name: "T0 commit: prek hooks"
 parent: brandkit
-tech: "just"
+tech: "prek"
 sources:
-  - {kind: file, ref: just/quality.just}
+  - {kind: file, ref: .pre-commit-config.yaml}
