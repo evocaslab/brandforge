@@ -168,7 +168,8 @@ const fn fallbacks(form: Form) -> &'static [Form] {
 pub struct Request {
     pub form: Form,
     pub size: u32,
-    pub theme: Theme,
+    /// `None`: a page that is neither light nor dark takes only the neutral assets.
+    pub theme: Option<Theme>,
     pub reduced_motion: bool,
 }
 
@@ -208,8 +209,9 @@ pub fn resolve(items: &[AssetRecord], request: Request) -> Option<(&AssetRecord,
         });
     }
     let page = match theme {
-        Theme::Light => RecordTheme::Light,
-        Theme::Dark => RecordTheme::Dark,
+        Some(Theme::Light) => RecordTheme::Light,
+        Some(Theme::Dark) => RecordTheme::Dark,
+        None => RecordTheme::Any,
     };
     chain.into_iter().find_map(|name| {
         [page, RecordTheme::Any].into_iter().find_map(|wanted| {

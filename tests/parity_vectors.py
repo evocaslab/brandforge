@@ -16,6 +16,7 @@ from brandforge.cli import app
 from brandforge.config import parse_brand
 from brandforge.contrast import contrast_rows, ratio
 from brandforge.cvd import SIMULATIONS, cvd_rows, delta_e, lab, simulate
+from tests.loader_cases import loader_vectors
 
 ROOT = Path(__file__).parent.parent
 SAMPLE = ROOT / "src" / "brandforge" / "templates" / "init" / "brand.yaml"
@@ -79,6 +80,7 @@ def render() -> dict[str, str]:
         "colour.json": _colour_vectors(),
         "formats.json": _cli("formats", "--json"),
         "formats.txt": _cli("formats"),
+        "loader.json": loader_vectors(),
         "sample-rows.json": _sample_rows(),
     }
 

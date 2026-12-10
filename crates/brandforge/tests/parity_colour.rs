@@ -4,7 +4,8 @@
 
 use brandforge::assets::{AssetRecord, Request, parse_form, records, resolve};
 use brandforge::colour::{Deficiency, Rgb, contrast_rows, cvd_rows, delta_e, ratio};
-use brandforge::model::{Theme, parse_brand};
+use brandforge::load::parse_brand;
+use brandforge::model::Theme;
 use serde_json::Value;
 
 const COLOURS: &str = include_str!("../../../tests/data/parity/colour.json");
@@ -80,7 +81,7 @@ fn colour_functions_match_python() {
 
 #[test]
 fn sample_kit_rows_match_python() {
-    let brand = parse_brand(SAMPLE).unwrap();
+    let brand = parse_brand(SAMPLE, None).unwrap();
     let expected = json(ROWS);
     let found = |value: serde_json::Result<Value>| value.unwrap();
     assert_close(
@@ -109,7 +110,7 @@ fn resolver_matches_the_shared_vectors() {
             let request = Request {
                 form,
                 size: u32::try_from(case["size"].as_u64().unwrap()).unwrap(),
-                theme: serde_json::from_value::<Theme>(case["theme"].clone()).unwrap(),
+                theme: serde_json::from_value::<Theme>(case["theme"].clone()).ok(),
                 reduced_motion: case["reduced_motion"].as_bool().unwrap(),
             };
             resolve(&items, request)
