@@ -12,6 +12,9 @@ COMMANDS
   brandforge build DIR [--check]
       Write brand/generated/ (tokens, SVG variants, favicon, PNG/ICO when resvg is installed). Only changed bytes
       are written. --check writes nothing and lists stale files.
+  brandforge frames DIR [--out D] [--count N]
+      Write one frame sheet per animation (D/<asset id>.html, default brandforge-frames/): frames at even times and
+      the still frame, to review motion in a browser. An animation's still: end|SECONDS picks that frame.
   brandforge book DIR [--out F] [--fragment F] [--folio D]
       Write the one-file brand book (no network), an embeddable fragment, or a folio fragment pair into D.
   brandforge migrate DIR [--dry-run] [--json]
