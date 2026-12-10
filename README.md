@@ -180,9 +180,9 @@ listing it is a config error). Each file is written only when the voice has some
 
 Vale reads each word as a regular expression, so regex characters are escaped (`e.g.` becomes `e\.g\.`). Vale has no
 per-language scope, so the banned words of every language share one rule; a word banned in two languages is written
-once, with the replacement of the first language in `languages:`. Vale's word boundary (`\b`) is ASCII-only in Go's
-regex engine, so check that a banned word in a non-Latin script (Cyrillic, Greek, ...) is caught in your texts. Use it
-from the app repo's `.vale.ini`:
+once, with the replacement of the first language in `languages:`. A Cyrillic banned word is matched too (CI runs the
+export through Vale 3.30.0 with one, and the `design-md` export through `@google/design.md` 0.4.0). Use it from the app
+repo's `.vale.ini`:
 
 ```ini
 StylesPath = brand/generated/vale
