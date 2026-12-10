@@ -4,5 +4,8 @@
   "description": "CI only: the DESIGN.md linter for the real-tool test of the design-md export.",
   "dependencies": {
     "@google/design.md": "0.4.0"
+  },
+  "overrides": {
+    "zod": "4.6.6"
   }
 }
