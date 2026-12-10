@@ -16,7 +16,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import animation, banner, exporters, extension, svgtools, terminal
+from . import animation, banner, exporters, extension, lockup, svgtools, terminal
 from .assets import favicon_source, records
 from .config import GENERATED_DIR, PREVIEW_FILE, Asset, Brand
 from .legal import REUSE_FILE, reuse_snippet
@@ -79,7 +79,7 @@ def dark_mapping(brand: Brand, asset: Asset | None = None) -> dict[str, str]:
 def dark_version(kit: Path, brand: Brand, asset: Asset, light_text: str) -> str:
     """The dark SVG of an asset: its own dark master when it lists one, else the light text remapped."""
     if asset.dark_path is not None:
-        return svgtools.recolour(read_master(kit, asset.dark_path), {})
+        return svgtools.recolour(lockup.drawn(kit, brand, asset, read_master(kit, asset.dark_path)), {})
     return svgtools.recolour(light_text, dark_mapping(brand, asset))
 
 
@@ -128,7 +128,9 @@ def plan(kit: Path, brand: Brand) -> Plan:
     reuse = reuse_snippet(brand)
     if reuse is not None:
         texts[REUSE_FILE] = reuse
-    masters = {asset.id: read_master(kit, asset.path) for asset in brand.assets}
+    masters = {
+        asset.id: lockup.drawn(kit, brand, asset, read_master(kit, asset.path)) for asset in brand.assets
+    }
     animated = animated_masters(brand, masters)
     if animated:
         replay = {a.id: list(a.animation.replay) for a in brand.assets if a.animation is not None}
@@ -139,12 +141,16 @@ def plan(kit: Path, brand: Brand) -> Plan:
         if record.id in animated:
             texts[record.path] = animated[record.id]
             continue
+        whole = brand.asset_by_id(record.id)
+        if whole is not None and whole.outlined:
+            texts[record.path] = masters[record.id]
+            continue
         base_id = record.id.rsplit("-", 1)[0]
         source = animated.get(base_id, masters[base_id])
         if record.theme == "dark":
             owner = brand.asset_by_id(base_id)
             if owner is not None and owner.dark_path is not None:
-                dark_source = read_master(kit, owner.dark_path)
+                dark_source = lockup.drawn(kit, brand, owner, read_master(kit, owner.dark_path))
                 dark_source = (
                     animation.render(dark_source, owner.animation) if owner.animation else dark_source
                 )

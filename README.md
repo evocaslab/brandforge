@@ -320,6 +320,19 @@ value on `banner.svg` and the cards, its dark value on `banner-dark.svg`, where 
 The sample kit ships a 16 KB subset of Inter SemiBold (`fonts/inter-semibold-subset.woff2`, OFL, licence in
 `legal/OFL-Inter.txt`; Inter 4.1 by rsms, Latin, Latin-1 and Cyrillic) so its banner has text.
 
+### Logo lockup text
+
+The text of a `form: lockup` master (and of its `dark_path` master) is drawn as paths too: `build` writes
+`generated/<id>.svg` with `role="img"`, the master's label and title (added when it has none), and `resolve`, the book
+and the dark and mono variants use that file. The font is chosen as for the banner, here by each element's
+`font-weight`; the other attributes (`class`, `fill`, `transform`) stay on the path.
+
+`check` warns and the master's `<text>` is kept as it is when there is no font file in the kit (`lockup-no-font`), the
+font lacks a character (`lockup-glyph-missing`), or the text uses layout `build` does not draw
+(`lockup-text-unsupported`): nested elements such as `<tspan>`, `x` or `font-size` that are not one number on the
+`<text>` element, `letter-spacing`, `dx`, `style`, or text layout set on a parent element or in CSS. The master is never
+changed, and its size budget is checked on the master.
+
 ### Terminal palette (`generated/terminal.json`)
 
 `build` writes the colours for the brand's CLI tools. For every role and theme (`roles.<role>.light|dark`):

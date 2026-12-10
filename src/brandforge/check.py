@@ -5,7 +5,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Literal
 
-from . import animation, banner, booktext, svgtools
+from . import animation, banner, booktext, lockup, svgtools
 from .assets import records
 from .build import BuildError, build, dark_mapping
 from .config import GENERATED_DIR, Asset, Brand, ConfigError, Font, load_brand
@@ -413,6 +413,7 @@ def _check_asset(kit: Path, brand: Brand, asset: Asset, report: Report) -> None:
         )
     _check_colours(brand, asset, text, report, where)
     _check_dark_master(kit, brand, asset, report)
+    _check_lockup(kit, brand, asset, report)
     _check_motion(asset, text, report, where)
     _check_safe_zone(asset, root, report, where)
 
@@ -456,6 +457,28 @@ def _check_dark_master(kit: Path, brand: Brand, asset: Asset, report: Report) ->
         svgtools.parse(text)
     except svgtools.ParseError as exc:
         report.add("svg-invalid", "error", f"not well-formed XML: {exc}", where)
+
+
+def _check_lockup(kit: Path, brand: Brand, asset: Asset, report: Report) -> None:
+    """A lockup whose text cannot be drawn as paths keeps `<text>`, so it looks different without the font."""
+    for where, result in lockup.of_asset(kit, brand, asset):
+        kept = f"asset {asset.id!r} keeps <text>, which depends on the viewer's fonts"
+        if result.no_font:
+            report.add(
+                "lockup-no-font",
+                "warning",
+                f"no font file in the kit: {kept} (add `files` to a `fonts` family)",
+                where,
+            )
+        if result.missing:
+            report.add(
+                "lockup-glyph-missing",
+                "warning",
+                f"the font has no glyph for {result.missing!r}: {kept} (use a font file that covers them)",
+                where,
+            )
+        if result.unsupported:
+            report.add("lockup-text-unsupported", "warning", f"{result.unsupported}: {kept}", where)
 
 
 def _check_motion(asset: Asset, text: str, report: Report, where: str) -> None:
