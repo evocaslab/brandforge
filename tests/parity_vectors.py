@@ -18,6 +18,7 @@ from brandforge.contrast import contrast_rows, ratio
 from brandforge.cvd import SIMULATIONS, cvd_rows, delta_e, lab, simulate
 from tests.bootstrap_cases import bootstrap_vectors
 from tests.loader_cases import loader_vectors
+from tests.token_cases import token_vectors
 
 ROOT = Path(__file__).parent.parent
 SAMPLE = ROOT / "src" / "brandforge" / "templates" / "init" / "brand.yaml"
@@ -84,6 +85,7 @@ def render() -> dict[str, str]:
         "formats.txt": _cli("formats"),
         "loader.json": loader_vectors(),
         "sample-rows.json": _sample_rows(),
+        "tokens.json": token_vectors(),
     }
 
 
