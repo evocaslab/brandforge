@@ -21,7 +21,8 @@ _NUMBER = re.compile(r"[-+]?(?:\d+\.?\d*|\.\d+)(?:px)?")
 # Layout set where this module does not look: on a parent element, or in CSS.
 _INHERITED = re.compile(r"<(?:svg|g)\b[^>]*\s(?:text-anchor|letter-spacing|font-size)\s*=")
 _STYLE = re.compile(r"<style\b[^>]*>(.*?)</style\s*>", re.DOTALL)
-_CSS_LAYOUT = re.compile(r"(?<![-\w.#])text\s*[{,]|font-size|letter-spacing|text-anchor")
+# A `text` / `tspan` type selector in any compound (`text.t`, `g text:hover`) stops matching once it is a `<path>`.
+_CSS_LAYOUT = re.compile(r"(?<![-\w.#])(?:text|tspan)(?![-\w])[^{};]*\{|font-size|letter-spacing|text-anchor")
 _UNSUPPORTED = frozenset(
     {"style", "letter-spacing", "word-spacing", "textLength", "dx", "dy", "rotate", "dominant-baseline",
      "alignment-baseline", "writing-mode", "direction"}

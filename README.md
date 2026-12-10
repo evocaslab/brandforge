@@ -334,7 +334,8 @@ and the dark and mono variants use that file. The font is chosen as for the bann
 `check` warns and the master's `<text>` is kept as it is when there is no font file in the kit (`lockup-no-font`), the
 font lacks a character (`lockup-glyph-missing`), or the text uses layout `build` does not draw
 (`lockup-text-unsupported`): nested elements such as `<tspan>`, `x` or `font-size` that are not one number on the
-`<text>` element, `letter-spacing`, `dx`, `style`, or text layout set on a parent element or in CSS. The master is never
+`<text>` element, `letter-spacing`, `dx`, `style`, or text layout set on a parent element or in CSS (a CSS rule that selects `text` or `tspan` elements, such as
+`text.t`, counts too: style the text by class alone). The master is never
 changed, and its size budget is checked on the master.
 
 ### Terminal palette (`generated/terminal.json`)

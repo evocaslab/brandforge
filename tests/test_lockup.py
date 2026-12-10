@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+import pytest
+
 from brandforge.assets import records
 from brandforge.build import build, plan
 from brandforge.check import run_check
@@ -66,6 +68,14 @@ def test_a_missing_glyph_keeps_the_text_and_warns(kit: Path) -> None:
 
 def test_layout_it_cannot_draw_keeps_the_text_and_warns(kit: Path) -> None:
     _add_lockup(kit, MASTER.replace(">Example Co</text>", "><tspan>Example Co</tspan></text>"))
+    assert _codes(kit) == {"lockup-text-unsupported"}
+
+
+@pytest.mark.parametrize("selector", ["text.t", "text#name", "svg text:hover", "g > text[class]", "text .x"])
+def test_a_css_rule_selecting_text_elements_keeps_the_text(kit: Path, selector: str) -> None:
+    # A path would not match it, and the wordmark would lose its dark-mode colour.
+    _add_lockup(kit, MASTER.replace(".t { fill", f"{selector}{{fill"))
+    assert GENERATED not in plan(kit, load_brand(kit)).texts
     assert _codes(kit) == {"lockup-text-unsupported"}
 
 
