@@ -48,7 +48,7 @@ flowchart TD
       inherit[inherit.py<br/>extends: merge, rebase, chain]
       assets[assets.py<br/>asset list, resolver]
       contrast[contrast.py, cvd.py, terminal.py<br/>WCAG ratios, colour-vision check, terminal palette]
-      svg[svgtools.py, animation.py, scope.py<br/>SVG and CSS transforms]
+      svg[svgtools.py, animation.py, timeline.py, scope.py<br/>SVG and CSS transforms]
       tokens[tokens.py, fonts.py<br/>DTCG tokens, @font-face]
       exporters[exporters/<br/>one module per export format, REGISTRY]
       text[booktext.py, preview_text.py<br/>safe Markdown, UI strings]
