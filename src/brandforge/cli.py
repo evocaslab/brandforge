@@ -151,6 +151,13 @@ def build_command(
         typer.echo(
             f"{len(report.written)} written, {len(report.unchanged)} unchanged, {len(report.removed)} removed"
         )
+    if report.upgraded_from is not None:
+        typer.echo(
+            f"upgraded: the previous output is from brandforge {report.upgraded_from}, this is {__version__}; "
+            f"{len(report.new)} new generated file(s)"
+        )
+        for rel in report.new:
+            typer.echo(f"new {rel}")
     if report.png_skipped:
         typer.echo(f"note: {report.png_skipped}", err=True)
     raise typer.Exit(EXIT_FINDINGS if check and report.stale else 0)

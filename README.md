@@ -49,6 +49,10 @@ on purpose (`docker buildx imagetools inspect <tag>`).
 | `brandforge formats [--json]` | Read-only, needs no kit. Lists every [export format](#export-formats-exports-in-brandyaml-optional): name, spec and version, always on or opt-in, output files, a note. |
 | `brandforge agent-help` | Prints a plain-text page for AI agents: commands, flags, exit codes, the `--json` shapes ([Use with AI agents](#use-with-ai-agents)). |
 
+`generated/manifest.json` records the brandforge version that built it. A `build` over the output of another version
+says so and lists the generated files the previous build did not make (`new <path>`), so they can be adopted or
+committed.
+
 `check` covers: strict schema, WCAG 2.2 AA/AAA contrast of the declared pairs in light and dark, every asset exists,
 SVG size budget, no external URLs, scripts or `foreignObject`, colours that are not roles, maskable and circle-safe
 geometry (a warning when a transform or text makes it unverifiable), a `prefers-reduced-motion` block in animated SVGs,
