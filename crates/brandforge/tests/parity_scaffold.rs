@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 use std::error::Error;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::process::ExitCode;
 
 use brandforge::bootstrap::bootstrap;
 use brandforge::cli::{Cli, run};
@@ -151,17 +152,16 @@ fn the_commands_report_like_python() -> Outcome {
     let target = scratch("commands")?;
     let dir = target.to_string_lossy().into_owned();
     let mut out = Vec::new();
-    run(
-        &Cli::try_parse_from(["brandforge", "init", &dir])?,
-        &mut out,
-    )?;
+    let init = Cli::try_parse_from(["brandforge", "init", &dir])?;
+    assert_eq!(run(&init, &mut out)?, ExitCode::SUCCESS);
     let text = String::from_utf8(out)?;
     assert!(text.starts_with(&format!("created {dir}/brand/book/voice.en.md\n")));
     assert!(text.ends_with("`brandforge check` and `brandforge build`\n"));
 
     let mut out = Vec::new();
     let migrate = ["brandforge", "migrate", &dir, "--dry-run", "--json"];
-    run(&Cli::try_parse_from(migrate)?, &mut out)?;
+    let code = run(&Cli::try_parse_from(migrate)?, &mut out)?;
+    assert_eq!(code, ExitCode::SUCCESS);
     let document: serde_json::Value = serde_json::from_slice(&out)?;
     assert_eq!(document["from"], 1);
     assert_eq!(document["written"], false);
