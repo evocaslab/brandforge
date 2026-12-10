@@ -1,7 +1,10 @@
-//! The export formats `brandforge formats` lists: the metadata of `src/brandforge/exporters/` (renderers not ported
-//! yet). `tests/cli.rs` compares the output with the Python reference's.
+//! The export formats `brandforge formats` lists: the metadata of `src/brandforge/exporters/` and the renderer of
+//! each. `tests/cli.rs` compares the list with the Python reference's.
 
 use serde::Serialize;
+
+use crate::exporters::{self, Files};
+use crate::model::Brand;
 
 #[derive(Debug, Serialize)]
 pub struct Format {
@@ -15,11 +18,14 @@ pub struct Format {
     /// Every kit-relative path the exporter may write.
     pub outputs: &'static [&'static str],
     pub note: &'static str,
+    #[serde(skip)]
+    pub render: fn(&Brand) -> Files,
 }
 
 pub const REGISTRY: [Format; 4] = [
     Format {
         name: "dtcg",
+        render: exporters::dtcg,
         spec: "W3C Design Tokens Format Module (DTCG)",
         spec_version: "2025.10",
         url: "https://www.designtokens.org/tr/2025.10/format/",
@@ -29,6 +35,7 @@ pub const REGISTRY: [Format; 4] = [
     },
     Format {
         name: "brand-yml",
+        render: exporters::brand_yml::render,
         spec: "brand.yml (Posit)",
         spec_version: "Quarto 1.6.37 schema",
         url: "https://posit-dev.github.io/brand-yml/",
@@ -39,6 +46,7 @@ pub const REGISTRY: [Format; 4] = [
     },
     Format {
         name: "vale",
+        render: exporters::vale::render,
         spec: "Vale styles and vocabularies",
         spec_version: "3",
         url: "https://vale.sh/docs/styles",
@@ -53,6 +61,7 @@ pub const REGISTRY: [Format; 4] = [
     },
     Format {
         name: "design-md",
+        render: exporters::design_md::render,
         spec: "DESIGN.md (Google Labs)",
         spec_version: "alpha",
         url: "https://github.com/google-labs-code/design.md/blob/main/docs/spec.md",

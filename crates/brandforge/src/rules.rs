@@ -7,7 +7,7 @@ use crate::model::{
     AnimPart, Animation, Asset, Brand, CommentBody, DevItem, DevStatus, Localized, Preset, Still,
     VOICE_EXPORTS,
 };
-use crate::text::{py_list, py_repr, short_number};
+use crate::text::{casefold, py_list, py_repr, short_number};
 
 const HEX_LEN: usize = 7;
 
@@ -508,7 +508,7 @@ fn voice_problems(brand: &Brand, codes: &BTreeSet<&str>, out: &mut Vec<String>) 
         let mut seen = BTreeSet::new();
         for entry in words {
             // The Vale rule ignores case, so `Utilize` repeats `utilize`.
-            if !seen.insert(entry.word.to_lowercase()) {
+            if !seen.insert(casefold(&entry.word)) {
                 out.push(format!(
                     "voice.banned.{code}: duplicate word {}",
                     py_repr(&entry.word)
