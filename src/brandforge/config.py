@@ -158,18 +158,32 @@ class Font(_Strict):
     required_chars: str | None = Field(default=None, min_length=1)  # overrides the brand's set for this font
 
 
-type Preset = Literal["draw-in", "draw-fill", "fade", "settle-rotate", "spin", "pulse"]
+type Preset = Literal[
+    "draw-in", "draw-fill", "fade", "fade-out", "slide", "colour", "settle-rotate", "spin", "pulse"
+]
 type Replay = Literal["hover", "focus"]
+type Offset = Annotated[list[float], Field(min_length=2, max_length=2)]
+type HexColour = Annotated[str, StringConstraints(pattern=r"^#[0-9A-Fa-f]{6}$")]
 
 SELECTOR_RE = r"^[#.][A-Za-z_][\w-]*$"
 # Extra fields each preset accepts besides target, start and duration.
 PRESET_FIELDS: dict[str, frozenset[str]] = {
     "draw-in": frozenset({"ease"}),
     "draw-fill": frozenset({"ease"}),
-    "fade": frozenset({"ease"}),
+    "fade": frozenset({"ease", "opacity", "back"}),
+    "fade-out": frozenset({"ease", "opacity", "back"}),
+    "slide": frozenset({"ease", "from_offset", "to_offset", "back"}),
+    "colour": frozenset({"ease", "from_colour", "to_colour", "back"}),
     "settle-rotate": frozenset({"ease", "from_angle", "origin"}),
     "spin": frozenset({"direction", "speed", "spin_up", "settle", "end", "origin"}),
     "pulse": frozenset({"count", "scale", "origin"}),
+}
+# The presets that can share a target's timeline and loop, by the property each one drives.
+TIMELINE_CHANNELS: dict[str, str] = {
+    "fade": "opacity",
+    "fade-out": "opacity",
+    "slide": "translate",
+    "colour": "paint",
 }
 
 
@@ -192,6 +206,12 @@ class AnimPart(_Strict):
     end: Literal["settle", "idle"] | None = None  # spin: come to rest (default) or keep turning slowly
     count: int | None = Field(default=None, ge=1, le=10)  # pulse: beats
     scale: float | None = Field(default=None, gt=1, le=2)  # pulse: peak scale
+    from_offset: Offset | None = None  # slide: [x, y] to start from, in viewBox units (default [0, 0])
+    to_offset: Offset | None = None  # slide: [x, y] to end at (default [0, 0], the master's place)
+    opacity: float | None = Field(default=None, ge=0, le=1)  # fade: start at; fade-out: end at (default 0)
+    from_colour: HexColour | None = None  # colour: start from (default: the element's own paint)
+    to_colour: HexColour | None = None  # colour: end at (default: the element's own paint)
+    back: bool | None = None  # fade, fade-out, slide, colour: there in the first half, back in the second
 
     @model_validator(mode="after")
     def _fields_fit_preset(self) -> Self:
@@ -204,6 +224,12 @@ class AnimPart(_Strict):
             raise ValueError(msg)
         if self.preset == "spin" and self.speed is None:
             msg = "preset 'spin' needs `speed` (turns per second)"
+            raise ValueError(msg)
+        if self.preset == "slide" and self.from_offset is None and self.to_offset is None:
+            msg = "preset 'slide' needs `from_offset` or `to_offset`"
+            raise ValueError(msg)
+        if self.preset == "colour" and self.from_colour is None and self.to_colour is None:
+            msg = "preset 'colour' needs `from_colour` or `to_colour`"
             raise ValueError(msg)
         return self
 
@@ -219,15 +245,61 @@ PRESET_FIELDS_ALL: tuple[str, ...] = (
     "end",
     "count",
     "scale",
+    "from_offset",
+    "to_offset",
+    "opacity",
+    "from_colour",
+    "to_colour",
+    "back",
 )
 
 
 class Animation(_Strict):
     """Declared animation of a master: parts and presets; `build` writes the animated SVG and a loader."""
 
-    duration: float = Field(gt=0, le=30)  # total seconds of the one-shot sequence
+    duration: float = Field(gt=0, le=30)  # total seconds of the sequence (one cycle when it loops)
     parts: list[AnimPart] = Field(min_length=1)
     replay: list[Replay] = []
+    loop: bool = False  # repeat the whole sequence for ever (fade, fade-out, slide and colour parts only)
+
+    @property
+    def uses_timeline(self) -> bool:
+        """True when a part needs the shared per-target timeline; otherwise each part is its own animation."""
+        return self.loop or any(
+            part.preset in {"fade-out", "slide", "colour"}
+            or part.opacity is not None
+            or part.back is not None
+            for part in self.parts
+        )
+
+    @model_validator(mode="after")
+    def _loop_parts(self) -> Self:
+        if not self.loop:
+            return self
+        if self.replay:
+            msg = "a looping animation takes no `replay`"
+            raise ValueError(msg)
+        for part in self.parts:
+            if part.preset not in TIMELINE_CHANNELS:
+                msg = f"part {part.target}: preset {part.preset!r} cannot be in a loop (use {', '.join(TIMELINE_CHANNELS)})"
+                raise ValueError(msg)
+        return self
+
+    @model_validator(mode="after")
+    def _timeline_parts_do_not_overlap(self) -> Self:
+        if not self.uses_timeline:
+            return self
+        busy: dict[tuple[str, str], float] = {}
+        for part in sorted(self.parts, key=lambda p: p.start):
+            channel = TIMELINE_CHANNELS.get(part.preset)
+            if channel is None:
+                continue
+            key = (part.target, channel)
+            if part.start < busy.get(key, 0) - 1e-9:
+                msg = f"part {part.target}: two {channel} parts overlap in time (give each a `duration`)"
+                raise ValueError(msg)
+            busy[key] = self.duration if part.duration is None else part.start + part.duration
+        return self
 
     @model_validator(mode="after")
     def _parts_fit_duration(self) -> Self:
