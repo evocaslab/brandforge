@@ -16,7 +16,7 @@ _FRAME = re.compile(r"([^{}]+)\{([^{}]*)\}")
 _RULE = re.compile(r"([^{}]+)\{([^{}]*)\}")
 # One item of an `animation:` list as `animation.css` writes it: name, duration, easing, delay, iterations.
 _USE = re.compile(
-    r"(?P<name>[\w-]+) (?P<length>[\d.]+)s (?P<ease>[a-z-]+(?:\([^)]*\))?)(?: (?P<delay>-?[\d.]+)s)?"
+    r"(?P<name>[\w-]+) (?P<length>[\d.]+)s (?P<ease>[A-Za-z-]+(?:\([^)]*\))?)(?: (?P<delay>-?[\d.]+)s)?"
     r"(?P<count> infinite| \d+)? both"
 )
 _VALUE = re.compile(r"#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})(?![0-9A-Fa-f])|-?(?:\d+(?:\.\d+)?|\.\d+)")
@@ -46,13 +46,15 @@ def _bezier(points: Sequence[float], progress: float) -> float:
 def _eased(ease: str, progress: float) -> float:
     if progress <= 0 or progress >= 1:
         return min(max(progress, 0.0), 1.0)
-    name, _, args = ease.partition("(")
+    name, _, args = ease.lower().partition("(")  # CSS keywords ignore case
     name = name.strip()
     values = [a.strip() for a in args.rstrip(")").split(",")]
     if name in {"step-start", "step-end"}:
         return 1.0 if name == "step-start" else 0.0
     if name == "steps":
-        jumps = int(values[0])
+        jumps = int(values[0]) if values[0].isdigit() else 0
+        if jumps == 0:  # not valid CSS: show plain progress
+            return progress
         first = len(values) > 1 and values[1] in {"start", "jump-start"}
         return (math.floor(progress * jumps) + first) / jumps
     points = [float(v) for v in values] if name == "cubic-bezier" else _BEZIER.get(name, _BEZIER["linear"])
