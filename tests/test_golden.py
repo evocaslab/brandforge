@@ -5,6 +5,7 @@ with that reason, when resvg is absent or differs.
 """
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -27,6 +28,14 @@ from tests.golden_corpus import (
 FROZEN = GOLDEN / KIT_NAME
 
 
+def _frozen_bytes(path: Path) -> bytes:
+    """The file as compared: the manifest's brandforge version is not part of the corpus (a release changes it)."""
+    data = path.read_bytes()
+    if path.name != "manifest.json":
+        return data
+    return re.sub(rb'"version": "[^"]*"', b'"version": "-"', data)
+
+
 def _diff(built: Path) -> list[str]:
     got = {name: path for name, path in files(built).items() if not is_raster(path)}
     want = {name: path for name, path in files(FROZEN).items() if not is_raster(path)}
@@ -35,7 +44,7 @@ def _diff(built: Path) -> list[str]:
     problems += [
         f"differs: {name}"
         for name in sorted(got.keys() & want.keys())
-        if got[name].read_bytes() != want[name].read_bytes()
+        if _frozen_bytes(got[name]) != _frozen_bytes(want[name])
     ]
     return problems
 
@@ -72,7 +81,7 @@ def test_golden_schema_2_file_of_the_sample_kit(tmp_path: Path) -> None:
     built = tmp_path / "brand" / "generated"
     for name, path in files(FROZEN / "generated").items():
         if not is_raster(path) and name != "brand-book.html":  # the book is not built by `build`
-            assert (built / name).read_bytes() == path.read_bytes(), name
+            assert _frozen_bytes(built / name) == _frozen_bytes(path), name
 
 
 def test_golden_png_and_ico(tmp_path: Path) -> None:

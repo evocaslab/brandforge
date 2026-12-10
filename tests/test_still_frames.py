@@ -89,6 +89,38 @@ def test_easing_runs_from_zero_to_one() -> None:
     assert still.static_rules(css.replace("EASE", "step-end"), 0.6) == "#x{opacity:0}"
 
 
+def test_easing_ignores_case_and_survives_zero_steps() -> None:
+    css = "@keyframes a{from{opacity:0}to{opacity:1}}#x{animation:a 1s EASE 0s both}"
+    assert "0s both paused" not in still.freeze(css.replace("EASE", "Ease-In"), 0.5)
+    assert "Ease-In -0.5s both paused" in still.freeze(css.replace("EASE", "Ease-In"), 0.5)
+    assert still.static_rules(css.replace("EASE", "STEPS(4, End)"), 0.6) == "#x{opacity:0.5}"
+    assert still.static_rules(css.replace("EASE", "steps(0)"), 0.5) == "#x{opacity:0.5}"
+
+
+def test_frame_sheets_show_the_lockup_text_as_paths(tmp_path: Path) -> None:
+    assert runner.invoke(app, ["init", str(tmp_path)]).exit_code == 0
+    kit = tmp_path / "brand"
+    (kit / "masters" / "lockup.svg").write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64">'
+        '<text id="name" x="8" y="40" font-size="24">Example Co</text></svg>',
+        encoding="utf-8",
+    )
+    entry = (
+        "assets:\n  - {id: wordmark, form: lockup, path: masters/lockup.svg, "
+        "animation: {duration: 1, parts: [{target: '#name', preset: fade}]}}\n"
+    )
+    brand = kit / "brand.yaml"
+    brand.write_text(brand.read_text(encoding="utf-8").replace("assets:\n", entry, 1), encoding="utf-8")
+    out = tmp_path / "sheets"
+    result = runner.invoke(app, ["frames", str(tmp_path), "--out", str(out), "--count", "2"])
+    assert result.exit_code == 0, result.output
+    page = (out / "wordmark.html").read_text(encoding="utf-8")
+    for data in re.findall(r"base64,([^\"]+)", page):
+        frame = base64.b64decode(data).decode()
+        assert "<text" not in frame
+        assert 'id="name"' in frame
+
+
 def test_still_past_the_duration_is_refused() -> None:
     with pytest.raises(ValidationError, match="over the total"):
         _anim({"target": "#check", "preset": "fade"}, still=3)

@@ -8,7 +8,7 @@ import base64
 import html
 from pathlib import Path
 
-from . import animation, still
+from . import animation, lockup, still
 from .build import read_master
 from .config import Animation, Brand
 from .timeline import num
@@ -66,7 +66,8 @@ def write_sheets(kit: Path, brand: Brand, out: Path, count: int) -> tuple[list[P
     for asset in brand.assets:
         if asset.animation is None:
             continue
-        data = page(asset.id, read_master(kit, asset.path), asset.animation, count).encode()
+        master = lockup.drawn(kit, brand, asset, read_master(kit, asset.path))  # the text paths `build` ships
+        data = page(asset.id, master, asset.animation, count).encode()
         target = out / f"{asset.id}.html"
         if target.is_file() and target.read_bytes() == data:
             unchanged.append(target)

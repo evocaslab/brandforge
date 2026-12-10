@@ -27,10 +27,10 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
-from . import svgtools
 from .config import GENERATED_DIR, KIT_DIR, Brand, Font, FontFile, Theme
 from .contrast import THRESHOLDS, ContrastRow, ratio
 from .fonts import locate
+from .svgtools import inner_and_box, normalise_hex
 
 BANNER_FILE = f"{GENERATED_DIR}/banner.svg"
 BANNER_DARK_FILE = f"{GENERATED_DIR}/banner-dark.svg"
@@ -69,13 +69,13 @@ def num(value: float) -> str:
 # region font
 
 
-def weight_distance(file: FontFile) -> int:
-    """How far the file's weight (or weight range of a variable font) is from TARGET_WEIGHT."""
+def weight_distance(file: FontFile, target: int = TARGET_WEIGHT) -> int:
+    """How far the file's weight (or weight range of a variable font) is from `target`."""
     if isinstance(file.weight, int):
-        return abs(file.weight - TARGET_WEIGHT)
+        return abs(file.weight - target)
     low, _, high = file.weight.partition(" ")
     lo, hi = int(low), int(high or low)
-    return 0 if lo <= TARGET_WEIGHT <= hi else min(abs(lo - TARGET_WEIGHT), abs(hi - TARGET_WEIGHT))
+    return 0 if lo <= target <= hi else min(abs(lo - target), abs(hi - target))
 
 
 def _families(brand: Brand) -> list[Font]:
@@ -85,8 +85,8 @@ def _families(brand: Brand) -> list[Font]:
     return [brand.fonts[name] for name in names]
 
 
-def font_file(kit: Path, brand: Brand) -> Path | None:
-    """The banner's font file: see the module docstring; None when no declared file exists in the kit."""
+def font_files(kit: Path, brand: Brand, weight: int = TARGET_WEIGHT) -> list[Path]:
+    """The existing files of the first family that has one, nearest to `weight` first."""
     for font in _families(brand):
         found = [
             (path, file)
@@ -94,8 +94,13 @@ def font_file(kit: Path, brand: Brand) -> Path | None:
             if (path := locate(kit, file.path, brand.family_dirs)) is not None and path.is_file()
         ]
         if found:
-            return min(found, key=lambda item: weight_distance(item[1]))[0]
-    return None
+            return [path for path, _ in sorted(found, key=lambda item: weight_distance(item[1], weight))]
+    return []
+
+
+def font_file(kit: Path, brand: Brand) -> Path | None:
+    """The banner's font file (see the module docstring); None when no declared file exists in the kit."""
+    return next(iter(font_files(kit, brand)), None)
 
 
 class _Glyph(Protocol):
@@ -122,6 +127,9 @@ class Face:
         self.upm = int(cast("_Head", cast("object", self._font["head"])).unitsPerEm)
         self.cap_height = int(getattr(self._font["OS/2"], "sCapHeight", 0) or self.upm * 0.7)
         self._kern = _kern_subtables(self._font)
+
+    def has(self, char: str) -> bool:
+        return ord(char) in self._cmap
 
     def missing(self, text: str) -> str:
         """The characters of `text` the font has no glyph for, each once, in order (spaces are never missing)."""
@@ -212,15 +220,22 @@ def _pair_adjustment(sub: object, left: str, right: str) -> int | None:
     return int(getattr(value, "XAdvance", 0) or 0)
 
 
-def load_face(kit: Path, brand: Brand) -> Face | None:
-    """The banner's font, or None when there is no usable file (missing or unreadable)."""
-    path = font_file(kit, brand)
-    if path is None:
-        return None
+def _face(path: Path) -> Face | None:
     try:
         return Face(path)
     except Exception:  # noqa: BLE001  # font parsers raise many types on a corrupt file; `check` reports it
         return None
+
+
+def load_face(kit: Path, brand: Brand) -> Face | None:
+    """The banner's font, or None when there is no usable file (missing or unreadable)."""
+    path = font_file(kit, brand)
+    return None if path is None else _face(path)
+
+
+def load_faces(kit: Path, brand: Brand, weight: int) -> list[Face]:
+    """Every readable file of `font_files`: split subsets (Latin, Cyrillic) complete each other."""
+    return [face for path in font_files(kit, brand, weight) if (face := _face(path)) is not None]
 
 
 # endregion
@@ -238,7 +253,7 @@ def text_role(brand: Brand) -> str:
 
 
 def text_colour(brand: Brand, theme: Theme) -> str:
-    return svgtools.normalise_hex(brand.roles[text_role(brand)].value(theme)).upper()
+    return normalise_hex(brand.roles[text_role(brand)].value(theme)).upper()
 
 
 # endregion
@@ -260,7 +275,7 @@ class Banners:
 
 
 def _nested(mark: str, x: float, y: float, side: float) -> str:
-    inner, box = svgtools.inner_and_box(mark)
+    inner, box = inner_and_box(mark)
     return f'<svg x="{num(x)}" y="{num(y)}" width="{num(side)}" height="{num(side)}" viewBox="{box}">{inner}</svg>'
 
 
@@ -353,7 +368,7 @@ def render(kit: Path, brand: Brand, light_mark: str | None, dark_mark: str | Non
     tagline = brand.tagline[brand.default_language]
     light, width = banner_svg(light_mark, face, name, tagline, text_colour(brand, "light"))
     dark, _ = banner_svg(dark_mark, face, name, tagline, text_colour(brand, "dark"))
-    background = svgtools.normalise_hex(brand.roles[brand.icons.background_role].light).upper()
+    background = normalise_hex(brand.roles[brand.icons.background_role].light).upper()
     cards = tuple(
         Card(
             f"{GENERATED_DIR}/png/social-{w}x{h}.png",

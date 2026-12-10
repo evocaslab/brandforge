@@ -49,7 +49,7 @@ def records(brand: Brand) -> list[AssetRecord]:
                 asset.form,
                 "any",
                 asset.built_path,
-                generated=asset.animation is not None,
+                generated=asset.animation is not None or asset.outlined,
                 animated=asset.is_animated,
             )
         )

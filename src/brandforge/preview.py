@@ -8,7 +8,7 @@ from html import escape
 from importlib import resources
 from pathlib import Path
 
-from . import __version__, animation, booktext, devtab, svgtools
+from . import __version__, animation, booktext, devtab, lockup, svgtools
 from .assets import AssetRecord, favicon_source, records, resolve
 from .build import dark_version, plan, read_master
 from .config import Asset, Brand, FontFile
@@ -264,10 +264,11 @@ def _asset_cards(page: _Page, kit: Path, css: list[str]) -> tuple[str, dict[str,
         cards.append(_card(page.loc(label), meta, rows, note))
 
     for asset in brand.assets:
-        master = read_master(kit, asset.path)
+        source = read_master(kit, asset.path)
+        master = lockup.drawn(kit, brand, asset, source)
         light = svgtools.recolour(master, {})
         dark = dark_version(kit, brand, asset, master) if asset.dark and asset.form != "mono" else light
-        sizes[asset.path] = len(master.encode())
+        sizes[asset.path] = len(source.encode())
         add(
             asset.label or brand.name,
             asset.path,
@@ -288,7 +289,7 @@ def _asset_cards(page: _Page, kit: Path, css: list[str]) -> tuple[str, dict[str,
         sizes[record.path] = len(texts[record.path].encode())
         if record.form == "animated":  # the generated file is the master plus CSS; its card is the master's
             continue
-        master = svgtools.recolour(read_master(kit, asset.path), {})
+        master = svgtools.recolour(lockup.drawn(kit, brand, asset, read_master(kit, asset.path)), {})
         dark = dark_version(kit, brand, asset, master)
         if record.form == "mono":
             master, dark = svgtools.to_mono(master), svgtools.to_mono(master)
@@ -787,7 +788,7 @@ def render_preview(kit: Path, brand: Brand) -> str:
     codes = brand.codes
     css: list[str] = []
     logo_asset = brand.asset_by_id("mark") or brand.assets[0]
-    logo = svgtools.recolour(read_master(kit, logo_asset.path), {})
+    logo = svgtools.recolour(lockup.drawn(kit, brand, logo_asset, read_master(kit, logo_asset.path)), {})
     logo_dark = dark_version(kit, brand, logo_asset, logo)
     name_default = brand.name[brand.default_language]
     controls = f"{_language_menu(page)}{_theme_menu(page)}{_print_button(page)}"

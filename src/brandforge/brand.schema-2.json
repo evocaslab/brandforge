@@ -399,6 +399,11 @@
           "title": "Colour Map",
           "type": "object"
         },
+        "accept_dark_look": {
+          "default": false,
+          "title": "Accept Dark Look",
+          "type": "boolean"
+        },
         "mono": {
           "anyOf": [
             {

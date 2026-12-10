@@ -1,3 +1,5 @@
+import os
+import shutil
 import stat
 import struct
 import zlib
@@ -23,6 +25,18 @@ png = b"\\x89PNG\\r\\n\\x1a\\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, 
 png += chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
 open(target, "wb").write(png)
 """
+
+
+REQUIRE_TOOLS = "BRANDFORGE_REQUIRE_TOOLS"  # set in CI: a missing third-party tool fails instead of skipping
+
+
+def real_tool(*names: str) -> str:
+    """The path of the first installed tool of `names`; skips the test (fails it in CI) when none is."""
+    found = next(filter(None, map(shutil.which, names)), None)
+    if found is None:
+        report = pytest.fail if os.environ.get(REQUIRE_TOOLS) else pytest.skip
+        report(f"{names[0]} is not installed")
+    return found
 
 
 @pytest.fixture

@@ -18,6 +18,8 @@ jobs:
   gate:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    env:
+      BRANDFORGE_REQUIRE_TOOLS: "1"
     permissions:
       contents: read
     steps:
@@ -37,6 +39,7 @@ jobs:
         run: rustup show active-toolchain || rustup toolchain install stable --profile minimal -c rustfmt,clippy
       - name: Install prek
         run: uv tool install prek==0.5.10
+      - uses: $/.github/actions/exporter-tools
       - run: uv sync --locked
       - name: Run the gate
         run: just q-check

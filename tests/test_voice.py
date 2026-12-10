@@ -1,7 +1,6 @@
 """`voice:` in brand.yaml (B-261129-voice-and-vale): the model, schema 2, the book section and the `vale` exporter."""
 
 import json
-import shutil
 import subprocess
 from pathlib import Path
 
@@ -14,7 +13,7 @@ from brandforge.config import BRAND_FILE, Brand, ConfigError, load_brand
 from brandforge.exporters import vale
 from brandforge.migrate import migrate
 from brandforge.preview import render_preview
-from tests.conftest import edit_brand
+from tests.conftest import edit_brand, real_tool
 from tests.exporter_validators import VALIDATORS
 
 SAMPLE_EXPORT = {
@@ -218,12 +217,8 @@ def test_build_with_vale_writes_the_files_and_a_second_build_changes_nothing(kit
     assert (kit / vale.BANNED).read_text(encoding="utf-8") == SAMPLE_EXPORT[vale.BANNED]
 
 
-VALE = shutil.which("vale")
-
-
-@pytest.mark.skipif(VALE is None, reason="vale is not installed")
 def test_real_vale_reports_a_banned_word_as_an_error(kit: Path, tmp_path: Path) -> None:
-    assert VALE is not None
+    binary = real_tool("vale")
     for path, text in vale.render(load_brand(kit)).items():
         target = kit / path
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -235,9 +230,9 @@ def test_real_vale_reports_a_banned_word_as_an_error(kit: Path, tmp_path: Path) 
         encoding="utf-8",
     )
     doc = tmp_path / "copy.md"
-    _ = doc.write_text("We utilize plain tools for real synergy.\n", encoding="utf-8")
+    _ = doc.write_text("We utilize plain tools for real synergy.\n\nНе треба юзати це.\n", encoding="utf-8")
     done = subprocess.run(
-        [VALE, "--config", str(ini), "--output", "JSON", str(doc)],
+        [binary, "--config", str(ini), "--output", "JSON", str(doc)],
         capture_output=True,
         text=True,
         check=False,
@@ -249,6 +244,7 @@ def test_real_vale_reports_a_banned_word_as_an_error(kit: Path, tmp_path: Path) 
     assert ("Brand.Banned", "error") in checks
     assert ("Brand.BannedWords", "error") in checks
     assert any("utilize" in alert["Message"] for alert in alerts)
+    assert any("юзати" in alert["Message"] for alert in alerts), alerts  # a Cyrillic word
 
 
 # endregion
