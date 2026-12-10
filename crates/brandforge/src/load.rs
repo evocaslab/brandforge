@@ -46,19 +46,17 @@ impl std::error::Error for ConfigError {}
 fn document(text: &str, place: &str) -> Result<Document, ConfigError> {
     let value: Value = serde_saphyr::from_str(text)
         .map_err(|error| ConfigError::one(format!("{place}not valid YAML: {error}")))?;
-    match value {
-        Value::Object(map) => Ok(map),
-        _ => {
-            let place = if place.is_empty() {
-                "brand.yaml: "
-            } else {
-                place
-            };
-            Err(ConfigError::one(format!(
-                "{place}must be a mapping at the top level"
-            )))
-        }
+    if let Value::Object(map) = value {
+        return Ok(map);
     }
+    let place = if place.is_empty() {
+        "brand.yaml: "
+    } else {
+        place
+    };
+    Err(ConfigError::one(format!(
+        "{place}must be a mapping at the top level"
+    )))
 }
 
 fn read_family(path: &Path) -> Result<Document, ReadError> {
