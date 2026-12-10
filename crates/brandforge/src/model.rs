@@ -263,6 +263,22 @@ pub struct Animation {
     pub replay: Vec<Replay>,
     #[serde(default, rename = "loop")]
     pub repeat: bool,
+    #[serde(default)]
+    pub still: Option<Still>,
+}
+
+/// The frame shown without motion: the end state, or a time in seconds.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(untagged)]
+pub enum Still {
+    End(EndWord),
+    At(#[schemars(range(min = 0))] f64),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum EndWord {
+    End,
 }
 
 const fn yes() -> bool {

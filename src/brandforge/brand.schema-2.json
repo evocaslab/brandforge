@@ -286,6 +286,23 @@
           "default": false,
           "title": "Loop",
           "type": "boolean"
+        },
+        "still": {
+          "anyOf": [
+            {
+              "const": "end",
+              "type": "string"
+            },
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Still"
         }
       },
       "required": [

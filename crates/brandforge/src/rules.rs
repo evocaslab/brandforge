@@ -4,7 +4,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::model::{
-    AnimPart, Animation, Asset, Brand, CommentBody, DevItem, DevStatus, Localized, Preset,
+    AnimPart, Animation, Asset, Brand, CommentBody, DevItem, DevStatus, Localized, Preset, Still,
     VOICE_EXPORTS,
 };
 use crate::text::{py_list, py_repr, short_number};
@@ -184,6 +184,19 @@ fn overlap_problem(animation: &Animation) -> Option<String> {
     None
 }
 
+fn still_problem(animation: &Animation) -> Option<String> {
+    let Some(Still::At(time)) = animation.still else {
+        return None;
+    };
+    (time > animation.duration).then(|| {
+        format!(
+            "still: {} s is over the total {} s",
+            short_number(time),
+            short_number(animation.duration)
+        )
+    })
+}
+
 fn fit_problem(animation: &Animation) -> Option<String> {
     let total = animation.duration;
     animation.parts.iter().find_map(|part| {
@@ -230,6 +243,7 @@ fn animation_problems(index: usize, asset: &Asset, out: &mut Vec<FieldProblem>) 
     }
     let message = loop_problem(animation)
         .or_else(|| overlap_problem(animation))
+        .or_else(|| still_problem(animation))
         .or_else(|| fit_problem(animation));
     if let Some(message) = message {
         out.push(FieldProblem {

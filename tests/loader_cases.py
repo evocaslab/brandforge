@@ -134,7 +134,9 @@ TIMELINE = _animated(
     '{duration: 4, loop: true, parts: [{target: "#a", preset: fade, duration: 1, back: true}, '
     '{target: "#a", preset: fade-out, start: 2, opacity: 0.2}, '
     '{target: "#a", preset: slide, to_offset: [4, 0]}, '
-    '{target: "#b", preset: colour, from_colour: "#112233"}]}'
+    '{target: "#b", preset: colour, from_colour: "#112233"}]}',
+    '{duration: 2, still: end, parts: [{target: "#a", preset: fade}]}',
+    '{duration: 2, still: 1.5, parts: [{target: "#a", preset: fade}]}',
 )
 
 # Each timeline rule refused once; a looping spin also overlaps nothing, and the first rule wins.
@@ -145,6 +147,7 @@ BAD_TIMELINE = _animated(
     '{target: "#a", preset: slide, start: 1, to_offset: [2, 2]}]}',
     '{duration: 2, parts: [{target: "#a", preset: fade, back: false}, '
     '{target: "#a", preset: fade-out, start: 3}]}',
+    '{duration: 2, still: 2.5, parts: [{target: "#a", preset: fade, start: 3}]}',
 )
 
 BAD_TIMELINE_PARTS = _animated(
