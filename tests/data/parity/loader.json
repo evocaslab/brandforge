@@ -60,6 +60,7 @@
       "dark": true,
       "dark_path": null,
       "colour_map": {},
+      "accept_dark_look": false,
       "mono": null,
       "max_bytes": null,
       "safe_radius": null
@@ -179,6 +180,7 @@
       "dark": true,
       "dark_path": null,
       "colour_map": {},
+      "accept_dark_look": false,
       "mono": null,
       "max_bytes": null,
       "safe_radius": null
@@ -412,6 +414,7 @@
       "dark": true,
       "dark_path": null,
       "colour_map": {},
+      "accept_dark_look": false,
       "mono": null,
       "max_bytes": null,
       "safe_radius": null
@@ -555,6 +558,7 @@
       "dark": true,
       "dark_path": null,
       "colour_map": {},
+      "accept_dark_look": false,
       "mono": null,
       "max_bytes": null,
       "safe_radius": null
@@ -644,6 +648,7 @@
       "dark": true,
       "dark_path": null,
       "colour_map": {},
+      "accept_dark_look": false,
       "mono": null,
       "max_bytes": null,
       "safe_radius": null

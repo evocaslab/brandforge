@@ -458,6 +458,10 @@ A sample block for the Mentalang kit is in `examples/mentalang-development.yaml`
   it with `colour_map: {"#0F766E": primary}` (hex or role to hex or role) at the top level or per asset
   (`assets[].colour_map`).
 - `assets[].dark_path: masters/mark-night.svg` uses a hand-made dark master instead of a remap.
+- `check` warns `dark-look` when the mark's background tile (a first shape at least 80% of the viewBox with something
+  drawn on it) turns from dark to light, or back, in the remapped dark variant (contrast between the two colours 3:1 or
+  more). Keep the tile with `colour_map: {"#0F766E": "#0F766E"}` on the asset, give a `dark_path` master, or accept
+  the change with `assets[].accept_dark_look: true`.
 - `tokens:` holds non-colour tokens, for example `radius: {sm: 4px}` and `weight: {bold: 700}`. A group name starts
   with a letter; a token name inside it may start with a digit (`space: {"1": 4px}`, `text: {2xl: 2.25rem}`; quote a
   bare number in YAML). They become `--radius-sm: 4px;` in `tokens.css` and a `radius` group in `tokens.json`. `tokens.json` is valid W3C DTCG 2025.10:

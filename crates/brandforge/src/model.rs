@@ -269,6 +269,8 @@ pub struct Asset {
     #[serde(default)]
     pub colour_map: IndexMap<String, String>,
     #[serde(default)]
+    pub accept_dark_look: bool,
+    #[serde(default)]
     pub mono: Option<bool>,
     #[serde(default)]
     #[schemars(range(min = 1))]

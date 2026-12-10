@@ -14,6 +14,8 @@ this file is the summary per version.
 - `dossier.yaml` and keyed user stories, checked by `dossier check`.
 - `exports:` in brand.yaml (schema 2: `outputs.exports`) and `brandforge formats [--json]`: one module per export
   format under `src/brandforge/exporters/`; DTCG `tokens.json` is always on, nothing else ships yet.
+- `check` warns `dark-look` when the dark variant turns the mark's background tile from dark to light or back; keep
+  the colour with `colour_map`, or accept it with `assets[].accept_dark_look: true`.
 - `generated/manifest.json` records the brandforge `version`; a `build` after an upgrade lists the files that are new.
 - The text of a lockup master is drawn as paths from the kit's font into `generated/<id>.svg`, so the logo no longer
   depends on the viewer's fonts. `check` warns `lockup-no-font`, `lockup-glyph-missing` or `lockup-text-unsupported`

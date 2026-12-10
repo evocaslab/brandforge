@@ -9,7 +9,7 @@ from . import animation, banner, booktext, lockup, svgtools
 from .assets import records
 from .build import BuildError, build, dark_mapping
 from .config import GENERATED_DIR, Asset, Brand, ConfigError, Font, load_brand
-from .contrast import ContrastRow, contrast_rows
+from .contrast import ContrastRow, contrast_rows, luminance, ratio
 from .cvd import cvd_rows
 from .extension import toolbar_rows
 from .fonts import WOFF2_MAGIC, is_ofl, locate, missing_chars, required_for
@@ -25,6 +25,8 @@ type Severity = Literal["error", "warning"]
 SAFE_RADIUS: dict[str, float] = {"maskable": 0.4, "circle-safe": 0.5}
 SQUARE_FORMS = frozenset({"mark", "small-mark", "circle-safe", "still", "animated", "maskable"})
 SQUARE_TOLERANCE = 0.01
+MID_LUMINANCE = 0.18  # relative luminance that splits dark colours from light ones
+LOOK_RATIO = 3.0  # a smaller contrast between the two tile colours is only a shade change
 
 
 @dataclass(frozen=True)
@@ -414,6 +416,7 @@ def _check_asset(kit: Path, brand: Brand, asset: Asset, report: Report) -> None:
     _check_colours(brand, asset, text, report, where)
     _check_dark_master(kit, brand, asset, report)
     _check_lockup(kit, brand, asset, report)
+    _check_dark_look(brand, asset, root, report, where)
     _check_motion(asset, text, report, where)
     _check_safe_zone(asset, root, report, where)
 
@@ -433,6 +436,29 @@ def _check_colours(brand: Brand, asset: Asset, text: str, report: Report, where:
             "svg-colour-not-a-role",
             "warning",
             f"colours {', '.join(unmapped)} match no role's light value and stay the same in the dark variant",
+            where,
+        )
+
+
+def _check_dark_look(brand: Brand, asset: Asset, root: svgtools.Element, report: Report, where: str) -> None:
+    """A background tile that turns from dark to light (or back) under the colour mapping changes the look.
+
+    A hand-made `dark_path` master is the author's choice; a maskable icon has no dark use.
+    """
+    if not asset.dark or asset.dark_path or asset.accept_dark_look or asset.form in {"maskable", "mono"}:
+        return
+    light = svgtools.tile_fill(root)
+    if light is None:
+        return
+    dark = dark_mapping(brand, asset).get(light, light)
+    flipped = (luminance(light) < MID_LUMINANCE) != (luminance(dark) < MID_LUMINANCE)
+    if flipped and ratio(light, dark) >= LOOK_RATIO:
+        report.add(
+            "dark-look",
+            "warning",
+            f"asset {asset.id!r}: its background tile is {light} in light mode and {dark} in the dark variant, "
+            f"so the mark looks very different; keep the colour (`colour_map: {{'{light}': '{light}'}}` on the "
+            "asset), give a `dark_path` master, or accept the change with `accept_dark_look: true`",
             where,
         )
 

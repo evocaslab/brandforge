@@ -256,6 +256,7 @@ class Asset(_Strict):
     dark: bool = True
     dark_path: str | None = None  # a hand-made dark master (instead of remapping the light one)
     colour_map: dict[str, str] = {}  # per-asset light colour (hex or role) -> dark colour (hex or role)
+    accept_dark_look: bool = False  # the dark variant may turn the background tile from dark to light or back
     mono: bool | None = None
     max_bytes: int | None = Field(default=None, gt=0)
     safe_radius: float | None = Field(default=None, gt=0, le=0.5)
