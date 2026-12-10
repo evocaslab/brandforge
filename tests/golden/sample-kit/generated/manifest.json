@@ -1,5 +1,6 @@
 {
   "generator": "brandforge",
+  "version": "0.2.0",
   "files": [
     {
       "path": "generated/REUSE.snippet.toml",

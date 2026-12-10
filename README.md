@@ -50,6 +50,10 @@ on purpose (`docker buildx imagetools inspect <tag>`).
 | `brandforge formats [--json]` | Read-only, needs no kit. Lists every [export format](#export-formats-exports-in-brandyaml-optional): name, spec and version, always on or opt-in, output files, a note. |
 | `brandforge agent-help` | Prints a plain-text page for AI agents: commands, flags, exit codes, the `--json` shapes ([Use with AI agents](#use-with-ai-agents)). |
 
+`generated/manifest.json` records the brandforge version that built it. A `build` over the output of another version
+says so and lists the generated files the previous build did not make (`new <path>`), so they can be adopted or
+committed.
+
 `check` covers: strict schema, WCAG 2.2 AA/AAA contrast of the declared pairs in light and dark, every asset exists,
 SVG size budget, no external URLs, scripts or `foreignObject`, colours that are not roles, maskable and circle-safe
 geometry (a warning when a transform or text makes it unverifiable), a `prefers-reduced-motion` block in animated SVGs,
@@ -177,9 +181,9 @@ listing it is a config error). Each file is written only when the voice has some
 
 Vale reads each word as a regular expression, so regex characters are escaped (`e.g.` becomes `e\.g\.`). Vale has no
 per-language scope, so the banned words of every language share one rule; a word banned in two languages is written
-once, with the replacement of the first language in `languages:`. Vale's word boundary (`\b`) is ASCII-only in Go's
-regex engine, so check that a banned word in a non-Latin script (Cyrillic, Greek, ...) is caught in your texts. Use it
-from the app repo's `.vale.ini`:
+once, with the replacement of the first language in `languages:`. A Cyrillic banned word is matched too (CI runs the
+export through Vale 3.30.0 with one, and the `design-md` export through `@google/design.md` 0.4.0). Use it from the app
+repo's `.vale.ini`:
 
 ```ini
 StylesPath = brand/generated/vale
@@ -320,6 +324,20 @@ value on `banner.svg` and the cards, its dark value on `banner-dark.svg`, where 
 
 The sample kit ships a 16 KB subset of Inter SemiBold (`fonts/inter-semibold-subset.woff2`, OFL, licence in
 `legal/OFL-Inter.txt`; Inter 4.1 by rsms, Latin, Latin-1 and Cyrillic) so its banner has text.
+
+### Logo lockup text
+
+The text of a `form: lockup` master (and of its `dark_path` master) is drawn as paths too: `build` writes
+`generated/<id>.svg` with `role="img"`, the master's label and title (added when it has none), and `resolve`, the book
+and the dark and mono variants use that file. The font is chosen as for the banner, here by each element's
+`font-weight`; the other attributes (`class`, `fill`, `transform`) stay on the path.
+
+`check` warns and the master's `<text>` is kept as it is when there is no font file in the kit (`lockup-no-font`), the
+font lacks a character (`lockup-glyph-missing`), or the text uses layout `build` does not draw
+(`lockup-text-unsupported`): nested elements such as `<tspan>`, `x` or `font-size` that are not one number on the
+`<text>` element, `letter-spacing`, `dx`, `style`, or text layout set on a parent element or in CSS (a CSS rule that selects `text` or `tspan` elements, such as
+`text.t`, counts too: style the text by class alone). The master is never
+changed, and its size budget is checked on the master.
 
 ### Terminal palette (`generated/terminal.json`)
 
@@ -491,6 +509,10 @@ A sample block for the Mentalang kit is in `examples/mentalang-development.yaml`
   it with `colour_map: {"#0F766E": primary}` (hex or role to hex or role) at the top level or per asset
   (`assets[].colour_map`).
 - `assets[].dark_path: masters/mark-night.svg` uses a hand-made dark master instead of a remap.
+- `check` warns `dark-look` when the mark's background tile (a first shape at least 80% of the viewBox with something
+  drawn on it) turns from dark to light, or back, in the remapped dark variant (contrast between the two colours 3:1 or
+  more). Keep the tile with `colour_map: {"#0F766E": "#0F766E"}` on the asset, give a `dark_path` master, or accept
+  the change with `assets[].accept_dark_look: true`.
 - `tokens:` holds non-colour tokens, for example `radius: {sm: 4px}` and `weight: {bold: 700}`. A group name starts
   with a letter; a token name inside it may start with a digit (`space: {"1": 4px}`, `text: {2xl: 2.25rem}`; quote a
   bare number in YAML). They become `--radius-sm: 4px;` in `tokens.css` and a `radius` group in `tokens.json`. `tokens.json` is valid W3C DTCG 2025.10:

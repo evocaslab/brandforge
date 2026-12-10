@@ -7,6 +7,7 @@ those hex values only, so named colours and `rgb()` stay as they are (and are re
 import itertools
 import math
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from xml.etree.ElementTree import Element, ParseError
 
@@ -429,6 +430,65 @@ def measure_extent(root: Element) -> Extent | None:
 
 
 # endregion
+# region background tile
+
+TILE_COVER = 0.8  # a first shape this wide and tall (fraction of the viewBox), with more on top, is a tile
+_SHAPES = frozenset({"rect", "circle", "ellipse", "polygon", "path"})
+_STYLE_FILL = re.compile(r"(?<![-\w])fill\s*:\s*([^;]+)")
+
+
+def _shapes(element: Element, fill: str) -> Iterator[tuple[Element, str]]:
+    """The painted shapes in drawing order, each with its own or inherited `fill`."""
+    styled = _STYLE_FILL.search(element.get("style", ""))
+    fill = styled.group(1).strip() if styled else element.get("fill", fill)
+    tag = local(element.tag)
+    if tag in _SKIP_TAGS:
+        return
+    if tag in _SHAPES or tag in {"line", "polyline", "text", "use", "image"}:
+        yield element, fill
+    for child in element:
+        yield from _shapes(child, fill)
+
+
+def _size(element: Element) -> tuple[float, float]:
+    """Width and height of a shape's bounding box (transforms ignored); (0, 0) when it cannot be measured."""
+    tag = local(element.tag)
+    if tag == "rect":
+        return _num(element, "width"), _num(element, "height")
+    if tag == "circle":
+        return 2 * _num(element, "r"), 2 * _num(element, "r")
+    if tag == "ellipse":
+        return 2 * _num(element, "rx"), 2 * _num(element, "ry")
+    if tag == "polygon":
+        nums = [float(n) for n in _NUMBER.findall(element.get("points", ""))]
+        points = list(zip(nums[0::2], nums[1::2], strict=False))
+    else:
+        try:
+            points = path_points(element.get("d", ""))
+        except ValueError:
+            return 0.0, 0.0
+    if not points:
+        return 0.0, 0.0
+    xs, ys = [x for x, _ in points], [y for _, y in points]
+    return max(xs) - min(xs), max(ys) - min(ys)
+
+
+def tile_fill(root: Element) -> str | None:
+    """The hex fill of the master's background tile; None when its first shape is not one."""
+    box = view_box(root)
+    shapes = list(_shapes(root, "#000000"))
+    if box is None or len(shapes) < 2:  # a tile has something drawn on it
+        return None
+    first, fill = shapes[0]
+    if local(first.tag) not in _SHAPES or not re.fullmatch(r"#(?:[0-9A-Fa-f]{3}){1,2}", fill):
+        return None
+    width, height = _size(first)
+    if width < TILE_COVER * box[2] or height < TILE_COVER * box[3]:
+        return None
+    return normalise_hex(fill)
+
+
+# endregion
 
 __all__ = [
     "Element",
@@ -444,6 +504,7 @@ __all__ = [
     "path_points",
     "recolour",
     "scan_safety",
+    "tile_fill",
     "to_mono",
     "unsupported_colours",
     "used_colours",

@@ -33,6 +33,8 @@ NORMALISERS: dict[int, Callable[[dict[str, object], Context], dict[str, object]]
 # The export format names `exports:` may list. `exporters/__init__.py` fills it from its registry when the package is
 # imported (the registry renders a `Brand`, so it cannot be imported here without a cycle).
 EXPORT_NAMES: list[str] = []
+# Hooks `load_brand` runs on a parsed brand, for what depends on the kit's files. `lockup` registers one.
+AFTER_LOAD: list[Callable[[Path, Brand], None]] = []
 BRAND_FILE = "brand.yaml"
 KIT_DIR = "brand"
 GENERATED_DIR = "generated"
@@ -331,9 +333,19 @@ class Asset(_Strict):
     dark: bool = True
     dark_path: str | None = None  # a hand-made dark master (instead of remapping the light one)
     colour_map: dict[str, str] = {}  # per-asset light colour (hex or role) -> dark colour (hex or role)
+    accept_dark_look: bool = False  # the dark variant may turn the background tile from dark to light or back
     mono: bool | None = None
     max_bytes: int | None = Field(default=None, gt=0)
     safe_radius: float | None = Field(default=None, gt=0, le=0.5)
+
+    _outlined: bool = PrivateAttr(default=False)  # the master's <text> is drawn as paths into generated/
+
+    def mark_outlined(self) -> None:
+        self._outlined = True
+
+    @property
+    def outlined(self) -> bool:
+        return self._outlined
 
     @property
     def is_animated(self) -> bool:
@@ -347,8 +359,9 @@ class Asset(_Strict):
 
     @property
     def built_path(self) -> str:
-        """Where the asset lives for consumers: the master, or the animated SVG `build` writes for it."""
-        return f"{GENERATED_DIR}/{self.id}.svg" if self.animation is not None else self.path
+        """Where the asset lives for consumers: the master, or the SVG `build` writes for it."""
+        generated = self.animation is not None or self.outlined
+        return f"{GENERATED_DIR}/{self.id}.svg" if generated else self.path
 
 
 class Budgets(_Strict):
@@ -951,4 +964,7 @@ def _problem_lines(exc: ValidationError) -> list[str]:
 
 def load_brand(kit: Path) -> Brand:
     path = kit / BRAND_FILE
-    return parse_brand(path.read_text(encoding="utf-8"), path)
+    brand = parse_brand(path.read_text(encoding="utf-8"), path)
+    for hook in AFTER_LOAD:
+        hook(kit, brand)
+    return brand
