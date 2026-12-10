@@ -45,6 +45,7 @@ on purpose (`docker buildx imagetools inspect <tag>`).
 | `brandforge migrate <dir> [--dry-run] [--json]` | Rewrites `brand.yaml` from schema 1 to the grouped [schema 2](#schema-2-pre-release) (pre-release). `--dry-run` prints the diff and writes nothing; the result is proven to read back as the same brand before it is written; YAML comments are not carried over (the old file is in git). A schema-2 file is left alone. Exit 0 ok, 1 not migratable, 2 no kit. |
 | `brandforge dev add-item\|add-variant\|comment\|set-status <dir> ...` | Edits the `development:` block of `brand.yaml` ([Explorations](#explorations-development-in-brandyaml-optional)). |
 | `brandforge report <registry> [--repos-root D] [--json]` | Read-only. Lists the repos of an HQ registry (`work.yaml`, `personal.yaml`) with each kit's [profile](#kit-profile-profile-in-brandyaml-optional), status, missing must-have forms and files for that profile, stale files, and a summary line. |
+| `brandforge frames <dir> [--out D] [--count N]` | Writes one [frame sheet](#reviewing-motion-brandforge-frames) per animation, to review motion. |
 | `brandforge resolve <form> <size> <theme> [--reduced-motion] [--dir D] [--json]` | Prints the file to show. |
 | `brandforge formats [--json]` | Read-only, needs no kit. Lists every [export format](#export-formats-exports-in-brandyaml-optional): name, spec and version, always on or opt-in, output files, a note. |
 | `brandforge agent-help` | Prints a plain-text page for AI agents: commands, flags, exit codes, the `--json` shapes ([Use with AI agents](#use-with-ai-agents)). |
@@ -420,14 +421,36 @@ is the whole timeline, and a part without its own `duration` runs to its end.
 | `back: true` | there in the first half, back in the second | on the four presets above |
 | `loop: true` | repeats the whole timeline for ever | on the animation; only the four presets above, no `replay` |
 
-- **The master is the still frame.** It is what reduced motion, PNG exports and every renderer without CSS animation
-  show. To bring in another element (a check mark for the parts), put it in the master with `opacity="0"` and `fade` it
-  in while the others `fade-out`. If the still should show the result, hide the parts in the master instead.
+- **The master is the still frame** unless the animation picks another with `still` (below). To bring in another element
+  (a check mark for the parts), put it in the master with `opacity="0"` and `fade` it in while the others `fade-out`.
 - Without `loop` the animation stays on the last value of each timeline: make it match the master.
 - `colour` needs a hex `fill` or `stroke` attribute on the targeted element itself. Make a grey start colour a role, so
   the dark variant remaps it.
 - Use one selector per element: two selectors that match the same element are refused.
 - Put `ease: "cubic-bezier(.3,1.5,.6,1)"` on a `slide` for an overshoot.
+
+#### The still frame: `still`
+
+`still: end` or `still: <seconds>` on an animation picks what is shown under reduced motion and wherever nothing
+animates, so a "passed" animation can show its check without a second master:
+
+```yaml
+animation:
+  duration: 3.2
+  still: 2.9        # or: end (the state at `duration`)
+  parts: [...]
+```
+
+`build` writes that moment as plain CSS rules in the animated SVG, outside any media query; the animation overrides them
+while it runs. Without `still` the output is unchanged. Opacity and colour are widely supported; a still that needs
+`translate`, `rotate` or `scale` needs a renderer with CSS transforms (browsers have them). PNG, ICO and favicon exports
+are still made from the master.
+
+#### Reviewing motion: `brandforge frames`
+
+`brandforge frames <dir> [--out brandforge-frames] [--count 12]` writes `<out>/<asset id>.html` for every asset with an
+`animation:`: frames at even times (a loop leaves out its end, which equals its start) and the still frame. Each page is
+self-contained, with no script; the browser draws each frame from the animation paused at that time.
 
 [examples/motion](examples/motion/) has a synthetic master and five declarations: an opening, a loading wave, a run
 that ends in a check mark, and a passed and a failed progress.

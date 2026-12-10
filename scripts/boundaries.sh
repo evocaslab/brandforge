@@ -22,7 +22,7 @@ problem() {
 }
 
 # The domain layer: pure functions of the parsed Brand model and their helpers.
-domain=" config config2 inherit profiles schema schema_gen assets contrast cvd svgtools animation timeline scope tokens fonts booktext preview_text legal jsonout terminal exporters "
+domain=" config config2 inherit profiles schema schema_gen assets contrast cvd svgtools animation timeline still scope tokens fonts booktext preview_text legal jsonout terminal exporters "
 # Domain packages: a subdirectory whose modules may import each other (`from .x`) and the domain (`from ..x`).
 domain_packages="exporters"
 sources=(*.py)

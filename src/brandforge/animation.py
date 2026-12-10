@@ -1,6 +1,6 @@
 """Animation presets: turn the `animation:` block of an asset into CSS inside a copy of the master SVG.
 
-The master stays the still frame. `render` returns the animated SVG: one `<style>` whose every animation lives in
+The master stays the still frame unless the animation picks one with `still`. `render` returns the animated SVG: one `<style>` whose every animation lives in
 `@media (prefers-reduced-motion: no-preference)`, so the default (and the reduced-motion) look is the master itself. The
 older presets end on the master's own pose; with `fade-out`, `slide` or `colour` the declaration says where it ends.
 """
@@ -9,7 +9,7 @@ import json
 import re
 from collections.abc import Iterable, Mapping, Sequence
 
-from . import timeline
+from . import still, timeline
 from .config import TIMELINE_CHANNELS, Animation, AnimPart
 
 _HEX = re.compile(r"#(?:[0-9A-Fa-f]{3}){1,2}\Z")
@@ -306,10 +306,37 @@ def _inject_path_length(text: str, selectors: Iterable[str]) -> str:
     return _TAG.sub(add, text)
 
 
+def motion_css(animation: Animation, master: str) -> str:
+    """The rules inside the `no-preference` block, without the replay copies."""
+    sheet = css(animation.model_copy(update={"replay": []}), master)
+    return sheet.partition("{")[2].removesuffix("}")
+
+
+def still_css(animation: Animation, master: str) -> str:
+    """The rules that show the chosen `still` frame; empty when the master is the still."""
+    if animation.still is None:
+        return ""
+    time = animation.duration if animation.still == "end" else animation.still
+    return still.static_rules(motion_css(animation, master), time)
+
+
+def prepare(master: str, animation: Animation) -> str:
+    """The master with what the draw presets need on its shapes."""
+    return _inject_path_length(master, [p.target for p in animation.parts if p.preset in DRAW_PRESETS])
+
+
+def with_style(svg: str, rules: str) -> str:
+    """`svg` with a `<style>` as its first child."""
+    opened = _SVG_OPEN.search(svg)
+    if opened is None:
+        return svg
+    return f"{svg[: opened.end()]}<style>{rules}</style>{svg[opened.end() :]}"
+
+
 def render(master: str, animation: Animation) -> str:
     """The animated SVG for a master. Deterministic; the master is not changed on disk."""
-    text = _inject_path_length(master, [p.target for p in animation.parts if p.preset in DRAW_PRESETS])
-    style = f"<style>{css(animation, master)}</style>"
+    text = prepare(master, animation)
+    style = f"<style>{still_css(animation, master)}{css(animation, master)}</style>"
     opened = _SVG_OPEN.search(text)
     if opened is None:
         return text

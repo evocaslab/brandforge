@@ -29,6 +29,7 @@ from .migrate import MigrateError, migrate
 from .preview import render_fragment, render_preview
 from .report import make_report, to_dict, to_text
 from .scaffold import ScaffoldError, init_kit
+from .sheet import write_sheets
 
 EXIT_FINDINGS = 1
 EXIT_USAGE = 2
@@ -161,6 +162,26 @@ def build_command(
     if report.png_skipped:
         typer.echo(f"note: {report.png_skipped}", err=True)
     raise typer.Exit(EXIT_FINDINGS if check and report.stale else 0)
+
+
+@app.command("frames")
+def frames_command(
+    directory: DirArg,
+    *,
+    out: Annotated[
+        Path, typer.Option("--out", help="Folder for the sheets, one <asset id>.html each.")
+    ] = Path("brandforge-frames"),
+    count: Annotated[int, typer.Option("--count", min=2, max=60, help="Frames per sheet.")] = 12,
+) -> None:
+    """Write one frame sheet per animation: frames at even times and the still frame, to review motion."""
+    kit = _kit(directory)
+    try:
+        written, unchanged = write_sheets(kit, load_brand(kit), out, count)
+    except (ConfigError, BuildError) as exc:
+        raise _fail(str(exc), EXIT_FINDINGS) from exc
+    for path in written:
+        typer.echo(f"wrote {path}")
+    typer.echo(f"{len(written)} written, {len(unchanged)} unchanged")
 
 
 @app.command("book")

@@ -263,6 +263,8 @@ class Animation(_Strict):
     parts: list[AnimPart] = Field(min_length=1)
     replay: list[Replay] = []
     loop: bool = False  # repeat the whole sequence for ever (fade, fade-out, slide and colour parts only)
+    # The frame shown without motion: "end" or a time in seconds (default: the master itself).
+    still: Literal["end"] | Annotated[float, Field(ge=0)] | None = None
 
     @property
     def uses_timeline(self) -> bool:
@@ -305,6 +307,9 @@ class Animation(_Strict):
 
     @model_validator(mode="after")
     def _parts_fit_duration(self) -> Self:
+        if isinstance(self.still, float) and self.still > self.duration:
+            msg = f"still: {self.still:g} s is over the total {self.duration:g} s"
+            raise ValueError(msg)
         for part in self.parts:
             if part.duration is not None and part.start + part.duration > self.duration + 1e-9:
                 msg = f"part {part.target}: start + duration ({part.start + part.duration:g} s) is over the total {self.duration:g} s"
