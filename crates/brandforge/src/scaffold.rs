@@ -1,0 +1,97 @@
+//! `brandforge init`: copy the sample kit (brand.yaml and master SVG slots) into `<dir>/brand/`.
+//!
+//! Port of `src/brandforge/scaffold.py`; the sample files are built into the binary.
+
+use std::fmt;
+use std::fs;
+use std::io;
+use std::path::{Component, Path, PathBuf};
+
+use crate::load::{BRAND_FILE, KIT_DIR};
+
+macro_rules! sample {
+    ($($name:literal),* $(,)?) => {
+        [$((
+            $name,
+            include_bytes!(concat!("../../../src/brandforge/templates/init/", $name)).as_slice(),
+        )),*]
+    };
+}
+
+/// The sample kit: path inside `brand/` and bytes, in the order `init` writes them.
+pub const SAMPLE: [(&str, &[u8]); 13] = sample![
+    "book/voice.en.md",
+    "book/voice.uk.md",
+    "brand.yaml",
+    "fonts/inter-regular-subset.woff2",
+    "fonts/inter-semibold-subset.woff2",
+    "legal/OFL-Inter.txt",
+    "legal/all-rights-reserved.txt",
+    "masters/animated.svg",
+    "masters/circle-safe.svg",
+    "masters/mark.svg",
+    "masters/maskable.svg",
+    "masters/small-mark.svg",
+    "masters/still.svg",
+];
+
+/// Why a kit could not be created.
+#[derive(Debug)]
+pub enum ScaffoldError {
+    /// The target already holds a kit.
+    Exists(PathBuf),
+    /// A file or folder could not be read or written.
+    Io(PathBuf, io::Error),
+}
+
+impl fmt::Display for ScaffoldError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Exists(path) => write!(
+                f,
+                "{} already exists (use --force to overwrite the sample files)",
+                path.display()
+            ),
+            Self::Io(path, error) => write!(f, "{}: {error}", path.display()),
+        }
+    }
+}
+
+impl std::error::Error for ScaffoldError {}
+
+/// `directory / name` as Python's `pathlib` writes it: no `.` parts.
+#[must_use]
+pub fn join(directory: &Path, name: &str) -> PathBuf {
+    directory
+        .components()
+        .filter(|part| !matches!(part, Component::CurDir))
+        .collect::<PathBuf>()
+        .join(name)
+}
+
+pub(crate) fn write_file(path: &Path, bytes: &[u8]) -> Result<(), ScaffoldError> {
+    let failed = |error| ScaffoldError::Io(path.to_path_buf(), error);
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent).map_err(failed)?;
+    }
+    fs::write(path, bytes).map_err(failed)
+}
+
+/// Create `<directory>/brand/` from the sample and return the files written.
+///
+/// # Errors
+///
+/// [`ScaffoldError`] when a brand.yaml is there and `force` is off, or a file cannot be written.
+pub fn init_kit(directory: &Path, force: bool) -> Result<Vec<PathBuf>, ScaffoldError> {
+    let kit = join(directory, KIT_DIR);
+    if kit.join(BRAND_FILE).exists() && !force {
+        return Err(ScaffoldError::Exists(kit.join(BRAND_FILE)));
+    }
+    let mut written = Vec::with_capacity(SAMPLE.len());
+    for (name, bytes) in SAMPLE {
+        let path = kit.join(name);
+        write_file(&path, bytes)?;
+        written.push(path);
+    }
+    Ok(written)
+}
