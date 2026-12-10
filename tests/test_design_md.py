@@ -1,16 +1,13 @@
 """The `design-md` exporter (B-261129-design-md-export): `generated/DESIGN.md`, Google Labs DESIGN.md spec `alpha`."""
 
 import json
-import shutil
 import subprocess
 from pathlib import Path
-
-import pytest
 
 from brandforge.build import build, plan
 from brandforge.config import BRAND_FILE, Brand, load_brand
 from brandforge.exporters import by_name, design_md
-from tests.conftest import strip_sample_font
+from tests.conftest import real_tool, strip_sample_font
 from tests.design_md import color_groups, headings, split, validate
 from tests.exporter_validators import VALIDATORS
 
@@ -184,16 +181,12 @@ def test_build_with_design_md_writes_it_and_a_second_build_changes_nothing(kit: 
     assert second.removed == []
 
 
-DESIGN_MD = shutil.which("design.md") or shutil.which("designmd")
-
-
-@pytest.mark.skipif(DESIGN_MD is None, reason="the DESIGN.md CLI (@google/design.md) is not installed")
 def test_real_design_md_lint_finds_no_errors(brand: Brand, tmp_path: Path) -> None:
-    assert DESIGN_MD is not None
+    binary = real_tool("design.md", "designmd")
     target = tmp_path / "DESIGN.md"
     _ = target.write_text(_text(brand), encoding="utf-8")
     done = subprocess.run(
-        [DESIGN_MD, "lint", "--format", "json", str(target)],
+        [binary, "lint", "--format", "json", str(target)],
         capture_output=True,
         text=True,
         check=False,
