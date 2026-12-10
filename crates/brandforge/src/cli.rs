@@ -1,0 +1,310 @@
+//! The command line. The Python CLI (`src/brandforge/cli.py`) is the reference: same names, output and exit codes
+//! (0 ok, 1 findings, 2 usage). Only the commands whose output matches it are listed here.
+
+use std::io::{self, Write};
+use std::path::PathBuf;
+use std::process::ExitCode;
+
+use clap::{ArgAction, Parser, Subcommand};
+use serde::Serialize;
+
+use crate::assets::{self, Request};
+use crate::bootstrap::bootstrap;
+use crate::formats::{self, Format};
+use crate::load::{ConfigError, find_kit, load_brand};
+use crate::migrate::{Migration, migrate};
+use crate::model::Theme;
+use crate::scaffold::init_kit;
+use crate::text::json_string;
+
+/// The version of every `--json` output shape, as its `schema_version` key.
+const JSON_SCHEMA_VERSION: u32 = 1;
+const EXIT_FINDINGS: u8 = 1;
+const EXIT_USAGE: u8 = 2;
+
+/// Check and build the brand files of an app from brand.yaml and its master SVGs.
+#[derive(Debug, Parser)]
+#[command(name = "brandforge", version, disable_version_flag = true)]
+pub struct Cli {
+    /// Show the version.
+    #[arg(long, action = ArgAction::Version)]
+    version: Option<bool>,
+    #[command(subcommand)]
+    command: Command,
+}
+
+#[derive(Debug, Subcommand)]
+enum Command {
+    /// Create brand/ with a sample brand.yaml and master SVG slots (or guessed from an app with --from).
+    Init(InitArgs),
+    /// Rewrite brand.yaml from schema 1 to the grouped schema 2 (pre-release). Exit 0 ok, 1 not migratable, 2 no kit.
+    Migrate(MigrateArgs),
+    /// List the export formats: spec and version, always on or opt-in (`exports:` in brand.yaml), outputs.
+    Formats {
+        /// Print JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Print the asset file for a form, display size and theme (exit 1 when nothing fits).
+    Resolve(ResolveArgs),
+}
+
+#[derive(Debug, clap::Args)]
+struct InitArgs {
+    /// The project directory (or the brand/ directory itself).
+    directory: PathBuf,
+    /// Overwrite an existing brand/ kit.
+    #[arg(long)]
+    force: bool,
+    /// Bootstrap from the brand assets of an existing app (favicon, logo, manifest).
+    #[arg(long = "from")]
+    from: Option<PathBuf>,
+}
+
+#[derive(Debug, clap::Args)]
+struct MigrateArgs {
+    /// The project directory (or the brand/ directory itself).
+    directory: PathBuf,
+    /// Show what would change; write nothing.
+    #[arg(long)]
+    dry_run: bool,
+    /// Print the result as JSON.
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Serialize)]
+struct MigrateDocument<'a> {
+    schema_version: u32,
+    file: &'a str,
+    from: u8,
+    to: u8,
+    already_schema_2: bool,
+    dry_run: bool,
+    written: bool,
+    diff: String,
+}
+
+#[derive(Debug, clap::Args)]
+struct ResolveArgs {
+    /// Asset form, e.g. mark, still, animated.
+    form: String,
+    /// Display size in pixels.
+    #[arg(value_parser = clap::value_parser!(u32).range(1..))]
+    size: u32,
+    /// light or dark.
+    theme: String,
+    /// Prefer still assets.
+    #[arg(long)]
+    reduced_motion: bool,
+    /// The kit directory (or its parent).
+    #[arg(long = "dir", default_value = ".")]
+    directory: PathBuf,
+    /// Print JSON.
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Serialize)]
+struct FormatsDocument<'a> {
+    schema_version: u32,
+    formats: &'a [Format],
+}
+
+/// Run the parsed command, writing its report to `out`.
+///
+/// # Errors
+///
+/// When `out` cannot be written.
+pub fn run(cli: &Cli, out: &mut impl Write) -> io::Result<ExitCode> {
+    match &cli.command {
+        Command::Init(args) => run_init(args, out),
+        Command::Migrate(args) => run_migrate(args, out),
+        Command::Formats { json: true } => {
+            let document = FormatsDocument {
+                schema_version: JSON_SCHEMA_VERSION,
+                formats: &formats::REGISTRY,
+            };
+            serde_json::to_writer_pretty(&mut *out, &document)?;
+            writeln!(out)?;
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Formats { json: false } => {
+            write_formats(out)?;
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Resolve(args) => run_resolve(args, out),
+    }
+}
+
+fn fail(message: &dyn std::fmt::Display, code: u8) -> io::Result<ExitCode> {
+    writeln!(io::stderr(), "brandforge: {message}")?;
+    Ok(ExitCode::from(code))
+}
+
+fn run_init(args: &InitArgs, out: &mut impl Write) -> io::Result<ExitCode> {
+    let result = match &args.from {
+        Some(source) => bootstrap(source, &args.directory, args.force)
+            .map(|guess| (guess.written, Some(guess.notes))),
+        None => init_kit(&args.directory, args.force).map(|written| (written, None)),
+    };
+    let (written, notes) = match result {
+        Ok(done) => done,
+        Err(error) => return fail(&error, EXIT_USAGE),
+    };
+    for path in written {
+        writeln!(out, "created {}", path.display())?;
+    }
+    if let Some(notes) = notes {
+        writeln!(out, "guessed:")?;
+        for note in notes {
+            writeln!(out, "  {note}")?;
+        }
+    }
+    writeln!(
+        out,
+        "next: edit brand/brand.yaml and the SVGs in brand/masters, then `brandforge check` and `brandforge build`"
+    )?;
+    Ok(ExitCode::SUCCESS)
+}
+
+fn run_migrate(args: &MigrateArgs, out: &mut impl Write) -> io::Result<ExitCode> {
+    let kit = match find_kit(&args.directory) {
+        Ok(kit) => kit,
+        Err(error) => return fail(&error, EXIT_USAGE),
+    };
+    let result = match migrate(&kit, args.dry_run) {
+        Ok(result) => result,
+        Err(error) => return fail(&error, EXIT_FINDINGS),
+    };
+    if args.json {
+        write_migration_json(args, &result, out)?;
+        return Ok(ExitCode::SUCCESS);
+    }
+    let path = result.path.display();
+    if result.already {
+        writeln!(out, "{path} is already schema 2; nothing to do")?;
+    } else if args.dry_run {
+        writeln!(out, "{}", result.diff())?;
+        writeln!(
+            out,
+            "dry run: {path} would become schema 2 (nothing written)"
+        )?;
+    } else {
+        writeln!(
+            out,
+            "migrated {path} to schema 2 (pre-release); comments were not carried over, see git"
+        )?;
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
+fn write_migration_json(
+    args: &MigrateArgs,
+    result: &Migration,
+    out: &mut impl Write,
+) -> io::Result<()> {
+    let document = MigrateDocument {
+        schema_version: JSON_SCHEMA_VERSION,
+        file: &result.path.to_string_lossy(),
+        from: if result.already { 2 } else { 1 },
+        to: 2,
+        already_schema_2: result.already,
+        dry_run: args.dry_run,
+        written: result.written,
+        diff: result.diff(),
+    };
+    serde_json::to_writer_pretty(&mut *out, &document)?;
+    writeln!(out)
+}
+
+fn run_resolve(args: &ResolveArgs, out: &mut impl Write) -> io::Result<ExitCode> {
+    match find(args) {
+        Err(error) => fail(&error, EXIT_USAGE),
+        Ok(None) => {
+            if args.json {
+                writeln!(
+                    out,
+                    r#"{{"schema_version": {JSON_SCHEMA_VERSION}, "path": null}}"#
+                )?;
+            }
+            Ok(ExitCode::from(EXIT_FINDINGS))
+        }
+        Ok(Some(found)) => {
+            let path = found.path;
+            if args.json {
+                writeln!(
+                    out,
+                    r#"{{"schema_version": {JSON_SCHEMA_VERSION}, "path": {}, "form": {}, "id": {}}}"#,
+                    json_string(&path),
+                    json_string(&found.form),
+                    json_string(&found.id)
+                )?;
+            } else {
+                writeln!(out, "{path}")?;
+            }
+            Ok(ExitCode::SUCCESS)
+        }
+    }
+}
+
+struct Found {
+    path: String,
+    form: String,
+    id: String,
+}
+
+fn find(args: &ResolveArgs) -> Result<Option<Found>, ConfigError> {
+    let kit = find_kit(&args.directory)?;
+    let brand = load_brand(&kit)?;
+    let Some(form) = assets::parse_form(&args.form) else {
+        return Ok(None);
+    };
+    let theme = match args.theme.as_str() {
+        "light" => Some(Theme::Light),
+        "dark" => Some(Theme::Dark),
+        _ => None,
+    };
+    let items = assets::records(&brand);
+    let request = Request {
+        form,
+        size: args.size,
+        theme,
+        reduced_motion: args.reduced_motion,
+    };
+    // The path is relative to the kit directory, as the Python tool prints it.
+    Ok(
+        assets::resolve(&items, request).map(|(record, matched)| Found {
+            path: record.path.clone(),
+            form: serde_json::to_value(matched)
+                .ok()
+                .and_then(|v| v.as_str().map(str::to_owned))
+                .unwrap_or_default(),
+            id: record.id.clone(),
+        }),
+    )
+}
+
+fn write_formats(out: &mut impl Write) -> io::Result<()> {
+    for format in &formats::REGISTRY {
+        let mode = if format.always_on {
+            "always on"
+        } else {
+            "opt-in"
+        };
+        writeln!(
+            out,
+            "{}  {mode}  {} {}",
+            format.name, format.spec, format.spec_version
+        )?;
+        writeln!(out, "  outputs: {}", format.outputs.join(", "))?;
+        writeln!(out, "  {}", format.note)?;
+        writeln!(out, "  {}", format.url)?;
+    }
+    let opt_in = formats::REGISTRY.iter().filter(|f| !f.always_on).count();
+    writeln!(
+        out,
+        "{} format(s), {opt_in} opt-in (list them under `exports:` in brand.yaml)",
+        formats::REGISTRY.len()
+    )
+}

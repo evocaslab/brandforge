@@ -1,6 +1,6 @@
 [package]
 name = "evocaslab-brandforge"
-version = "0.0.0"
+version = "0.2.0" # the Python package's version until cut-over (tests/test_parity_vectors.py)
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
@@ -10,14 +10,21 @@ description = "Brand kit as code: the typed brand.yaml model, schema and tools"
 [lib]
 name = "brandforge"
 
+[[bin]]
+name = "brandforge"
+path = "src/main.rs"
+doc = false # same name as the library
+
 [dependencies]
-schemars = "1.2.3"
+clap = { version = "4.6.10", features = ["derive"] } # the command line; usage errors exit 2 as in Python
+indexmap = { version = "2.14", features = ["serde"] } # maps keep the file's order, which outputs depend on
+jsonschema = { version = "0.61.2", default-features = false } # checks brand.yaml against the shipped schemas
+regex = "1.13"
+schemars = { version = "1.2.3", features = ["indexmap2"] }
 serde = { version = "1", features = ["derive"] }
 serde-saphyr = "1.1.0"
-serde_json = "1.0.154"
-
-[dev-dependencies]
-jsonschema = { version = "0.61.2", default-features = false }
+serde_json = { version = "1.0.154", features = ["preserve_order"] }
+similar = "2.7" # the unified diff of `migrate --dry-run`
 
 [lints.rust]
 unsafe_code = "forbid"

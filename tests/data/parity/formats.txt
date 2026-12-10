@@ -1,0 +1,17 @@
+dtcg  always on  W3C Design Tokens Format Module (DTCG) 2025.10
+  outputs: generated/tokens.json
+  Colour roles (light and dark), font families, self-hosted fonts and typed custom tokens.
+  https://www.designtokens.org/tr/2025.10/format/
+brand-yml  opt-in  brand.yml (Posit) Quarto 1.6.37 schema
+  outputs: generated/_brand.yml
+  Quarto and Shiny brand file: name, logos (light and dark), colour palette and theme, self-hosted fonts.
+  https://posit-dev.github.io/brand-yml/
+vale  opt-in  Vale styles and vocabularies 3
+  outputs: generated/vale/Brand/Banned.yml, generated/vale/Brand/BannedWords.yml, generated/vale/config/vocabularies/Brand/accept.txt
+  voice: banned words as error rules (substitution or existence) and the spellings as an accept vocabulary.
+  https://vale.sh/docs/styles
+design-md  opt-in  DESIGN.md (Google Labs) alpha
+  outputs: generated/DESIGN.md
+  Design system file for coding agents: colour, typography and motion tokens, plus voice and do's and don'ts.
+  https://github.com/google-labs-code/design.md/blob/main/docs/spec.md
+4 format(s), 3 opt-in (list them under `exports:` in brand.yaml)
