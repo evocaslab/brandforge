@@ -17,6 +17,7 @@ from brandforge.config import parse_brand
 from brandforge.contrast import contrast_rows, ratio
 from brandforge.cvd import SIMULATIONS, cvd_rows, delta_e, lab, simulate
 from tests.bootstrap_cases import bootstrap_vectors
+from tests.export_cases import export_vectors, yaml_vectors
 from tests.loader_cases import loader_vectors
 from tests.token_cases import token_vectors
 
@@ -81,11 +82,13 @@ def render() -> dict[str, str]:
     return {
         "bootstrap.json": bootstrap_vectors(),
         "colour.json": _colour_vectors(),
+        "export.json": export_vectors(),
         "formats.json": _cli("formats", "--json"),
         "formats.txt": _cli("formats"),
         "loader.json": loader_vectors(),
         "sample-rows.json": _sample_rows(),
         "tokens.json": token_vectors(),
+        "yaml.json": yaml_vectors(),
     }
 
 
