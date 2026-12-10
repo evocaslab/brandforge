@@ -2,7 +2,7 @@
 //! (0 ok, 1 findings, 2 usage). Only the commands whose output matches it are listed here.
 
 use std::io::{self, Write};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::process::ExitCode;
 
 use clap::{ArgAction, Parser, Subcommand};
@@ -108,7 +108,7 @@ fn run_resolve(args: &ResolveArgs, out: &mut impl Write) -> io::Result<ExitCode>
             Ok(ExitCode::from(EXIT_FINDINGS))
         }
         Ok(Some(found)) => {
-            let path = found.path.display().to_string();
+            let path = found.path;
             if args.json {
                 writeln!(
                     out,
@@ -126,7 +126,7 @@ fn run_resolve(args: &ResolveArgs, out: &mut impl Write) -> io::Result<ExitCode>
 }
 
 struct Found {
-    path: PathBuf,
+    path: String,
     form: String,
     id: String,
 }
@@ -149,14 +149,10 @@ fn find(args: &ResolveArgs) -> Result<Option<Found>, ConfigError> {
         theme,
         reduced_motion: args.reduced_motion,
     };
+    // The path is relative to the kit directory, as the Python tool prints it.
     Ok(
         assets::resolve(&items, request).map(|(record, matched)| Found {
-            // `Path('.') / 'x'` is `x` in Python.
-            path: if kit == Path::new(".") {
-                PathBuf::from(&record.path)
-            } else {
-                kit.join(&record.path)
-            },
+            path: record.path.clone(),
             form: serde_json::to_value(matched)
                 .ok()
                 .and_then(|v| v.as_str().map(str::to_owned))

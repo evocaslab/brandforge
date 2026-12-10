@@ -121,18 +121,16 @@ fn resolve_command_reports_the_asset() {
     assert_eq!(minimal["name"], "minimal");
     let repo = Repo::new("resolve", &minimal["files"]);
     let kit = repo.kit();
-    let mark = kit.join("mark.svg").display().to_string();
     assert_eq!(
         resolve(&kit, &["mark", "64", "light"]),
-        (Some(0), format!("{mark}\n"))
+        (Some(0), "mark.svg\n".to_owned())
     );
     assert_eq!(
         resolve(&kit, &["still", "64", "sepia", "--json"]),
         (
             Some(0),
-            format!(
-                "{{\"schema_version\": 1, \"path\": \"{mark}\", \"form\": \"mark\", \"id\": \"mark\"}}\n"
-            )
+            "{\"schema_version\": 1, \"path\": \"mark.svg\", \"form\": \"mark\", \"id\": \"mark\"}\n"
+                .to_owned()
         )
     );
     assert_eq!(
