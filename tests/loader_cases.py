@@ -119,6 +119,40 @@ development:
 """
 )
 
+
+def _animated(*animations: str) -> str:
+    """The base kit with one animated asset per flow mapping."""
+    assets = "".join(
+        f"  - {{id: a{number}, form: mark, path: a.svg, animation: {animation}}}\n"
+        for number, animation in enumerate(animations)
+    )
+    return HEAD + ROLES + "assets:\n" + assets
+
+
+# Timeline presets that load.
+TIMELINE = _animated(
+    '{duration: 4, loop: true, parts: [{target: "#a", preset: fade, duration: 1, back: true}, '
+    '{target: "#a", preset: fade-out, start: 2, opacity: 0.2}, '
+    '{target: "#a", preset: slide, to_offset: [4, 0]}, '
+    '{target: "#b", preset: colour, from_colour: "#112233"}]}'
+)
+
+# Each timeline rule refused once; a looping spin also overlaps nothing, and the first rule wins.
+BAD_TIMELINE = _animated(
+    '{duration: 2, loop: true, replay: [hover], parts: [{target: "#a", preset: spin, speed: 1}]}',
+    '{duration: 2, loop: true, parts: [{target: "#a", preset: draw-in}]}',
+    '{duration: 2, parts: [{target: "#a", preset: slide, to_offset: [1, 1]}, '
+    '{target: "#a", preset: slide, start: 1, to_offset: [2, 2]}]}',
+    '{duration: 2, parts: [{target: "#a", preset: fade, back: false}, '
+    '{target: "#a", preset: fade-out, start: 3}]}',
+)
+
+BAD_TIMELINE_PARTS = _animated(
+    '{duration: 2, parts: [{target: "#a", preset: slide}, {target: "#a", preset: colour}, '
+    '{target: "#a", preset: draw-in, back: true, opacity: 0.5, to_offset: [1, 1]}, '
+    '{target: "#a", preset: fade, from_colour: "#112233", to_colour: "#112233"}]}'
+)
+
 GROUPED = """\
 schema: 2
 languages: [{code: en, label: EN}]
@@ -153,6 +187,9 @@ CASES: dict[str, dict[str, str]] = {
     "full": {KIT: FULL},
     "inconsistent": {KIT: INCONSISTENT},
     "bad-parts": {KIT: BAD_PARTS},
+    "timeline": {KIT: TIMELINE},
+    "bad-timeline": {KIT: BAD_TIMELINE},
+    "bad-timeline-parts": {KIT: BAD_TIMELINE_PARTS},
     "grouped": {KIT: GROUPED},
     "grouped-unknown-palette": {KIT: GROUPED.replace('"{palette.black}", dark', '"{palette.gone}", dark')},
     "grouped-inconsistent": {

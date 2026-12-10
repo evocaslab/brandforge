@@ -177,6 +177,76 @@
           ],
           "default": null,
           "title": "Scale"
+        },
+        "from_offset": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Offset"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "to_offset": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Offset"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "opacity": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Opacity"
+        },
+        "from_colour": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HexColour"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "to_colour": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HexColour"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "back": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Back"
         }
       },
       "required": [
@@ -211,6 +281,11 @@
           },
           "title": "Replay",
           "type": "array"
+        },
+        "loop": {
+          "default": false,
+          "title": "Loop",
+          "type": "boolean"
         }
       },
       "required": [
@@ -1099,6 +1174,10 @@
       "pattern": "^#[0-9A-Fa-f]{6}$",
       "type": "string"
     },
+    "HexColour": {
+      "pattern": "^#[0-9A-Fa-f]{6}$",
+      "type": "string"
+    },
     "Identity": {
       "additionalProperties": false,
       "description": "Brand assertions: prose per language (every key exists for every language).",
@@ -1275,6 +1354,14 @@
       "title": "MinSize",
       "type": "object"
     },
+    "Offset": {
+      "items": {
+        "type": "number"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array"
+    },
     "Outputs": {
       "additionalProperties": false,
       "properties": {
@@ -1365,6 +1452,9 @@
         "draw-in",
         "draw-fill",
         "fade",
+        "fade-out",
+        "slide",
+        "colour",
         "settle-rotate",
         "spin",
         "pulse"

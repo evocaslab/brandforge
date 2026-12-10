@@ -165,6 +165,9 @@ pub enum Preset {
     DrawIn,
     DrawFill,
     Fade,
+    FadeOut,
+    Slide,
+    Colour,
     SettleRotate,
     Spin,
     Pulse,
@@ -230,6 +233,23 @@ pub struct AnimPart {
     #[serde(default)]
     #[schemars(range(max = 2), extend("exclusiveMinimum" = 1))]
     pub scale: Option<f64>,
+    #[serde(default)]
+    #[schemars(length(min = 2, max = 2))]
+    pub from_offset: Option<Vec<f64>>,
+    #[serde(default)]
+    #[schemars(length(min = 2, max = 2))]
+    pub to_offset: Option<Vec<f64>>,
+    #[serde(default)]
+    #[schemars(range(min = 0, max = 1))]
+    pub opacity: Option<f64>,
+    #[serde(default)]
+    #[schemars(regex(pattern = "^#[0-9A-Fa-f]{6}$"))]
+    pub from_colour: Option<String>,
+    #[serde(default)]
+    #[schemars(regex(pattern = "^#[0-9A-Fa-f]{6}$"))]
+    pub to_colour: Option<String>,
+    #[serde(default)]
+    pub back: Option<bool>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
@@ -241,6 +261,8 @@ pub struct Animation {
     pub parts: Vec<AnimPart>,
     #[serde(default)]
     pub replay: Vec<Replay>,
+    #[serde(default, rename = "loop")]
+    pub repeat: bool,
 }
 
 const fn yes() -> bool {

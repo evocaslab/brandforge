@@ -1,0 +1,82 @@
+# Five logo animations from one master (master.svg here): three parts `#part0..2`, and `#check` and `#cross`, both
+# hidden with opacity="0" so the still frame is the plain mark. Add these entries to a kit's `assets:`.
+#
+# Opening: the parts slide in once, one after another.
+- id: opening
+  form: animated
+  path: masters/motion.svg
+  animation:
+    duration: 2.8
+    parts:
+      - {target: "#part0", preset: slide, from_offset: [-22, 0], start: 0.1, duration: 0.55, ease: "cubic-bezier(.3,1.5,.6,1)"}
+      - {target: "#part0", preset: fade, start: 0.1, duration: 0.4}
+      - {target: "#part1", preset: slide, from_offset: [-22, 0], start: 0.33, duration: 0.55, ease: "cubic-bezier(.3,1.5,.6,1)"}
+      - {target: "#part1", preset: fade, start: 0.33, duration: 0.4}
+      - {target: "#part2", preset: slide, from_offset: [-22, 0], start: 0.55, duration: 0.55, ease: "cubic-bezier(.3,1.5,.6,1)"}
+      - {target: "#part2", preset: fade, start: 0.55, duration: 0.4}
+
+# Loading: a staggered wave for ever; each part brightens and steps aside, then returns.
+- id: loading
+  form: animated
+  path: masters/motion.svg
+  animation:
+    duration: 1.2
+    loop: true
+    parts:
+      - {target: "#part0", preset: fade, opacity: 0.35, back: true, start: 0, duration: 0.48}
+      - {target: "#part0", preset: slide, to_offset: [5, 0], back: true, start: 0, duration: 0.48}
+      - {target: "#part1", preset: fade, opacity: 0.35, back: true, start: 0.18, duration: 0.48}
+      - {target: "#part1", preset: slide, to_offset: [5, 0], back: true, start: 0.18, duration: 0.48}
+      - {target: "#part2", preset: fade, opacity: 0.35, back: true, start: 0.36, duration: 0.48}
+      - {target: "#part2", preset: slide, to_offset: [5, 0], back: true, start: 0.36, duration: 0.48}
+
+# Run: parts light in turn, all leave, a check mark takes their place; then again.
+- id: run
+  form: animated
+  path: masters/motion.svg
+  animation:
+    duration: 2.8
+    loop: true
+    parts:
+      - {target: "#part0", preset: fade, opacity: 0.2, start: 0.1, duration: 0.25}
+      - {target: "#part1", preset: fade, opacity: 0.2, start: 0.4, duration: 0.25}
+      - {target: "#part2", preset: fade, opacity: 0.2, start: 0.7, duration: 0.25}
+      - {target: "#part0", preset: fade-out, start: 1.35, duration: 0.2}
+      - {target: "#part1", preset: fade-out, start: 1.35, duration: 0.2}
+      - {target: "#part2", preset: fade-out, start: 1.35, duration: 0.2}
+      - {target: "#check", preset: fade, start: 1.55, duration: 0.25}
+      - {target: "#check", preset: fade-out, start: 2.55, duration: 0.25}
+
+# Progress, passed: parts turn from grey to their colour in turn, then the check.
+- id: progress-passed
+  form: animated
+  path: masters/motion.svg
+  animation:
+    duration: 3.2
+    loop: true
+    parts:
+      - {target: "#part0", preset: colour, from_colour: "#4B6B73", start: 0.55, duration: 0.2}
+      - {target: "#part1", preset: colour, from_colour: "#4B6B73", start: 1.2, duration: 0.2}
+      - {target: "#part2", preset: colour, from_colour: "#4B6B73", start: 1.85, duration: 0.2}
+      - {target: "#part0", preset: fade-out, start: 2.2, duration: 0.2}
+      - {target: "#part1", preset: fade-out, start: 2.2, duration: 0.2}
+      - {target: "#part2", preset: fade-out, start: 2.2, duration: 0.2}
+      - {target: "#check", preset: fade, start: 2.4, duration: 0.2}
+      - {target: "#check", preset: fade-out, start: 3.0, duration: 0.2}
+
+# Progress, failed: the last part stays grey and a cross takes their place.
+- id: progress-failed
+  form: animated
+  path: masters/motion.svg
+  animation:
+    duration: 3.2
+    loop: true
+    parts:
+      - {target: "#part0", preset: colour, from_colour: "#4B6B73", start: 0.55, duration: 0.2}
+      - {target: "#part1", preset: colour, from_colour: "#4B6B73", start: 1.2, duration: 0.2}
+      - {target: "#part2", preset: colour, from_colour: "#4B6B73", to_colour: "#4B6B73"}
+      - {target: "#part0", preset: fade-out, start: 2.2, duration: 0.2}
+      - {target: "#part1", preset: fade-out, start: 2.2, duration: 0.2}
+      - {target: "#part2", preset: fade-out, start: 2.2, duration: 0.2}
+      - {target: "#cross", preset: fade, start: 2.4, duration: 0.2}
+      - {target: "#cross", preset: fade-out, start: 3.0, duration: 0.2}

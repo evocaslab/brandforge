@@ -8,6 +8,9 @@ this file is the summary per version.
 
 ### Added
 
+- Animation presets `fade-out`, `slide` and `colour`, the options `opacity` and `back`, and `loop` on an animation:
+  parts of one target share a timeline, so a logo can load, light up in turn or swap in another element. The master
+  stays the still frame; existing animations build as before. Examples in [examples/motion](examples/motion/).
 - `brandforge agent-help`: a plain-text page for AI agents (commands, flags, exit codes, the `--json` shapes).
 - Every `--json` output (`check`, `resolve`, `report`, `migrate`) carries `schema_version` (now 1).
 - The skill [skills/brandforge/SKILL.md](skills/brandforge/SKILL.md) and the README section "Use with AI agents".

@@ -1,10 +1,11 @@
 //! The rules the schema cannot say: the validators and cross-field checks of `src/brandforge/config.py`, with the
 //! Python tool's wording and order, so a refused kit reads the same from both.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::model::{
-    Asset, Brand, CommentBody, DevItem, DevStatus, Localized, Preset, VOICE_EXPORTS,
+    AnimPart, Animation, Asset, Brand, CommentBody, DevItem, DevStatus, Localized, Preset,
+    VOICE_EXPORTS,
 };
 use crate::text::{py_list, py_repr, short_number};
 
@@ -51,6 +52,9 @@ fn preset_name(preset: Preset) -> &'static str {
         Preset::DrawIn => "draw-in",
         Preset::DrawFill => "draw-fill",
         Preset::Fade => "fade",
+        Preset::FadeOut => "fade-out",
+        Preset::Slide => "slide",
+        Preset::Colour => "colour",
         Preset::SettleRotate => "settle-rotate",
         Preset::Spin => "spin",
         Preset::Pulse => "pulse",
@@ -60,61 +64,129 @@ fn preset_name(preset: Preset) -> &'static str {
 /// Extra fields each preset accepts besides target, start and duration.
 const fn preset_fields(preset: Preset) -> &'static [&'static str] {
     match preset {
-        Preset::DrawIn | Preset::DrawFill | Preset::Fade => &["ease"],
+        Preset::DrawIn | Preset::DrawFill => &["ease"],
+        Preset::Fade | Preset::FadeOut => &["ease", "opacity", "back"],
+        Preset::Slide => &["ease", "from_offset", "to_offset", "back"],
+        Preset::Colour => &["ease", "from_colour", "to_colour", "back"],
         Preset::SettleRotate => &["ease", "from_angle", "origin"],
         Preset::Spin => &["direction", "speed", "spin_up", "settle", "end", "origin"],
         Preset::Pulse => &["count", "scale", "origin"],
     }
 }
 
-fn animation_problems(index: usize, asset: &Asset, out: &mut Vec<FieldProblem>) {
-    let Some(animation) = &asset.animation else {
-        return;
-    };
-    let mut part_failed = false;
-    for (number, part) in animation.parts.iter().enumerate() {
-        let given = [
-            ("ease", part.ease.is_some()),
-            ("from_angle", part.from_angle.is_some()),
-            ("origin", part.origin.is_some()),
-            ("direction", part.direction.is_some()),
-            ("speed", part.speed.is_some()),
-            ("spin_up", part.spin_up.is_some()),
-            ("settle", part.settle.is_some()),
-            ("end", part.end.is_some()),
-            ("count", part.count.is_some()),
-            ("scale", part.scale.is_some()),
-        ];
-        let allowed = preset_fields(part.preset);
-        let extra: Vec<&str> = given
-            .iter()
-            .filter(|(name, set)| *set && !allowed.contains(name))
-            .map(|&(name, _)| name)
-            .collect();
-        let message = if !extra.is_empty() {
-            Some(format!(
-                "preset {} does not take {}",
-                py_repr(preset_name(part.preset)),
-                extra.join(", ")
-            ))
-        } else if part.preset == Preset::Spin && part.speed.is_none() {
-            Some("preset 'spin' needs `speed` (turns per second)".to_owned())
-        } else {
+/// The property a preset drives on the shared per-target timeline; `None`: it cannot share one or loop.
+const fn timeline_channel(preset: Preset) -> Option<&'static str> {
+    match preset {
+        Preset::Fade | Preset::FadeOut => Some("opacity"),
+        Preset::Slide => Some("translate"),
+        Preset::Colour => Some("paint"),
+        Preset::DrawIn | Preset::DrawFill | Preset::SettleRotate | Preset::Spin | Preset::Pulse => {
             None
-        };
-        if let Some(message) = message {
-            part_failed = true;
-            out.push(FieldProblem {
-                place: format!("assets.{index}.animation.parts.{number}"),
-                message,
-            });
         }
     }
-    if part_failed {
-        return;
+}
+
+fn part_problem(part: &AnimPart) -> Option<String> {
+    let given = [
+        ("ease", part.ease.is_some()),
+        ("from_angle", part.from_angle.is_some()),
+        ("origin", part.origin.is_some()),
+        ("direction", part.direction.is_some()),
+        ("speed", part.speed.is_some()),
+        ("spin_up", part.spin_up.is_some()),
+        ("settle", part.settle.is_some()),
+        ("end", part.end.is_some()),
+        ("count", part.count.is_some()),
+        ("scale", part.scale.is_some()),
+        ("from_offset", part.from_offset.is_some()),
+        ("to_offset", part.to_offset.is_some()),
+        ("opacity", part.opacity.is_some()),
+        ("from_colour", part.from_colour.is_some()),
+        ("to_colour", part.to_colour.is_some()),
+        ("back", part.back.is_some()),
+    ];
+    let allowed = preset_fields(part.preset);
+    let extra: Vec<&str> = given
+        .iter()
+        .filter(|(name, set)| *set && !allowed.contains(name))
+        .map(|&(name, _)| name)
+        .collect();
+    if !extra.is_empty() {
+        return Some(format!(
+            "preset {} does not take {}",
+            py_repr(preset_name(part.preset)),
+            extra.join(", ")
+        ));
     }
+    let needs = match part.preset {
+        Preset::Spin if part.speed.is_none() => "`speed` (turns per second)",
+        Preset::Slide if part.from_offset.is_none() && part.to_offset.is_none() => {
+            "`from_offset` or `to_offset`"
+        }
+        Preset::Colour if part.from_colour.is_none() && part.to_colour.is_none() => {
+            "`from_colour` or `to_colour`"
+        }
+        _ => return None,
+    };
+    Some(format!(
+        "preset {} needs {needs}",
+        py_repr(preset_name(part.preset))
+    ))
+}
+
+fn loop_problem(animation: &Animation) -> Option<String> {
+    if !animation.repeat {
+        return None;
+    }
+    if !animation.replay.is_empty() {
+        return Some("a looping animation takes no `replay`".to_owned());
+    }
+    let part = animation
+        .parts
+        .iter()
+        .find(|part| timeline_channel(part.preset).is_none())?;
+    Some(format!(
+        "part {}: preset {} cannot be in a loop (use fade, fade-out, slide, colour)",
+        part.target,
+        py_repr(preset_name(part.preset))
+    ))
+}
+
+fn overlap_problem(animation: &Animation) -> Option<String> {
+    let uses_timeline = animation.repeat
+        || animation.parts.iter().any(|part| {
+            matches!(
+                part.preset,
+                Preset::FadeOut | Preset::Slide | Preset::Colour
+            ) || part.opacity.is_some()
+                || part.back.is_some()
+        });
+    if !uses_timeline {
+        return None;
+    }
+    let mut parts: Vec<&AnimPart> = animation.parts.iter().collect();
+    parts.sort_by(|a, b| a.start.total_cmp(&b.start));
+    let mut busy: BTreeMap<(&str, &str), f64> = BTreeMap::new();
+    for part in parts {
+        let Some(channel) = timeline_channel(part.preset) else {
+            continue;
+        };
+        let key = (part.target.as_str(), channel);
+        if part.start < busy.get(&key).copied().unwrap_or(0.0) - 1e-9 {
+            return Some(format!(
+                "part {}: two {channel} parts overlap in time (give each a `duration`)",
+                part.target
+            ));
+        }
+        let end = part.duration.map_or(animation.duration, |d| part.start + d);
+        busy.insert(key, end);
+    }
+    None
+}
+
+fn fit_problem(animation: &Animation) -> Option<String> {
     let total = animation.duration;
-    let too_long = animation.parts.iter().find_map(|part| {
+    animation.parts.iter().find_map(|part| {
         let end = part.duration.map(|d| part.start + d);
         if let Some(end) = end.filter(|&end| end > total + 1e-9) {
             Some(format!(
@@ -133,8 +205,33 @@ fn animation_problems(index: usize, asset: &Asset, out: &mut Vec<FieldProblem>) 
         } else {
             None
         }
-    });
-    if let Some(message) = too_long {
+    })
+}
+
+fn animation_problems(index: usize, asset: &Asset, out: &mut Vec<FieldProblem>) {
+    let Some(animation) = &asset.animation else {
+        return;
+    };
+    let before = out.len();
+    out.extend(
+        animation
+            .parts
+            .iter()
+            .enumerate()
+            .filter_map(|(number, part)| {
+                part_problem(part).map(|message| FieldProblem {
+                    place: format!("assets.{index}.animation.parts.{number}"),
+                    message,
+                })
+            }),
+    );
+    if out.len() > before {
+        return;
+    }
+    let message = loop_problem(animation)
+        .or_else(|| overlap_problem(animation))
+        .or_else(|| fit_problem(animation));
+    if let Some(message) = message {
         out.push(FieldProblem {
             place: format!("assets.{index}.animation"),
             message,
