@@ -17,7 +17,7 @@ use crate::model::Brand;
 use crate::rules::{cross_field_problems, field_problems};
 
 pub const BRAND_FILE: &str = "brand.yaml";
-const KIT_DIR: &str = "brand";
+pub const KIT_DIR: &str = "brand";
 const SCHEMA_1: &str = include_str!("../../../src/brandforge/brand.schema.json");
 const SCHEMA_2: &str = include_str!("../../../src/brandforge/brand.schema-2.json");
 
@@ -43,7 +43,7 @@ impl fmt::Display for ConfigError {
 
 impl std::error::Error for ConfigError {}
 
-fn document(text: &str, place: &str) -> Result<Document, ConfigError> {
+pub(crate) fn document(text: &str, place: &str) -> Result<Document, ConfigError> {
     let value: Value = serde_saphyr::from_str(text)
         .map_err(|error| ConfigError::one(format!("{place}not valid YAML: {error}")))?;
     if let Value::Object(map) = value {
