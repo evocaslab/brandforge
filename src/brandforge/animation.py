@@ -1,16 +1,18 @@
 """Animation presets: turn the `animation:` block of an asset into CSS inside a copy of the master SVG.
 
 The master stays the still frame. `render` returns the animated SVG: one `<style>` whose every animation lives in
-`@media (prefers-reduced-motion: no-preference)`, so the default (and the reduced-motion) look is the master itself, and
-every sequence ends on the master's own pose (the end frame equals the still frame).
+`@media (prefers-reduced-motion: no-preference)`, so the default (and the reduced-motion) look is the master itself. The
+older presets end on the master's own pose; with `fade-out`, `slide` or `colour` the declaration says where it ends.
 """
 
 import json
 import re
 from collections.abc import Iterable, Mapping, Sequence
 
-from .config import Animation, AnimPart
+from . import timeline
+from .config import TIMELINE_CHANNELS, Animation, AnimPart
 
+_HEX = re.compile(r"#(?:[0-9A-Fa-f]{3}){1,2}\Z")
 DRAWABLE = frozenset({"path", "circle", "ellipse", "line", "polyline", "polygon", "rect"})
 DEFAULT_PULSE_SCALE = 1.08
 DEFAULT_SETTLE_ANGLE = -30.0
@@ -62,6 +64,40 @@ def target_tags(text: str, selector: str) -> list[str]:
     return [m.group("name") for m in _TAG.finditer(text) if _matches(m.group("attrs"), selector)]
 
 
+def _paints(text: str, selector: str) -> list[dict[str, str]]:
+    """Per element the selector matches: its own hex `fill` and `stroke` attributes, upper case."""
+    out: list[dict[str, str]] = []
+    for found in _TAG.finditer(text):
+        attrs = found.group("attrs")
+        if not _matches(attrs, selector):
+            continue
+        values = {prop: _attr(attrs, prop) for prop in ("fill", "stroke")}
+        out.append({prop: value.upper() for prop, value in values.items() if value and _HEX.match(value)})
+    return out
+
+
+def _timeline_problems(master: str, animation: Animation) -> list[str]:
+    out: list[str] = []
+    for target in dict.fromkeys(p.target for p in animation.parts if p.preset == "colour"):
+        paints = _paints(master, target)
+        if paints and (not paints[0] or any(paint != paints[0] for paint in paints)):
+            out.append(
+                f"animation target {target!r}: colour needs a hex `fill` or `stroke` attribute on the element "
+                "itself, the same on every element it matches"
+            )
+    claimed: dict[int, str] = {}
+    for target in dict.fromkeys(p.target for p in animation.parts):
+        for found in _TAG.finditer(master):
+            if _matches(found.group("attrs"), target):
+                other = claimed.setdefault(found.start(), target)
+                if other != target:
+                    out.append(
+                        f"animation targets {other!r} and {target!r} match the same element; use one selector"
+                    )
+                    break
+    return out
+
+
 def _durations(part: AnimPart, total: float) -> float:
     return part.duration if part.duration is not None else max(total - part.start, 0.001)
 
@@ -86,12 +122,12 @@ def problems(master: str, animation: Animation) -> list[str]:
             length = _durations(part, animation.duration)
             if (part.spin_up or 0) + (part.settle or 0) > length + 1e-9:
                 out.append(f"animation target {part.target!r}: spin_up + settle is longer than the part")
+    if animation.uses_timeline:
+        out.extend(_timeline_problems(master, animation))
     return out
 
 
-def _n(value: float) -> str:
-    text = f"{value:.4f}".rstrip("0").rstrip(".")
-    return "0" if text in {"", "-0"} else text
+_n = timeline.num
 
 
 def _origin(part: AnimPart) -> str:
@@ -152,6 +188,9 @@ def _part_css(index: int, part: AnimPart, total: float, suffix: str) -> tuple[st
                 return _idle_spin(name, part, length)
             frames, _ = _spin_frames(part, length)
             use = f"{name} {_n(length)}s linear {delay} both"
+        case "fade-out" | "slide" | "colour":  # pragma: no cover (these always take the timeline)
+            msg = f"preset {part.preset!r} is compiled by the timeline"
+            raise AssertionError(msg)
     return f"@keyframes {name}{{{frames}}}", f"animation:{use}"
 
 
@@ -188,8 +227,56 @@ def _idle_spin(name: str, part: AnimPart, length: float) -> tuple[str, str]:
     return frames, "animation:" + ",".join(parts)
 
 
-def css(animation: Animation) -> str:
-    """The whole stylesheet: origins, keyframes, rules, and the replay copies for hover and focus."""
+def _target_css(
+    target: str, animation: Animation, master: str, suffix: str, rule: str
+) -> tuple[str, list[str]]:
+    """The keyframes and the one `animation:` rule of a target, for `rule` (the target or its replay selectors)."""
+    chosen = [(i, p) for i, p in enumerate(animation.parts) if p.target == target]
+    keyframes: list[str] = []
+    uses: list[str] = []
+    for index, part in chosen:
+        if part.preset not in TIMELINE_CHANNELS:
+            frames, use = _part_css(index, part, animation.duration, suffix)
+            keyframes.append(frames)
+            uses.append(use.removeprefix("animation:"))
+    paints = _paints(master, target)
+    own = paints[0] if paints else {}
+    frames, more = timeline.compile_target(
+        [p for _, p in chosen],
+        animation.duration,
+        own,
+        name=f"bk{chosen[0][0]}{suffix}",
+        loop=animation.loop,
+    )
+    return "".join(keyframes) + frames, [f"{rule}{{animation:{','.join(uses + more)}}}"]
+
+
+def _timeline_css(animation: Animation, master: str) -> str:
+    """The stylesheet of an animation with a shared timeline: one `animation:` list per target."""
+    base: list[str] = []
+    replay: list[str] = []
+    origins = [
+        f"{p.target}{{{_origin(p)}}}"
+        for p in animation.parts
+        if p.preset in {"settle-rotate", "spin", "pulse"}
+    ]
+    for target in dict.fromkeys(p.target for p in animation.parts):
+        keyframes, rules = _target_css(target, animation, master, "", target)
+        base.append(keyframes + "".join(rules))
+        if animation.replay:
+            selectors = ",".join(f"svg:{mode} {target}" for mode in animation.replay)
+            keyframes, rules = _target_css(target, animation, master, "r", selectors)
+            replay.append(keyframes + "".join(rules))
+    return "@media (prefers-reduced-motion:no-preference){" + "".join(origins + base + replay) + "}"
+
+
+def css(animation: Animation, master: str = "") -> str:
+    """The whole stylesheet: origins, keyframes, rules, and the replay copies for hover and focus.
+
+    `master` gives `colour` parts the element's own paint.
+    """
+    if animation.uses_timeline:
+        return _timeline_css(animation, master)
     base: list[str] = []
     replay: list[str] = []
     origins: list[str] = []
@@ -222,7 +309,7 @@ def _inject_path_length(text: str, selectors: Iterable[str]) -> str:
 def render(master: str, animation: Animation) -> str:
     """The animated SVG for a master. Deterministic; the master is not changed on disk."""
     text = _inject_path_length(master, [p.target for p in animation.parts if p.preset in DRAW_PRESETS])
-    style = f"<style>{css(animation)}</style>"
+    style = f"<style>{css(animation, master)}</style>"
     opened = _SVG_OPEN.search(text)
     if opened is None:
         return text

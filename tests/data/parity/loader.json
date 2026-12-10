@@ -335,6 +335,215 @@
    ]
   },
   {
+   "name": "timeline",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets:\n  - {id: a0, form: mark, path: a.svg, animation: {duration: 4, loop: true, parts: [{target: \"#a\", preset: fade, duration: 1, back: true}, {target: \"#a\", preset: fade-out, start: 2, opacity: 0.2}, {target: \"#a\", preset: slide, to_offset: [4, 0]}, {target: \"#b\", preset: colour, from_colour: \"#112233\"}]}}\n"
+   },
+   "brand": {
+    "schema": 1,
+    "extends": null,
+    "profile": "web",
+    "name": {
+     "en": "Example Co"
+    },
+    "tagline": {
+     "en": "Things"
+    },
+    "mission": {
+     "en": "Do things"
+    },
+    "vision": {
+     "en": "See things"
+    },
+    "languages": [
+     {
+      "code": "en",
+      "label": "EN",
+      "name": null
+     }
+    ],
+    "default_language": "en",
+    "roles": {
+     "paper": {
+      "light": "#FFFFFF",
+      "dark": "#000000",
+      "meaning": null
+     },
+     "ink": {
+      "light": "#000000",
+      "dark": "#FFFFFF",
+      "meaning": null
+     }
+    },
+    "pairs": [],
+    "fonts": {},
+    "required_chars": null,
+    "assets": [
+     {
+      "id": "a0",
+      "form": "mark",
+      "path": "a.svg",
+      "label": null,
+      "note": null,
+      "animated": false,
+      "animation": {
+       "duration": 4.0,
+       "parts": [
+        {
+         "target": "#a",
+         "preset": "fade",
+         "start": 0.0,
+         "duration": 1.0,
+         "ease": null,
+         "from_angle": null,
+         "origin": null,
+         "direction": null,
+         "speed": null,
+         "spin_up": null,
+         "settle": null,
+         "end": null,
+         "count": null,
+         "scale": null,
+         "from_offset": null,
+         "to_offset": null,
+         "opacity": null,
+         "from_colour": null,
+         "to_colour": null,
+         "back": true
+        },
+        {
+         "target": "#a",
+         "preset": "fade-out",
+         "start": 2.0,
+         "duration": null,
+         "ease": null,
+         "from_angle": null,
+         "origin": null,
+         "direction": null,
+         "speed": null,
+         "spin_up": null,
+         "settle": null,
+         "end": null,
+         "count": null,
+         "scale": null,
+         "from_offset": null,
+         "to_offset": null,
+         "opacity": 0.2,
+         "from_colour": null,
+         "to_colour": null,
+         "back": null
+        },
+        {
+         "target": "#a",
+         "preset": "slide",
+         "start": 0.0,
+         "duration": null,
+         "ease": null,
+         "from_angle": null,
+         "origin": null,
+         "direction": null,
+         "speed": null,
+         "spin_up": null,
+         "settle": null,
+         "end": null,
+         "count": null,
+         "scale": null,
+         "from_offset": null,
+         "to_offset": [
+          4.0,
+          0.0
+         ],
+         "opacity": null,
+         "from_colour": null,
+         "to_colour": null,
+         "back": null
+        },
+        {
+         "target": "#b",
+         "preset": "colour",
+         "start": 0.0,
+         "duration": null,
+         "ease": null,
+         "from_angle": null,
+         "origin": null,
+         "direction": null,
+         "speed": null,
+         "spin_up": null,
+         "settle": null,
+         "end": null,
+         "count": null,
+         "scale": null,
+         "from_offset": null,
+         "to_offset": null,
+         "opacity": null,
+         "from_colour": "#112233",
+         "to_colour": null,
+         "back": null
+        }
+       ],
+       "replay": [],
+       "loop": true
+      },
+      "dark": true,
+      "dark_path": null,
+      "colour_map": {},
+      "mono": null,
+      "max_bytes": null,
+      "safe_radius": null
+     }
+    ],
+    "budgets": {
+     "svg_bytes": 8192,
+     "animated_svg_bytes": 16384
+    },
+    "icons": {
+     "background_role": "paper"
+    },
+    "book": {
+     "story": null,
+     "candidates": [],
+     "usage": null,
+     "downloads": [],
+     "sections": [],
+     "footer": true,
+     "audience": "developer",
+     "show_development": false,
+     "development_label": null
+    },
+    "development": null,
+    "cvd": null,
+    "legal": null,
+    "voice": null,
+    "colour_map": {},
+    "tokens": {},
+    "exports": []
+   }
+  },
+  {
+   "name": "bad-timeline",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets:\n  - {id: a0, form: mark, path: a.svg, animation: {duration: 2, loop: true, replay: [hover], parts: [{target: \"#a\", preset: spin, speed: 1}]}}\n  - {id: a1, form: mark, path: a.svg, animation: {duration: 2, loop: true, parts: [{target: \"#a\", preset: draw-in}]}}\n  - {id: a2, form: mark, path: a.svg, animation: {duration: 2, parts: [{target: \"#a\", preset: slide, to_offset: [1, 1]}, {target: \"#a\", preset: slide, start: 1, to_offset: [2, 2]}]}}\n  - {id: a3, form: mark, path: a.svg, animation: {duration: 2, parts: [{target: \"#a\", preset: fade, back: false}, {target: \"#a\", preset: fade-out, start: 3}]}}\n"
+   },
+   "errors": [
+    "assets.0.animation: Value error, a looping animation takes no `replay`",
+    "assets.1.animation: Value error, part #a: preset 'draw-in' cannot be in a loop (use fade, fade-out, slide, colour)",
+    "assets.2.animation: Value error, part #a: two translate parts overlap in time (give each a `duration`)",
+    "assets.3.animation: Value error, part #a: start 3 s is not before the total 2 s"
+   ]
+  },
+  {
+   "name": "bad-timeline-parts",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets:\n  - {id: a0, form: mark, path: a.svg, animation: {duration: 2, parts: [{target: \"#a\", preset: slide}, {target: \"#a\", preset: colour}, {target: \"#a\", preset: draw-in, back: true, opacity: 0.5, to_offset: [1, 1]}, {target: \"#a\", preset: fade, from_colour: \"#112233\", to_colour: \"#112233\"}]}}\n"
+   },
+   "errors": [
+    "assets.0.animation.parts.0: Value error, preset 'slide' needs `from_offset` or `to_offset`",
+    "assets.0.animation.parts.1: Value error, preset 'colour' needs `from_colour` or `to_colour`",
+    "assets.0.animation.parts.2: Value error, preset 'draw-in' does not take to_offset, opacity, back",
+    "assets.0.animation.parts.3: Value error, preset 'fade' does not take from_colour, to_colour"
+   ]
+  },
+  {
    "name": "grouped",
    "files": {
     "app/brand/brand.yaml": "schema: 2\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nidentity: {name: {en: Example Co}, tagline: {en: Things}, mission: {en: Do}, vision: {en: See}}\ntokens:\n  palette: {white: \"#FFFFFF\", black: \"#000000\"}\n  colour:\n    paper: {light: \"{palette.white}\", dark: \"{palette.black}\"}\n    ink: {light: \"{palette.black}\", dark: \"{palette.white}\"}\n  type: {families: {body: {family: Example Sans, fallback: [sans-serif]}}, required_chars: abc}\n  custom: {radius: {sm: 2px}}\nassets: [{id: mark, form: mark, path: mark.svg}]\noutputs: {app_icons: {background_role: ink}, exports: [dtcg]}\nchecks: {pairs: [{fg: ink, bg: paper}], budgets: {svg_bytes: 100}}\n"

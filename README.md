@@ -404,6 +404,33 @@ A reduce block that starts only opacity animations (a fade or a pulse) is allowe
 `draw-fill` draws an outline, fades the fill in, then fades the outline out (the target needs `stroke`, `stroke-width`
 and `stroke-opacity="0"`, and ends on the still). An asset's optional `note:` says where it is used.
 
+#### Sequences: `fade-out`, `slide`, `colour`, `back`, `loop`
+
+These presets share one timeline per target, so several parts on the same target follow each other (light, hold, leave).
+Between two parts the value holds; where the next one starts from another value, it jumps. `duration` of the animation
+is the whole timeline, and a part without its own `duration` runs to its end.
+
+| Preset or option | Does | Fields (defaults) |
+| --- | --- | --- |
+| `fade` | opacity up to 1 | `opacity`: start at (0) |
+| `fade-out` | opacity down from 1 | `opacity`: end at (0) |
+| `slide` | moves between two offsets | `from_offset`, `to_offset`: `[x, y]` in viewBox units (`[0, 0]`); one is needed |
+| `colour` | changes `fill` and `stroke` | `from_colour`, `to_colour`: `#RRGGBB` (the element's own); one is needed |
+| `back: true` | there in the first half, back in the second | on the four presets above |
+| `loop: true` | repeats the whole timeline for ever | on the animation; only the four presets above, no `replay` |
+
+- **The master is the still frame.** It is what reduced motion, PNG exports and every renderer without CSS animation
+  show. To bring in another element (a check mark for the parts), put it in the master with `opacity="0"` and `fade` it
+  in while the others `fade-out`. If the still should show the result, hide the parts in the master instead.
+- Without `loop` the animation stays on the last value of each timeline: make it match the master.
+- `colour` needs a hex `fill` or `stroke` attribute on the targeted element itself. Make a grey start colour a role, so
+  the dark variant remaps it.
+- Use one selector per element: two selectors that match the same element are refused.
+- Put `ease: "cubic-bezier(.3,1.5,.6,1)"` on a `slide` for an overshoot.
+
+[examples/motion](examples/motion/) has a synthetic master and five declarations: an opening, a loading wave, a run
+that ends in a check mark, and a passed and a failed progress.
+
 The book's Animation section lists every `animated: true` asset in its own large cell (light and dark `<img>`s, so the
 CSS of one animation cannot touch another), with its note, whether it plays once or loops, its size, and a Replay button
 named after the asset in both languages. Each animation plays once when scrolled into view. Under reduced motion the
