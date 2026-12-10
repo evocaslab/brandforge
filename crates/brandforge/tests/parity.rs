@@ -36,7 +36,7 @@ fn accepts(schema: &Value, doc: &Value) -> bool {
 
 #[test]
 fn sample_kit_loads_and_is_consistent() {
-    let brand = brandforge::model::parse_brand(&sample_text()).expect("sample kit loads");
+    let brand = brandforge::load::parse_brand(&sample_text(), None).expect("sample kit loads");
     assert_eq!(brand.schema_version, 1);
     assert!(!brand.assets.is_empty());
 }
@@ -61,7 +61,7 @@ fn export_names_match_the_python_registry() {
 #[test]
 fn kit_with_opt_in_exports_parses() {
     let text = format!("{}\nexports: [brand-yml, vale]\n", sample_text());
-    let brand = brandforge::model::parse_brand(&text).expect("kit with exports loads");
+    let brand = brandforge::load::parse_brand(&text, None).expect("kit with exports loads");
     assert_eq!(brand.exports, ["brand-yml", "vale"]);
 }
 
@@ -69,18 +69,14 @@ fn kit_with_opt_in_exports_parses() {
 fn export_problems_are_reported() {
     let check = |list: &str| {
         let text = format!("{}\nexports: {list}\n", sample_text());
-        match brandforge::model::parse_brand(&text) {
-            Err(brandforge::model::LoadError::Inconsistent(problems)) => problems,
-            other => panic!("expected cross-field problems for {list}, got {other:?}"),
+        match brandforge::load::parse_brand(&text, None) {
+            Err(error) => error.problems,
+            Ok(_) => panic!("expected cross-field problems for {list}"),
         }
     };
-    assert_eq!(
-        check("[nope]"),
-        [
-            "exports: unknown format \"nope\" (known: brand-yml, design-md, dtcg, vale; see `brandforge formats`)"
-        ]
-    );
-    assert_eq!(check("[vale, vale]"), ["exports: duplicate format"]);
+    // The schema refuses an unknown or repeated name before the model rules run.
+    assert!(check("[nope]")[0].starts_with("exports.0: "));
+    assert!(check("[vale, vale]")[0].starts_with("exports: "));
 }
 
 #[test]

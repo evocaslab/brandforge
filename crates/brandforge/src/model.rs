@@ -1,15 +1,14 @@
 //! The `brand.yaml` model (schema 1): typed once at the edge, strict (unknown keys are errors).
 //!
 //! Mirrors `src/brandforge/config.py`. Shape rules live in the types (and the generated JSON Schema); rules across
-//! several fields (languages, roles, ids) are in [`Brand::problems`].
+//! several fields (languages, roles, ids) are in [`crate::rules`], and [`crate::load`] reads a file.
 
-use std::collections::{BTreeMap, BTreeSet};
-
+use indexmap::IndexMap;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-/// Text per language code.
-pub type Localized = BTreeMap<String, String>;
+/// Text per language code, in the file's order.
+pub type Localized = IndexMap<String, String>;
 
 const HEX: &str = r"^#[0-9A-Fa-f]{6}$";
 const SLUG: &str = r"^[a-z][a-z0-9-]*$";
@@ -290,7 +289,7 @@ pub struct Asset {
     #[serde(default)]
     pub dark_path: Option<String>,
     #[serde(default)]
-    pub colour_map: BTreeMap<String, String>,
+    pub colour_map: IndexMap<String, String>,
     #[serde(default)]
     pub mono: Option<bool>,
     #[serde(default)]
@@ -399,7 +398,7 @@ pub struct Voice {
     #[serde(default)]
     pub do_dont: Vec<DoDont>,
     #[serde(default)]
-    pub banned: BTreeMap<String, Vec<BannedWord>>,
+    pub banned: IndexMap<String, Vec<BannedWord>>,
     #[serde(default)]
     #[schemars(inner(regex(pattern = VOICE_WORD)))]
     pub spellings: Vec<String>,
@@ -419,7 +418,7 @@ pub struct Legal {
     pub trademark: Option<Localized>,
     #[serde(default)]
     #[schemars(extend("propertyNames" = {"pattern": "^[a-z][a-z0-9-]*$"}))]
-    pub assets: BTreeMap<String, AssetLegal>,
+    pub assets: IndexMap<String, AssetLegal>,
 }
 
 const fn ten() -> f64 {
@@ -541,7 +540,7 @@ pub struct Section {
     pub id: String,
     pub title: Localized,
     #[schemars(extend("propertyNames" = {"pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)*$"}))]
-    pub files: BTreeMap<String, String>,
+    pub files: IndexMap<String, String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -572,6 +571,11 @@ pub struct Book {
     pub footer: bool,
     #[serde(default = "developer")]
     pub audience: Audience,
+    /// The explorations tab is hidden for a client book unless this is true.
+    #[serde(default)]
+    pub show_development: bool,
+    #[serde(default)]
+    pub development_label: Option<Localized>,
 }
 
 impl Default for Book {
@@ -584,6 +588,8 @@ impl Default for Book {
             sections: vec![],
             footer: true,
             audience: Audience::Developer,
+            show_development: false,
+            development_label: None,
         }
     }
 }
@@ -602,7 +608,7 @@ pub enum TokenValue {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(transparent)]
 #[schemars(extend("propertyNames" = {"pattern": "^[a-z0-9][a-z0-9-]*$"}))]
-pub struct TokenGroup(pub BTreeMap<String, TokenValue>);
+pub struct TokenGroup(pub IndexMap<String, TokenValue>);
 
 /// The export format names `exports:` may list: the Python registry's names (`brandforge formats`), in its order.
 /// A new Python exporter needs its name here; the parity test compares this list with `brand.schema.json`.
@@ -611,6 +617,117 @@ pub const EXPORT_NAMES: &[&str] = &["dtcg", "brand-yml", "vale", "design-md"];
 /// `exports:` names that need a `voice:` block (the exporter has nothing to write without one).
 pub const VOICE_EXPORTS: &[&str] = &["vale"];
 
+/// What the kit is for; it picks the must-have forms and files.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum Profile {
+    #[default]
+    Web,
+    Cli,
+    Library,
+    Docs,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum DevKind {
+    Name,
+    Mark,
+    Lockup,
+    Colour,
+    Type,
+    Image,
+    Animation,
+    Copy,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum DevStatus {
+    Idea,
+    Exploring,
+    Candidate,
+    Chosen,
+    Rejected,
+}
+
+const DATE: &str = r"^\d{4}-\d{2}-\d{2}$";
+
+/// One option of a development item: an SVG in the kit, a colour set, or a text.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct DevVariant {
+    #[schemars(regex(pattern = SLUG))]
+    pub id: String,
+    #[schemars(length(min = 1, max = 80))]
+    pub label: String,
+    #[schemars(length(min = 1, max = 80))]
+    pub author: String,
+    #[schemars(regex(pattern = DATE))]
+    pub date: String,
+    /// An `.svg` in the kit.
+    #[serde(default)]
+    pub path: Option<String>,
+    /// A colour set: name to `#RRGGBB`.
+    #[serde(default)]
+    pub colours: Option<IndexMap<String, String>>,
+    #[serde(default)]
+    #[schemars(length(min = 1, max = 200))]
+    pub text: Option<String>,
+}
+
+/// A comment's text: one, or one per language.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(untagged)]
+pub enum CommentBody {
+    One(#[schemars(length(min = 1, max = 2000))] String),
+    PerLanguage(Localized),
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct DevComment {
+    #[serde(default)]
+    #[schemars(regex(pattern = SLUG))]
+    pub id: Option<String>,
+    #[schemars(length(min = 1, max = 80))]
+    pub author: String,
+    #[schemars(regex(pattern = DATE))]
+    pub date: String,
+    pub text: CommentBody,
+    #[serde(default)]
+    #[schemars(regex(pattern = SLUG))]
+    pub reply_to: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct DevItem {
+    #[schemars(regex(pattern = SLUG))]
+    pub id: String,
+    pub title: Localized,
+    pub kind: DevKind,
+    pub status: DevStatus,
+    #[serde(default)]
+    pub variants: Vec<DevVariant>,
+    #[serde(default)]
+    pub comments: Vec<DevComment>,
+    #[serde(default)]
+    #[schemars(regex(pattern = SLUG))]
+    pub pick: Option<String>,
+    #[serde(default)]
+    #[schemars(regex(pattern = SLUG))]
+    pub became: Option<String>,
+}
+
+/// Work in progress: ideas and options with status, variants and comments.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Development {
+    #[schemars(length(min = 1))]
+    pub items: Vec<DevItem>,
+}
+
 /// The whole `brand.yaml` (schema 1).
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -618,6 +735,12 @@ pub struct Brand {
     #[serde(rename = "schema")]
     #[schemars(range(min = 1, max = 1))]
     pub schema_version: u8,
+    /// A family brand file, relative to this file.
+    #[serde(default)]
+    #[schemars(length(min = 1))]
+    pub extends: Option<String>,
+    #[serde(default)]
+    pub profile: Profile,
     pub name: Localized,
     pub tagline: Localized,
     pub mission: Localized,
@@ -628,12 +751,12 @@ pub struct Brand {
     pub default_language: String,
     #[schemars(length(min = 1))]
     #[schemars(extend("propertyNames" = {"pattern": "^[a-z][a-z0-9-]*$"}))]
-    pub roles: BTreeMap<String, Role>,
+    pub roles: IndexMap<String, Role>,
     #[serde(default)]
     pub pairs: Vec<Pair>,
     #[serde(default)]
     #[schemars(extend("propertyNames" = {"pattern": "^[a-z][a-z0-9-]*$"}))]
-    pub fonts: BTreeMap<String, Font>,
+    pub fonts: IndexMap<String, Font>,
     #[serde(default)]
     #[schemars(length(min = 1))]
     pub required_chars: Option<String>,
@@ -652,10 +775,10 @@ pub struct Brand {
     #[serde(default)]
     pub voice: Option<Voice>,
     #[serde(default)]
-    pub colour_map: BTreeMap<String, String>,
+    pub colour_map: IndexMap<String, String>,
     #[serde(default)]
     #[schemars(extend("propertyNames" = {"pattern": "^[a-z][a-z0-9-]*$"}))]
-    pub tokens: BTreeMap<String, TokenGroup>,
+    pub tokens: IndexMap<String, TokenGroup>,
     /// Extra export formats `build` writes; always-on ones need no entry.
     #[serde(default)]
     #[schemars(extend(
@@ -663,242 +786,11 @@ pub struct Brand {
         "items" = {"type": "string", "enum": EXPORT_NAMES},
     ))]
     pub exports: Vec<String>,
-}
-
-fn is_hex(text: &str) -> bool {
-    let bytes = text.as_bytes();
-    bytes.len() == 7 && bytes[0] == b'#' && bytes[1..].iter().all(u8::is_ascii_hexdigit)
-}
-
-impl Brand {
-    /// Cross-field problems, one line each, in the Python tool's wording; empty when consistent.
-    #[must_use]
-    pub fn problems(&self) -> Vec<String> {
-        let codes: BTreeSet<&str> = self.languages.iter().map(|l| l.code.as_str()).collect();
-        let mut out = Vec::new();
-        if codes.len() != self.languages.len() {
-            out.push("languages: duplicate code".to_owned());
-        }
-        if !codes.contains(self.default_language.as_str()) {
-            out.push(format!(
-                "default_language {:?} is not in languages",
-                self.default_language
-            ));
-        }
-        let mut texts: Vec<(String, &Localized)> = vec![
-            ("name".into(), &self.name),
-            ("tagline".into(), &self.tagline),
-            ("mission".into(), &self.mission),
-            ("vision".into(), &self.vision),
-        ];
-        for (key, role) in &self.roles {
-            if let Some(text) = &role.meaning {
-                texts.push((format!("roles.{key}.meaning"), text));
-            }
-        }
-        for asset in &self.assets {
-            if let Some(text) = &asset.label {
-                texts.push((format!("assets.{}.label", asset.id), text));
-            }
-            if let Some(text) = &asset.note {
-                texts.push((format!("assets.{}.note", asset.id), text));
-            }
-        }
-        if let Some(text) = &self.book.story {
-            texts.push(("book.story".into(), text));
-        }
-        for (i, cand) in self.book.candidates.iter().enumerate() {
-            if let Some(text) = &cand.note {
-                texts.push((format!("book.candidates[{i}].note"), text));
-            }
-        }
-        if let Some(usage) = &self.book.usage {
-            if let Some(text) = usage.clear_space.as_ref().and_then(|c| c.note.as_ref()) {
-                texts.push(("book.usage.clear_space.note".into(), text));
-            }
-            for (i, size) in usage.min_sizes.iter().enumerate() {
-                if let Some(text) = &size.note {
-                    texts.push((format!("book.usage.min_sizes[{i}].note"), text));
-                }
-            }
-            for (i, rule) in usage.rules.iter().enumerate() {
-                texts.push((format!("book.usage.rules[{i}].text"), &rule.text));
-            }
-        }
-        for (i, download) in self.book.downloads.iter().enumerate() {
-            texts.push((format!("book.downloads[{i}].label"), &download.label));
-        }
-        for section in &self.book.sections {
-            texts.push((
-                format!("book.sections.{}.title", section.id),
-                &section.title,
-            ));
-        }
-        for (place, text) in texts {
-            let keys: BTreeSet<&str> = text.keys().map(String::as_str).collect();
-            if keys != codes {
-                out.push(format!(
-                    "{place}: keys {:?} must equal languages {:?}",
-                    keys.iter().collect::<Vec<_>>(),
-                    codes.iter().collect::<Vec<_>>()
-                ));
-            }
-        }
-        self.reference_problems(&mut out);
-        out
-    }
-
-    fn reference_problems(&self, out: &mut Vec<String>) {
-        let known: BTreeSet<&str> = self.assets.iter().map(|a| a.id.as_str()).collect();
-        let role_known = |r: &str| self.roles.contains_key(r);
-        for group in self.tokens.keys() {
-            if ["color", "font", "fonts"].contains(&group.as_str()) {
-                out.push(format!("tokens.{group}: the group name is taken by the generated colour and font tokens"));
-            }
-        }
-        let maps = std::iter::once(("colour_map".to_owned(), &self.colour_map)).chain(
-            self.assets
-                .iter()
-                .map(|a| (format!("assets.{}.colour_map", a.id), &a.colour_map)),
-        );
-        for (place, table) in maps {
-            for token in table.keys().chain(table.values()) {
-                if !is_hex(token) && !role_known(token) {
-                    out.push(format!(
-                        "{place}: {token:?} is neither a #RRGGBB colour nor a role"
-                    ));
-                }
-            }
-        }
-        for pair in &self.pairs {
-            for role in [&pair.fg, &pair.bg] {
-                if !role_known(role) {
-                    out.push(format!("pairs: unknown role {role:?}"));
-                }
-            }
-        }
-        for role in self.cvd.iter().flat_map(|c| c.groups.iter().flatten()) {
-            if !role_known(role) {
-                out.push(format!("cvd.groups: unknown role {role:?}"));
-            }
-        }
-        if !role_known(&self.icons.background_role) {
-            out.push(format!(
-                "icons.background_role: unknown role {:?}",
-                self.icons.background_role
-            ));
-        }
-        if known.len() != self.assets.len() {
-            out.push("assets: duplicate id".to_owned());
-        }
-        if let Some(usage) = &self.book.usage {
-            let mut refs: Vec<(&str, &str)> = vec![];
-            if let Some(c) = &usage.clear_space {
-                refs.push(("book.usage.clear_space.asset", &c.asset));
-            }
-            refs.extend(
-                usage
-                    .min_sizes
-                    .iter()
-                    .map(|m| ("book.usage.min_sizes.asset", m.asset.as_str())),
-            );
-            refs.extend(
-                usage
-                    .rules
-                    .iter()
-                    .map(|r| ("book.usage.rules.asset", r.asset.as_str())),
-            );
-            for (place, id) in refs {
-                if !known.contains(id) {
-                    out.push(format!("{place}: unknown asset {id:?}"));
-                }
-            }
-            for rule in &usage.rules {
-                if let Some(bg) = rule.background.as_deref().filter(|bg| !role_known(bg)) {
-                    out.push(format!("book.usage.rules.background: unknown role {bg:?}"));
-                }
-            }
-        }
-        let codes: BTreeSet<&str> = self.languages.iter().map(|l| l.code.as_str()).collect();
-        let mut section_ids = BTreeSet::new();
-        for section in &self.book.sections {
-            let place = format!("book.sections.{}.files", section.id);
-            if !section.files.contains_key(&self.default_language) {
-                out.push(format!("{place}: needs the default language"));
-            }
-            for code in section.files.keys().filter(|c| !codes.contains(c.as_str())) {
-                out.push(format!("{place}: {code:?} is not in languages"));
-            }
-            section_ids.insert(section.id.as_str());
-        }
-        if section_ids.len() != self.book.sections.len() {
-            out.push("book.sections: duplicate id".to_owned());
-        }
-        self.export_problems(out);
-    }
-
-    fn export_problems(&self, out: &mut Vec<String>) {
-        let mut sorted = EXPORT_NAMES.to_vec();
-        sorted.sort_unstable();
-        let known = sorted.join(", ");
-        for name in self
-            .exports
-            .iter()
-            .filter(|n| !EXPORT_NAMES.contains(&n.as_str()))
-        {
-            out.push(format!(
-                "exports: unknown format {name:?} (known: {known}; see `brandforge formats`)"
-            ));
-        }
-        let unique: BTreeSet<&str> = self.exports.iter().map(String::as_str).collect();
-        if unique.len() != self.exports.len() {
-            out.push("exports: duplicate format".to_owned());
-        }
-        if self.voice.is_none() {
-            for name in self
-                .exports
-                .iter()
-                .filter(|n| VOICE_EXPORTS.contains(&n.as_str()))
-            {
-                out.push(format!("exports: {name:?} needs a `voice:` block"));
-            }
-        }
-    }
-}
-
-/// Why a `brand.yaml` was refused.
-#[derive(Debug)]
-pub enum LoadError {
-    /// Not YAML, or the YAML does not fit the model (message from the parser).
-    Parse(String),
-    /// Parsed, but cross-field rules failed.
-    Inconsistent(Vec<String>),
-}
-
-impl std::fmt::Display for LoadError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Self::Parse(msg) => write!(f, "{msg}"),
-            Self::Inconsistent(list) => write!(f, "{}", list.join("; ")),
-        }
-    }
-}
-
-impl std::error::Error for LoadError {}
-
-/// Parse `brand.yaml` text into the model and check the cross-field rules.
-///
-/// # Errors
-/// [`LoadError::Parse`] when the text is not YAML or does not fit the model, [`LoadError::Inconsistent`] when the
-/// cross-field rules fail.
-pub fn parse_brand(text: &str) -> Result<Brand, LoadError> {
-    let brand: Brand = serde_saphyr::from_str(text).map_err(|e| LoadError::Parse(e.to_string()))?;
-    let problems = brand.problems();
-    if problems.is_empty() {
-        Ok(brand)
-    } else {
-        Err(LoadError::Inconsistent(problems))
-    }
+    #[serde(default)]
+    pub development: Option<Development>,
+    /// Directories (relative to the kit) of the `extends:` chain; inherited files may live there.
+    #[serde(skip)]
+    pub family_dirs: Vec<String>,
 }
 
 /// The JSON Schema (Draft 2020-12) of `brand.yaml`, generated from the types.
