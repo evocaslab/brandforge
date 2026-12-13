@@ -1,7 +1,7 @@
 # What this repo needs, by context. Schema and rules: HQ practices/needs-by-context.md.
 # Replace this docs-only starter with the repo's real needs (a Rust GUI, a Python/uv service, ...).
-# Check:  scripts/needs.py lint && scripts/needs.py check --context develop
-# Render: scripts/needs.py render   (README table and the setup-check tool list; add the markers first)
+# Check:  needs lint && needs check --context develop
+# Render: needs render   (README table and the setup-check tool list; add the markers first)
 version: 1
 needs:
   - kind: tool
@@ -15,7 +15,7 @@ needs:
     name: uv
     contexts: [develop, ci]
     level: required
-    why: runs scripts/needs.py and the other uv scripts
+    why: runs the needs app and the other uv scripts
     check: command
     fix: "install uv: https://docs.astral.sh/uv/getting-started/installation/"
   - kind: tool
