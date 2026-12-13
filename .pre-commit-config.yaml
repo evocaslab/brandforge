@@ -66,9 +66,10 @@ repos:
         pass_filenames: false
       - id: needs-lint
         name: needs.yaml lint
-        entry: uv run --script scripts/needs.py lint
-        language: system
-        files: ^(needs\.yaml|scripts/needs\.py|pyproject\.toml)$
+        entry: needs lint
+        language: python
+        additional_dependencies: ["evocaslab-needs==0.1.2"]
+        files: ^(needs\.yaml|pyproject\.toml)$
         pass_filenames: false
   - repo: local
     hooks:
