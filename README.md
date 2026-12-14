@@ -74,6 +74,9 @@ level in both schemas. Not in the file yet (designed, not built): the type scale
 
 ### Values (`values:` in brand.yaml, optional)
 
+How to write and review the tagline, mission, vision and values:
+[Tagline, mission, vision and values](docs/methodology/identity-statements.md).
+
 Three to five values, each with a word, one line, and one behaviour that shows it, in every language of the kit. The
 brand book shows them after the mission and the vision; fewer than three or more than five is refused. Schema 1 takes
 the key at the top level, schema 2 under `identity`.
