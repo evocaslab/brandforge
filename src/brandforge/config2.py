@@ -19,6 +19,7 @@ from .config import (
     Book,
     Budgets,
     Context,
+    CoreValues,
     Cvd,
     Development,
     Font,
@@ -51,6 +52,7 @@ class Identity(_Strict):
     tagline: Localized
     mission: Localized
     vision: Localized
+    values: CoreValues | None = None  # 3-5 values, each a word, a line and a behaviour
     voice: Voice | None = None  # how the brand writes: personality, do/don't, banned words, spellings
 
 
@@ -153,7 +155,7 @@ def normalise(document: dict[str, object], context: Context | None = None) -> di
         "profile": brand.profile,
         "languages": [_dump(lang) for lang in brand.languages],
         "default_language": brand.default_language,
-        **brand.identity.model_dump(exclude={"voice"}),
+        **brand.identity.model_dump(exclude={"voice"}, exclude_none=True),
         "roles": roles,
         "pairs": [_dump(pair) for pair in brand.checks.pairs],
         "fonts": {key: _dump(font) for key, font in brand.tokens.type.families.items()},

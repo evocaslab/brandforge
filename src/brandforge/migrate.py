@@ -70,7 +70,7 @@ def to_schema_2(document: dict[str, object]) -> dict[str, object]:
         "languages": document["languages"],
         "default_language": document["default_language"],
         "identity": {key: document[key] for key in IDENTITY_KEYS}
-        | ({"voice": document["voice"]} if get("voice") else {}),
+        | {key: document[key] for key in ("values", "voice") if get(key)},
         "tokens": tokens,
         "assets": document["assets"],
     }

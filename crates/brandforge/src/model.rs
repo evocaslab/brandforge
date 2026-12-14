@@ -422,6 +422,15 @@ pub struct Voice {
     pub spellings: Vec<String>,
 }
 
+/// One brand value: a word, one line on what it means, and one behaviour that shows it.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct CoreValue {
+    pub word: Localized,
+    pub line: Localized,
+    pub behaviour: Localized,
+}
+
 /// Who owns the marks and under which terms the artwork may be reused.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -763,6 +772,9 @@ pub struct Brand {
     pub tagline: Localized,
     pub mission: Localized,
     pub vision: Localized,
+    #[serde(default)]
+    #[schemars(length(min = 3, max = 5))]
+    pub values: Option<Vec<CoreValue>>,
     #[schemars(length(min = 1))]
     pub languages: Vec<Language>,
     #[schemars(regex(pattern = LANG))]
