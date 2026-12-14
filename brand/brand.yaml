@@ -81,6 +81,18 @@ assets:
   - {id: lockup, form: lockup, path: logo-full.svg, dark: false, mono: false, label: {uk: Лого з написом (укр), en: Lockup (Ukrainian)}}
   - {id: lockup-en, form: lockup, path: logo-full-en.svg, dark: false, mono: false, label: {uk: Лого з написом (лат), en: Lockup (Latin)}}
 
+legal:
+  owner: Aleksandr Sizov
+  artwork_license: LicenseRef-All-Rights-Reserved
+  license_file: legal/all-rights-reserved.txt
+
+# The SVG masters carry their own dark-scheme style block: these are the dark values, kept as they are.
+colour_map:
+  "#121426": "#121426"
+  "#8C98FF": "#8C98FF"
+  "#A9AEC4": "#A9AEC4"
+  "#ECEEF8": "#ECEEF8"
+
 budgets:
   svg_bytes: 4096
 
