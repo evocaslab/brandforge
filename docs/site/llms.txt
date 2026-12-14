@@ -1,0 +1,10 @@
+# brandforge
+
+> A command-line tool that builds an app's brand files from one brand.yaml and a few master SVGs, and checks them: contrast in light and dark, assets, SVG rules, stale generated files. Install from the Git repository; there is no PyPI package yet.
+
+## Docs
+
+- [Overview, install and first run](https://docs.evocaslab.com/brandforge/): install with uv, example output, commands, exit codes
+- [README](https://raw.githubusercontent.com/evocaslab/brandforge/main/README.md): every command and brand.yaml block in detail
+- [Agent skill](https://raw.githubusercontent.com/evocaslab/brandforge/main/skills/brandforge/SKILL.md): how an assistant checks and builds a kit
+- [brand.yaml JSON Schema](https://docs.evocaslab.com/brandforge/schemas/brand.schema.json): the schema 1 file shape
