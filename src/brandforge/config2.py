@@ -4,7 +4,7 @@ The file is grouped by what a block is for: `profile` (top level: web, cli, libr
 (assertions), `tokens` (values a program applies: a palette of primitives plus semantic colour roles, type, custom
 tokens), `assets`, `outputs` (build targets, `exports` among them), `checks` (policy) and `book`. `normalise` turns a validated schema-2 document into the schema-1 shape that the rest of the tool
 (`Brand` in `config.py`) works on, so check, build and book read both versions through one internal model.
-Design: HQ `docs/design/brandforge-model-schema-rust.md`, section 1.
+Design: the model-and-schema design note of the Rust port, section 1.
 """
 
 import re

@@ -1,6 +1,6 @@
 # Fresh-history plan for the public repo (dry run)
 
-Request R-2611240152-8d82, item `B-261124-public-emails`. Rule: [public-repo-standard](https://github.com/evocaslab/hq/blob/main/practices/public-repo-standard.md) rule 2:
+Request R-2611240152-8d82, item `B-261124-public-emails`. Rule: the org's `public-repo-standard` practice rule 2:
 do not rewrite this repo's history.
 
 ## Why
@@ -26,7 +26,7 @@ All tracked files (173 at the time of writing, `git ls-files`) except the list b
 
 - `docs/backlog/` items that reference the private HQ (move them to HQ or drop them at copy time).
 - `.claude/settings.json`: agent settings, not part of the product.
-- `examples/mentalang-development.yaml`: AGENTS.md says fixtures are synthetic ("Example Co"); check that this file
+- `examples/development.yaml`: AGENTS.md says fixtures are synthetic ("Example Co"); check that this file
   holds no real client's name, texts or colours before it is copied.
 - Never copied: untracked `.claude/worktrees/`, `.worktrees/`, `.venv/`, caches.
 
@@ -34,7 +34,7 @@ All tracked files (173 at the time of writing, `git ls-files`) except the list b
 
 1. Fresh repo (recommended) or a history rewrite.
 2. Keep the `evocaslab.com` commit identity, or use the GitHub noreply address.
-3. Fate of `examples/mentalang-development.yaml`.
+3. Fate of `examples/development.yaml`.
 
 Done when the maintainer has chosen; then `just repos-public-ready evocaslab/brandkit` (in HQ) prints `ok      emails`
 on the repo that will be public.

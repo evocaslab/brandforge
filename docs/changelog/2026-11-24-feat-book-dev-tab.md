@@ -16,4 +16,4 @@ Request: R-2611241706-8a9b.
   The fragment and a kit without `development:` are unchanged.
 - `brandforge dev add-item|add-variant|comment|set-status`: edit only the block, keep its order and the rest of the
   file, and validate the whole file before writing.
-- `examples/mentalang-development.yaml`: a sample block with the open Mentalang choices.
+- `examples/development.yaml`: a sample block with open choices.
