@@ -28,6 +28,8 @@ this file is the summary per version.
 
 ### Changed
 
+- The [docs page](https://docs.evocaslab.com/brandforge/) shows install ways, a first run with real output, tasks and a
+  reference, with navigation, a 404 page, `llms.txt` and a sitemap.
 - The package is `evocaslab-brandforge` (the command and the import stay `brandforge`); the repo is
   `evocaslab/brandforge` (it was `evocaslab/brandkit`; GitHub redirects the old URL).
 - The resvg override is `BRANDFORGE_RESVG`. `BRANDKIT_RESVG` is still read for this release, with a deprecation
