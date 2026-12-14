@@ -2,6 +2,19 @@
 //! `json.dumps` strings.
 
 use std::fmt::Write as _;
+use std::sync::LazyLock;
+
+use regex::Regex;
+
+/// `str.isprintable` of one character: no "other" or separator category, the ASCII space aside.
+fn is_printable(c: char) -> bool {
+    static HIDDEN: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"^[\p{C}\p{Z}]").ok());
+    let mut buffer = [0; 4];
+    c == ' '
+        || !HIDDEN
+            .as_ref()
+            .is_some_and(|hidden| hidden.is_match(c.encode_utf8(&mut buffer)))
+}
 
 /// `repr(str)`: single quotes, double quotes when the text has a single quote and no double quote.
 #[must_use]
@@ -22,7 +35,16 @@ pub fn py_repr(text: &str) -> String {
                 out.push('\\');
                 out.push(c);
             }
-            c => out.push(c),
+            c if is_printable(c) => out.push(c),
+            c => {
+                let code = u32::from(c);
+                // Writing to a String cannot fail.
+                let _ = match code {
+                    0..=0xFF => write!(out, "\\x{code:02x}"),
+                    0x100..=0xFFFF => write!(out, "\\u{code:04x}"),
+                    _ => write!(out, "\\U{code:08x}"),
+                };
+            }
         }
     }
     out.push(quote);
@@ -39,6 +61,9 @@ pub fn py_list<'a>(items: impl IntoIterator<Item = &'a str>) -> String {
 /// `{:g}`: six significant digits, no trailing zeros, an exponent below 1e-4 and from 1e6.
 #[must_use]
 pub fn short_number(value: f64) -> String {
+    if value.is_nan() {
+        return "nan".to_owned();
+    }
     // The exponent form counts significant digits.
     let text = format!("{value:.5e}");
     let Some((mantissa, exponent)) = split_exponent(&text) else {
