@@ -8,6 +8,8 @@ this file is the summary per version.
 
 ### Added
 
+- A method page for a kit's tagline, mission, vision and values:
+  [docs/methodology/identity-statements.md](docs/methodology/identity-statements.md).
 - Optional `values:` in brand.yaml (schema 2: `identity.values`): three to five values, each a word, one line and one
   behaviour; the brand book and the `design-md` export show them after mission and vision.
 - Animation presets `fade-out`, `slide` and `colour`, the options `opacity` and `back`, and `loop` on an animation:
