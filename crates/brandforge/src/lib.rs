@@ -17,6 +17,7 @@ pub mod model;
 pub mod pyyaml;
 mod rules;
 pub mod scaffold;
+pub mod svgtools;
 pub mod terminal;
 mod text;
 pub mod tokens;

@@ -19,6 +19,7 @@ from brandforge.cvd import SIMULATIONS, cvd_rows, delta_e, lab, simulate
 from tests.bootstrap_cases import bootstrap_vectors
 from tests.export_cases import export_vectors, yaml_vectors
 from tests.loader_cases import loader_vectors
+from tests.svg_cases import svg_vectors
 from tests.token_cases import token_vectors
 
 ROOT = Path(__file__).parent.parent
@@ -87,6 +88,7 @@ def render() -> dict[str, str]:
         "formats.txt": _cli("formats"),
         "loader.json": loader_vectors(),
         "sample-rows.json": _sample_rows(),
+        "svg.json": svg_vectors(),
         "tokens.json": token_vectors(),
         "yaml.json": yaml_vectors(),
     }

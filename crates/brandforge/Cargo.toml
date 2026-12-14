@@ -20,6 +20,7 @@ clap = { version = "4.6.10", features = ["derive"] } # the command line; usage e
 indexmap = { version = "2.14", features = ["serde"] } # maps keep the file's order, which outputs depend on
 jsonschema = { version = "0.61.2", default-features = false } # checks brand.yaml against the shipped schemas
 regex = "1.13"
+roxmltree = "0.21.2" # reads SVG masters (svgtools): namespaces, strict, and no entity is fetched
 schemars = { version = "1.2.3", features = ["indexmap2"] }
 serde = { version = "1", features = ["derive"] }
 serde-saphyr = "1.1.0"
