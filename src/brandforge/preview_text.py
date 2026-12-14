@@ -42,6 +42,7 @@ UI: dict[str, dict[str, str]] = {
         "tagline": "Tagline",
         "mission": "Mission",
         "vision": "Vision",
+        "values": "Values",
         "sec_assets": "Assets",
         "assets_legend": "Each row shows the file as a square, a circle and a rounded crop at 16, 32 and 64 px. "
         "The dashed outline is the crop edge.",
@@ -166,6 +167,7 @@ UI: dict[str, dict[str, str]] = {
         "tagline": "Слоган",
         "mission": "Місія",
         "vision": "Бачення",
+        "values": "Цінності",
         "sec_assets": "Файли знака",
         "assets_legend": "Кожен рядок показує файл квадратом, колом і заокругленим обрізанням на 16, 32 і 64 px. "
         "Штрихова рамка показує край обрізання.",

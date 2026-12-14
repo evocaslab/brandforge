@@ -279,7 +279,7 @@ fn front_matter(brand: &Brand) -> Value {
 }
 
 fn overview(brand: &Brand) -> Vec<String> {
-    vec![
+    let mut lines = vec![
         format!(
             "{}: {}",
             local(brand, &brand.name),
@@ -288,7 +288,16 @@ fn overview(brand: &Brand) -> Vec<String> {
         String::new(),
         format!("- **Mission:** {}", local(brand, &brand.mission)),
         format!("- **Vision:** {}", local(brand, &brand.vision)),
-    ]
+    ];
+    lines.extend(brand.values.iter().flatten().map(|value| {
+        format!(
+            "- **{}:** {} {}",
+            local(brand, &value.word),
+            local(brand, &value.line),
+            local(brand, &value.behaviour)
+        )
+    }));
+    lines
 }
 
 fn colour_lines(brand: &Brand) -> Vec<String> {

@@ -23,6 +23,7 @@ const V2_PATHS: &[(&str, &str)] = &[
     ("tagline", "identity.tagline"),
     ("mission", "identity.mission"),
     ("vision", "identity.vision"),
+    ("values", "identity.values"),
     ("voice", "identity.voice"),
 ];
 
@@ -97,7 +98,7 @@ pub fn normalise(document: &Document) -> Result<Document, Vec<String>> {
     ] {
         put(&mut out, key, at(&format!("/{key}")));
     }
-    for key in ["name", "tagline", "mission", "vision", "voice"] {
+    for key in ["name", "tagline", "mission", "vision", "values", "voice"] {
         put(&mut out, key, at(&format!("/identity/{key}")));
     }
     out.insert("roles".to_owned(), Value::Object(roles));

@@ -139,6 +139,7 @@ fn to_schema_2(old: &Document) -> Document {
     for key in ["name", "tagline", "mission", "vision"] {
         carry(old, key, &mut identity, key, |_| true);
     }
+    carry(old, "values", &mut identity, "values", truthy);
     carry(old, "voice", &mut identity, "voice", truthy);
 
     let mut out = Map::new();

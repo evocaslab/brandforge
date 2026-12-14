@@ -655,6 +655,36 @@
       "minLength": 1,
       "type": "string"
     },
+    "CoreValue": {
+      "additionalProperties": false,
+      "description": "One brand value: a word, one line on what it means, and one behaviour (\"So we ...\") that shows it.",
+      "properties": {
+        "word": {
+          "$ref": "#/$defs/Localized"
+        },
+        "line": {
+          "$ref": "#/$defs/Localized"
+        },
+        "behaviour": {
+          "$ref": "#/$defs/Localized"
+        }
+      },
+      "required": [
+        "word",
+        "line",
+        "behaviour"
+      ],
+      "title": "CoreValue",
+      "type": "object"
+    },
+    "CoreValues": {
+      "items": {
+        "$ref": "#/$defs/CoreValue"
+      },
+      "maxItems": 5,
+      "minItems": 3,
+      "type": "array"
+    },
     "Cvd": {
       "additionalProperties": false,
       "description": "Roles that must stay distinguishable under colour-vision deficiency (CIEDE2000 distance).",
@@ -1644,6 +1674,17 @@
     },
     "vision": {
       "$ref": "#/$defs/Localized"
+    },
+    "values": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CoreValues"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "languages": {
       "items": {
