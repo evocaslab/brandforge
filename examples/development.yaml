@@ -1,0 +1,49 @@
+# A sample `development:` block for a kit: the open choices of a brand, as items with variants and comments.
+# Append it to a kit's brand.yaml (or paste it under the other top-level keys); it uses the sample kit's languages (en, uk) and only
+# text and colour variants, so it needs no extra files. `brandforge book` then shows it in the "Explorations" tab;
+# `brandforge dev comment|add-variant|set-status` edits it.
+
+development:
+  items:
+    - id: wordmark-case
+      title: {uk: Регістр слова, en: Wordmark case}
+      kind: name
+      status: exploring
+      pick: lower
+      variants:
+        - {id: title, label: Example, author: Ana, date: "2026-11-20", text: Example}
+        - {id: lower, label: example, author: Ana, date: "2026-11-21", text: example}
+      comments:
+        - id: c1
+          author: Bo
+          date: "2026-11-22"
+          text: {uk: "Малі літери спокійніші, але гірше читаються в заголовках.", en: "Lower case is calmer but reads worse in headings."}
+        - id: c2
+          author: Ana
+          date: "2026-11-23"
+          reply_to: c1
+          text: {uk: "Беремо малі для знака, звичайний регістр у тексті.", en: "Lower case in the logo, normal case in running text."}
+    - id: dot-colour
+      title: {uk: Колір крапки, en: Dot colour}
+      kind: colour
+      status: candidate
+      pick: amber
+      variants:
+        - {id: amber, label: Amber, author: Bo, date: "2026-11-21", colours: {primary: "#0F766E", dot: "#F59E0B"}}
+        - {id: coral, label: Coral, author: Bo, date: "2026-11-21", colours: {primary: "#0F766E", dot: "#F87171"}}
+      comments:
+        - {id: c1, author: Ana, date: "2026-11-22", text: "Amber keeps the contrast with the teal on dark."}
+    - id: mark-tail
+      title: {uk: Хвостик знака, en: Mark tail curl}
+      kind: mark
+      status: idea
+      variants: []
+      comments: []
+    - id: intro-animation
+      title: {uk: Анімація появи, en: Intro animation}
+      kind: animation
+      status: idea
+      variants:
+        - {id: draw, label: draw-in, author: Ana, date: "2026-11-23", text: "The mark is drawn in one stroke, then the dot settles."}
+        - {id: fade, label: fade, author: Ana, date: "2026-11-23", text: "The mark fades in; no motion."}
+      comments: []
