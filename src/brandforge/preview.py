@@ -725,8 +725,19 @@ def _hero(page: _Page, tag: str) -> str:
     return (
         f'<section class="hero"><{tag} {page.sid("title")}>{page.loc(brand.name)}</{tag}><p class="tag">{page.loc(brand.tagline)}</p>'
         f'<dl class="texts"><dt>{page.ui("mission")}</dt><dd>{page.loc(brand.mission)}</dd>'
-        f"<dt>{page.ui('vision')}</dt><dd>{page.loc(brand.vision)}</dd></dl></section>"
+        f"<dt>{page.ui('vision')}</dt><dd>{page.loc(brand.vision)}</dd>{_values(page)}</dl></section>"
     )
+
+
+def _values(page: _Page) -> str:
+    """The values after mission and vision; nothing for a kit without them."""
+    if not page.brand.values:
+        return ""
+    items = "".join(
+        f"<li><strong>{page.loc(value.word)}</strong>: {page.loc(value.line)} {page.loc(value.behaviour)}</li>"
+        for value in page.brand.values
+    )
+    return f"<dt>{page.ui('values')}</dt><dd><ul>{items}</ul></dd>"
 
 
 _REGION = re.compile(r'<h([23])>|<div class="scroll" tabindex="0" role="region" aria-label="[^"]*">')

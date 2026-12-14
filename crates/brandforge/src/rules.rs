@@ -365,6 +365,11 @@ fn text_problems(brand: &Brand, codes: &BTreeSet<&str>, out: &mut Vec<String>) {
             texts.push((format!("assets.{}.note", asset.id), text));
         }
     }
+    for (i, value) in brand.values.iter().flatten().enumerate() {
+        texts.push((format!("values[{i}].word"), &value.word));
+        texts.push((format!("values[{i}].line"), &value.line));
+        texts.push((format!("values[{i}].behaviour"), &value.behaviour));
+    }
     out.extend(
         texts
             .iter()

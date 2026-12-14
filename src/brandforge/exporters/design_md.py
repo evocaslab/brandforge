@@ -184,6 +184,10 @@ def _overview(brand: Brand) -> list[str]:
         "",
         f"- **Mission:** {brand.mission[lang]}",
         f"- **Vision:** {brand.vision[lang]}",
+        *(
+            f"- **{value.word[lang]}:** {value.line[lang]} {value.behaviour[lang]}"
+            for value in brand.values or []
+        ),
     ]
 
 

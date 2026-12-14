@@ -8,6 +8,8 @@ this file is the summary per version.
 
 ### Added
 
+- Optional `values:` in brand.yaml (schema 2: `identity.values`): three to five values, each a word, one line and one
+  behaviour; the brand book and the `design-md` export show them after mission and vision.
 - Animation presets `fade-out`, `slide` and `colour`, the options `opacity` and `back`, and `loop` on an animation:
   parts of one target share a timeline, so a logo can load, light up in turn or swap in another element. The master
   stays the still frame; existing animations build as before. Examples in [examples/motion](examples/motion/).

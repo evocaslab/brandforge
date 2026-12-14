@@ -559,6 +559,18 @@ class Voice(_Strict):
     spellings: list[VoiceWord] = []  # product names exactly as written (`Example Co`, not `ExampleCo`)
 
 
+class CoreValue(_Strict):
+    """One brand value: a word, one line on what it means, and one behaviour ("So we ...") that shows it."""
+
+    word: Localized
+    line: Localized
+    behaviour: Localized
+
+
+# A short list is checkable and remembered; fewer than three or more than five is refused.
+type CoreValues = Annotated[list[CoreValue], Field(min_length=3, max_length=5)]
+
+
 class Book(_Strict):
     """Optional brand-book sections of the preview page. Everything here is for the client-facing reader."""
 
@@ -583,6 +595,7 @@ class Brand(_Strict):
     tagline: Localized
     mission: Localized
     vision: Localized
+    values: CoreValues | None = None  # schema 2: `identity.values`
     languages: list[Language] = Field(min_length=1)
     default_language: LangCode
     roles: dict[Slug, Role] = Field(min_length=1)
@@ -641,6 +654,13 @@ class Brand(_Strict):
         texts.update({f"roles.{key}.meaning": role.meaning for key, role in self.roles.items()})
         texts.update({f"assets.{asset.id}.label": asset.label for asset in self.assets})
         texts.update({f"assets.{asset.id}.note": asset.note for asset in self.assets})
+        texts.update(
+            {
+                f"values[{i}].{key}": text
+                for i, value in enumerate(self.values or [])
+                for key, text in (("word", value.word), ("line", value.line), ("behaviour", value.behaviour))
+            }
+        )
         for where, text in texts.items():
             if text is not None and set(text) != codes:
                 problems.append(f"{where}: keys {sorted(text)} must equal languages {sorted(codes)}")
@@ -932,7 +952,7 @@ _V2_PATHS: tuple[tuple[str, str], ...] = (
     ("colour_map", "tokens.colour_map"),
     ("required_chars", "tokens.type.required_chars"),
     ("exports", "outputs.exports"),
-    *((key, f"identity.{key}") for key in ("name", "tagline", "mission", "vision", "voice")),
+    *((key, f"identity.{key}") for key in ("name", "tagline", "mission", "vision", "values", "voice")),
 )
 
 

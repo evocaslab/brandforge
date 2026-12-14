@@ -63,7 +63,7 @@ a colour-vision check, and stale generated files.
 > documented, stable shape; the tool reads both and works on one internal model.
 
 `schema: 2` groups the file by what each block is for: `languages` and `default_language`, then `identity` (name,
-tagline, mission, vision, [`voice`](#voice-voice-in-brandyaml-optional)), `tokens` (`palette` primitives, semantic `colour` roles, `type.families` and `required_chars`,
+tagline, mission, vision, optional [`values`](#values-values-in-brandyaml-optional), [`voice`](#voice-voice-in-brandyaml-optional)), `tokens` (`palette` primitives, semantic `colour` roles, `type.families` and `required_chars`,
 `custom` non-colour tokens, `colour_map`), `assets`, `outputs` (`app_icons.background_role`, `exports`), `checks` (`pairs`, `cvd`,
 `budgets`), `book` and `development`. A role's `light` and `dark` are a `#RRGGBB` literal or an alias
 `{palette.teal-700}`; an alias to an unknown palette entry fails. Its JSON Schema is `src/brandforge/brand.schema-2.json`
@@ -71,6 +71,20 @@ tagline, mission, vision, [`voice`](#voice-voice-in-brandyaml-optional)), `token
 errors name the schema-2 path (`tokens.colour.primary.light`, `checks.pairs`). `profile` and `extends` sit at the top
 level in both schemas. Not in the file yet (designed, not built): the type scale, `outputs` beyond `app_icons` and
 `exports`.
+
+### Values (`values:` in brand.yaml, optional)
+
+Three to five values, each with a word, one line, and one behaviour that shows it, in every language of the kit. The
+brand book shows them after the mission and the vision; fewer than three or more than five is refused. Schema 1 takes
+the key at the top level, schema 2 under `identity`.
+
+```yaml
+values:
+  - word: {en: Clarity}
+    line: {en: Simple, documented, reproducible.}
+    behaviour: {en: So we show real output on every docs page.}
+  # ... two to four more
+```
 
 ### Family kits (`extends:` in brand.yaml, optional)
 
