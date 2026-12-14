@@ -1,0 +1,8 @@
+# The version a tag names: .github/workflows/release.yml checks the tag against pyproject.toml.
+format: versions/0
+parts:
+  - id: release
+    kind: package
+    scheme: semver
+    source: {file: pyproject.toml, key: project.version}
+    paths: [pyproject.toml, CHANGELOG.md]
