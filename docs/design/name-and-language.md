@@ -18,8 +18,7 @@ The book file and command carry the tool's name today, so a rename would leave t
 
 ## Name
 
-`brandkit` is a generic noun: weak for search and for a trademark. `livery` (the working name in HQ's
-`docs/design/tool-brands/livery/BRAND.md`) is taken on crates.io, PyPI and npm, so it cannot be a registry name.
+`brandkit` is a generic noun: weak for search and for a trademark. `livery` (an earlier working name) is taken on crates.io, PyPI and npm, so it cannot be a registry name.
 
 Registry lookups on 2026-11-23 (plain HTTP name lookups, 404 = free):
 
