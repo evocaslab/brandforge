@@ -1,4 +1,4 @@
 id: dev-flow
-title: "brandkit: commit to release"
+title: "brandforge: commit to release"
 direction: LR
-include: ["parent = brandkit", "neighbours(parent = brandkit)"]
+include: ["parent = brandforge", "neighbours(parent = brandforge)"]
