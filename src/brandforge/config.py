@@ -26,6 +26,7 @@ SCHEMA_GROUPED = 2  # the grouped file shape (config2.py); the internal model ke
 # Validation context key: the family directories (relative to the kit) of an `extends:` chain, where inherited files
 # live. Empty for a kit without `extends:`, so its path rules are unchanged.
 FAMILY_DIRS = "family_dirs"
+MIN_OWN_VALUES = 3  # a brand without `extends:` lists 3-5 values; a product kit lists 1-5 of its own
 type Context = dict[str, object]
 # Schema version -> function turning a document of that version into the schema-1 shape. `config2` registers
 # itself when the package is imported (`brandforge/__init__.py`), which avoids an import cycle.
@@ -565,10 +566,12 @@ class CoreValue(_Strict):
     word: Localized
     line: Localized
     behaviour: Localized
+    costs: Localized | None = None  # what is given up for it, one line
 
 
-# A short list is checkable and remembered; fewer than three or more than five is refused.
-type CoreValues = Annotated[list[CoreValue], Field(min_length=3, max_length=5)]
+# A short list is checkable and remembered; more than five is refused. A family or standalone brand lists 3-5
+# (checked in `Brand`); a kit with `extends:` lists 1-5 of its own, never the family's (inherit.py drops those).
+type CoreValues = Annotated[list[CoreValue], Field(min_length=1, max_length=5)]
 
 
 class Book(_Strict):
@@ -637,6 +640,16 @@ class Brand(_Strict):
     def asset_by_id(self, asset_id: str) -> Asset | None:
         return next((asset for asset in self.assets if asset.id == asset_id), None)
 
+    def _values_problems(self) -> list[str]:
+        if self.extends is None and self.values and len(self.values) < MIN_OWN_VALUES:
+            return [
+                (
+                    f"values: {len(self.values)} item(s); a brand without `extends:` lists 3-5 "
+                    "(a product kit lists 1-5 of its own)"
+                )
+            ]
+        return []
+
     @model_validator(mode="after")
     def _consistent(self) -> Self:
         codes = set(self.codes)
@@ -658,9 +671,15 @@ class Brand(_Strict):
             {
                 f"values[{i}].{key}": text
                 for i, value in enumerate(self.values or [])
-                for key, text in (("word", value.word), ("line", value.line), ("behaviour", value.behaviour))
+                for key, text in (
+                    ("word", value.word),
+                    ("line", value.line),
+                    ("behaviour", value.behaviour),
+                    ("costs", value.costs),
+                )
             }
         )
+        problems.extend(self._values_problems())
         for where, text in texts.items():
             if text is not None and set(text) != codes:
                 problems.append(f"{where}: keys {sorted(text)} must equal languages {sorted(codes)}")
