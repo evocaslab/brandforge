@@ -38,9 +38,9 @@ def _plan_vector(brand_id: str) -> dict[str, object]:
     }
 
 
-def _dump(document: dict[str, object]) -> str:
+def _dump(builds: list[dict[str, object]]) -> str:
     """One line per vector: a brand's file map is long, and indentation would triple its size."""
-    lines = [json.dumps(vector, ensure_ascii=False, separators=(",", ":")) for vector in document["builds"]]  # type: ignore[attr-defined]
+    lines = [json.dumps(vector, ensure_ascii=False, separators=(",", ":")) for vector in builds]
     head = json.dumps(
         {
             "kits": KITS,
@@ -61,6 +61,6 @@ def build_vectors() -> dict[str, str]:
     vectors = [_plan_vector(brand_id) for brand_id in BRANDS]
     third = -(-len(vectors) // 3)
     return {
-        f"build-{part}.json": _dump({"builds": vectors[index * third : (index + 1) * third]})
+        f"build-{part}.json": _dump(vectors[index * third : (index + 1) * third])
         for index, part in enumerate("abc")
     }
