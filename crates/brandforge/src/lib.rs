@@ -19,6 +19,7 @@ pub mod load;
 pub mod lockup;
 pub mod migrate;
 pub mod model;
+pub mod preview;
 pub mod preview_text;
 pub mod pyyaml;
 mod rules;
