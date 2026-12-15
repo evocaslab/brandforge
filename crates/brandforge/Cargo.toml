@@ -16,9 +16,11 @@ path = "src/main.rs"
 doc = false # same name as the library
 
 [dependencies]
+base64 = "0.23.1" # font `data:` URIs (fonts.py `data_uri`)
 clap = { version = "4.6.10", features = ["derive"] } # the command line; usage errors exit 2 as in Python
 indexmap = { version = "2.14", features = ["serde"] } # maps keep the file's order, which outputs depend on
 jsonschema = { version = "0.61.2", default-features = false } # checks brand.yaml against the shipped schemas
+read-fonts = "0.47.0" # reads the font tables (cmap, hmtx, glyf, GPOS kerning); fontations, maintained by Google Fonts
 regex = "1.13"
 roxmltree = "0.21.2" # reads SVG masters (svgtools): namespaces, strict, and no entity is fetched
 schemars = { version = "1.2.3", features = ["indexmap2"] }
@@ -26,6 +28,7 @@ serde = { version = "1", features = ["derive"] }
 serde-saphyr = "1.1.0"
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
 similar = "2.7" # the unified diff of `migrate --dry-run`
+woff2-patched = "0.4.0" # WOFF2 to sfnt, pure Rust (read-fonts reads no WOFF2); the brotli crate comes with it
 
 [lints.rust]
 unsafe_code = "forbid"

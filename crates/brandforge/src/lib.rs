@@ -3,16 +3,19 @@
 
 pub mod animation;
 pub mod assets;
+pub mod banner;
 pub mod bootstrap;
 pub mod cli;
 pub mod colour;
 pub mod exporters;
 pub mod fonts;
 pub mod formats;
+pub mod glyphs;
 mod grouped;
 mod inherit;
 pub mod legal;
 pub mod load;
+pub mod lockup;
 pub mod migrate;
 pub mod model;
 pub mod pyyaml;

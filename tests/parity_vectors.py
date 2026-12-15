@@ -17,6 +17,7 @@ from brandforge.config import parse_brand
 from brandforge.contrast import contrast_rows, ratio
 from brandforge.cvd import SIMULATIONS, cvd_rows, delta_e, lab, simulate
 from tests.animation_cases import animation_vectors
+from tests.banner_cases import banner_vectors
 from tests.bootstrap_cases import bootstrap_vectors
 from tests.export_cases import export_vectors, yaml_vectors
 from tests.loader_cases import loader_vectors
@@ -83,6 +84,7 @@ def render() -> dict[str, str]:
     """File name under tests/data/parity/ -> text."""
     return {
         "animation.json": animation_vectors(),
+        **banner_vectors(),
         "bootstrap.json": bootstrap_vectors(),
         "colour.json": _colour_vectors(),
         "export.json": export_vectors(),
