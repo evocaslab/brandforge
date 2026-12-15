@@ -11,7 +11,7 @@ from pathlib import Path
 from . import __version__, animation, booktext, devtab, lockup, svgtools
 from .assets import AssetRecord, favicon_source, records, resolve
 from .build import dark_version, plan, read_master
-from .config import Asset, Brand, FontFile
+from .config import Asset, Brand, CoreValue, FontFile
 from .contrast import ContrastRow, contrast_rows
 from .cvd import CvdRow, cvd_rows
 from .fonts import data_uri, embedded_size, font_faces, locate, size_text
@@ -731,13 +731,28 @@ def _hero(page: _Page, tag: str) -> str:
 
 def _values(page: _Page) -> str:
     """The values after mission and vision; nothing for a kit without them."""
+    family = _family_values(page)
     if not page.brand.values:
-        return ""
+        return f"<dt>{page.ui('values')}</dt><dd>{family}</dd>" if family else ""
     items = "".join(
-        f"<li><strong>{page.loc(value.word)}</strong>: {page.loc(value.line)} {page.loc(value.behaviour)}</li>"
+        f"<li><strong>{page.loc(value.word)}</strong>: {page.loc(value.line)} {page.loc(value.behaviour)}"
+        f"{_costs(page, value)}</li>"
         for value in page.brand.values
     )
-    return f"<dt>{page.ui('values')}</dt><dd><ul>{items}</ul></dd>"
+    return f"<dt>{page.ui('values')}</dt><dd><ul>{items}</ul>{family}</dd>"
+
+
+def _costs(page: _Page, value: CoreValue) -> str:
+    """What the value gives up, when the kit says so."""
+    return f" <em>{page.ui('costs')}: {page.loc(value.costs)}</em>" if value.costs else ""
+
+
+def _family_values(page: _Page) -> str:
+    """A product kit's pointer to the family brand: its values are implied, never copied into this kit."""
+    extends = page.brand.extends
+    if extends is None:
+        return ""
+    return f'<p class="family-values">{page.ui("family_values")} <a href="{escape(extends, quote=True)}">{escape(extends)}</a></p>'
 
 
 _REGION = re.compile(r'<h([23])>|<div class="scroll" tabindex="0" role="region" aria-label="[^"]*">')
