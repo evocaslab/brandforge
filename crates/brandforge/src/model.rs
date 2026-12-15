@@ -429,6 +429,9 @@ pub struct CoreValue {
     pub word: Localized,
     pub line: Localized,
     pub behaviour: Localized,
+    /// What is given up for it, one line.
+    #[serde(default)]
+    pub costs: Option<Localized>,
 }
 
 /// Who owns the marks and under which terms the artwork may be reused.
@@ -773,7 +776,7 @@ pub struct Brand {
     pub mission: Localized,
     pub vision: Localized,
     #[serde(default)]
-    #[schemars(length(min = 3, max = 5))]
+    #[schemars(length(min = 1, max = 5))]
     pub values: Option<Vec<CoreValue>>,
     #[schemars(length(min = 1))]
     pub languages: Vec<Language>,

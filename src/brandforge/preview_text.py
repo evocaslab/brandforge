@@ -43,6 +43,8 @@ UI: dict[str, dict[str, str]] = {
         "mission": "Mission",
         "vision": "Vision",
         "values": "Values",
+        "costs": "Costs",
+        "family_values": "The values of the family brand apply too:",
         "sec_assets": "Assets",
         "assets_legend": "Each row shows the file as a square, a circle and a rounded crop at 16, 32 and 64 px. "
         "The dashed outline is the crop edge.",
@@ -168,6 +170,8 @@ UI: dict[str, dict[str, str]] = {
         "mission": "Місія",
         "vision": "Бачення",
         "values": "Цінності",
+        "costs": "Ціна",
+        "family_values": "Цінності бренду-родини діють також:",
         "sec_assets": "Файли знака",
         "assets_legend": "Кожен рядок показує файл квадратом, колом і заокругленим обрізанням на 16, 32 і 64 px. "
         "Штрихова рамка показує край обрізання.",

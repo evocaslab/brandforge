@@ -667,6 +667,17 @@
         },
         "behaviour": {
           "$ref": "#/$defs/Localized"
+        },
+        "costs": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Localized"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -682,7 +693,7 @@
         "$ref": "#/$defs/CoreValue"
       },
       "maxItems": 5,
-      "minItems": 3,
+      "minItems": 1,
       "type": "array"
     },
     "Cvd": {

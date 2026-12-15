@@ -12,6 +12,9 @@ this file is the summary per version.
   [docs/methodology/identity-statements.md](docs/methodology/identity-statements.md).
 - Optional `values:` in brand.yaml (schema 2: `identity.values`): three to five values, each a word, one line and one
   behaviour; the brand book and the `design-md` export show them after mission and vision.
+- A value may carry `costs` (what is given up for it, one line per language), shown in the book and the export.
+- A kit with `extends:` lists 1-5 values of its own; the family's values are implied, never copied, and the brand book
+  links to the family file. A brand without `extends:` still lists 3-5.
 - Animation presets `fade-out`, `slide` and `colour`, the options `opacity` and `back`, and `loop` on an animation:
   parts of one target share a timeline, so a logo can load, light up in turn or swap in another element. The master
   stays the still frame; existing animations build as before. Examples in [examples/motion](examples/motion/).

@@ -253,6 +253,15 @@ pub fn resolve(
     follow(&normalise(path), &normalise(root), read, &[], document)
 }
 
+/// A family's `values` are implied in its kits, never copied: a kit lists only its own (1-5).
+fn without_values(mut document: Document) -> Document {
+    document.shift_remove("values");
+    if let Some(Value::Object(identity)) = document.get_mut("identity") {
+        identity.shift_remove("values");
+    }
+    document
+}
+
 fn follow(
     path: &Path,
     root: &Path,
@@ -315,7 +324,11 @@ fn follow(
     let inherited = follow(&parent, root, read, &seen, &parent_document)?;
     let prefix = relative(parent.parent().unwrap_or(root), directory);
     let version = document.get("schema").and_then(Value::as_i64).unwrap_or(1);
-    let rebased = Value::Object(rebase(&inherited.document, version, &prefix));
+    let rebased = Value::Object(without_values(rebase(
+        &inherited.document,
+        version,
+        &prefix,
+    )));
     let merged = merge(Some(&rebased), &Value::Object(document.clone()));
     let mut family_dirs: Vec<String> = Vec::new();
     let nearer = std::iter::once(prefix.clone()).chain(

@@ -319,6 +319,9 @@ pub fn field_problems(brand: &Brand) -> Vec<FieldProblem> {
     out
 }
 
+/// A brand without `extends:` lists 3-5 values; a product kit lists 1-5 of its own.
+const MIN_OWN_VALUES: usize = 3;
+
 /// Cross-field problems, one line each; empty when consistent.
 #[must_use]
 pub fn cross_field_problems(brand: &Brand) -> Vec<String> {
@@ -331,6 +334,16 @@ pub fn cross_field_problems(brand: &Brand) -> Vec<String> {
         out.push(format!(
             "default_language {} is not in languages",
             py_repr(&brand.default_language)
+        ));
+    }
+    if let Some(values) = brand
+        .values
+        .as_ref()
+        .filter(|v| brand.extends.is_none() && v.len() < MIN_OWN_VALUES)
+    {
+        out.push(format!(
+            "values: {} item(s); a brand without `extends:` lists 3-5 (a product kit lists 1-5 of its own)",
+            values.len()
         ));
     }
     text_problems(brand, &codes, &mut out);
@@ -369,6 +382,9 @@ fn text_problems(brand: &Brand, codes: &BTreeSet<&str>, out: &mut Vec<String>) {
         texts.push((format!("values[{i}].word"), &value.word));
         texts.push((format!("values[{i}].line"), &value.line));
         texts.push((format!("values[{i}].behaviour"), &value.behaviour));
+        if let Some(costs) = &value.costs {
+            texts.push((format!("values[{i}].costs"), costs));
+        }
     }
     out.extend(
         texts

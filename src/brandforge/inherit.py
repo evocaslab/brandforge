@@ -160,6 +160,15 @@ def resolve(document: Document, path: Path, root: Path, read: Reader) -> Resolve
     return _resolve(_norm(path), _norm(root), read, (), document)
 
 
+def _without_values(document: Document) -> Document:
+    """A family's `values` are implied in its kits, never copied: a kit lists only its own (1-5)."""
+    document.pop("values", None)
+    identity = document.get("identity")
+    if isinstance(identity, dict):
+        cast("dict[str, object]", identity).pop("values", None)
+    return document
+
+
 def _resolve(path: Path, root: Path, read: Reader, chain: tuple[Path, ...], document: Document) -> Resolved:
     value = document.get(EXTENDS_KEY)
     if value is None:
@@ -191,7 +200,7 @@ def _resolve(path: Path, root: Path, read: Reader, chain: tuple[Path, ...], docu
     inherited = _resolve(parent, root, read, seen, parent_document)
     prefix = Path(os.path.relpath(parent.parent, path.parent)).as_posix()
     version = document.get("schema")
-    rebased = rebase(inherited.document, version if isinstance(version, int) else 1, prefix)
+    rebased = _without_values(rebase(inherited.document, version if isinstance(version, int) else 1, prefix))
     merged = cast("Document", merge(rebased, document))
     dirs = (prefix, *(posixpath.normpath(posixpath.join(prefix, d)) for d in inherited.family_dirs))
     return Resolved(merged, tuple(dict.fromkeys(d for d in dirs if d != ".")))

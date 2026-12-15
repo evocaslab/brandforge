@@ -290,8 +290,11 @@ fn overview(brand: &Brand) -> Vec<String> {
         format!("- **Vision:** {}", local(brand, &brand.vision)),
     ];
     lines.extend(brand.values.iter().flatten().map(|value| {
+        let costs = value.costs.as_ref().map_or_else(String::new, |costs| {
+            format!(" Costs: {}", local(brand, costs))
+        });
         format!(
-            "- **{}:** {} {}",
+            "- **{}:** {} {}{costs}",
             local(brand, &value.word),
             local(brand, &value.line),
             local(brand, &value.behaviour)
