@@ -1,0 +1,3100 @@
+{
+ "kits": {
+  "sample": "tests/golden/sample-kit",
+  "own": "brand"
+ },
+ "brands": {
+  "sample": {
+   "kit": "sample",
+   "edits": []
+  },
+  "own": {
+   "kit": "own",
+   "edits": []
+  },
+  "sample-uk": {
+   "kit": "sample",
+   "edits": [
+    [
+     "default_language: en",
+     "default_language: uk"
+    ]
+   ]
+  },
+  "sample-no-font": {
+   "kit": "sample",
+   "edits": [
+    [
+     "fonts/inter-regular-subset.woff2",
+     "fonts/gone-a.woff2"
+    ],
+    [
+     "fonts/inter-semibold-subset.woff2",
+     "fonts/gone-b.woff2"
+    ]
+   ]
+  },
+  "sample-regular-only": {
+   "kit": "sample",
+   "edits": [
+    [
+     "fonts/inter-semibold-subset.woff2",
+     "fonts/gone.woff2"
+    ]
+   ]
+  },
+  "sample-no-ink": {
+   "kit": "sample",
+   "edits": [
+    [
+     "  ink:        {",
+     "  body-ink:   {"
+    ],
+    [
+     "{fg: ink,",
+     "{fg: body-ink,"
+    ]
+   ]
+  },
+  "sample-first-role": {
+   "kit": "sample",
+   "edits": [
+    [
+     "  ink:        {",
+     "  body-ink:   {"
+    ],
+    [
+     "{fg: ink,",
+     "{fg: body-ink,"
+    ],
+    [
+     "kind: text,",
+     "kind: large-text,"
+    ]
+   ]
+  },
+  "sample-long": {
+   "kit": "sample",
+   "edits": [
+    [
+     "  en: Example Co\n",
+     "  en: Example Company of Plain Tools and Services for Plain Work International\n"
+    ],
+    [
+     "  en: Plain tools for plain work.\n",
+     "  en: Plain tools for plain work, made by people who like plain tools and plain work.\n"
+    ]
+   ]
+  },
+  "sample-escape": {
+   "kit": "sample",
+   "edits": [
+    [
+     "  en: Example Co\n",
+     "  en: 'Example & \"Co\" <1> it''s'\n"
+    ]
+   ]
+  },
+  "sample-required": {
+   "kit": "sample",
+   "edits": [
+    [
+     "    family: Inter\n",
+     "    family: Inter\n    required_chars: \"ab\"\n"
+    ]
+   ]
+  },
+  "sample-license-0": {
+   "kit": "sample",
+   "edits": [
+    [
+     "    license: OFL-1.1\n",
+     "    license: \"OFL-1.1\"\n"
+    ]
+   ]
+  },
+  "sample-license-1": {
+   "kit": "sample",
+   "edits": [
+    [
+     "    license: OFL-1.1\n",
+     "    license: \"SIL OFL 1.1\"\n"
+    ]
+   ]
+  },
+  "sample-license-2": {
+   "kit": "sample",
+   "edits": [
+    [
+     "    license: OFL-1.1\n",
+     "    license: \"  sil-ofl\"\n"
+    ]
+   ]
+  },
+  "sample-license-3": {
+   "kit": "sample",
+   "edits": [
+    [
+     "    license: OFL-1.1\n",
+     "    license: \"MIT\"\n"
+    ]
+   ]
+  },
+  "sample-license-4": {
+   "kit": "sample",
+   "edits": [
+    [
+     "    license: OFL-1.1\n",
+     "    license: \"ofl\"\n"
+    ]
+   ]
+  },
+  "sample-license-5": {
+   "kit": "sample",
+   "edits": [
+    [
+     "    license: OFL-1.1\n",
+     "    license: \"SIL  \\tOFL\"\n"
+    ]
+   ]
+  },
+  "sample-license-6": {
+   "kit": "sample",
+   "edits": [
+    [
+     "    license: OFL-1.1\n",
+     "    license: \"silofl\"\n"
+    ]
+   ]
+  },
+  "sample-license-7": {
+   "kit": "sample",
+   "edits": [
+    [
+     "    license: OFL-1.1\n",
+     "    license: \"sil\"\n"
+    ]
+   ]
+  },
+  "sample-license-8": {
+   "kit": "sample",
+   "edits": [
+    [
+     "    license: OFL-1.1\n",
+     "    license: \"Apache OFL\"\n"
+    ]
+   ]
+  },
+  "sample-license-9": {
+   "kit": "sample",
+   "edits": [
+    [
+     "    license: OFL-1.1\n",
+     "    license: \"SIL-OFL\"\n"
+    ]
+   ]
+  }
+ },
+ "num": [
+  [
+   0,
+   "0"
+  ],
+  [
+   -0.0,
+   "0"
+  ],
+  [
+   0.004,
+   "0"
+  ],
+  [
+   0.005,
+   "0.01"
+  ],
+  [
+   0.006,
+   "0.01"
+  ],
+  [
+   1.005,
+   "1"
+  ],
+  [
+   -0.004,
+   "0"
+  ],
+  [
+   -0.006,
+   "-0.01"
+  ],
+  [
+   12.5,
+   "12.5"
+  ],
+  [
+   -12.5,
+   "-12.5"
+  ],
+  [
+   100.0,
+   "100"
+  ],
+  [
+   3.14159,
+   "3.14"
+  ],
+  [
+   0.30000000000000004,
+   "0.3"
+  ],
+  [
+   1000000.0,
+   "1000000"
+  ],
+  [
+   123456.789,
+   "123456.79"
+  ],
+  [
+   -1e-09,
+   "0"
+  ],
+  [
+   0.994,
+   "0.99"
+  ],
+  [
+   0.995,
+   "0.99"
+  ],
+  [
+   9.995,
+   "9.99"
+  ],
+  [
+   10.0,
+   "10"
+  ],
+  [
+   1.5,
+   "1.5"
+  ],
+  [
+   2.675,
+   "2.67"
+  ],
+  [
+   -0.5,
+   "-0.5"
+  ],
+  [
+   58,
+   "58"
+  ],
+  [
+   41.77,
+   "41.77"
+  ]
+ ],
+ "weight_distance": [
+  {
+   "weight": 400,
+   "target": 600,
+   "out": 200
+  },
+  {
+   "weight": 400,
+   "target": 400,
+   "out": 0
+  },
+  {
+   "weight": 400,
+   "target": 900,
+   "out": 500
+  },
+  {
+   "weight": 600,
+   "target": 600,
+   "out": 0
+  },
+  {
+   "weight": 600,
+   "target": 400,
+   "out": 200
+  },
+  {
+   "weight": 600,
+   "target": 900,
+   "out": 300
+  },
+  {
+   "weight": 700,
+   "target": 600,
+   "out": 100
+  },
+  {
+   "weight": 700,
+   "target": 400,
+   "out": 300
+  },
+  {
+   "weight": 700,
+   "target": 900,
+   "out": 200
+  },
+  {
+   "weight": 1,
+   "target": 600,
+   "out": 599
+  },
+  {
+   "weight": 1,
+   "target": 400,
+   "out": 399
+  },
+  {
+   "weight": 1,
+   "target": 900,
+   "out": 899
+  },
+  {
+   "weight": 1000,
+   "target": 600,
+   "out": 400
+  },
+  {
+   "weight": 1000,
+   "target": 400,
+   "out": 600
+  },
+  {
+   "weight": 1000,
+   "target": 900,
+   "out": 100
+  },
+  {
+   "weight": "400",
+   "target": 600,
+   "out": 200
+  },
+  {
+   "weight": "400",
+   "target": 400,
+   "out": 0
+  },
+  {
+   "weight": "400",
+   "target": 900,
+   "out": 500
+  },
+  {
+   "weight": "100 900",
+   "target": 600,
+   "out": 0
+  },
+  {
+   "weight": "100 900",
+   "target": 400,
+   "out": 0
+  },
+  {
+   "weight": "100 900",
+   "target": 900,
+   "out": 0
+  },
+  {
+   "weight": "600 600",
+   "target": 600,
+   "out": 0
+  },
+  {
+   "weight": "600 600",
+   "target": 400,
+   "out": 200
+  },
+  {
+   "weight": "600 600",
+   "target": 900,
+   "out": 300
+  },
+  {
+   "weight": "700 900",
+   "target": 600,
+   "out": 100
+  },
+  {
+   "weight": "700 900",
+   "target": 400,
+   "out": 300
+  },
+  {
+   "weight": "700 900",
+   "target": 900,
+   "out": 0
+  },
+  {
+   "weight": "100 500",
+   "target": 600,
+   "out": 100
+  },
+  {
+   "weight": "100 500",
+   "target": 400,
+   "out": 0
+  },
+  {
+   "weight": "100 500",
+   "target": 900,
+   "out": 400
+  },
+  {
+   "weight": "300",
+   "target": 600,
+   "out": 300
+  },
+  {
+   "weight": "300",
+   "target": 400,
+   "out": 100
+  },
+  {
+   "weight": "300",
+   "target": 900,
+   "out": 600
+  },
+  {
+   "weight": "200 300",
+   "target": 600,
+   "out": 300
+  },
+  {
+   "weight": "200 300",
+   "target": 400,
+   "out": 100
+  },
+  {
+   "weight": "200 300",
+   "target": 900,
+   "out": 600
+  }
+ ],
+ "default_required_chars": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+ "ukrainian_upper": "АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ",
+ "brand_rows": [
+  {
+   "brand": "sample",
+   "role": "ink",
+   "colours": [
+    "#10231F",
+    "#E6F0EE"
+   ],
+   "contrast": [
+    {
+     "theme": "light",
+     "fg": "banner ink",
+     "bg": "GitHub light",
+     "fg_hex": "#10231F",
+     "bg_hex": "#FFFFFF",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.377712862680887,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's light page"
+    },
+    {
+     "theme": "dark",
+     "fg": "banner ink",
+     "bg": "GitHub dark",
+     "fg_hex": "#E6F0EE",
+     "bg_hex": "#0D1117",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.27810516914651,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's dark page"
+    }
+   ],
+   "font_files": [
+    [
+     100,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     400,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     500,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     600,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     700,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     900,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ]
+   ],
+   "font_file": "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+   "families": [
+    [
+     "sans",
+     "Inter",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     true
+    ],
+    [
+     "mono",
+     "JetBrains Mono",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     true
+    ]
+   ],
+   "embedded": [
+    2,
+    31332
+   ],
+   "files": [
+    [
+     "sans",
+     "fonts/inter-regular-subset.woff2"
+    ],
+    [
+     "sans",
+     "fonts/inter-semibold-subset.woff2"
+    ]
+   ]
+  },
+  {
+   "brand": "own",
+   "role": "ink",
+   "colours": [
+    "#14151F",
+    "#ECEEF8"
+   ],
+   "contrast": [
+    {
+     "theme": "light",
+     "fg": "banner ink",
+     "bg": "GitHub light",
+     "fg_hex": "#14151F",
+     "bg_hex": "#FFFFFF",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 18.153582737623637,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's light page"
+    },
+    {
+     "theme": "dark",
+     "fg": "banner ink",
+     "bg": "GitHub dark",
+     "fg_hex": "#ECEEF8",
+     "bg_hex": "#0D1117",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.35795486758838,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's dark page"
+    }
+   ],
+   "font_files": [
+    [
+     100,
+     [
+      "brand/fonts/Inter-latin-700.woff2",
+      "brand/fonts/Inter-cyrillic-700.woff2"
+     ]
+    ],
+    [
+     400,
+     [
+      "brand/fonts/Inter-latin-700.woff2",
+      "brand/fonts/Inter-cyrillic-700.woff2"
+     ]
+    ],
+    [
+     500,
+     [
+      "brand/fonts/Inter-latin-700.woff2",
+      "brand/fonts/Inter-cyrillic-700.woff2"
+     ]
+    ],
+    [
+     600,
+     [
+      "brand/fonts/Inter-latin-700.woff2",
+      "brand/fonts/Inter-cyrillic-700.woff2"
+     ]
+    ],
+    [
+     700,
+     [
+      "brand/fonts/Inter-latin-700.woff2",
+      "brand/fonts/Inter-cyrillic-700.woff2"
+     ]
+    ],
+    [
+     900,
+     [
+      "brand/fonts/Inter-latin-700.woff2",
+      "brand/fonts/Inter-cyrillic-700.woff2"
+     ]
+    ]
+   ],
+   "font_file": "brand/fonts/Inter-latin-700.woff2",
+   "families": [
+    [
+     "display",
+     "Inter",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     true
+    ],
+    [
+     "body",
+     "Inter",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     true
+    ]
+   ],
+   "embedded": [
+    4,
+    63636
+   ],
+   "files": [
+    [
+     "display",
+     "fonts/Inter-latin-700.woff2"
+    ],
+    [
+     "display",
+     "fonts/Inter-cyrillic-700.woff2"
+    ],
+    [
+     "body",
+     "fonts/Inter-latin-400.woff2"
+    ],
+    [
+     "body",
+     "fonts/Inter-cyrillic-400.woff2"
+    ]
+   ]
+  },
+  {
+   "brand": "sample-uk",
+   "role": "ink",
+   "colours": [
+    "#10231F",
+    "#E6F0EE"
+   ],
+   "contrast": [
+    {
+     "theme": "light",
+     "fg": "banner ink",
+     "bg": "GitHub light",
+     "fg_hex": "#10231F",
+     "bg_hex": "#FFFFFF",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.377712862680887,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's light page"
+    },
+    {
+     "theme": "dark",
+     "fg": "banner ink",
+     "bg": "GitHub dark",
+     "fg_hex": "#E6F0EE",
+     "bg_hex": "#0D1117",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.27810516914651,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's dark page"
+    }
+   ],
+   "font_files": [
+    [
+     100,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     400,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     500,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     600,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     700,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     900,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ]
+   ],
+   "font_file": "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+   "families": [
+    [
+     "sans",
+     "Inter",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     true
+    ],
+    [
+     "mono",
+     "JetBrains Mono",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     true
+    ]
+   ],
+   "embedded": [
+    2,
+    31332
+   ],
+   "files": [
+    [
+     "sans",
+     "fonts/inter-regular-subset.woff2"
+    ],
+    [
+     "sans",
+     "fonts/inter-semibold-subset.woff2"
+    ]
+   ]
+  },
+  {
+   "brand": "sample-no-font",
+   "role": "ink",
+   "colours": [
+    "#10231F",
+    "#E6F0EE"
+   ],
+   "contrast": [],
+   "font_files": [
+    [
+     100,
+     []
+    ],
+    [
+     400,
+     []
+    ],
+    [
+     500,
+     []
+    ],
+    [
+     600,
+     []
+    ],
+    [
+     700,
+     []
+    ],
+    [
+     900,
+     []
+    ]
+   ],
+   "font_file": null,
+   "families": [
+    [
+     "sans",
+     "Inter",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     true
+    ],
+    [
+     "mono",
+     "JetBrains Mono",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     true
+    ]
+   ],
+   "embedded": [
+    0,
+    0
+   ],
+   "files": [
+    [
+     "sans",
+     "fonts/gone-a.woff2"
+    ],
+    [
+     "sans",
+     "fonts/gone-b.woff2"
+    ]
+   ]
+  },
+  {
+   "brand": "sample-regular-only",
+   "role": "ink",
+   "colours": [
+    "#10231F",
+    "#E6F0EE"
+   ],
+   "contrast": [
+    {
+     "theme": "light",
+     "fg": "banner ink",
+     "bg": "GitHub light",
+     "fg_hex": "#10231F",
+     "bg_hex": "#FFFFFF",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.377712862680887,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's light page"
+    },
+    {
+     "theme": "dark",
+     "fg": "banner ink",
+     "bg": "GitHub dark",
+     "fg_hex": "#E6F0EE",
+     "bg_hex": "#0D1117",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.27810516914651,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's dark page"
+    }
+   ],
+   "font_files": [
+    [
+     100,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     400,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     500,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     600,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     700,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     900,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ]
+   ],
+   "font_file": "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+   "families": [
+    [
+     "sans",
+     "Inter",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     true
+    ],
+    [
+     "mono",
+     "JetBrains Mono",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     true
+    ]
+   ],
+   "embedded": [
+    1,
+    15472
+   ],
+   "files": [
+    [
+     "sans",
+     "fonts/inter-regular-subset.woff2"
+    ],
+    [
+     "sans",
+     "fonts/gone.woff2"
+    ]
+   ]
+  },
+  {
+   "brand": "sample-no-ink",
+   "role": "body-ink",
+   "colours": [
+    "#10231F",
+    "#E6F0EE"
+   ],
+   "contrast": [
+    {
+     "theme": "light",
+     "fg": "banner body-ink",
+     "bg": "GitHub light",
+     "fg_hex": "#10231F",
+     "bg_hex": "#FFFFFF",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.377712862680887,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's light page"
+    },
+    {
+     "theme": "dark",
+     "fg": "banner body-ink",
+     "bg": "GitHub dark",
+     "fg_hex": "#E6F0EE",
+     "bg_hex": "#0D1117",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.27810516914651,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's dark page"
+    }
+   ],
+   "font_files": [
+    [
+     100,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     400,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     500,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     600,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     700,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     900,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ]
+   ],
+   "font_file": "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+   "families": [
+    [
+     "sans",
+     "Inter",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     true
+    ],
+    [
+     "mono",
+     "JetBrains Mono",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     true
+    ]
+   ],
+   "embedded": [
+    2,
+    31332
+   ],
+   "files": [
+    [
+     "sans",
+     "fonts/inter-regular-subset.woff2"
+    ],
+    [
+     "sans",
+     "fonts/inter-semibold-subset.woff2"
+    ]
+   ]
+  },
+  {
+   "brand": "sample-first-role",
+   "role": "paper",
+   "colours": [
+    "#FFFFFF",
+    "#0B1F1E"
+   ],
+   "contrast": [
+    {
+     "theme": "light",
+     "fg": "banner paper",
+     "bg": "GitHub light",
+     "fg_hex": "#FFFFFF",
+     "bg_hex": "#FFFFFF",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 1.0,
+     "required": 4.5,
+     "passes_declared": false,
+     "passes_aa": false,
+     "passes_aaa": false,
+     "use": "README banner text on GitHub's light page"
+    },
+    {
+     "theme": "dark",
+     "fg": "banner paper",
+     "bg": "GitHub dark",
+     "fg_hex": "#0B1F1E",
+     "bg_hex": "#0D1117",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 1.107515848113296,
+     "required": 4.5,
+     "passes_declared": false,
+     "passes_aa": false,
+     "passes_aaa": false,
+     "use": "README banner text on GitHub's dark page"
+    }
+   ],
+   "font_files": [
+    [
+     100,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     400,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     500,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     600,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     700,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     900,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ]
+   ],
+   "font_file": "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+   "families": [
+    [
+     "sans",
+     "Inter",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     true
+    ],
+    [
+     "mono",
+     "JetBrains Mono",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     true
+    ]
+   ],
+   "embedded": [
+    2,
+    31332
+   ],
+   "files": [
+    [
+     "sans",
+     "fonts/inter-regular-subset.woff2"
+    ],
+    [
+     "sans",
+     "fonts/inter-semibold-subset.woff2"
+    ]
+   ]
+  },
+  {
+   "brand": "sample-long",
+   "role": "ink",
+   "colours": [
+    "#10231F",
+    "#E6F0EE"
+   ],
+   "contrast": [
+    {
+     "theme": "light",
+     "fg": "banner ink",
+     "bg": "GitHub light",
+     "fg_hex": "#10231F",
+     "bg_hex": "#FFFFFF",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.377712862680887,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's light page"
+    },
+    {
+     "theme": "dark",
+     "fg": "banner ink",
+     "bg": "GitHub dark",
+     "fg_hex": "#E6F0EE",
+     "bg_hex": "#0D1117",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.27810516914651,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's dark page"
+    }
+   ],
+   "font_files": [
+    [
+     100,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     400,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     500,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     600,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     700,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     900,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ]
+   ],
+   "font_file": "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+   "families": [
+    [
+     "sans",
+     "Inter",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     true
+    ],
+    [
+     "mono",
+     "JetBrains Mono",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     true
+    ]
+   ],
+   "embedded": [
+    2,
+    31332
+   ],
+   "files": [
+    [
+     "sans",
+     "fonts/inter-regular-subset.woff2"
+    ],
+    [
+     "sans",
+     "fonts/inter-semibold-subset.woff2"
+    ]
+   ]
+  },
+  {
+   "brand": "sample-escape",
+   "role": "ink",
+   "colours": [
+    "#10231F",
+    "#E6F0EE"
+   ],
+   "contrast": [
+    {
+     "theme": "light",
+     "fg": "banner ink",
+     "bg": "GitHub light",
+     "fg_hex": "#10231F",
+     "bg_hex": "#FFFFFF",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.377712862680887,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's light page"
+    },
+    {
+     "theme": "dark",
+     "fg": "banner ink",
+     "bg": "GitHub dark",
+     "fg_hex": "#E6F0EE",
+     "bg_hex": "#0D1117",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.27810516914651,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's dark page"
+    }
+   ],
+   "font_files": [
+    [
+     100,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     400,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     500,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     600,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     700,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     900,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ]
+   ],
+   "font_file": "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+   "families": [
+    [
+     "sans",
+     "Inter",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     true
+    ],
+    [
+     "mono",
+     "JetBrains Mono",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     true
+    ]
+   ],
+   "embedded": [
+    2,
+    31332
+   ],
+   "files": [
+    [
+     "sans",
+     "fonts/inter-regular-subset.woff2"
+    ],
+    [
+     "sans",
+     "fonts/inter-semibold-subset.woff2"
+    ]
+   ]
+  },
+  {
+   "brand": "sample-required",
+   "role": "ink",
+   "colours": [
+    "#10231F",
+    "#E6F0EE"
+   ],
+   "contrast": [
+    {
+     "theme": "light",
+     "fg": "banner ink",
+     "bg": "GitHub light",
+     "fg_hex": "#10231F",
+     "bg_hex": "#FFFFFF",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.377712862680887,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's light page"
+    },
+    {
+     "theme": "dark",
+     "fg": "banner ink",
+     "bg": "GitHub dark",
+     "fg_hex": "#E6F0EE",
+     "bg_hex": "#0D1117",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.27810516914651,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's dark page"
+    }
+   ],
+   "font_files": [
+    [
+     100,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     400,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     500,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     600,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     700,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     900,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ]
+   ],
+   "font_file": "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+   "families": [
+    [
+     "sans",
+     "Inter",
+     "ab",
+     true
+    ],
+    [
+     "mono",
+     "JetBrains Mono",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     true
+    ]
+   ],
+   "embedded": [
+    2,
+    31332
+   ],
+   "files": [
+    [
+     "sans",
+     "fonts/inter-regular-subset.woff2"
+    ],
+    [
+     "sans",
+     "fonts/inter-semibold-subset.woff2"
+    ]
+   ]
+  },
+  {
+   "brand": "sample-license-0",
+   "role": "ink",
+   "colours": [
+    "#10231F",
+    "#E6F0EE"
+   ],
+   "contrast": [
+    {
+     "theme": "light",
+     "fg": "banner ink",
+     "bg": "GitHub light",
+     "fg_hex": "#10231F",
+     "bg_hex": "#FFFFFF",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.377712862680887,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's light page"
+    },
+    {
+     "theme": "dark",
+     "fg": "banner ink",
+     "bg": "GitHub dark",
+     "fg_hex": "#E6F0EE",
+     "bg_hex": "#0D1117",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.27810516914651,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's dark page"
+    }
+   ],
+   "font_files": [
+    [
+     100,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     400,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     500,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     600,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     700,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     900,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ]
+   ],
+   "font_file": "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+   "families": [
+    [
+     "sans",
+     "Inter",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     true
+    ],
+    [
+     "mono",
+     "JetBrains Mono",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     true
+    ]
+   ],
+   "embedded": [
+    2,
+    31332
+   ],
+   "files": [
+    [
+     "sans",
+     "fonts/inter-regular-subset.woff2"
+    ],
+    [
+     "sans",
+     "fonts/inter-semibold-subset.woff2"
+    ]
+   ]
+  },
+  {
+   "brand": "sample-license-1",
+   "role": "ink",
+   "colours": [
+    "#10231F",
+    "#E6F0EE"
+   ],
+   "contrast": [
+    {
+     "theme": "light",
+     "fg": "banner ink",
+     "bg": "GitHub light",
+     "fg_hex": "#10231F",
+     "bg_hex": "#FFFFFF",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.377712862680887,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's light page"
+    },
+    {
+     "theme": "dark",
+     "fg": "banner ink",
+     "bg": "GitHub dark",
+     "fg_hex": "#E6F0EE",
+     "bg_hex": "#0D1117",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.27810516914651,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's dark page"
+    }
+   ],
+   "font_files": [
+    [
+     100,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     400,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     500,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     600,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     700,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     900,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ]
+   ],
+   "font_file": "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+   "families": [
+    [
+     "sans",
+     "Inter",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     true
+    ],
+    [
+     "mono",
+     "JetBrains Mono",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     true
+    ]
+   ],
+   "embedded": [
+    2,
+    31332
+   ],
+   "files": [
+    [
+     "sans",
+     "fonts/inter-regular-subset.woff2"
+    ],
+    [
+     "sans",
+     "fonts/inter-semibold-subset.woff2"
+    ]
+   ]
+  },
+  {
+   "brand": "sample-license-2",
+   "role": "ink",
+   "colours": [
+    "#10231F",
+    "#E6F0EE"
+   ],
+   "contrast": [
+    {
+     "theme": "light",
+     "fg": "banner ink",
+     "bg": "GitHub light",
+     "fg_hex": "#10231F",
+     "bg_hex": "#FFFFFF",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.377712862680887,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's light page"
+    },
+    {
+     "theme": "dark",
+     "fg": "banner ink",
+     "bg": "GitHub dark",
+     "fg_hex": "#E6F0EE",
+     "bg_hex": "#0D1117",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.27810516914651,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's dark page"
+    }
+   ],
+   "font_files": [
+    [
+     100,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     400,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     500,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     600,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     700,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     900,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ]
+   ],
+   "font_file": "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+   "families": [
+    [
+     "sans",
+     "Inter",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     true
+    ],
+    [
+     "mono",
+     "JetBrains Mono",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     true
+    ]
+   ],
+   "embedded": [
+    2,
+    31332
+   ],
+   "files": [
+    [
+     "sans",
+     "fonts/inter-regular-subset.woff2"
+    ],
+    [
+     "sans",
+     "fonts/inter-semibold-subset.woff2"
+    ]
+   ]
+  },
+  {
+   "brand": "sample-license-3",
+   "role": "ink",
+   "colours": [
+    "#10231F",
+    "#E6F0EE"
+   ],
+   "contrast": [
+    {
+     "theme": "light",
+     "fg": "banner ink",
+     "bg": "GitHub light",
+     "fg_hex": "#10231F",
+     "bg_hex": "#FFFFFF",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.377712862680887,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's light page"
+    },
+    {
+     "theme": "dark",
+     "fg": "banner ink",
+     "bg": "GitHub dark",
+     "fg_hex": "#E6F0EE",
+     "bg_hex": "#0D1117",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.27810516914651,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's dark page"
+    }
+   ],
+   "font_files": [
+    [
+     100,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     400,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     500,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     600,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     700,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     900,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ]
+   ],
+   "font_file": "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+   "families": [
+    [
+     "sans",
+     "Inter",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     false
+    ],
+    [
+     "mono",
+     "JetBrains Mono",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     false
+    ]
+   ],
+   "embedded": [
+    2,
+    31332
+   ],
+   "files": [
+    [
+     "sans",
+     "fonts/inter-regular-subset.woff2"
+    ],
+    [
+     "sans",
+     "fonts/inter-semibold-subset.woff2"
+    ]
+   ]
+  },
+  {
+   "brand": "sample-license-4",
+   "role": "ink",
+   "colours": [
+    "#10231F",
+    "#E6F0EE"
+   ],
+   "contrast": [
+    {
+     "theme": "light",
+     "fg": "banner ink",
+     "bg": "GitHub light",
+     "fg_hex": "#10231F",
+     "bg_hex": "#FFFFFF",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.377712862680887,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's light page"
+    },
+    {
+     "theme": "dark",
+     "fg": "banner ink",
+     "bg": "GitHub dark",
+     "fg_hex": "#E6F0EE",
+     "bg_hex": "#0D1117",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.27810516914651,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's dark page"
+    }
+   ],
+   "font_files": [
+    [
+     100,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     400,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     500,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     600,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     700,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     900,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ]
+   ],
+   "font_file": "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+   "families": [
+    [
+     "sans",
+     "Inter",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     true
+    ],
+    [
+     "mono",
+     "JetBrains Mono",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     true
+    ]
+   ],
+   "embedded": [
+    2,
+    31332
+   ],
+   "files": [
+    [
+     "sans",
+     "fonts/inter-regular-subset.woff2"
+    ],
+    [
+     "sans",
+     "fonts/inter-semibold-subset.woff2"
+    ]
+   ]
+  },
+  {
+   "brand": "sample-license-5",
+   "role": "ink",
+   "colours": [
+    "#10231F",
+    "#E6F0EE"
+   ],
+   "contrast": [
+    {
+     "theme": "light",
+     "fg": "banner ink",
+     "bg": "GitHub light",
+     "fg_hex": "#10231F",
+     "bg_hex": "#FFFFFF",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.377712862680887,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's light page"
+    },
+    {
+     "theme": "dark",
+     "fg": "banner ink",
+     "bg": "GitHub dark",
+     "fg_hex": "#E6F0EE",
+     "bg_hex": "#0D1117",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.27810516914651,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's dark page"
+    }
+   ],
+   "font_files": [
+    [
+     100,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     400,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     500,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     600,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     700,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     900,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ]
+   ],
+   "font_file": "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+   "families": [
+    [
+     "sans",
+     "Inter",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     false
+    ],
+    [
+     "mono",
+     "JetBrains Mono",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     false
+    ]
+   ],
+   "embedded": [
+    2,
+    31332
+   ],
+   "files": [
+    [
+     "sans",
+     "fonts/inter-regular-subset.woff2"
+    ],
+    [
+     "sans",
+     "fonts/inter-semibold-subset.woff2"
+    ]
+   ]
+  },
+  {
+   "brand": "sample-license-6",
+   "role": "ink",
+   "colours": [
+    "#10231F",
+    "#E6F0EE"
+   ],
+   "contrast": [
+    {
+     "theme": "light",
+     "fg": "banner ink",
+     "bg": "GitHub light",
+     "fg_hex": "#10231F",
+     "bg_hex": "#FFFFFF",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.377712862680887,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's light page"
+    },
+    {
+     "theme": "dark",
+     "fg": "banner ink",
+     "bg": "GitHub dark",
+     "fg_hex": "#E6F0EE",
+     "bg_hex": "#0D1117",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.27810516914651,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's dark page"
+    }
+   ],
+   "font_files": [
+    [
+     100,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     400,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     500,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     600,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     700,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     900,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ]
+   ],
+   "font_file": "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+   "families": [
+    [
+     "sans",
+     "Inter",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     false
+    ],
+    [
+     "mono",
+     "JetBrains Mono",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     false
+    ]
+   ],
+   "embedded": [
+    2,
+    31332
+   ],
+   "files": [
+    [
+     "sans",
+     "fonts/inter-regular-subset.woff2"
+    ],
+    [
+     "sans",
+     "fonts/inter-semibold-subset.woff2"
+    ]
+   ]
+  },
+  {
+   "brand": "sample-license-7",
+   "role": "ink",
+   "colours": [
+    "#10231F",
+    "#E6F0EE"
+   ],
+   "contrast": [
+    {
+     "theme": "light",
+     "fg": "banner ink",
+     "bg": "GitHub light",
+     "fg_hex": "#10231F",
+     "bg_hex": "#FFFFFF",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.377712862680887,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's light page"
+    },
+    {
+     "theme": "dark",
+     "fg": "banner ink",
+     "bg": "GitHub dark",
+     "fg_hex": "#E6F0EE",
+     "bg_hex": "#0D1117",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.27810516914651,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's dark page"
+    }
+   ],
+   "font_files": [
+    [
+     100,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     400,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     500,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     600,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     700,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     900,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ]
+   ],
+   "font_file": "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+   "families": [
+    [
+     "sans",
+     "Inter",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     false
+    ],
+    [
+     "mono",
+     "JetBrains Mono",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     false
+    ]
+   ],
+   "embedded": [
+    2,
+    31332
+   ],
+   "files": [
+    [
+     "sans",
+     "fonts/inter-regular-subset.woff2"
+    ],
+    [
+     "sans",
+     "fonts/inter-semibold-subset.woff2"
+    ]
+   ]
+  },
+  {
+   "brand": "sample-license-8",
+   "role": "ink",
+   "colours": [
+    "#10231F",
+    "#E6F0EE"
+   ],
+   "contrast": [
+    {
+     "theme": "light",
+     "fg": "banner ink",
+     "bg": "GitHub light",
+     "fg_hex": "#10231F",
+     "bg_hex": "#FFFFFF",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.377712862680887,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's light page"
+    },
+    {
+     "theme": "dark",
+     "fg": "banner ink",
+     "bg": "GitHub dark",
+     "fg_hex": "#E6F0EE",
+     "bg_hex": "#0D1117",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.27810516914651,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's dark page"
+    }
+   ],
+   "font_files": [
+    [
+     100,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     400,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     500,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     600,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     700,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     900,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ]
+   ],
+   "font_file": "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+   "families": [
+    [
+     "sans",
+     "Inter",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     false
+    ],
+    [
+     "mono",
+     "JetBrains Mono",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     false
+    ]
+   ],
+   "embedded": [
+    2,
+    31332
+   ],
+   "files": [
+    [
+     "sans",
+     "fonts/inter-regular-subset.woff2"
+    ],
+    [
+     "sans",
+     "fonts/inter-semibold-subset.woff2"
+    ]
+   ]
+  },
+  {
+   "brand": "sample-license-9",
+   "role": "ink",
+   "colours": [
+    "#10231F",
+    "#E6F0EE"
+   ],
+   "contrast": [
+    {
+     "theme": "light",
+     "fg": "banner ink",
+     "bg": "GitHub light",
+     "fg_hex": "#10231F",
+     "bg_hex": "#FFFFFF",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.377712862680887,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's light page"
+    },
+    {
+     "theme": "dark",
+     "fg": "banner ink",
+     "bg": "GitHub dark",
+     "fg_hex": "#E6F0EE",
+     "bg_hex": "#0D1117",
+     "kind": "text",
+     "level": "aa",
+     "ratio": 16.27810516914651,
+     "required": 4.5,
+     "passes_declared": true,
+     "passes_aa": true,
+     "passes_aaa": true,
+     "use": "README banner text on GitHub's dark page"
+    }
+   ],
+   "font_files": [
+    [
+     100,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     400,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     500,
+     [
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+     ]
+    ],
+    [
+     600,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     700,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ],
+    [
+     900,
+     [
+      "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+      "tests/golden/sample-kit/fonts/inter-regular-subset.woff2"
+     ]
+    ]
+   ],
+   "font_file": "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+   "families": [
+    [
+     "sans",
+     "Inter",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     true
+    ],
+    [
+     "mono",
+     "JetBrains Mono",
+     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+     true
+    ]
+   ],
+   "embedded": [
+    2,
+    31332
+   ],
+   "files": [
+    [
+     "sans",
+     "fonts/inter-regular-subset.woff2"
+    ],
+    [
+     "sans",
+     "fonts/inter-semibold-subset.woff2"
+    ]
+   ]
+  }
+ ],
+ "unescape": [
+  [
+   "plain",
+   "plain"
+  ],
+  [
+   "&amp; &lt; &gt; &quot; &apos; &nbsp;",
+   "& < > \" '  "
+  ],
+  [
+   "&amp &lt &gt &quot &copy &reg &nbsp",
+   "& < > \" © ®  "
+  ],
+  [
+   "&ampfoo &ltx &copyx; &amp;amp;",
+   "&foo <x ©x; &amp;"
+  ],
+  [
+   "&#65; &#x41; &#X41; &#65 &#x41",
+   "A A A A A"
+  ],
+  [
+   "&#0; &#13; &#128; &#x80; &#150; &#159; &#160; &#xD800; &#xDFFF; &#1114111; &#1114112; &#99999999999999999999;",
+   "� \r € € – Ÿ   � �  � �"
+  ],
+  [
+   "&#1; &#8; &#11; &#14; &#31; &#127; &#xFDD0; &#xFDEF; &#xFFFE; &#xFFFF; &#x1FFFE; &#x10FFFF;",
+   "           "
+  ],
+  [
+   "& && &; &# &#; &#x; &#xg; &#12x &unknown; &unknown",
+   "& && &; &# &#; &#x; &#xg; \fx &unknown; &unknown"
+  ],
+  [
+   "&mdash; &ndash; &hellip; &lsquo;&rsquo; &ldquo;&rdquo; &trade; &bull; &euro; &copy; &reg; &shy;",
+   "— – … ‘’ “” ™ • € © ® ­"
+  ],
+  [
+   "&deg;&plusmn;&sect;&para;&cent;&pound;&yen;&laquo;&raquo;&middot;&times;",
+   "°±§¶¢£¥«»·×"
+  ],
+  [
+   "&Amp; &AMP; &LT;",
+   "&Amp; & <"
+  ],
+  [
+   "a&b&c&amp;&amp",
+   "a&b&c&&"
+  ],
+  [
+   "Привіт &amp; їжак &#1111;",
+   "Привіт & їжак ї"
+  ]
+ ],
+ "ranges": [
+  {
+   "spec": "U+0000-00FF, U+0131",
+   "ok": [
+    [
+     0,
+     255
+    ],
+    [
+     305,
+     305
+    ]
+   ]
+  },
+  {
+   "spec": "U+4??",
+   "ok": [
+    [
+     1024,
+     1279
+    ]
+   ]
+  },
+  {
+   "spec": "U+26",
+   "ok": [
+    [
+     38,
+     38
+    ]
+   ]
+  },
+  {
+   "spec": "u+41",
+   "ok": [
+    [
+     65,
+     65
+    ]
+   ]
+  },
+  {
+   "spec": "U+1F??-1F",
+   "error": "ValueError"
+  },
+  {
+   "spec": " U+41 ,U+42-43",
+   "ok": [
+    [
+     65,
+     65
+    ],
+    [
+     66,
+     67
+    ]
+   ]
+  },
+  {
+   "spec": "U+41 - 43",
+   "ok": [
+    [
+     65,
+     67
+    ]
+   ]
+  },
+  {
+   "spec": "U+",
+   "error": "ValueError"
+  },
+  {
+   "spec": "U+zz",
+   "error": "ValueError"
+  },
+  {
+   "spec": "U+41-",
+   "error": "ValueError"
+  },
+  {
+   "spec": "U+0?-9",
+   "error": "ValueError"
+  },
+  {
+   "spec": "U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116",
+   "ok": [
+    [
+     769,
+     769
+    ],
+    [
+     1024,
+     1119
+    ],
+    [
+     1168,
+     1169
+    ],
+    [
+     1200,
+     1201
+    ],
+    [
+     8470,
+     8470
+    ]
+   ]
+  },
+  {
+   "spec": "U+0-10FFFF",
+   "ok": [
+    [
+     0,
+     1114111
+    ]
+   ]
+  },
+  {
+   "spec": "",
+   "error": "ValueError"
+  },
+  {
+   "spec": "U+110000",
+   "ok": [
+    [
+     1114112,
+     1114112
+    ]
+   ]
+  },
+  {
+   "spec": "U+?",
+   "ok": [
+    [
+     0,
+     15
+    ]
+   ]
+  },
+  {
+   "spec": "U+AB??",
+   "ok": [
+    [
+     43776,
+     44031
+    ]
+   ]
+  },
+  {
+   "spec": "xx41",
+   "ok": [
+    [
+     65,
+     65
+    ]
+   ]
+  }
+ ],
+ "missing_chars": [
+  {
+   "file": "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+   "chars": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+   "range": null,
+   "ok": ""
+  },
+  {
+   "file": "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2",
+   "chars": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’中☃",
+   "range": "",
+   "ok": "中☃"
+  },
+  {
+   "file": "tests/golden/sample-kit/fonts/inter-regular-subset.woff2",
+   "chars": "ааbb aab ЇїҐґ中中",
+   "range": null,
+   "ok": "中"
+  },
+  {
+   "file": "brand/fonts/Inter-latin-700.woff2",
+   "chars": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+   "range": null,
+   "ok": "АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя"
+  },
+  {
+   "file": "brand/fonts/Inter-latin-700.woff2",
+   "chars": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+   "range": "U+0000-00FF",
+   "ok": ""
+  },
+  {
+   "file": "brand/fonts/Inter-cyrillic-700.woff2",
+   "chars": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+   "range": null,
+   "ok": "BCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz’"
+  },
+  {
+   "file": "brand/fonts/Inter-cyrillic-700.woff2",
+   "chars": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
+   "range": "U+0301, U+0400-045F",
+   "ok": ""
+  },
+  {
+   "file": "brand/fonts/Inter-cyrillic-700.woff2",
+   "chars": "АБВ",
+   "range": "U+04??",
+   "ok": ""
+  },
+  {
+   "file": "brand/fonts/Inter-cyrillic-700.woff2",
+   "chars": "",
+   "range": null,
+   "ok": ""
+  },
+  {
+   "file": "README.md",
+   "chars": "abc",
+   "range": null,
+   "error": "TTLibError"
+  },
+  {
+   "file": "does/not/exist.woff2",
+   "chars": "abc",
+   "range": null,
+   "error": "FileNotFoundError"
+  }
+ ],
+ "size_text": [
+  [
+   0,
+   0,
+   "0 files, 0.0 KB"
+  ],
+  [
+   1,
+   1,
+   "1 file, 0.0 KB"
+  ],
+  [
+   2,
+   12345,
+   "2 files, 12.1 KB"
+  ],
+  [
+   3,
+   1023,
+   "3 files, 1.0 KB"
+  ],
+  [
+   1,
+   1024,
+   "1 file, 1.0 KB"
+  ],
+  [
+   5,
+   1536,
+   "5 files, 1.5 KB"
+  ],
+  [
+   12,
+   2560,
+   "12 files, 2.5 KB"
+  ],
+  [
+   0,
+   51,
+   "0 files, 0.0 KB"
+  ],
+  [
+   2,
+   5242887,
+   "2 files, 5120.0 KB"
+  ]
+ ],
+ "locate": [
+  {
+   "rel": "fonts/a.woff2",
+   "family_dirs": [],
+   "out": "tests/golden/sample-kit/fonts/a.woff2"
+  },
+  {
+   "rel": "./fonts/../fonts/a.woff2",
+   "family_dirs": [],
+   "out": "tests/golden/sample-kit/fonts/a.woff2"
+  },
+  {
+   "rel": "fonts/inter-semibold-subset.woff2",
+   "family_dirs": [],
+   "out": "tests/golden/sample-kit/fonts/inter-semibold-subset.woff2"
+  },
+  {
+   "rel": "../outside.woff2",
+   "family_dirs": [],
+   "out": null
+  },
+  {
+   "rel": "fonts/../../x",
+   "family_dirs": [],
+   "out": null
+  },
+  {
+   "rel": "/etc/passwd",
+   "family_dirs": [],
+   "out": null
+  },
+  {
+   "rel": "../shared/fonts/a.woff2",
+   "family_dirs": [
+    "../shared"
+   ],
+   "out": "tests/golden/shared/fonts/a.woff2"
+  },
+  {
+   "rel": "../shared/fonts/a.woff2",
+   "family_dirs": [
+    "../other"
+   ],
+   "out": null
+  },
+  {
+   "rel": "../sample-kit-b/x.woff2",
+   "family_dirs": [
+    "../sample-kit-b"
+   ],
+   "out": "tests/golden/sample-kit-b/x.woff2"
+  },
+  {
+   "rel": "",
+   "family_dirs": [],
+   "out": "tests/golden/sample-kit"
+  },
+  {
+   "rel": ".",
+   "family_dirs": [],
+   "out": "tests/golden/sample-kit"
+  },
+  {
+   "rel": "fonts//a.woff2",
+   "family_dirs": [],
+   "out": "tests/golden/sample-kit/fonts/a.woff2"
+  },
+  {
+   "rel": "no/such/dir/../file",
+   "family_dirs": [],
+   "out": "tests/golden/sample-kit/no/such/file"
+  }
+ ],
+ "data_uri": "data:font/woff2;base64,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"
+}
