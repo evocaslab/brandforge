@@ -173,6 +173,35 @@ pub enum Preset {
     Pulse,
 }
 
+impl Preset {
+    /// The name the file and the messages use.
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::DrawIn => "draw-in",
+            Self::DrawFill => "draw-fill",
+            Self::Fade => "fade",
+            Self::FadeOut => "fade-out",
+            Self::Slide => "slide",
+            Self::Colour => "colour",
+            Self::SettleRotate => "settle-rotate",
+            Self::Spin => "spin",
+            Self::Pulse => "pulse",
+        }
+    }
+
+    /// The property a preset drives on the shared per-target timeline; `None`: it cannot share one or loop.
+    #[must_use]
+    pub const fn channel(self) -> Option<&'static str> {
+        match self {
+            Self::Fade | Self::FadeOut => Some("opacity"),
+            Self::Slide => Some("translate"),
+            Self::Colour => Some("paint"),
+            Self::DrawIn | Self::DrawFill | Self::SettleRotate | Self::Spin | Self::Pulse => None,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub enum Replay {
@@ -265,6 +294,21 @@ pub struct Animation {
     pub repeat: bool,
     #[serde(default)]
     pub still: Option<Still>,
+}
+
+impl Animation {
+    /// True when a part needs the shared per-target timeline; otherwise each part is its own animation.
+    #[must_use]
+    pub fn uses_timeline(&self) -> bool {
+        self.repeat
+            || self.parts.iter().any(|part| {
+                matches!(
+                    part.preset,
+                    Preset::FadeOut | Preset::Slide | Preset::Colour
+                ) || part.opacity.is_some()
+                    || part.back.is_some()
+            })
+    }
 }
 
 /// The frame shown without motion: the end state, or a time in seconds.
