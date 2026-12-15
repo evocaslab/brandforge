@@ -6,6 +6,27 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
+/// Python's `\w` and `\s` for a `str` pattern as `regex` classes (its `\w` and `\s` differ).
+pub const WORD: &str = r"[\p{L}\p{N}_]";
+pub const SPACE: &str = r"[\s\x1c-\x1f]";
+
+/// `str.isspace` of one character.
+#[must_use]
+pub fn py_space(c: char) -> bool {
+    c.is_whitespace() || ('\x1c'..='\x1f').contains(&c)
+}
+
+/// `str.strip()`.
+#[must_use]
+pub fn strip(text: &str) -> &str {
+    text.trim_matches(py_space)
+}
+
+/// `str.split()` without an argument.
+pub fn split_words(text: &str) -> impl Iterator<Item = &str> {
+    text.split(py_space).filter(|word| !word.is_empty())
+}
+
 /// `str.isprintable` of one character: no "other" or separator category, the ASCII space aside.
 fn is_printable(c: char) -> bool {
     static HIDDEN: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"^[\p{C}\p{Z}]").ok());

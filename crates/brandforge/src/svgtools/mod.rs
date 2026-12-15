@@ -79,7 +79,8 @@ fn colour_pattern(value: &str) -> Option<Regex> {
     .ok()
 }
 
-fn is_word(c: char) -> bool {
+/// Python's `\w` for one character.
+pub(crate) fn is_word(c: char) -> bool {
     let mut buffer = [0; 4];
     WORD.as_ref()
         .is_some_and(|word| word.is_match(c.encode_utf8(&mut buffer)))

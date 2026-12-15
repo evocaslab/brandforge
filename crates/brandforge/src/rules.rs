@@ -47,20 +47,6 @@ fn path_stays_inside(path: &str, family_dirs: &[String]) -> bool {
     !(path.starts_with(['/', '\\']) || rel.split('/').any(|p| p == "..") || first.contains(':'))
 }
 
-fn preset_name(preset: Preset) -> &'static str {
-    match preset {
-        Preset::DrawIn => "draw-in",
-        Preset::DrawFill => "draw-fill",
-        Preset::Fade => "fade",
-        Preset::FadeOut => "fade-out",
-        Preset::Slide => "slide",
-        Preset::Colour => "colour",
-        Preset::SettleRotate => "settle-rotate",
-        Preset::Spin => "spin",
-        Preset::Pulse => "pulse",
-    }
-}
-
 /// Extra fields each preset accepts besides target, start and duration.
 const fn preset_fields(preset: Preset) -> &'static [&'static str] {
     match preset {
@@ -71,18 +57,6 @@ const fn preset_fields(preset: Preset) -> &'static [&'static str] {
         Preset::SettleRotate => &["ease", "from_angle", "origin"],
         Preset::Spin => &["direction", "speed", "spin_up", "settle", "end", "origin"],
         Preset::Pulse => &["count", "scale", "origin"],
-    }
-}
-
-/// The property a preset drives on the shared per-target timeline; `None`: it cannot share one or loop.
-const fn timeline_channel(preset: Preset) -> Option<&'static str> {
-    match preset {
-        Preset::Fade | Preset::FadeOut => Some("opacity"),
-        Preset::Slide => Some("translate"),
-        Preset::Colour => Some("paint"),
-        Preset::DrawIn | Preset::DrawFill | Preset::SettleRotate | Preset::Spin | Preset::Pulse => {
-            None
-        }
     }
 }
 
@@ -114,7 +88,7 @@ fn part_problem(part: &AnimPart) -> Option<String> {
     if !extra.is_empty() {
         return Some(format!(
             "preset {} does not take {}",
-            py_repr(preset_name(part.preset)),
+            py_repr(part.preset.name()),
             extra.join(", ")
         ));
     }
@@ -130,7 +104,7 @@ fn part_problem(part: &AnimPart) -> Option<String> {
     };
     Some(format!(
         "preset {} needs {needs}",
-        py_repr(preset_name(part.preset))
+        py_repr(part.preset.name())
     ))
 }
 
@@ -144,31 +118,23 @@ fn loop_problem(animation: &Animation) -> Option<String> {
     let part = animation
         .parts
         .iter()
-        .find(|part| timeline_channel(part.preset).is_none())?;
+        .find(|part| part.preset.channel().is_none())?;
     Some(format!(
         "part {}: preset {} cannot be in a loop (use fade, fade-out, slide, colour)",
         part.target,
-        py_repr(preset_name(part.preset))
+        py_repr(part.preset.name())
     ))
 }
 
 fn overlap_problem(animation: &Animation) -> Option<String> {
-    let uses_timeline = animation.repeat
-        || animation.parts.iter().any(|part| {
-            matches!(
-                part.preset,
-                Preset::FadeOut | Preset::Slide | Preset::Colour
-            ) || part.opacity.is_some()
-                || part.back.is_some()
-        });
-    if !uses_timeline {
+    if !animation.uses_timeline() {
         return None;
     }
     let mut parts: Vec<&AnimPart> = animation.parts.iter().collect();
     parts.sort_by(|a, b| a.start.total_cmp(&b.start));
     let mut busy: BTreeMap<(&str, &str), f64> = BTreeMap::new();
     for part in parts {
-        let Some(channel) = timeline_channel(part.preset) else {
+        let Some(channel) = part.preset.channel() else {
             continue;
         };
         let key = (part.target.as_str(), channel);
