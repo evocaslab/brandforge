@@ -22,11 +22,13 @@ indexmap = { version = "2.14", features = ["serde"] } # maps keep the file's ord
 jsonschema = { version = "0.61.2", default-features = false } # checks brand.yaml against the shipped schemas
 read-fonts = "0.47.0" # reads the font tables (cmap, hmtx, glyf, GPOS kerning); fontations, maintained by Google Fonts
 regex = "1.13"
+resvg = { version = "=0.45.1", default-features = false, features = ["raster-images"] } # PNG export: the version the golden corpus was made with (tests/golden/sample-kit.meta.json); no `text` feature, the masters are outlined
 roxmltree = "0.21.2" # reads SVG masters (svgtools): namespaces, strict, and no entity is fetched
 schemars = { version = "1.2.3", features = ["indexmap2"] }
 serde = { version = "1", features = ["derive"] }
 serde-saphyr = "1.1.0"
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
+sha2 = "0.10.9" # the manifest's `sha256` of each text file (0.11 needs Rust 1.88, the workspace says 1.85)
 similar = "2.7" # the unified diff of `migrate --dry-run`
 woff2-patched = "0.4.0" # WOFF2 to sfnt, pure Rust (read-fonts reads no WOFF2); the brotli crate comes with it
 
