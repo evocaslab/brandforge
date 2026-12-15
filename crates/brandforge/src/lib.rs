@@ -1,6 +1,7 @@
 //! brandforge: the typed `brand.yaml` model, its loader and the generated JSON Schema, plus the parts of the tool
 //! already ported from the Python reference (colour rules, the asset resolver, the command line).
 
+pub mod animation;
 pub mod assets;
 pub mod banner;
 pub mod bootstrap;
@@ -20,7 +21,9 @@ pub mod model;
 pub mod pyyaml;
 mod rules;
 pub mod scaffold;
+pub mod still;
 pub mod svgtools;
 pub mod terminal;
 mod text;
+pub mod timeline;
 pub mod tokens;
