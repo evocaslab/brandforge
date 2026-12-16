@@ -125,3 +125,9 @@ def test_a_value_may_carry_costs_and_the_book_shows_them(kit: Path) -> None:
     del document["values"][1]["costs"]["uk"]  # pyright: ignore[reportIndexIssue]
     with pytest.raises(ConfigError, match=r"values\[1\]\.costs"):
         parse_brand(_text(document), kit / BRAND_FILE)
+
+
+def test_strict_check_passes_a_product_kit_with_one_value(tmp_path: Path) -> None:
+    product = _family_and_product(tmp_path, 1)
+    build(product, load_brand(product))
+    assert CliRunner().invoke(app, ["check", str(product), "--strict"]).exit_code == 0
