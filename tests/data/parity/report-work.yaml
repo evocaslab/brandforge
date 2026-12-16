@@ -1,0 +1,12 @@
+repos:
+  - url: https://github.com/o/golden.git
+    tags: [library]
+  - url: git@github.com:o/full
+    tags: []
+  - url: https://github.com/o/bad
+  - url: https://github.com/o/plain
+  - url: https://github.com/o/empty/
+    tags: [cli, 3, true]
+  - url: https://github.com/o/missing
+    tags: [vue]
+  - url: not a url
