@@ -11,6 +11,7 @@ use serde::Serialize;
 use crate::assets::{self, Request};
 use crate::bootstrap::bootstrap;
 use crate::build;
+use crate::check;
 use crate::formats::{self, Format};
 use crate::load::{ConfigError, find_kit, load_brand};
 use crate::migrate::{Migration, migrate};
@@ -50,6 +51,20 @@ enum Command {
     Resolve(ResolveArgs),
     /// Write tokens, variants, favicon and PNG/ICO files into brand/generated.
     Build(BuildArgs),
+    /// Validate brand.yaml, contrast, and every master SVG. Exit 0 ok, 1 errors (or warnings with --strict), 2 no kit.
+    Check(CheckArgs),
+}
+
+#[derive(Debug, clap::Args)]
+struct CheckArgs {
+    /// The project directory (or the brand/ directory itself).
+    directory: PathBuf,
+    /// Print JSON.
+    #[arg(long)]
+    json: bool,
+    /// Treat warnings as errors.
+    #[arg(long)]
+    strict: bool,
 }
 
 #[derive(Debug, clap::Args)]
@@ -147,7 +162,25 @@ pub fn run(cli: &Cli, out: &mut impl Write) -> io::Result<ExitCode> {
         }
         Command::Resolve(args) => run_resolve(args, out),
         Command::Build(args) => run_build(args, out),
+        Command::Check(args) => run_check(args, out),
     }
+}
+
+fn run_check(args: &CheckArgs, out: &mut impl Write) -> io::Result<ExitCode> {
+    let kit = match find_kit(&args.directory) {
+        Ok(kit) => kit,
+        Err(error) => return fail(&error, EXIT_USAGE),
+    };
+    let report = match check::run_check(&kit) {
+        Ok(report) => report,
+        Err(error) => return fail(&error, EXIT_FINDINGS),
+    };
+    if args.json {
+        writeln!(out, "{}", report.to_json(args.strict))?;
+    } else {
+        out.write_all(report.to_text().as_bytes())?;
+    }
+    Ok(ExitCode::from(report.exit_code(args.strict)))
 }
 
 fn run_build(args: &BuildArgs, out: &mut impl Write) -> io::Result<ExitCode> {

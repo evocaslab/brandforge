@@ -7,6 +7,7 @@ pub mod banner;
 pub mod booktext;
 pub mod bootstrap;
 pub mod build;
+pub mod check;
 pub mod cli;
 pub mod colour;
 pub mod exporters;
