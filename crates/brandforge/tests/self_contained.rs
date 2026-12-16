@@ -1,6 +1,8 @@
 //! The crate carries its own templates and schemas (`crates/brandforge/assets/`): nothing in its code reaches into
 //! the Python package, so the package can be deleted without touching the binary.
 
+#![allow(clippy::unwrap_used, clippy::expect_used, reason = "test file")]
+
 use std::fs;
 use std::path::{Path, PathBuf};
 
