@@ -81,11 +81,18 @@ Three to five values, each with a word, one line, and one behaviour that shows i
 brand book shows them after the mission and the vision; fewer than three or more than five is refused. Schema 1 takes
 the key at the top level, schema 2 under `identity`.
 
+A kit with `extends:` (a product kit) lists one to five values of its own: the family's values are implied, never
+copied, and the book links to the family file. A list of six is refused everywhere.
+
+A value may add `costs`: one line per language saying what is given up for it. The book and the `design-md` export
+show it. It is optional.
+
 ```yaml
 values:
   - word: {en: Clarity}
     line: {en: Simple, documented, reproducible.}
     behaviour: {en: So we show real output on every docs page.}
+    costs: {en: We ship fewer features per release.}  # optional
   # ... two to four more
 ```
 
