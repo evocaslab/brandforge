@@ -6,9 +6,9 @@ from pathlib import Path
 
 from brandforge.config import ConfigError, load_brand
 
-# An error line with one of these words comes from a library (JSON Schema, YAML), whose wording differs: the Rust
-# loader only has to refuse the same kit.
-FOREIGN = ("(schema ", "not valid YAML")
+# An error line with one of these words comes from a library (YAML), whose wording differs: the Rust loader only has
+# to refuse the same kit. JSON Schema lines are not listed: the Rust loader words them byte for byte.
+FOREIGN = ("not valid YAML",)
 
 HEAD = """\
 schema: 1
@@ -218,6 +218,73 @@ CASES: dict[str, dict[str, str]] = {
     "unknown-key": {KIT: BASE + "surprise: 1\n"},
     "bad-colour": {KIT: BASE.replace("#FFFFFF", "white", 1)},
 }
+
+
+def _grouped(old: str, new: str) -> str:
+    return GROUPED.replace(old, new)
+
+
+# One schema keyword refused per kit (and a few at once): the Rust loader words each failure byte for byte as
+# `jsonschema` does, including the schema path. Keywords: type, required, additionalProperties, enum, const, pattern,
+# minLength, maxLength, minItems, maxItems, uniqueItems, minProperties, propertyNames, minimum, maximum,
+# exclusiveMinimum, anyOf (the deepest branch is shown, as in `schema.py`) and `$ref` (not part of the path).
+SCHEMA_FAULTS: dict[str, str] = {
+    "schema-type-int": BASE.replace("tagline: {en: Things}", "tagline: 5"),
+    "schema-type-bool": BASE + "tokens: true\n",
+    "schema-type-list": BASE.replace("name: {en: Example Co}", "name: [a, 1.5, null, {b: [true]}]"),
+    "schema-type-null-value": BASE.replace("name: {en: Example Co}", "name: {en: null}"),
+    "schema-type-integer": _grouped("svg_bytes: 100", "svg_bytes: x"),
+    "schema-type-float-as-integer": _grouped("svg_bytes: 100", "svg_bytes: 1.5"),
+    "schema-required": BASE.replace("vision: {en: See things}\n", ""),
+    "schema-required-nested": _grouped(
+        "identity: {name: {en: Example Co}, tagline: {en: Things}, mission: {en: Do}, vision: {en: See}}",
+        "identity: {name: {en: Example Co}}",
+    ),
+    "schema-additional": BASE + "surprise: 1\nother: [a]\nthird: {x: y}\n",
+    "schema-additional-one-nested": BASE.replace("path: mark.svg}", "path: mark.svg, junk: 2}"),
+    "schema-additional-unicode": BASE + "'café': 1\n",
+    "schema-enum": BASE.replace("form: mark", "form: bogus"),
+    "schema-enum-number": BASE + "profile: 7\n",
+    "schema-const": BASE.replace("schema: 1", "schema: 3"),
+    "schema-pattern": BASE.replace("#FFFFFF", "white", 1),
+    "schema-pattern-quotes": BASE.replace('"#FFFFFF"', "'it''s \"x\"'", 1),
+    "schema-pattern-newline": BASE.replace('"#FFFFFF"', '"a\\nb\\tc\\\\d"', 1),
+    "schema-pattern-unicode": BASE.replace('"#FFFFFF"', '"é中\U0001f600"', 1),
+    "schema-pattern-empty-id": BASE.replace("id: mark", "id: ''"),
+    "schema-min-length": BASE.replace(
+        "languages: [{code: en, label: EN}]", "languages: [{code: en, label: ''}]"
+    ),
+    "schema-max-length": BASE.replace(
+        "languages: [{code: en, label: EN}]", "languages: [{code: en, label: EXTRA}]"
+    ),
+    "schema-min-items": BASE.replace("languages: [{code: en, label: EN}]", "languages: []"),
+    "schema-max-items": BASE
+    + "values: [{word: {en: a}, line: {en: b}, behaviour: {en: c}}, {word: {en: a}, line: {en: b}, behaviour: {en: c}}, {word: {en: a}, line: {en: b}, behaviour: {en: c}}, {word: {en: a}, line: {en: b}, behaviour: {en: c}}, {word: {en: a}, line: {en: b}, behaviour: {en: c}}, {word: {en: a}, line: {en: b}, behaviour: {en: c}}]\n",
+    "schema-unique-items": BASE + "exports: [vale, vale]\n",
+    "schema-min-properties": BASE.replace(ROLES, "roles: {}\n"),
+    "schema-property-names": BASE.replace(ROLES, 'roles: {Bad_Name: {light: "#000000", dark: "#FFFFFF"}}\n'),
+    "schema-minimum": _animated('{duration: 2, parts: [{target: "#a", preset: fade, opacity: -1}]}'),
+    "schema-maximum": _animated('{duration: 99, parts: [{target: "#a", preset: fade}]}'),
+    "schema-exclusive-minimum": _animated('{duration: 0, parts: [{target: "#a", preset: fade}]}'),
+    "schema-any-of-wrong-type": BASE + "fonts: 5\nvoice: [a]\n",
+    "schema-any-of-deep": BASE + "voice: {banned: {en: [{word: 1}]}}\n",
+    "schema-any-of-null-branch": BASE + "extends: ''\n",
+    "schema-any-of-inner-max": _animated(
+        '{duration: 2, parts: [{target: "#a", preset: fade, start: 1}, {target: "bad", preset: 3}], loop: maybe}'
+    ),
+    "schema-any-of-array-min": _animated("{duration: 2, parts: []}"),
+    "schema-any-of-tie-siblings": BASE + "voice: {banned: {en: [{use: 2, word: 1}]}}\n",
+    "schema-any-of-tie-items": BASE + "voice: {banned: {en: [{word: 1}, {word: 2}]}}\n",
+    "schema-any-of-tie-mixed": _animated('{duration: 2, parts: [{target: "bad", preset: 3}]}'),
+    "schema-property-names-lang": BASE + "voice: {banned: {BAD: []}}\n",
+    "schema-ref-enum": BASE + "profile: bogus\n",
+    "schema-many": BASE.replace("tagline: {en: Things}", "tagline: 5").replace("#FFFFFF", "white", 1)
+    + "surprise: 1\nexports: [vale, vale]\n",
+    "schema-top-level-type": "schema: 1\nroles: x\n",
+    "schema-grouped-nested": _grouped("{fg: ink, bg: paper}", "{fg: ink, bg: 3, junk: 1}"),
+    "schema-grouped-enum": _grouped("exports: [dtcg]", "exports: [nope]"),
+}
+CASES.update({name: {KIT: text} for name, text in SCHEMA_FAULTS.items()})
 
 
 def _outcome(files: dict[str, str]) -> dict[str, object]:

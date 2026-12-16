@@ -8,6 +8,8 @@ this file is the summary per version.
 
 ### Added
 
+- The Rust loader words JSON Schema errors exactly like the Python tool
+  ([docs/changelog/2026-12-16-rust-loader-schema-messages.md](docs/changelog/2026-12-16-rust-loader-schema-messages.md)).
 - The Rust binary has `brandforge check [--json] [--strict]`, matching the Python command's findings, text, JSON and
   exit codes ([docs/changelog/2026-12-16-rust-check-command.md](docs/changelog/2026-12-16-rust-check-command.md)).
 - The Rust binary has `brandforge book` (alias `preview`): the offline brand book page, `--fragment` and `--folio`,
