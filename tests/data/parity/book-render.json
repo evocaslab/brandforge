@@ -1,0 +1,462 @@
+{
+ "kits": {
+  "sample": "tests/golden/sample-kit",
+  "own": "brand"
+ },
+ "brands": {
+  "sample": {
+   "kit": "sample",
+   "edits": []
+  },
+  "own": {
+   "kit": "own",
+   "edits": []
+  },
+  "sample-uk": {
+   "kit": "sample",
+   "edits": [
+    [
+     "default_language: en",
+     "default_language: uk"
+    ]
+   ]
+  },
+  "sample-escape": {
+   "kit": "sample",
+   "edits": [
+    [
+     "  en: Example Co\n",
+     "  en: 'Example & \"Co\" <1> it''s'\n"
+    ]
+   ]
+  },
+  "sample-no-ink": {
+   "kit": "sample",
+   "edits": [
+    [
+     "  ink:        {",
+     "  body-ink:   {"
+    ],
+    [
+     "{fg: ink,",
+     "{fg: body-ink,"
+    ]
+   ]
+  },
+  "sample-client": {
+   "kit": "sample",
+   "edits": [
+    [
+     "  footer: true\n",
+     "  footer: true\n  audience: client\n"
+    ]
+   ]
+  },
+  "sample-footer-off": {
+   "kit": "sample",
+   "edits": [
+    [
+     "  footer: true\n",
+     "  footer: false\n"
+    ]
+   ]
+  },
+  "sample-no-banned": {
+   "kit": "sample",
+   "edits": [
+    [
+     "  banned:        # per language; `use` is the replacement to suggest\n    en:\n      - {word: utilize, use: use}\n      - {word: leverage, use: use}\n      - {word: synergy}\n    uk:\n      - {word: \u044e\u0437\u0430\u0442\u0438, use: \u0432\u0438\u043a\u043e\u0440\u0438\u0441\u0442\u043e\u0432\u0443\u0432\u0430\u0442\u0438}\n",
+     ""
+    ],
+    [
+     "  spellings: [Example Co]",
+     "  spellings: []"
+    ]
+   ]
+  },
+  "sample-escape-voice": {
+   "kit": "sample",
+   "edits": [
+    [
+     "  spellings: [Example Co]",
+     "  spellings: ['A <b> & \"c\"']"
+    ],
+    [
+     "{word: synergy}",
+     "{word: 'a<b', use: 'x&y'}"
+    ]
+   ]
+  }
+ },
+ "outputs": [
+  {
+   "brand": "sample",
+   "page": [
+    173373,
+    "39ffc05b7ea9d086dd3083d28a48f6f27b7bbb92a3984bc3dfef6d9123827ef5"
+   ],
+   "fragment": [
+    193779,
+    "3d5c5c42b5723699c2ba93fbe08ba1f54a0bb33f9e0dba58ff8c285b2f663c0a"
+   ],
+   "fragment_attrs": [
+    193707,
+    "e04a24ec51ef92eded22389d3726989668d2f7f1761131b498a014aae7411e00"
+   ],
+   "folio": {
+    "fonts/inter-regular-subset.woff2": [
+     15472,
+     "20b6c66779f585ce9b88e8f37b3f62b935e4b8578af10e6b29b8cb777faa269b"
+    ],
+    "fonts/inter-semibold-subset.woff2": [
+     15860,
+     "27c132d5f187f05854722dcbe4de89db8b0bea7359c3eeaff9d85582fedd9fb3"
+    ],
+    "brand.fragment.html": [
+     116452,
+     "a7228829dcab5aa2dab1aa6b5d5fe1a499831232bd0a90592121539617a8a7fe"
+    ],
+    "brand.fragment.json": [
+     3236,
+     "df3ad6a3d8bed8bca0365ba003526846a071e5c19d2425ed052ede34c3c85dfe"
+    ],
+    "brand.tokens.css": [
+     29397,
+     "6d2c751d14fb0e58bc5e97e95c66195e8bd984025b9b1b41d52d31181575c919"
+    ]
+   },
+   "notes": [
+    "11 source file(s) outside /page are not listed: folio cannot report the fragment stale after they change (put the page folder above the kit)"
+   ]
+  },
+  {
+   "brand": "own",
+   "page": [
+    321501,
+    "6bd492abc974a9d8b4beaadcc9067f37a3ac0c9cb9fd8b06cbdff29178c8adf3"
+   ],
+   "fragment": [
+    304306,
+    "5f0d09129a947f3b46b30eb9ad2358b6e7647e11bed86e03ae55410263e87ba8"
+   ],
+   "fragment_attrs": [
+    304234,
+    "14701fa35175f775e4837147d1f3be3cf2814fdeb097cd6f0d1c7f9ddda25e2c"
+   ],
+   "folio": {
+    "fonts/Inter-latin-700.woff2": [
+     24356,
+     "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491"
+    ],
+    "fonts/Inter-cyrillic-700.woff2": [
+     7904,
+     "5917871d3cc970d8ce195101cbf65c1f68ec948022eb6070030342bb7edfb3bb"
+    ],
+    "fonts/Inter-latin-400.woff2": [
+     23664,
+     "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc"
+    ],
+    "fonts/Inter-cyrillic-400.woff2": [
+     7712,
+     "f0bb586459ce8f09b238285040f17e3e9e9538b2c5a7aae0775194e33c36c3c3"
+    ],
+    "brand.fragment.html": [
+     55005,
+     "8049c1bbca5ec729b710825609f4c15e68e8f699c8ea409aba5a6fbc2b77e62c"
+    ],
+    "brand.fragment.json": [
+     2663,
+     "435ec76a1edb3b31549f9f852a2bbaa1cf3bb1f32c6b8029d617d51566e73692"
+    ],
+    "brand.tokens.css": [
+     157678,
+     "5c0017b26e77d277175fd4a314f4eabebf8dc7ccc0c224609c3a0bbc2f09aafb"
+    ]
+   },
+   "notes": [
+    "11 source file(s) outside /page are not listed: folio cannot report the fragment stale after they change (put the page folder above the kit)",
+    "folio writes @font-face without unicode-range; subset files of one weight overlap"
+   ]
+  },
+  {
+   "brand": "sample-uk",
+   "page": [
+    173406,
+    "9dfa484f7d6927f1f8c5033bac2689135223a856baa4ff6ca559753fd0151307"
+   ],
+   "fragment": [
+    193779,
+    "bf990aaacc5bf257b3ac3d0278644b823dfb6379d63133612952418400201ec1"
+   ],
+   "fragment_attrs": [
+    193707,
+    "9b32a0cb62f2cf1644a4bc820e5d468b93d3586cccd5f33d74fbe235718f60b2"
+   ],
+   "folio": {
+    "fonts/inter-regular-subset.woff2": [
+     15472,
+     "20b6c66779f585ce9b88e8f37b3f62b935e4b8578af10e6b29b8cb777faa269b"
+    ],
+    "fonts/inter-semibold-subset.woff2": [
+     15860,
+     "27c132d5f187f05854722dcbe4de89db8b0bea7359c3eeaff9d85582fedd9fb3"
+    ],
+    "brand.fragment.html": [
+     116452,
+     "a7228829dcab5aa2dab1aa6b5d5fe1a499831232bd0a90592121539617a8a7fe"
+    ],
+    "brand.fragment.json": [
+     3236,
+     "df3ad6a3d8bed8bca0365ba003526846a071e5c19d2425ed052ede34c3c85dfe"
+    ],
+    "brand.tokens.css": [
+     29397,
+     "ec2f6cfc303f1d650773f3e757745d8e584d6ca148a68cc2fbe20f6fc2bd209b"
+    ]
+   },
+   "notes": [
+    "11 source file(s) outside /page are not listed: folio cannot report the fragment stale after they change (put the page folder above the kit)"
+   ]
+  },
+  {
+   "brand": "sample-escape",
+   "page": [
+    173525,
+    "cc84a7b95836936809c522b9eb57fcaff77f981f9d97874409c26e37b70c7ed8"
+   ],
+   "fragment": [
+    193817,
+    "2cf9af55fc23236b7121a8661e140c54697f6f77d9580d551ac34273429c4fe4"
+   ],
+   "fragment_attrs": [
+    193745,
+    "dcf2469d46090721cc5b2a4fb5833cfd3366743a9afa7c4b32189e8224748deb"
+   ],
+   "folio": {
+    "fonts/inter-regular-subset.woff2": [
+     15472,
+     "20b6c66779f585ce9b88e8f37b3f62b935e4b8578af10e6b29b8cb777faa269b"
+    ],
+    "fonts/inter-semibold-subset.woff2": [
+     15860,
+     "27c132d5f187f05854722dcbe4de89db8b0bea7359c3eeaff9d85582fedd9fb3"
+    ],
+    "brand.fragment.html": [
+     116490,
+     "132c6fd04a2bb23e5e2c5360b5e8032fabbe6ed25fe39c9714435cbdcd36f477"
+    ],
+    "brand.fragment.json": [
+     3251,
+     "a9d83cfadbeddc64e269ae929a40ebdaf75ea85135bd93657e434056ef3e5957"
+    ],
+    "brand.tokens.css": [
+     29397,
+     "6d2c751d14fb0e58bc5e97e95c66195e8bd984025b9b1b41d52d31181575c919"
+    ]
+   },
+   "notes": [
+    "11 source file(s) outside /page are not listed: folio cannot report the fragment stale after they change (put the page folder above the kit)"
+   ]
+  },
+  {
+   "brand": "sample-no-ink",
+   "page": [
+    173528,
+    "5a75c0f72cf603654d0a06a0b68865b76fe4668b4dbc88f10a6f43fc6c2c5371"
+   ],
+   "fragment": [
+    193934,
+    "57cced05ef6ff09c08d66913d24e583d71e488bc7d6e97bb01887320a7dc080a"
+   ],
+   "fragment_attrs": [
+    193862,
+    "8412357788e721fbb07ff6392b4cca910b35bf950c817f494a8de11ab5ad962e"
+   ],
+   "folio": {
+    "fonts/inter-regular-subset.woff2": [
+     15472,
+     "20b6c66779f585ce9b88e8f37b3f62b935e4b8578af10e6b29b8cb777faa269b"
+    ],
+    "fonts/inter-semibold-subset.woff2": [
+     15860,
+     "27c132d5f187f05854722dcbe4de89db8b0bea7359c3eeaff9d85582fedd9fb3"
+    ],
+    "brand.fragment.html": [
+     116487,
+     "43418fee16bfcb58eaf5b5b696ae8380cc4e675ab267aff3d0dc8e08a94fbcfa"
+    ],
+    "brand.fragment.json": [
+     3236,
+     "df3ad6a3d8bed8bca0365ba003526846a071e5c19d2425ed052ede34c3c85dfe"
+    ],
+    "brand.tokens.css": [
+     29517,
+     "29e19be3f989adcf72df1e940d7341144a6b1bfbe4507c1a2e053bc0bde97984"
+    ]
+   },
+   "notes": [
+    "11 source file(s) outside /page are not listed: folio cannot report the fragment stale after they change (put the page folder above the kit)"
+   ]
+  },
+  {
+   "brand": "sample-client",
+   "page": [
+    163724,
+    "25ad1303f6607bae2cfde9032001f5bc2519e0810f88d36489780bb59d0d4bde"
+   ],
+   "fragment": [
+    184112,
+    "58e11d42b972e2d94f3f54290d912c6cfe38de42fb5368f97dfda9740d3441b6"
+   ],
+   "fragment_attrs": [
+    184040,
+    "c8fc4732b44db7293f30c14e57f77660c6b9b993b7c2ddd4db8a6fcf0426a653"
+   ],
+   "folio": {
+    "fonts/inter-regular-subset.woff2": [
+     15472,
+     "20b6c66779f585ce9b88e8f37b3f62b935e4b8578af10e6b29b8cb777faa269b"
+    ],
+    "fonts/inter-semibold-subset.woff2": [
+     15860,
+     "27c132d5f187f05854722dcbe4de89db8b0bea7359c3eeaff9d85582fedd9fb3"
+    ],
+    "brand.fragment.html": [
+     106767,
+     "095bc851135dfb8e90dc81adf03ead7754c56d2cd0cf9a06f5bc69df52dfea8a"
+    ],
+    "brand.fragment.json": [
+     2920,
+     "82f02fb4e1e0da1b073661c13b7b4e3fcde20e4931baeddcc8d27ccc48fd3e89"
+    ],
+    "brand.tokens.css": [
+     29397,
+     "6d2c751d14fb0e58bc5e97e95c66195e8bd984025b9b1b41d52d31181575c919"
+    ]
+   },
+   "notes": [
+    "11 source file(s) outside /page are not listed: folio cannot report the fragment stale after they change (put the page folder above the kit)"
+   ]
+  },
+  {
+   "brand": "sample-footer-off",
+   "page": [
+    173056,
+    "95177180ffeeca490a0b073a318ed6b5e1ec0b4036fc9e7d83c0809f69228dd4"
+   ],
+   "fragment": [
+    193462,
+    "d7f52cf89fcd1073dc5c5fb07f69916d120d021b397701f87ea9bedd60b79752"
+   ],
+   "fragment_attrs": [
+    193390,
+    "7450b70d35df81510951226ba2ae0c550034bb2bdbe5b763396c657ff9e4770e"
+   ],
+   "folio": {
+    "fonts/inter-regular-subset.woff2": [
+     15472,
+     "20b6c66779f585ce9b88e8f37b3f62b935e4b8578af10e6b29b8cb777faa269b"
+    ],
+    "fonts/inter-semibold-subset.woff2": [
+     15860,
+     "27c132d5f187f05854722dcbe4de89db8b0bea7359c3eeaff9d85582fedd9fb3"
+    ],
+    "brand.fragment.html": [
+     116135,
+     "de64320d5c38d021b72bc21fde53b9a008e8e024e0d4fe4fd90196b374c5d41c"
+    ],
+    "brand.fragment.json": [
+     3236,
+     "df3ad6a3d8bed8bca0365ba003526846a071e5c19d2425ed052ede34c3c85dfe"
+    ],
+    "brand.tokens.css": [
+     29397,
+     "6d2c751d14fb0e58bc5e97e95c66195e8bd984025b9b1b41d52d31181575c919"
+    ]
+   },
+   "notes": [
+    "11 source file(s) outside /page are not listed: folio cannot report the fragment stale after they change (put the page folder above the kit)"
+   ]
+  },
+  {
+   "brand": "sample-no-banned",
+   "page": [
+    172269,
+    "5d75339965611a2617dbae6e05f970ebc22f3a12120c92e7c31fda064a8535ce"
+   ],
+   "fragment": [
+    192669,
+    "f7fb13013f222ec3d31835eb7b1e88a071cd62437999b1136f1daaefecf01783"
+   ],
+   "fragment_attrs": [
+    192597,
+    "2f5703717e1dc29acab3a526c7acc7e150fdb70399110ca9a7c786f5641f2497"
+   ],
+   "folio": {
+    "fonts/inter-regular-subset.woff2": [
+     15472,
+     "20b6c66779f585ce9b88e8f37b3f62b935e4b8578af10e6b29b8cb777faa269b"
+    ],
+    "fonts/inter-semibold-subset.woff2": [
+     15860,
+     "27c132d5f187f05854722dcbe4de89db8b0bea7359c3eeaff9d85582fedd9fb3"
+    ],
+    "brand.fragment.html": [
+     115336,
+     "41f77b0e46c85f9635acb20b1b5406d02fa185984bfbd845eba9294fd2ecfed3"
+    ],
+    "brand.fragment.json": [
+     3236,
+     "df3ad6a3d8bed8bca0365ba003526846a071e5c19d2425ed052ede34c3c85dfe"
+    ],
+    "brand.tokens.css": [
+     29397,
+     "6d2c751d14fb0e58bc5e97e95c66195e8bd984025b9b1b41d52d31181575c919"
+    ]
+   },
+   "notes": [
+    "11 source file(s) outside /page are not listed: folio cannot report the fragment stale after they change (put the page folder above the kit)"
+   ]
+  },
+  {
+   "brand": "sample-escape-voice",
+   "page": [
+    173538,
+    "85459dda16d6c1d5ee523e2c59e9d0afe8bfbdfd067b14024f4b1e4473144635"
+   ],
+   "fragment": [
+    193944,
+    "d446c714846bc80c51de558a0c81bc1de6fec72004783497d0d0dafc9d91c3bd"
+   ],
+   "fragment_attrs": [
+    193872,
+    "ce93d60ccabae569a90503748da7f7e3b8597478186dcda54cb8d5eaec693918"
+   ],
+   "folio": {
+    "fonts/inter-regular-subset.woff2": [
+     15472,
+     "20b6c66779f585ce9b88e8f37b3f62b935e4b8578af10e6b29b8cb777faa269b"
+    ],
+    "fonts/inter-semibold-subset.woff2": [
+     15860,
+     "27c132d5f187f05854722dcbe4de89db8b0bea7359c3eeaff9d85582fedd9fb3"
+    ],
+    "brand.fragment.html": [
+     116617,
+     "8625c279916cb5f45fcc76d0b458a33c8b6780b3bbbcedf152e7906bcc4ab4a0"
+    ],
+    "brand.fragment.json": [
+     3236,
+     "df3ad6a3d8bed8bca0365ba003526846a071e5c19d2425ed052ede34c3c85dfe"
+    ],
+    "brand.tokens.css": [
+     29397,
+     "6d2c751d14fb0e58bc5e97e95c66195e8bd984025b9b1b41d52d31181575c919"
+    ]
+   },
+   "notes": [
+    "11 source file(s) outside /page are not listed: folio cannot report the fragment stale after they change (put the page folder above the kit)"
+   ]
+  }
+ ]
+}

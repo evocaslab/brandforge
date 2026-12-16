@@ -10,6 +10,9 @@ this file is the summary per version.
 
 - The Rust binary has `brandforge check [--json] [--strict]`, matching the Python command's findings, text, JSON and
   exit codes ([docs/changelog/2026-12-16-rust-check-command.md](docs/changelog/2026-12-16-rust-check-command.md)).
+- The Rust binary has `brandforge book` (alias `preview`): the offline brand book page, `--fragment` and `--folio`,
+  byte-identical to the Python output
+  ([docs/changelog/2026-12-16-rust-book-command.md](docs/changelog/2026-12-16-rust-book-command.md)).
 - A method page for a kit's tagline, mission, vision and values:
   [docs/methodology/identity-statements.md](docs/methodology/identity-statements.md).
 - Optional `values:` in brand.yaml (schema 2: `identity.values`): three to five values, each a word, one line and one

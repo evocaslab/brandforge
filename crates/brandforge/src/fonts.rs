@@ -35,7 +35,7 @@ pub fn font_files(brand: &Brand) -> impl Iterator<Item = (&str, &Font, &FontFile
 }
 
 /// `Path.resolve()` without the requirement that the path exists.
-fn resolve(path: &Path) -> PathBuf {
+pub(crate) fn resolve(path: &Path) -> PathBuf {
     if let Ok(found) = fs::canonicalize(path) {
         return found;
     }

@@ -1,0 +1,214 @@
+//! `brandforge book` writes the golden brand book and fragment byte for byte, offline, and only when bytes change.
+
+#![allow(clippy::unwrap_used, reason = "test file")]
+
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output};
+
+fn brandforge(args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_brandforge"))
+        .args(args)
+        .output()
+        .unwrap()
+}
+
+fn golden() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/golden/sample-kit")
+}
+
+fn copy_dir(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for entry in std::fs::read_dir(from).unwrap() {
+        let entry = entry.unwrap();
+        let target = to.join(entry.file_name());
+        if entry.path().is_dir() {
+            copy_dir(&entry.path(), &target);
+        } else {
+            std::fs::copy(entry.path(), target).unwrap();
+        }
+    }
+}
+
+/// A copy of the sample kit without its generated files, in its own folder (`<root>/brand`).
+fn sample(tag: &str) -> PathBuf {
+    let root = std::env::temp_dir().join(format!("brandforge-book-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    let kit = root.join("brand");
+    for name in ["book", "fonts", "legal", "masters"] {
+        copy_dir(&golden().join(name), &kit.join(name));
+    }
+    std::fs::copy(golden().join("brand.yaml"), kit.join("brand.yaml")).unwrap();
+    root
+}
+
+fn run_ok(args: &[&str]) -> String {
+    let output = brandforge(args);
+    assert!(output.status.success(), "{args:?}: {output:?}");
+    String::from_utf8(output.stdout).unwrap()
+}
+
+#[test]
+fn book_reproduces_the_golden_page_and_fragment() {
+    let root = sample("golden");
+    let dir = root.to_str().unwrap();
+    let page = root.join("brand/generated/brand-book.html");
+    let fragment = root.join("brand/brand-book-fragment.html");
+    run_ok(&["build", dir]);
+    let said = run_ok(&["book", dir]);
+    assert!(said.starts_with("wrote "), "{said}");
+    assert!(said.contains("(fonts embedded as base64: "), "{said}");
+    run_ok(&["book", dir, "--fragment", fragment.to_str().unwrap()]);
+    assert_eq!(
+        std::fs::read(&page).unwrap(),
+        std::fs::read(golden().join("generated/brand-book.html")).unwrap(),
+        "brand-book.html"
+    );
+    assert_eq!(
+        std::fs::read(&fragment).unwrap(),
+        std::fs::read(golden().join("brand-book-fragment.html")).unwrap(),
+        "brand-book-fragment.html"
+    );
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
+fn book_loads_nothing_from_the_network_and_is_idempotent() {
+    let root = sample("offline");
+    let dir = root.to_str().unwrap();
+    let page = root.join("brand/generated/brand-book.html");
+    run_ok(&["book", dir]);
+    let first = std::fs::metadata(&page).unwrap().modified().unwrap();
+    let text = std::fs::read_to_string(&page).unwrap();
+    for needle in [
+        "src=\"http",
+        "href=\"http",
+        "url(http",
+        "url(//",
+        "@import",
+        "src=\"//",
+    ] {
+        assert!(!text.contains(needle), "{needle}");
+    }
+    run_ok(&["book", dir]);
+    assert_eq!(std::fs::metadata(&page).unwrap().modified().unwrap(), first);
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
+fn preview_is_the_same_command_and_out_picks_the_file() {
+    let root = sample("alias");
+    let dir = root.to_str().unwrap();
+    let target = root.join("elsewhere/page.html");
+    run_ok(&["build", dir]);
+    let said = run_ok(&["preview", dir, "--out", target.to_str().unwrap()]);
+    assert!(
+        said.starts_with(&format!("wrote {}", target.display())),
+        "{said}"
+    );
+    assert_eq!(
+        std::fs::read(&target).unwrap(),
+        std::fs::read(golden().join("generated/brand-book.html")).unwrap()
+    );
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
+fn bad_attribute_names_and_missing_kits_exit_2() {
+    let root = sample("usage");
+    let dir = root.to_str().unwrap();
+    let fragment = root.join("f.html");
+    let fragment = fragment.to_str().unwrap();
+    let output = brandforge(&["book", dir, "--fragment", fragment, "--lang-attr", "a b"]);
+    assert_eq!(output.status.code(), Some(2));
+    assert!(
+        String::from_utf8(output.stderr)
+            .unwrap()
+            .starts_with("brandforge: not an attribute name: 'a b'")
+    );
+    let nothing = root.join("nowhere");
+    assert_eq!(
+        brandforge(&["book", nothing.to_str().unwrap()])
+            .status
+            .code(),
+        Some(2)
+    );
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
+fn folio_writes_the_pair_and_then_reports_unchanged() {
+    let root = sample("folio");
+    let dir = root.to_str().unwrap();
+    let page = root.join("page");
+    let page = page.to_str().unwrap();
+    let said = run_ok(&["book", dir, "--folio", page]);
+    assert!(said.ends_with(" written, 0 unchanged\n"), "{said}");
+    for name in [
+        "brand.fragment.html",
+        "brand.fragment.json",
+        "brand.tokens.css",
+    ] {
+        assert!(Path::new(page).join(name).is_file(), "{name}");
+    }
+    let manifest = std::fs::read_to_string(Path::new(page).join("brand.fragment.json")).unwrap();
+    assert!(manifest.starts_with("{\n  \"folio_fragment\": 1,\n  \"id\": \"brand\""));
+    let again = run_ok(&["book", dir, "--folio", page]);
+    assert!(again.contains("0 written, "), "{again}");
+    assert!(again.ends_with(" unchanged\n"), "{again}");
+    let bad = brandforge(&["book", dir, "--folio", page, "--id", "Bad_Id"]);
+    assert_eq!(bad.status.code(), Some(2));
+    assert!(
+        String::from_utf8(bad.stderr)
+            .unwrap()
+            .contains("fragment id 'Bad_Id' must be lower-case letters, digits and single dashes")
+    );
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+const SVG_A: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#0F766E"/></svg>"##;
+const SVG_B: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="10" y="10" width="44" height="44" fill="#B45309"/></svg>"##;
+const DEVELOPMENT: &str = r##"
+development:
+  items:
+    - id: mark-tail
+      title: {en: Mark tail curl, uk: Хвостик знака}
+      kind: mark
+      status: exploring
+      pick: round
+      variants:
+        - {id: round, label: Round, author: Ana, date: "2026-11-20", path: dev/round.svg}
+        - {id: square, label: Square, author: Bo, date: "2026-11-21", path: dev/square.svg}
+        - {id: tints, label: Tints, author: Ana, date: "2026-11-22", colours: {teal: "#0F766E", amber: "#B45309"}}
+      comments:
+        - {id: c1, author: Bo, date: "2026-11-21", text: "Round reads better at 16 px."}
+        - {id: c2, author: Ana, date: "2026-11-22", reply_to: c1, text: {en: "Agreed, keep round.", uk: "Згодна, лишаємо круглий."}}
+"##;
+
+/// The Python golden `tests/data/golden-dev-panel.html` (`tests/test_development.py`), byte for byte.
+#[test]
+fn development_panel_matches_the_python_golden() {
+    let root = std::env::temp_dir().join(format!("brandforge-book-dev-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    run_ok(&["init", root.to_str().unwrap()]);
+    let kit = root.join("brand");
+    std::fs::create_dir_all(kit.join("dev")).unwrap();
+    std::fs::write(kit.join("dev/round.svg"), SVG_A).unwrap();
+    std::fs::write(kit.join("dev/square.svg"), SVG_B).unwrap();
+    let path = kit.join("brand.yaml");
+    let text = std::fs::read_to_string(&path).unwrap();
+    std::fs::write(
+        &path,
+        format!("{}\n{DEVELOPMENT}", text.trim_end_matches('\n')),
+    )
+    .unwrap();
+    let brand = brandforge::load::load_brand(&kit).unwrap();
+    let panel =
+        brandforge::devtab::development_panel(&brandforge::preview::Page::new(&brand, ""), &kit)
+            .unwrap();
+    let want = std::fs::read_to_string(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/data/golden-dev-panel.html"),
+    )
+    .unwrap();
+    assert_eq!(format!("{panel}\n"), want);
+    std::fs::remove_dir_all(&root).unwrap();
+}

@@ -54,6 +54,9 @@ enum Command {
     Build(BuildArgs),
     /// Validate brand.yaml, contrast, and every master SVG. Exit 0 ok, 1 errors (or warnings with --strict), 2 no kit.
     Check(CheckArgs),
+    /// Write the brand book: one self-contained brand-book.html (no network) into brand/generated, or a fragment.
+    #[command(alias = "preview")]
+    Book(crate::book_cmd::BookArgs),
     /// Write one frame sheet per animation: frames at even times and the still frame, to review motion.
     Frames(crate::frames_cmd::FramesArgs),
     /// Print a plain-text page for AI agents: commands, flags, exit codes, the JSON shapes.
@@ -204,6 +207,7 @@ pub fn run(cli: &Cli, out: &mut impl Write) -> io::Result<ExitCode> {
         Command::Resolve(args) => run_resolve(args, out),
         Command::Build(args) => run_build(args, out),
         Command::Check(args) => run_check(args, out),
+        Command::Book(args) => crate::book_cmd::run(args, out),
         Command::Frames(args) => crate::frames_cmd::run(args, out),
         Command::Report(args) => run_report(args, out),
         Command::Dev(args) => crate::dev_cmd::run(args, out),

@@ -1,13 +1,13 @@
-//! The brand book page, the parts that are pure functions of the model (and of kit files they read).
+//! The brand book page: `brandforge book` as one self-contained HTML page (no network) or as an embeddable fragment.
 //!
-//! Port of the page-assembly half of `src/brandforge/preview.py`; `tests/parity_book_page.rs` compares each function
-//! with what the Python reference computes. Left in Python for now (they need `build`, `scope`, `devtab` or the
-//! packaged templates): `_asset_cards`, `_anim_cell`, `_anim_script`, `_animation`, `_mark_pair`, `_usage`,
-//! `_typography`, `_downloads`, `_resolver`, `_files`, `_sections_html`, `render_preview`, `render_fragment` and
-//! `fragment_parts`.
+//! Port of `src/brandforge/preview.py`; `tests/parity_book_page.rs` compares the text helpers with what the Python
+//! reference computes, and `tests/book.rs` compares whole pages with the golden kit and the Python output digests.
+//! The three templates (`preview.css`, `preview.js`, `anim.js`) are the Python package's own files, embedded with
+//! `include_str!`. Python's `mimetypes` also reads the system `mime.types`; `mime_of` knows the common kit file
+//! types only (an unknown one is `application/octet-stream`, as in Python).
 
-use std::collections::HashSet;
-use std::fmt::Write as _;
+use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::fmt::{self, Write as _};
 use std::fs;
 use std::io;
 use std::path::Path;
@@ -15,16 +15,73 @@ use std::sync::LazyLock;
 
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
+use indexmap::IndexMap;
 use regex::{Captures, Regex};
 use serde::Serialize;
 
+use crate::assets::{
+    RecordTheme, Request, built_path, favicon_source, is_animated, parse_form, records_with,
+    resolve,
+};
 use crate::banner::html_escape;
 use crate::booktext;
+use crate::build::{BuildError, dark_version, outlined_ids, plan, read_master};
 use crate::colour::{ContrastRow, CvdRow, contrast_rows, cvd_rows};
-use crate::model::{Asset, Audience, Brand, CoreValue, Form, Localized};
-use crate::preview_text::{english, ui};
-use crate::text::{py_float, short_number};
+use crate::devtab;
+use crate::fonts::{self, embedded_size, font_faces, locate, size_text};
+use crate::lockup;
+use crate::model::{Asset, Audience, Brand, CoreValue, Form, Localized, Theme};
+use crate::preview_text::{english, sample, ui};
+use crate::scope::{scope_css, strip_comments};
+use crate::svgtools;
+use crate::text::{json_string, py_float, py_repr, short_number};
 use crate::tokens::font_stack;
+
+const PREVIEW_CSS: &str = include_str!("../../../src/brandforge/templates/preview.css");
+const PREVIEW_JS: &str = include_str!("../../../src/brandforge/templates/preview.js");
+const ANIM_JS: &str = include_str!("../../../src/brandforge/templates/anim.js");
+
+/// The forms the resolver table lists, in order.
+const RESOLVE_FORMS: [&str; 8] = [
+    "mark",
+    "small-mark",
+    "circle-safe",
+    "still",
+    "animated",
+    "maskable",
+    "mono",
+    "favicon",
+];
+/// A download larger than this is not inlined into a fragment.
+const MAX_INLINE_DOWNLOAD: usize = 512 * 1024;
+
+/// Why a page could not be made: a bad option (exit 2), or a kit that cannot be rendered (exit 1).
+#[derive(Debug)]
+pub enum RenderError {
+    Usage(String),
+    Build(BuildError),
+}
+
+impl fmt::Display for RenderError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Usage(text) => f.write_str(text),
+            Self::Build(error) => error.fmt(f),
+        }
+    }
+}
+
+impl std::error::Error for RenderError {}
+
+impl From<BuildError> for RenderError {
+    fn from(error: BuildError) -> Self {
+        Self::Build(error)
+    }
+}
+
+fn svg_error(error: &impl fmt::Display) -> BuildError {
+    BuildError(error.to_string())
+}
 
 pub const SIZES: [u32; 3] = [16, 32, 64];
 pub const CROPS: [&str; 3] = ["square", "circle", "rounded"];
@@ -119,6 +176,10 @@ pub struct Page<'a> {
     pub codes: Vec<&'a str>,
     /// Prefix of every section id, so a fragment can sit next to other content.
     pub idp: String,
+    /// False: no replay or loop buttons (nothing would run them).
+    pub scripted: bool,
+    /// False: no `@font-face` rules; the host inlines the font files.
+    pub embed_fonts: bool,
 }
 
 impl<'a> Page<'a> {
@@ -128,6 +189,8 @@ impl<'a> Page<'a> {
             brand,
             codes: brand.languages.iter().map(|l| l.code.as_str()).collect(),
             idp: idp.to_owned(),
+            scripted: true,
+            embed_fonts: true,
         }
     }
 
@@ -925,4 +988,827 @@ pub fn footer(page: &Page) -> String {
         page.ui("footer"),
         env!("CARGO_PKG_VERSION")
     )
+}
+
+fn asset_by_id<'a>(brand: &'a Brand, id: &str) -> Option<&'a Asset> {
+    brand.assets.iter().find(|asset| asset.id == id)
+}
+
+/// Bytes as KiB, for `{:.1f}`.
+fn kib(len: usize) -> f64 {
+    f64::from(u32::try_from(len).unwrap_or(u32::MAX)) / 1024.0
+}
+
+/// What `add` of `_asset_cards` gets.
+struct CardSpec<'a> {
+    label: Localized,
+    rel: &'a str,
+    form: &'a str,
+    light: &'a str,
+    dark: &'a str,
+    size: usize,
+    kind: &'a str,
+    mono: bool,
+}
+
+fn add_card(
+    page: &Page,
+    css: &mut Vec<String>,
+    ink: (&str, &str),
+    cards: &mut Vec<String>,
+    spec: &CardSpec,
+) {
+    let names = tiles(css, spec.light, spec.dark, ink);
+    let meta = if page.brand.book.audience == Audience::Client {
+        html_escape(spec.form)
+    } else {
+        format!(
+            "<code>{}</code> · {} · {} B · {}",
+            html_escape(spec.rel),
+            html_escape(spec.form),
+            spec.size,
+            page.ui(spec.kind)
+        )
+    };
+    let note = if spec.mono {
+        format!(r#"<p class="meta">{}</p>"#, page.ui("mono_note"))
+    } else {
+        String::new()
+    };
+    let rows = tile_row(page, "light", &names.0) + &tile_row(page, "dark", &names.1);
+    cards.push(card(&page.loc(&spec.label), &meta, &rows, &note));
+}
+
+/// The asset cards, and the size of every file they show (`path` to bytes).
+fn asset_cards(
+    page: &Page,
+    kit: &Path,
+    css: &mut Vec<String>,
+    texts: &IndexMap<String, String>,
+    outlined: &BTreeSet<String>,
+) -> Result<(String, BTreeMap<String, usize>), BuildError> {
+    let brand = page.brand;
+    let (ink_light, ink_dark) = role(brand, "ink");
+    let ink = (ink_light.as_str(), ink_dark.as_str());
+    let mut sizes = BTreeMap::new();
+    let mut cards = Vec::new();
+    for asset in &brand.assets {
+        let source = read_master(kit, &asset.path)?;
+        let master = lockup::drawn(kit, brand, asset, &source);
+        let light = svgtools::recolour(&master, &BTreeMap::new());
+        let dark = if asset.dark && asset.form != Form::Mono {
+            dark_version(kit, brand, asset, &master)?
+        } else {
+            light.clone()
+        };
+        sizes.insert(asset.path.clone(), source.len());
+        add_card(
+            page,
+            css,
+            ink,
+            &mut cards,
+            &CardSpec {
+                label: asset.label.clone().unwrap_or_else(|| brand.name.clone()),
+                rel: &asset.path,
+                form: &name_of(&asset.form),
+                light: &light,
+                dark: &dark,
+                size: source.len(),
+                kind: "master",
+                mono: asset.form == Form::Mono,
+            },
+        );
+    }
+    for record in records_with(brand, |asset| outlined.contains(&asset.id)) {
+        if !record.generated || record.theme == RecordTheme::Dark {
+            continue;
+        }
+        let master_id = if record.id == "favicon" {
+            favicon_source(brand).unwrap_or("")
+        } else {
+            record.id.strip_suffix("-mono").unwrap_or(&record.id)
+        };
+        let Some(asset) = asset_by_id(brand, master_id) else {
+            continue;
+        };
+        let size = texts.get(&record.path).map_or(0, String::len);
+        sizes.insert(record.path.clone(), size);
+        if record.form == Form::Animated {
+            // The generated file is the master plus CSS; its card is the master's.
+            continue;
+        }
+        let source = read_master(kit, &asset.path)?;
+        let mut light =
+            svgtools::recolour(&lockup::drawn(kit, brand, asset, &source), &BTreeMap::new());
+        let mut dark = dark_version(kit, brand, asset, &light)?;
+        if record.form == Form::Mono {
+            light = svgtools::to_mono(&light);
+            dark.clone_from(&light);
+        }
+        add_card(
+            page,
+            css,
+            ink,
+            &mut cards,
+            &CardSpec {
+                label: label_of(page, asset, record.form),
+                rel: &record.path,
+                form: &name_of(&record.form),
+                light: &light,
+                dark: &dark,
+                size,
+                kind: "generated",
+                mono: record.form == Form::Mono,
+            },
+        );
+    }
+    Ok((
+        format!(r#"<div class="cards">{}</div>"#, cards.concat()),
+        sizes,
+    ))
+}
+
+fn typography(page: &Page, kit: &Path, css: &mut Vec<String>) -> String {
+    let brand = page.brand;
+    if page.embed_fonts {
+        css.extend(font_faces(brand, |file| {
+            let path = locate(kit, &file.path, &brand.family_dirs)?;
+            if path.is_file() {
+                fonts::data_uri(&path).ok()
+            } else {
+                None
+            }
+        }));
+    }
+    let (count, size) = embedded_size(kit, brand);
+    let note = if count > 0 {
+        spans(&page.codes, |code| {
+            ui(code, "fonts_embedded")
+                .unwrap_or_default()
+                .replace("{size}", &size_text(count, size))
+        })
+    } else {
+        String::new()
+    };
+    let mut cards = String::new();
+    for (name, font) in &brand.fonts {
+        css.push(format!(".fam-{name}{{font-family:{}}}", font_stack(font)));
+        let mut samples = String::new();
+        for language in &brand.languages {
+            let _ = write!(
+                samples,
+                r#"<p class="sample-l fam-{name}" lang="{}">{}</p>"#,
+                language.code,
+                html_escape(sample(&language.code))
+            );
+        }
+        let mut weights = String::new();
+        for weight in [400, 600, 700] {
+            let _ = write!(
+                weights,
+                r#"<span class="fam-{name}" style="font-weight:{weight}">{} {weight}</span>"#,
+                html_escape(&font.family)
+            );
+        }
+        let _ = write!(
+            cards,
+            r#"<div class="font-card"><h3>{} <code>{}</code></h3><p class="stack">{}: <code>{}</code></p>{samples}<div class="weights">{weights}</div></div>"#,
+            html_escape(&font.family),
+            html_escape(name),
+            page.ui("stack"),
+            html_escape(&font_stack(font))
+        );
+    }
+    let note_html = if note.is_empty() {
+        String::new()
+    } else {
+        format!(r#"<p class="stack">{note}</p>"#)
+    };
+    format!(
+        "<section {}><h2>{}</h2>{cards}{note_html}</section>",
+        page.sid("type"),
+        page.ui("sec_type")
+    )
+}
+
+/// One animated asset: large `<img>` stage (light and dark), what it is for, how long, and a Replay button.
+///
+/// The SVG goes in as a data-URI `<img>`, not inline: several animated SVGs in one page would otherwise share class
+/// names and keyframes, and an `<img>` keeps its CSS to itself (so the fragment needs no scoping for it).
+fn anim_cell(
+    page: &Page,
+    kit: &Path,
+    asset: &Asset,
+    text: &str,
+    outlined: &BTreeSet<String>,
+) -> Result<String, BuildError> {
+    let brand = page.brand;
+    let no_swaps = BTreeMap::new();
+    let light = svgtools::recolour(text, &no_swaps);
+    let dark = if !asset.dark {
+        light.clone()
+    } else if let Some(dark_path) = asset.dark_path.as_deref().filter(|path| !path.is_empty()) {
+        let source = read_master(kit, dark_path)?;
+        let source = match &asset.animation {
+            Some(spec) => crate::animation::render(&source, spec).map_err(|e| svg_error(&e))?,
+            None => source,
+        };
+        svgtools::recolour(&source, &no_swaps)
+    } else {
+        dark_version(kit, brand, asset, &light)?
+    };
+    let root = svgtools::parse(&light).map_err(|e| svg_error(&e))?;
+    let wide = svgtools::view_box(&root).is_some_and(|b| b[2] > 1.5 * b[3]);
+    let loops = light.contains("infinite");
+    let label = asset.label.as_ref().unwrap_or(&brand.name);
+    let images = format!(
+        r#"<img class="on-light" alt="" src="{}"><img class="on-dark" alt="" src="{}">"#,
+        data_uri(&light),
+        data_uri(&dark)
+    );
+    let kind = page.ui(if loops { "anim_loops" } else { "anim_once" });
+    let note = asset
+        .note
+        .as_ref()
+        .filter(|texts| !texts.is_empty())
+        .map_or_else(String::new, |texts| format!("<p>{}</p>", page.loc(texts)));
+    let built = built_path(asset, outlined.contains(&asset.id));
+    let name = html_escape(
+        Path::new(&built)
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or(""),
+    );
+    let meta = format!(
+        r#"<p class="meta">{kind} · <code>{name}</code> · {:.1} KB</p>"#,
+        kib(light.len())
+    );
+    let sr = format!(r#"<span class="sr">: {}</span>"#, page.loc(label));
+    let mut button = format!(
+        r#"<button type="button" class="btn replay">{}{sr}</button>"#,
+        page.ui("replay")
+    );
+    if !loops {
+        // An endless animation has nothing to loop.
+        let _ = write!(
+            button,
+            r#" <button type="button" class="btn loop" aria-pressed="false">{}{sr}</button>"#,
+            page.ui("loop")
+        );
+    }
+    let actions = if page.scripted {
+        format!("<div class='anim-actions'>{button}</div>")
+    } else {
+        String::new()
+    };
+    let classes = format!(
+        "anim-cell{}{}",
+        if wide { " is-wide" } else { "" },
+        if loops { " is-loop" } else { "" }
+    );
+    Ok(format!(
+        r#"<figure class="{classes}"><div class="anim-stage">{images}</div><figcaption><h3>{}</h3>{note}{meta}{actions}</figcaption></figure>"#,
+        page.loc(label)
+    ))
+}
+
+/// The replay script (`templates/anim.js`) when the page has animation cells; it goes after them.
+#[must_use]
+pub fn anim_script(html: &str) -> String {
+    if html.contains(r#"class="anim-cell"#) {
+        format!("<script>{ANIM_JS}</script>")
+    } else {
+        String::new()
+    }
+}
+
+/// The animation section: every animated asset in its own large cell, replayed by a button or when scrolled to.
+fn animation_section(
+    page: &Page,
+    kit: &Path,
+    texts: &IndexMap<String, String>,
+    outlined: &BTreeSet<String>,
+) -> Result<String, BuildError> {
+    let mut cells = String::new();
+    for asset in page.brand.assets.iter().filter(|asset| is_animated(asset)) {
+        let built = built_path(asset, outlined.contains(&asset.id));
+        let text = match texts.get(&built).filter(|text| !text.is_empty()) {
+            Some(text) => text.clone(),
+            None => read_master(kit, &asset.path)?,
+        };
+        cells.push_str(&anim_cell(page, kit, asset, &text, outlined)?);
+    }
+    if cells.is_empty() {
+        return Ok(String::new());
+    }
+    Ok(format!(
+        r#"<section {}><h2>{}</h2><p class="legend">{}</p><div class="anim-grid">{cells}</div><p class="meta motion-note">{}</p></section>"#,
+        page.sid("animation"),
+        page.ui("sec_anim"),
+        page.ui("anim_legend"),
+        page.ui("motion_note")
+    ))
+}
+
+fn resolver(page: &Page, outlined: &BTreeSet<String>) -> String {
+    let items = records_with(page.brand, |asset| outlined.contains(&asset.id));
+    let combos = [
+        (16, Theme::Light, false),
+        (64, Theme::Light, false),
+        (64, Theme::Dark, false),
+        (64, Theme::Dark, true),
+    ];
+    let mut head = String::new();
+    for (size, theme, is_reduced) in &combos {
+        let reduced = if *is_reduced {
+            format!(", {}", page.ui("reduced"))
+        } else {
+            String::new()
+        };
+        let _ = write!(
+            head,
+            "<th>{size} px, {}{reduced}</th>",
+            page.ui(&name_of(theme))
+        );
+    }
+    let mut rows = String::new();
+    for name in RESOLVE_FORMS {
+        let mut cells = String::new();
+        for (size, theme, reduced) in combos {
+            let picked = parse_form(name).and_then(|form| {
+                resolve(
+                    &items,
+                    Request {
+                        form,
+                        size,
+                        theme: Some(theme),
+                        reduced_motion: reduced,
+                    },
+                )
+            });
+            match picked {
+                Some((record, _)) => {
+                    let _ = write!(cells, "<td><code>{}</code></td>", html_escape(&record.path));
+                }
+                None => {
+                    let _ = write!(cells, "<td>{}</td>", page.ui("nothing"));
+                }
+            }
+        }
+        let _ = write!(
+            rows,
+            r#"<tr><th scope="row"><code>{name}</code></th>{cells}</tr>"#
+        );
+    }
+    format!(
+        r#"<section {}><h2>{}</h2><p class="legend">{}</p>{}</section>"#,
+        page.sid("resolve"),
+        page.ui("sec_resolve"),
+        page.ui("resolve_legend"),
+        Page::scroll(&format!(
+            "<table><thead><tr><th>{}</th>{head}</tr></thead><tbody>{rows}</tbody></table>",
+            page.ui("form")
+        ))
+    )
+}
+
+fn files(page: &Page, sizes: &BTreeMap<String, usize>, outlined: &BTreeSet<String>) -> String {
+    let mut rows = String::new();
+    for record in records_with(page.brand, |asset| outlined.contains(&asset.id)) {
+        let kind = if record.generated {
+            "generated"
+        } else {
+            "master"
+        };
+        let _ = write!(
+            rows,
+            r#"<tr><td><code>{}</code></td><td>{}</td><td>{}</td><td>{}</td><td class="num">{}</td></tr>"#,
+            html_escape(&record.path),
+            html_escape(&name_of(&record.form)),
+            html_escape(&name_of(&record.theme)),
+            page.ui(kind),
+            sizes.get(&record.path).copied().unwrap_or(0)
+        );
+    }
+    let mut head = String::new();
+    for key in ["path", "form", "theme_col", "master", "bytes"] {
+        let _ = write!(head, "<th>{}</th>", page.ui(key));
+    }
+    format!(
+        "<section {}><h2>{}</h2>{}</section>",
+        page.sid("files"),
+        page.ui("sec_files"),
+        Page::scroll(&format!(
+            "<table><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>"
+        ))
+    )
+}
+
+fn mark_pair(page: &Page, kit: &Path, asset_id: &str, attrs: &str) -> Result<String, BuildError> {
+    let brand = page.brand;
+    let asset = asset_by_id(brand, asset_id)
+        .or_else(|| brand.assets.first())
+        .ok_or_else(|| BuildError("the brand has no assets".to_owned()))?;
+    let light = svgtools::recolour(&read_master(kit, &asset.path)?, &BTreeMap::new());
+    let dark = if asset.dark {
+        dark_version(kit, brand, asset, &light)?
+    } else {
+        light.clone()
+    };
+    Ok(format!(
+        r#"<span class="on-light"><img src="{}" alt="" {attrs}></span><span class="on-dark"><img src="{}" alt="" {attrs}></span>"#,
+        data_uri(&light),
+        data_uri(&dark)
+    ))
+}
+
+fn usage(page: &Page, kit: &Path) -> Result<String, BuildError> {
+    let Some(usage) = &page.brand.book.usage else {
+        return Ok(String::new());
+    };
+    let mut parts = String::new();
+    if let Some(space) = &usage.clear_space {
+        let width = 96.0;
+        let pad = format!("{:.0}", space.fraction * width);
+        let note = space
+            .note
+            .as_ref()
+            .filter(|texts| !texts.is_empty())
+            .map_or_else(String::new, |texts| format!("<p>{}</p>", page.loc(texts)));
+        let _ = write!(
+            parts,
+            r#"<h3>{}</h3><div class="cs-wrap"><div class="cs" style="padding:{pad}px">{}</div>{note}</div>"#,
+            page.ui("clear_space"),
+            mark_pair(page, kit, &space.asset, "width=96")?
+        );
+    }
+    if !usage.min_sizes.is_empty() {
+        let mut figs = String::new();
+        for min in &usage.min_sizes {
+            let mm = min
+                .mm
+                .filter(|mm| *mm != 0.0)
+                .map_or_else(String::new, |mm| format!(" · {} mm", short_number(mm)));
+            let note = min
+                .note
+                .as_ref()
+                .filter(|texts| !texts.is_empty())
+                .map_or_else(String::new, |texts| format!(" · {}", page.loc(texts)));
+            let _ = write!(
+                figs,
+                "<figure>{}<figcaption>{} px{mm}{note}</figcaption></figure>",
+                mark_pair(
+                    page,
+                    kit,
+                    &min.asset,
+                    &format!("width={} height={}", min.px, min.px)
+                )?,
+                min.px
+            );
+        }
+        let _ = write!(
+            parts,
+            r#"<h3>{}</h3><div class="minrow">{figs}</div>"#,
+            page.ui("min_size")
+        );
+    }
+    if !usage.rules.is_empty() {
+        let mut figs = String::new();
+        for rule in &usage.rules {
+            let kind = name_of(&rule.kind);
+            let background = rule
+                .background
+                .as_deref()
+                .filter(|name| !name.is_empty())
+                .map_or_else(String::new, |name| {
+                    format!(r#" style="background:var(--bk-{name})""#)
+                });
+            let _ = write!(
+                figs,
+                r#"<figure class="rule-{kind}"><div class="ex ex-{}"{background}>{}</div><figcaption><strong>{}</strong> {}</figcaption></figure>"#,
+                name_of(&rule.treatment),
+                mark_pair(page, kit, &rule.asset, "")?,
+                page.ui(&kind),
+                page.loc(&rule.text)
+            );
+        }
+        let _ = write!(parts, r#"<div class="rules">{figs}</div>"#);
+    }
+    Ok(format!(
+        "<section {}><h2>{}</h2>{parts}</section>",
+        page.sid("usage"),
+        page.ui("sec_usage")
+    ))
+}
+
+/// `mimetypes.guess_type` for the file types a kit offers for download.
+fn mime_of(rel: &str) -> &'static str {
+    let extension = rel
+        .rsplit_once('.')
+        .map(|(_, extension)| extension.to_lowercase())
+        .unwrap_or_default();
+    match extension.as_str() {
+        "svg" => "image/svg+xml",
+        "png" => "image/png",
+        "jpg" | "jpeg" => "image/jpeg",
+        "gif" => "image/gif",
+        "webp" => "image/webp",
+        "ico" => "image/vnd.microsoft.icon",
+        "json" => "application/json",
+        "css" => "text/css",
+        "csv" => "text/csv",
+        "md" => "text/markdown",
+        "txt" => "text/plain",
+        "html" | "htm" => "text/html",
+        "js" => "text/javascript",
+        "pdf" => "application/pdf",
+        "zip" => "application/zip",
+        "woff2" => "font/woff2",
+        "woff" => "font/woff",
+        _ => "application/octet-stream",
+    }
+}
+
+fn download_href(kit: &Path, rel: &str, inline: bool) -> Option<String> {
+    let target = kit.join(rel);
+    if !target.is_file() {
+        return None;
+    }
+    if !inline {
+        return Some(
+            rel.strip_prefix("generated/")
+                .map_or_else(|| format!("../{rel}"), str::to_owned),
+        );
+    }
+    let data = fs::read(&target).ok()?;
+    if data.len() > MAX_INLINE_DOWNLOAD {
+        return None;
+    }
+    Some(format!(
+        "data:{};base64,{}",
+        mime_of(rel),
+        STANDARD.encode(data)
+    ))
+}
+
+fn downloads(page: &Page, kit: &Path, inline: bool) -> String {
+    let mut items = String::new();
+    for download in &page.brand.book.downloads {
+        let Some(href) = download_href(kit, &download.path, inline) else {
+            continue;
+        };
+        let name = html_escape(
+            Path::new(&download.path)
+                .file_name()
+                .and_then(|n| n.to_str())
+                .unwrap_or(""),
+        );
+        let _ = write!(
+            items,
+            r#"<li><a href="{}" download="{name}">{}<code>{name}</code></a></li>"#,
+            html_escape(&href),
+            page.loc(&download.label)
+        );
+    }
+    if items.is_empty() {
+        return String::new();
+    }
+    format!(
+        r#"<section {}><h2>{}</h2><ul class="dlist">{items}</ul></section>"#,
+        page.sid("downloads"),
+        page.ui("sec_downloads")
+    )
+}
+
+fn sections_html(
+    page: &Page,
+    kit: &Path,
+    css: &mut Vec<String>,
+    hero_tag: &str,
+    standalone: bool,
+) -> Result<String, BuildError> {
+    let brand = page.brand;
+    let texts = plan(kit, brand)?.texts;
+    let outlined = outlined_ids(kit, brand);
+    let (cards, sizes) = asset_cards(page, kit, css, &texts, &outlined)?;
+    let assets = format!(
+        r#"<section {}><h2>{}</h2><p class="legend">{}</p>{cards}</section>"#,
+        page.sid("assets"),
+        page.ui("sec_assets"),
+        page.ui("assets_legend")
+    );
+    let mut out = hero(page, hero_tag);
+    out.push_str(&story(page));
+    out.push_str(&candidates(page));
+    out.push_str(&assets);
+    out.push_str(&animation_section(page, kit, &texts, &outlined)?);
+    out.push_str(&usage(page, kit)?);
+    out.push_str(&colour_tables(page, css));
+    out.push_str(&typography(page, kit, css));
+    out.push_str(&voice(page));
+    out.push_str(&custom_sections(page, kit).map_err(|e| svg_error(&e))?);
+    out.push_str(&downloads(page, kit, !standalone));
+    out.push_str(&legal(page));
+    if brand.book.audience != Audience::Client {
+        out.push_str(&resolver(page, &outlined));
+        out.push_str(&files(page, &sizes, &outlined));
+    }
+    Ok(out)
+}
+
+/// The page body sections, with every scrollable table named by the heading above it.
+fn sections(
+    page: &Page,
+    kit: &Path,
+    css: &mut Vec<String>,
+    hero_tag: &str,
+    standalone: bool,
+) -> Result<String, BuildError> {
+    Ok(name_regions(
+        page,
+        &sections_html(page, kit, css, hero_tag, standalone)?,
+    ))
+}
+
+/// The whole page as a string. Reads the masters, writes nothing.
+///
+/// # Errors
+///
+/// A master, section file or variant that cannot be read or drawn.
+pub fn render_preview(kit: &Path, brand: &Brand) -> Result<String, BuildError> {
+    let page = Page::new(brand, "");
+    let codes = &page.codes;
+    let mut css: Vec<String> = Vec::new();
+    let logo_asset = asset_by_id(brand, "mark")
+        .or_else(|| brand.assets.first())
+        .ok_or_else(|| BuildError("the brand has no assets".to_owned()))?;
+    let logo = svgtools::recolour(
+        &lockup::drawn(kit, brand, logo_asset, &read_master(kit, &logo_asset.path)?),
+        &BTreeMap::new(),
+    );
+    let logo_dark = dark_version(kit, brand, logo_asset, &logo)?;
+    let name_default = of(&brand.name, &brand.default_language);
+    let controls = format!(
+        "{}{}{}",
+        language_menu(&page),
+        theme_menu(&page),
+        print_button(&page)
+    );
+    let footer = footer(&page);
+    let mut body_sections = sections(&page, kit, &mut css, "h1", true)?;
+    let with_dev = devtab::tab_visible(brand);
+    if with_dev {
+        let (ink_light, ink_dark) = role(brand, "ink");
+        css.push(format!(
+            ".dv-light{{color:{ink_light}}}.dv-dark{{color:{ink_dark}}}"
+        ));
+        body_sections = format!(
+            r#"{}<div role="tabpanel" id="panel-brand" class="tabpanel" aria-labelledby="tab-brand">{body_sections}</div>{}{}"#,
+            devtab::tablist(&page),
+            devtab::development_panel(&page, kit)?,
+            devtab::NOSCRIPT
+        );
+    }
+    let mut body = format!(
+        r##"<a class="skip" href="#main">{}</a><header class="bar"><div class="bar-inner"><div class="brand"><img class="on-light" src="{}" alt="{}"><img class="on-dark" src="{}" alt="{}"><span>{}</span></div><div class="controls">{controls}</div></div></header><main id="main">{body_sections}</main>{footer}"##,
+        page.ui("skip"),
+        data_uri(&logo),
+        html_escape(name_default),
+        data_uri(&logo_dark),
+        html_escape(name_default),
+        page.ui("page_title")
+    );
+    let script = anim_script(&body);
+    body.push_str(&script);
+    let langs = format!(
+        "[{}]",
+        codes
+            .iter()
+            .map(|code| json_string(code))
+            .collect::<Vec<_>>()
+            .join(", ")
+    );
+    let script = PREVIEW_JS
+        .replace("__LANGS__", &langs)
+        .replace("__DEFAULT__", &json_string(&brand.default_language))
+        .replace("__DEV__", if with_dev { "true" } else { "false" });
+    let style = format!(
+        "{}{}{PREVIEW_CSS}{}",
+        theme_css(brand),
+        visibility_css(codes),
+        css.concat()
+    );
+    let title = ui(&brand.default_language, "page_title").unwrap_or_default();
+    Ok(format!(
+        "<!doctype html>\n<html lang=\"{}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"color-scheme\" content=\"light dark\"><title>{} · {}</title><style>{style}</style><script>{script}</script></head><body>{body}</body></html>\n",
+        html_escape(&brand.default_language),
+        html_escape(name_default),
+        html_escape(title)
+    ))
+}
+
+/// The brand book as one `<section class="bk-book">` for another document: scoped CSS, no script, no switchers.
+///
+/// The host picks the language with `[lang_attr]` and the theme with `[theme_attr]` on the root element (or the
+/// system preference when that attribute is absent). Text is rendered for every language.
+///
+/// # Errors
+///
+/// An attribute name that is not one, or a kit that cannot be rendered.
+pub fn render_fragment(
+    kit: &Path,
+    brand: &Brand,
+    lang_attr: &str,
+    theme_attr: &str,
+) -> Result<String, RenderError> {
+    let page = Page::new(brand, "bk-");
+    let (inner, style) = fragment_parts(kit, &page, lang_attr, theme_attr, 0)?;
+    Ok(format!(
+        "<section class=\"bk-book\" aria-labelledby=\"bk-title\"><style>{style}</style>{inner}{}</section>\n",
+        anim_script(&inner)
+    ))
+}
+
+static ATTR: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"^[A-Za-z_][\w:.-]*\n?$").ok());
+static HTML_HEADING: LazyLock<Option<Regex>> =
+    LazyLock::new(|| Regex::new(r"<(/?)h([1-6])([\s>])").ok());
+
+fn deeper(level: u32, by: u32) -> u32 {
+    (level + by).min(6)
+}
+
+/// Every `hN` word of a stylesheet moved `by` levels down (Python: `(?<![\w-])h([1-6])(?![\w-])`).
+fn deeper_css(css: &str, by: u32) -> String {
+    let chars: Vec<char> = css.chars().collect();
+    let word = |c: char| c.is_alphanumeric() || c == '_' || c == '-';
+    let mut out = String::new();
+    let mut at = 0;
+    while at < chars.len() {
+        let level = chars
+            .get(at + 1)
+            .and_then(|c| c.to_digit(10))
+            .filter(|n| (1..=6).contains(n));
+        let before_ok = at == 0 || chars.get(at - 1).is_none_or(|c| !word(*c));
+        let after_ok = chars.get(at + 2).is_none_or(|c| !word(*c));
+        match level {
+            Some(level) if chars[at] == 'h' && before_ok && after_ok => {
+                let _ = write!(out, "h{}", deeper(level, by));
+                at += 2;
+            }
+            _ => {
+                out.push(chars[at]);
+                at += 1;
+            }
+        }
+    }
+    out
+}
+
+/// (inner HTML with the footer, scoped CSS) of the fragment; ids and in-page links carry `page.idp`.
+///
+/// `heading_shift` moves every heading that many levels down (capped at h6), in the HTML and the template CSS alike.
+///
+/// # Errors
+///
+/// An attribute name that is not one, or a kit that cannot be rendered.
+pub fn fragment_parts(
+    kit: &Path,
+    page: &Page,
+    lang_attr: &str,
+    theme_attr: &str,
+    heading_shift: u32,
+) -> Result<(String, String), RenderError> {
+    for name in [lang_attr, theme_attr] {
+        if !ATTR.as_ref().is_some_and(|re| re.is_match(name)) {
+            return Err(RenderError::Usage(format!(
+                "not an attribute name: {}",
+                py_repr(name)
+            )));
+        }
+    }
+    let brand = page.brand;
+    let mut css: Vec<String> = Vec::new();
+    let mut inner = sections(page, kit, &mut css, "h2", false)?
+        .replace("href=\"#", &format!("href=\"#{}", page.idp));
+    let mut base = strip_comments(PREVIEW_CSS).replace("[data-theme", &format!("[{theme_attr}"));
+    if heading_shift > 0 {
+        if let Some(re) = HTML_HEADING.as_ref() {
+            inner = re
+                .replace_all(&inner, |caps: &Captures| {
+                    let level = caps[2].parse().unwrap_or(1);
+                    format!("<{}h{}{}", &caps[1], deeper(level, heading_shift), &caps[3])
+                })
+                .into_owned();
+        }
+        base = deeper_css(&base, heading_shift);
+    }
+    let style = format!(
+        "{}{}{}{}",
+        theme_css_scoped(brand, theme_attr),
+        visibility_css_scoped(brand, lang_attr),
+        scope_css(&base, FRAGMENT_ROOT),
+        scope_css(&css.concat(), FRAGMENT_ROOT)
+    );
+    inner.push_str(&footer(page));
+    Ok((inner, style))
 }

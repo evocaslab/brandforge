@@ -63,7 +63,7 @@ fn makes_mono(asset: &Asset) -> bool {
 }
 
 /// Where the asset lives for consumers: the master, or the animated SVG `build` writes for it.
-fn built_path(asset: &Asset, outlined: bool) -> String {
+pub(crate) fn built_path(asset: &Asset, outlined: bool) -> String {
     if asset.animation.is_some() || outlined {
         format!("{GENERATED_DIR}/{}.svg", asset.id)
     } else {
