@@ -19,6 +19,7 @@ doc = false # same name as the library
 base64 = "0.23.1" # font `data:` URIs (fonts.py `data_uri`)
 clap = { version = "4.6.10", features = ["derive"] } # the command line; usage errors exit 2 as in Python
 indexmap = { version = "2.14", features = ["serde"] } # maps keep the file's order, which outputs depend on
+jiff = { version = "=1.1.1", default-features = false, features = ["std", "tz-system", "tzdb-zoneinfo"] } # today's date in the local zone (`dev --date` default; std has no local time)
 jsonschema = { version = "0.61.2", default-features = false } # checks brand.yaml against the shipped schemas
 read-fonts = "0.47.0" # reads the font tables (cmap, hmtx, glyf, GPOS kerning); fontations, maintained by Google Fonts
 regex = "1.13"
