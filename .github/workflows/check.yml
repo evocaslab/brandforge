@@ -1,7 +1,8 @@
 name: check
 
-# The same gate as the local one, `just q-check`, split in two jobs: `just q-py` (ruff, basedpyright, pytest,
-# boundaries) and the Rust port (`just q-rust`). Runner: GitHub-hosted once the repo is public; while it is private, the repository variable RUNNER
+# The same gate as the local one, `just q-check`, split in two jobs: `rust` (`just q-rust`: the shipped binary, which
+# embeds its own templates and schemas) and `gate` (`just q-py`: ruff, basedpyright, pytest, boundaries), which stays
+# while the Python reference package exists. Runner: GitHub-hosted once the repo is public; while it is private, the repository variable RUNNER
 # (e.g. ["self-hosted","hq-ci"]) may name a self-hosted one. A public repo never runs a pull request on a self-hosted
 # runner.
 on:

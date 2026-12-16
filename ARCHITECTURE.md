@@ -158,7 +158,7 @@ sequenceDiagram
 | `src/brandforge/` | The package (above). `templates/` holds the sample kit and the book's CSS and JS. |
 | `tests/` | Unit, golden and integration tests; `resvg` tests skip when it is absent. |
 | `examples/` | Sample `development:` block. |
-| `Dockerfile` | Pinned toolchain image (resvg, locked dependencies, non-root). |
+| `Dockerfile` | Image with the Rust binary (locked dependencies, resvg compiled in, non-root). |
 | `just/` | `q-check`, the gate, and the Docker recipes. |
 
 See [user stories](docs/user-stories.md) for who uses which command, and the [README](README.md) for every option.

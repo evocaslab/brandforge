@@ -8,6 +8,9 @@ this file is the summary per version.
 
 ### Added
 
+- Releases ship the Rust binary for linux and macOS (x86_64, aarch64) with `SHA256SUMS`; the README installs from them,
+  the Docker image runs the binary, and the crate embeds its own templates and schemas
+  ([docs/changelog/2026-12-16-rust-cutover.md](docs/changelog/2026-12-16-rust-cutover.md)).
 - The Rust binary has `brandforge check [--json] [--strict]`, matching the Python command's findings, text, JSON and
   exit codes ([docs/changelog/2026-12-16-rust-check-command.md](docs/changelog/2026-12-16-rust-check-command.md)).
 - The Rust binary has `brandforge book` (alias `preview`): the offline brand book page, `--fragment` and `--folio`,
