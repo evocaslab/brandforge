@@ -23,6 +23,7 @@ from tests.bootstrap_cases import bootstrap_vectors
 from tests.build_cases import build_vectors
 from tests.check_cases import check_vectors
 from tests.cli_cases import cli_vectors
+from tests.dev_cases import dev_vectors
 from tests.export_cases import export_vectors, yaml_vectors
 from tests.loader_cases import loader_vectors
 from tests.svg_cases import svg_vectors
@@ -97,6 +98,7 @@ def render() -> dict[str, str]:
         **cli_vectors(),
         "bootstrap.json": bootstrap_vectors(),
         "colour.json": _colour_vectors(),
+        "dev.json": dev_vectors(),
         "export.json": export_vectors(),
         "formats.json": _cli("formats", "--json"),
         "formats.txt": _cli("formats"),

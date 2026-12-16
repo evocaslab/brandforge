@@ -12,6 +12,8 @@ pub mod build;
 pub mod check;
 pub mod cli;
 pub mod colour;
+pub mod dev_cmd;
+pub mod devedit;
 pub mod devtab;
 pub mod exporters;
 pub mod extension;
