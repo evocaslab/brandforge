@@ -25,7 +25,7 @@ fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
 fn crate_code_has_no_path_into_the_python_package() {
     let mut files = Vec::new();
     rust_files(&crate_dir().join("src"), &mut files);
-    assert!(!files.is_empty());
+    assert!(files.len() > 10, "found only {} source files", files.len());
     let mut hits = Vec::new();
     for file in files {
         let text = fs::read_to_string(&file).expect("read source");
