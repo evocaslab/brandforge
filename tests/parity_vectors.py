@@ -18,7 +18,7 @@ from brandforge.contrast import contrast_rows, ratio
 from brandforge.cvd import SIMULATIONS, cvd_rows, delta_e, lab, simulate
 from tests.animation_cases import animation_vectors
 from tests.banner_cases import banner_vectors
-from tests.book_cases import book_vectors, page_vectors
+from tests.book_cases import book_vectors, page_vectors, render_vectors
 from tests.bootstrap_cases import bootstrap_vectors
 from tests.build_cases import build_vectors
 from tests.check_cases import check_vectors
@@ -90,6 +90,7 @@ def render() -> dict[str, str]:
         "animation.json": animation_vectors(),
         **banner_vectors(),
         "book.json": book_vectors(),
+        "book-render.json": render_vectors(),
         **page_vectors(),
         **build_vectors(),
         **check_vectors(),

@@ -5,12 +5,14 @@ The Rust port (`crates/brandforge/tests/parity_book.rs`) must match byte for byt
 """
 
 # pyright: reportPrivateUsage=false
+import hashlib
 import json
 from pathlib import Path
 
 from brandforge import booktext, preview, preview_text, sheet
 from brandforge.assets import records
-from brandforge.config import Brand
+from brandforge.config import AFTER_LOAD, Brand
+from brandforge.folio import render_folio
 from tests.animation_cases import MASTERS, _animations, _dump, _outcome
 from tests.banner_cases import BRANDS, KITS, Edits, brand_of
 
@@ -313,6 +315,40 @@ def page_vectors() -> dict[str, str]:
         "book-sections.json": json.dumps({**base, "outputs": sections}, indent=1) + "\n",
         "book-colours.json": json.dumps({**base, "outputs": colours}, indent=1) + "\n",
     }
+
+
+def _digest(text: str | bytes) -> list[object]:
+    data = text.encode("utf-8") if isinstance(text, str) else text
+    return [len(data), hashlib.sha256(data).hexdigest()]
+
+
+def _render_outputs(kit: Path, brand: Brand) -> dict[str, object]:
+    """Length and SHA-256 of the whole page, the fragment and every folio file (page folder `/page`, off the kit)."""
+    folio = render_folio(kit, brand, Path("/page"), "brand")
+    return {
+        "page": _digest(preview.render_preview(kit, brand)),
+        "fragment": _digest(preview.render_fragment(kit, brand)),
+        "fragment_attrs": _digest(
+            preview.render_fragment(kit, brand, lang_attr="data-l", theme_attr="class")
+        ),
+        "folio": {rel: _digest(data) for rel, data in folio.files.items()},
+        "notes": folio.notes,
+    }
+
+
+def render_vectors() -> str:
+    """Whole-page outputs by digest (the pages are too large to keep as text); `parity_book_render.rs` matches them."""
+    page_brands = {
+        name: {"kit": kit, "edits": [list(edit) for edit in edits]}
+        for name, (kit, edits) in PAGE_BRANDS.items()
+    }
+    outputs: list[dict[str, object]] = []
+    for name, spec in PAGE_BRANDS.items():
+        kit, brand = brand_of(spec)
+        for hook in AFTER_LOAD:  # what `load_brand` adds to `parse_brand`: the family font folders
+            hook(kit, brand)
+        outputs.append({"brand": name, **_render_outputs(kit, brand)})
+    return json.dumps({"kits": KITS, "brands": page_brands, "outputs": outputs}, indent=1) + "\n"
 
 
 def book_vectors() -> str:
