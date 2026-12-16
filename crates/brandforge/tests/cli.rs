@@ -52,3 +52,40 @@ fn format_names_match_the_model() {
         .collect();
     assert_eq!(names, brandforge::model::EXPORT_NAMES);
 }
+
+#[test]
+fn build_reproduces_the_golden_kit_and_is_idempotent() {
+    let golden =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/golden/sample-kit");
+    let kit = std::env::temp_dir().join(format!("brandforge-build-cli-{}", std::process::id()));
+    for name in ["book", "fonts", "legal", "masters"] {
+        copy_dir(&golden.join(name), &kit.join(name));
+    }
+    std::fs::copy(golden.join("brand.yaml"), kit.join("brand.yaml")).unwrap();
+    let dir = kit.to_str().unwrap();
+    assert!(stdout(&["build", dir]).contains("54 written, 0 unchanged"));
+    assert!(stdout(&["build", dir]).contains("0 written, 54 unchanged"));
+    assert!(stdout(&["build", "--check", dir]).contains("0 stale"));
+    for entry in std::fs::read_dir(kit.join("generated")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.is_file() {
+            let want =
+                std::fs::read(golden.join("generated").join(path.file_name().unwrap())).unwrap();
+            assert_eq!(std::fs::read(&path).unwrap(), want, "{path:?}");
+        }
+    }
+    std::fs::remove_dir_all(&kit).unwrap();
+}
+
+fn copy_dir(from: &std::path::Path, to: &std::path::Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for entry in std::fs::read_dir(from).unwrap() {
+        let entry = entry.unwrap();
+        let target = to.join(entry.file_name());
+        if entry.path().is_dir() {
+            copy_dir(&entry.path(), &target);
+        } else {
+            std::fs::copy(entry.path(), target).unwrap();
+        }
+    }
+}
