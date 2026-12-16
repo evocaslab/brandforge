@@ -62,25 +62,34 @@ fn makes_mono(asset: &Asset) -> bool {
 }
 
 /// Where the asset lives for consumers: the master, or the animated SVG `build` writes for it.
-fn built_path(asset: &Asset) -> String {
-    if asset.animation.is_some() {
+fn built_path(asset: &Asset, outlined: bool) -> String {
+    if asset.animation.is_some() || outlined {
         format!("{GENERATED_DIR}/{}.svg", asset.id)
     } else {
         asset.path.clone()
     }
 }
 
-/// Masters as declared plus the variants `build` writes for them, in a stable order.
+/// Masters as declared plus the variants `build` writes for them, in a stable order. No lockup counts as outlined;
+/// see [`records_with`].
 #[must_use]
 pub fn records(brand: &Brand) -> Vec<AssetRecord> {
+    records_with(brand, |_| false)
+}
+
+/// As [`records`], where `outlined` says whether a master's `<text>` is drawn as paths into `generated/`. Python
+/// sets that flag while the brand loads (`lockup.py`); `crate::build` computes it from the kit.
+#[must_use]
+pub fn records_with(brand: &Brand, outlined: impl Fn(&Asset) -> bool) -> Vec<AssetRecord> {
     let mut out = Vec::new();
     for asset in &brand.assets {
+        let outlined = outlined(asset);
         out.push(AssetRecord {
             id: asset.id.clone(),
             form: asset.form,
             theme: RecordTheme::Any,
-            path: built_path(asset),
-            generated: asset.animation.is_some(),
+            path: built_path(asset, outlined),
+            generated: asset.animation.is_some() || outlined,
             animated: is_animated(asset),
             base: Base::default(),
         });

@@ -46,7 +46,7 @@ fn brand_of(vectors: &Value, id: &str) -> Result<(PathBuf, Brand), Box<dyn Error
 
 fn rows(vectors: &Value) -> Result<&Vec<Value>, Box<dyn Error>> {
     let found = vectors["outputs"].as_array().ok_or("outputs")?;
-    assert!(!found.is_empty());
+    assert_ne!(found.len(), 0);
     Ok(found)
 }
 

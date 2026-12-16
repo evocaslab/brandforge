@@ -4,6 +4,7 @@ The Rust port (`crates/brandforge/tests/parity_book.rs`) must match byte for byt
 `{"error": true}`. Texts are synthetic.
 """
 
+# pyright: reportPrivateUsage=false
 import json
 from pathlib import Path
 
@@ -223,7 +224,7 @@ def _page_outputs(kit: Path, brand: Brand, idp: str) -> dict[str, object]:
     names = preview._tiles(
         tile_css, "k", "<svg fill='currentColor'/>", "<svg stroke='currentColor'/>", ("#112233", "#AABBCC")
     )
-    labels = []
+    labels: list[dict[str, object]] = []
     for record in records(brand):
         asset = brand.asset_by_id(record.id.removesuffix("-dark").removesuffix("-mono"))
         if asset is not None:
