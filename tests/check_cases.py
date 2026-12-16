@@ -14,6 +14,7 @@ import json
 import shutil
 import tempfile
 from pathlib import Path
+from typing import TypedDict
 
 from typer.testing import CliRunner
 
@@ -23,7 +24,16 @@ ROOT = Path(__file__).parent.parent
 SAMPLE = ROOT / "tests" / "golden" / "sample-kit"
 
 type Edit = tuple[str, str]
-type Scenario = dict[str, object]
+
+
+class Scenario(TypedDict):
+    """One scenario as it is dumped: its id and the edits, writes and deletes applied to the sample kit."""
+
+    id: str
+    edits: list[list[str]]
+    writes: dict[str, str]
+    deletes: list[str]
+
 
 SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">{}</svg>'
 DOT = '<circle cx="32" cy="32" r="16" fill="#FFFFFF"/>'
@@ -454,14 +464,14 @@ def _run(scenario: Scenario, directory: Path) -> dict[str, object]:
     shutil.copytree(SAMPLE, kit)
     brand = kit / "brand.yaml"
     text = brand.read_text(encoding="utf-8")
-    for old, new in scenario["edits"]:  # type: ignore[attr-defined]
+    for old, new in scenario["edits"]:
         assert old in text, (scenario["id"], old)
         text = text.replace(old, new, 1)
     brand.write_text(text, encoding="utf-8")
-    for rel, content in scenario["writes"].items():  # type: ignore[attr-defined]
+    for rel, content in scenario["writes"].items():
         (kit / rel).parent.mkdir(parents=True, exist_ok=True)
         (kit / rel).write_text(content, encoding="utf-8")
-    for rel in scenario["deletes"]:  # type: ignore[attr-defined]
+    for rel in scenario["deletes"]:
         (kit / rel).unlink()
     runner = CliRunner()
     plain = runner.invoke(app, ["check", str(kit)])
@@ -482,7 +492,7 @@ def _run(scenario: Scenario, directory: Path) -> dict[str, object]:
 
 def check_vectors() -> dict[str, str]:
     """File name under tests/data/parity/ -> text."""
-    results = []
+    results: list[dict[str, object]] = []
     for scenario in scenarios():
         with tempfile.TemporaryDirectory() as directory:
             results.append(_run(scenario, Path(directory)))
