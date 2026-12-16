@@ -10,6 +10,7 @@ use serde::Serialize;
 
 use crate::assets::{self, Request};
 use crate::bootstrap::bootstrap;
+use crate::build;
 use crate::formats::{self, Format};
 use crate::load::{ConfigError, find_kit, load_brand};
 use crate::migrate::{Migration, migrate};
@@ -47,6 +48,17 @@ enum Command {
     },
     /// Print the asset file for a form, display size and theme (exit 1 when nothing fits).
     Resolve(ResolveArgs),
+    /// Write tokens, variants, favicon and PNG/ICO files into brand/generated.
+    Build(BuildArgs),
+}
+
+#[derive(Debug, clap::Args)]
+struct BuildArgs {
+    /// The project directory (or the brand/ directory itself).
+    directory: PathBuf,
+    /// Change nothing; exit 1 when files are stale.
+    #[arg(long)]
+    check: bool,
 }
 
 #[derive(Debug, clap::Args)]
@@ -134,7 +146,65 @@ pub fn run(cli: &Cli, out: &mut impl Write) -> io::Result<ExitCode> {
             Ok(ExitCode::SUCCESS)
         }
         Command::Resolve(args) => run_resolve(args, out),
+        Command::Build(args) => run_build(args, out),
     }
+}
+
+fn run_build(args: &BuildArgs, out: &mut impl Write) -> io::Result<ExitCode> {
+    let kit = match find_kit(&args.directory) {
+        Ok(kit) => kit,
+        Err(error) => return fail(&error, EXIT_USAGE),
+    };
+    let result = load_brand(&kit)
+        .map_err(|error| error.to_string())
+        .and_then(|brand| {
+            build::build(&kit, &brand, args.check, true).map_err(|error| error.to_string())
+        });
+    let report = match result {
+        Ok(report) => report,
+        Err(message) => return fail(&message, EXIT_FINDINGS),
+    };
+    if args.check {
+        for rel in &report.stale {
+            writeln!(out, "stale {rel}")?;
+        }
+        writeln!(
+            out,
+            "{} stale, {} up to date",
+            report.stale.len(),
+            report.unchanged.len()
+        )?;
+    } else {
+        for rel in &report.written {
+            writeln!(out, "wrote {rel}")?;
+        }
+        for rel in &report.removed {
+            writeln!(out, "removed {rel}")?;
+        }
+        writeln!(
+            out,
+            "{} written, {} unchanged, {} removed",
+            report.written.len(),
+            report.unchanged.len(),
+            report.removed.len()
+        )?;
+    }
+    if let Some(before) = &report.upgraded_from {
+        writeln!(
+            out,
+            "upgraded: the previous output is from brandforge {before}, this is {}; {} new generated file(s)",
+            build::VERSION,
+            report.new.len()
+        )?;
+        for rel in &report.new {
+            writeln!(out, "new {rel}")?;
+        }
+    }
+    if let Some(note) = &report.png_skipped {
+        writeln!(io::stderr(), "note: {note}")?;
+    }
+    let stale = args.check && !report.stale.is_empty();
+    Ok(ExitCode::from(if stale { EXIT_FINDINGS } else { 0 }))
 }
 
 fn fail(message: &dyn std::fmt::Display, code: u8) -> io::Result<ExitCode> {
