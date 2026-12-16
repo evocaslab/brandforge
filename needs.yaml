@@ -34,6 +34,21 @@ needs:
     check: command
     fix: install GitHub CLI, then gh auth login
   - kind: tool
+    name: brandforge
+    contexts: [release]
+    level: optional
+    why: the Rust binary that builds and checks a brand kit (release archive, checked against SHA256SUMS)
+    fallback: run the Docker image
+    check: command
+    fix: "download the archive and SHA256SUMS of a release (README, Install), or cargo install --locked --path crates/brandforge"
+  - kind: tool
+    name: cargo
+    contexts: [develop, ci]
+    level: required
+    why: builds, tests and lints the Rust binary (just q-rust)
+    check: command
+    fix: "install Rust 1.85 or newer: https://rustup.rs"
+  - kind: tool
     name: node
     contexts: [develop, ci]
     level: optional

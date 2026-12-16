@@ -37,9 +37,9 @@ use crate::svgtools;
 use crate::text::{json_string, py_float, py_repr, short_number};
 use crate::tokens::font_stack;
 
-const PREVIEW_CSS: &str = include_str!("../../../src/brandforge/templates/preview.css");
-const PREVIEW_JS: &str = include_str!("../../../src/brandforge/templates/preview.js");
-const ANIM_JS: &str = include_str!("../../../src/brandforge/templates/anim.js");
+const PREVIEW_CSS: &str = include_str!("../assets/templates/preview.css");
+const PREVIEW_JS: &str = include_str!("../assets/templates/preview.js");
+const ANIM_JS: &str = include_str!("../assets/templates/anim.js");
 
 /// The forms the resolver table lists, in order.
 const RESOLVE_FORMS: [&str; 8] = [
