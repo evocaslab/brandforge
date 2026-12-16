@@ -49,7 +49,8 @@ impl Serialize for Base {
     }
 }
 
-fn is_animated(asset: &Asset) -> bool {
+/// Python's `Asset.is_animated`: declared animated, of the animated form, or with an `animation`.
+pub(crate) fn is_animated(asset: &Asset) -> bool {
     asset.animated || asset.form == Form::Animated || asset.animation.is_some()
 }
 

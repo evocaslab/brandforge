@@ -219,7 +219,8 @@ fn animated_masters(
 
 /// Ids of the lockup assets whose master text is drawn as paths into `generated/` (Python's `Asset.outlined`, set
 /// while the brand loads).
-fn outlined_ids(kit: &Path, brand: &Brand) -> BTreeSet<String> {
+#[must_use]
+pub fn outlined_ids(kit: &Path, brand: &Brand) -> BTreeSet<String> {
     brand
         .assets
         .iter()
