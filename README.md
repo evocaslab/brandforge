@@ -5,23 +5,38 @@ few master SVGs: colour tokens for light and dark, SVG variants, favicon, PNG/IC
 one-file brand book page.
 
 Status: v0.2, early: the command set may still change between minor versions. Python 3.14,
-[uv](https://docs.astral.sh/uv/), Typer. A Rust port lives in `crates/brandforge`; the Python CLI stays the reference.
+[uv](https://docs.astral.sh/uv/), Typer. The command is the Rust binary built from `crates/brandforge` (every command is
+ported and releases ship it); the Python package in `src/brandforge` stays as the reference until it is removed.
 
 ## Install
 
+From a release binary (one file, no Python, no resvg: PNG and ICO rendering is built in). Pick the archive for your
+platform (`x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin`, `aarch64-apple-darwin`), check
+it against `SHA256SUMS` from the same release, and put `brandforge` on your `PATH`:
+
 ```bash
-uv tool install git+https://github.com/evocaslab/brandforge.git   # or: uv sync in a clone, then `uv run brandforge`
+TAG=v0.2.0; TARGET=x86_64-unknown-linux-gnu   # the release tag and your platform
+BASE=https://github.com/evocaslab/brandforge/releases/download/$TAG
+curl -fsSLO "$BASE/brandforge-$TAG-$TARGET.tar.gz" -O "$BASE/SHA256SUMS"
+sha256sum --ignore-missing -c SHA256SUMS      # on macOS: shasum -a 256 --ignore-missing -c SHA256SUMS
+tar -xzf "brandforge-$TAG-$TARGET.tar.gz" && install "brandforge-$TAG-$TARGET/brandforge" ~/.local/bin/
+brandforge --help
 ```
 
-PNG and ICO files need [resvg](https://github.com/linebender/resvg) on `PATH`, in `~/.cargo/bin`, or at
-`BRANDFORGE_RESVG=/path/to/resvg` (`cargo install --locked resvg`, or a release binary; the old name
-`BRANDKIT_RESVG` still works for one release, with a warning). Without it `build` still writes
-everything else and says so. For a pinned, reproducible toolchain use the Docker image below.
+From a clone (needs a Rust toolchain, 1.85 or newer):
+
+```bash
+cargo install --locked --path crates/brandforge   # installs `brandforge` into ~/.cargo/bin
+```
+
+The Python package (`uv tool install git+https://github.com/evocaslab/brandforge.git`) still exists as the reference
+implementation and is being retired; its PNG and ICO output needs [resvg](https://github.com/linebender/resvg) on
+`PATH` or at `BRANDFORGE_RESVG=/path/to/resvg`. For a pinned, reproducible toolchain use the Docker image below.
 
 ### Docker
 
-The image holds a pinned resvg (built with `cargo install --locked`), the locked Python dependencies and brandforge, runs
-as a non-root user, and takes the base images by digest. It runs `brandforge <command>` on a mounted directory.
+The image holds the Rust binary built from the locked dependencies, runs as a non-root user, and takes the base images
+by digest. It runs `brandforge <command>` on a mounted directory.
 
 ```bash
 just docker-build                      # DOCKER_BUILDKIT=1 docker build -t brandforge:local .
@@ -29,8 +44,8 @@ just docker-run build .                # docker run --rm -v "$PWD:/work" -w /wor
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" -w /work brandforge:local check . --strict
 ```
 
-Pass `--user` so the generated files belong to you. Bump `RESVG_VERSION` and the base-image digests in the `Dockerfile`
-on purpose (`docker buildx imagetools inspect <tag>`).
+Pass `--user` so the generated files belong to you. Bump the base-image digests in the `Dockerfile` on purpose
+(`docker buildx imagetools inspect <tag>`); the resvg version is the one pinned in `crates/brandforge/Cargo.toml`.
 
 ## Commands
 
@@ -700,5 +715,7 @@ Generated from `needs.yaml` (`needs render`).
 | `uv` (tool) | develop, ci | required | runs the needs app and the other uv scripts |
 | `prek` (tool) | develop, ci | required | runs the quality gate hooks |
 | `gh` (tool) | develop, release | optional | pull requests, issues and releases |
+| `brandforge` (tool) | release | optional | the Rust binary that builds and checks a brand kit (release archive, checked against SHA256SUMS) |
+| `cargo` (tool) | develop, ci | required | builds, tests and lints the Rust binary (just q-rust) |
 | `node` (tool) | develop, ci | optional | markdownlint for the docs |
 <!-- needs:end -->
