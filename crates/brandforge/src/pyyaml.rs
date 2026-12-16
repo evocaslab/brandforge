@@ -143,6 +143,7 @@ enum Place {
 }
 
 struct Emitter {
+    width: usize,
     out: String,
     column: usize,
     whitespace: bool,
@@ -303,7 +304,7 @@ impl Emitter {
             let c = text.get(end).copied();
             if spaces {
                 if c != Some(' ') {
-                    if start + 1 == end && self.column > WIDTH && split {
+                    if start + 1 == end && self.column > self.width && split {
                         self.write_indent();
                         self.whitespace = false;
                         self.indention = false;
@@ -329,7 +330,7 @@ impl Emitter {
             if spaces {
                 if c != Some(' ') {
                     let fold = start + 1 == end
-                        && self.column > WIDTH
+                        && self.column > self.width
                         && split
                         && start != 0
                         && end != text.len();
@@ -394,7 +395,7 @@ impl Emitter {
             if end > 0
                 && end + 1 < text.len()
                 && (c == Some(' ') || start >= end)
-                && pending > WIDTH
+                && pending > self.width
                 && split
             {
                 if start < end {
@@ -450,7 +451,14 @@ fn escape(c: char) -> String {
 /// The document for a mapping or a list, ending in a newline.
 #[must_use]
 pub fn safe_dump(value: &Value) -> String {
+    safe_dump_width(value, WIDTH)
+}
+
+/// [`safe_dump`] with another `width=` (`brandforge dev` writes with 110).
+#[must_use]
+pub fn safe_dump_width(value: &Value, width: usize) -> String {
     let mut emitter = Emitter {
+        width,
         out: String::new(),
         column: 0,
         whitespace: true,

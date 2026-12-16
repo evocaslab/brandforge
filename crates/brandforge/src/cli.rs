@@ -60,6 +60,8 @@ enum Command {
     AgentHelp,
     /// Read-only: which repos of the registry have a brand kit, and its status.
     Report(ReportArgs),
+    /// Edit the `development:` block of brand.yaml (the book's "Explorations" tab) in one command.
+    Dev(crate::dev_cmd::DevArgs),
 }
 
 #[derive(Debug, clap::Args)]
@@ -204,6 +206,7 @@ pub fn run(cli: &Cli, out: &mut impl Write) -> io::Result<ExitCode> {
         Command::Check(args) => run_check(args, out),
         Command::Frames(args) => crate::frames_cmd::run(args, out),
         Command::Report(args) => run_report(args, out),
+        Command::Dev(args) => crate::dev_cmd::run(args, out),
         Command::AgentHelp => {
             write!(out, "{}", crate::agent_help::page(JSON_SCHEMA_VERSION))?;
             Ok(ExitCode::SUCCESS)
