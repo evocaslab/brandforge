@@ -1,0 +1,106 @@
+//! `agent-help` and `frames` print and write what the Python CLI does (vectors: `tests/cli_cases.py`).
+
+#![allow(clippy::unwrap_used, reason = "test file")]
+
+use std::fs;
+use std::path::Path;
+use std::process::{Command, Output};
+
+fn brandforge(args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_brandforge"))
+        .args(args)
+        .output()
+        .unwrap()
+}
+
+fn stdout(args: &[&str]) -> String {
+    let output = brandforge(args);
+    assert!(output.status.success(), "{args:?}: {output:?}");
+    String::from_utf8(output.stdout).unwrap()
+}
+
+fn copy_dir(from: &Path, to: &Path) {
+    fs::create_dir_all(to).unwrap();
+    for entry in fs::read_dir(from).unwrap() {
+        let entry = entry.unwrap();
+        let target = to.join(entry.file_name());
+        if entry.path().is_dir() {
+            copy_dir(&entry.path(), &target);
+        } else {
+            fs::copy(entry.path(), target).unwrap();
+        }
+    }
+}
+
+#[test]
+fn agent_help_matches_python() {
+    assert_eq!(
+        stdout(&["agent-help"]),
+        include_str!("../../../tests/data/parity/agent-help.txt")
+    );
+}
+
+#[test]
+fn frames_match_python_and_are_idempotent() {
+    let golden = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/golden/sample-kit");
+    let root = std::env::temp_dir().join(format!("brandforge-frames-cli-{}", std::process::id()));
+    let kit = root.join("kit");
+    for name in ["book", "fonts", "legal", "masters"] {
+        copy_dir(&golden.join(name), &kit.join(name));
+    }
+    fs::copy(golden.join("brand.yaml"), kit.join("brand.yaml")).unwrap();
+    let kit_arg = kit.to_str().unwrap();
+    let runs: [(&str, &str, &str, &str); 3] = [
+        (
+            "12",
+            include_str!("../../../tests/data/parity/frames-12.txt"),
+            include_str!("../../../tests/data/parity/frames-12-animated.html"),
+            "out12",
+        ),
+        (
+            "2",
+            include_str!("../../../tests/data/parity/frames-2.txt"),
+            include_str!("../../../tests/data/parity/frames-2-animated.html"),
+            "out2",
+        ),
+        (
+            "5",
+            include_str!("../../../tests/data/parity/frames-5.txt"),
+            include_str!("../../../tests/data/parity/frames-5-animated.html"),
+            "out5",
+        ),
+    ];
+    for (count, summary, sheet, folder) in runs {
+        let out = root.join(folder);
+        let out_arg = out.to_str().unwrap();
+        let args = ["frames", kit_arg, "--out", out_arg, "--count", count];
+        let first = stdout(&args);
+        let second = stdout(&args);
+        let last = |text: &str| text.lines().last().unwrap().to_owned();
+        assert_eq!(format!("{}\n{}\n", last(&first), last(&second)), summary);
+        assert!(first.starts_with(&format!("wrote {out_arg}/animated.html\n")));
+        assert_eq!(
+            fs::read_to_string(out.join("animated.html")).unwrap(),
+            sheet
+        );
+    }
+    fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
+fn frames_exit_codes() {
+    let empty = std::env::temp_dir().join(format!("brandforge-frames-none-{}", std::process::id()));
+    fs::create_dir_all(&empty).unwrap();
+    let dir = empty.to_str().unwrap();
+    // No kit: usage error, as in Python. A count outside 2..=60: usage error too.
+    assert_eq!(brandforge(&["frames", dir]).status.code(), Some(2));
+    assert_eq!(
+        brandforge(&["frames", dir, "--count", "1"]).status.code(),
+        Some(2)
+    );
+    assert_eq!(
+        brandforge(&["frames", dir, "--count", "61"]).status.code(),
+        Some(2)
+    );
+    fs::remove_dir_all(&empty).unwrap();
+}
