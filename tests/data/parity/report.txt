@@ -1,0 +1,11 @@
+o/full: ok (kit brand, profile web, 0 errors, 0 warnings)
+o/bad: invalid (kit brand, profile -, 0 errors, 0 warnings)
+    problem: brand.yaml: must be a mapping at the top level
+o/empty: no-kit
+o/plain: no-kit (web app)
+p/site: no-kit
+o/missing: not-cloned (web app)
+o/golden: warnings (kit ., profile web, 0 errors, 1 warnings)
+    missing files: favicon.svg, favicon.ico, png/apple-touch-icon.png, png/icon-192.png, png/icon-512.png, png/icon-maskable-512.png, tokens.css
+    stale: generated/REUSE.snippet.toml, generated/animated-dark.svg, generated/animated.svg, generated/banner-dark.svg, generated/banner.svg, generated/brandforge-animate.js, generated/circle-safe-dark.svg, generated/circle-safe-mono.svg, generated/extension/extension-icons.json, generated/favicon.svg, generated/manifest.json, generated/mark-dark.svg, generated/mark-mono.svg, generated/maskable-dark.svg, generated/readme-header.md, generated/small-mark-dark.svg, generated/small-mark-mono.svg, generated/still-dark.svg, generated/still-mono.svg, generated/terminal.json, generated/tokens.css, generated/tokens.json
+7 repos, 6 cloned, 1 web apps, 3 with a kit (0 of the web apps), 1 clean

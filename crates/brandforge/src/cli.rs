@@ -53,6 +53,10 @@ enum Command {
     Build(BuildArgs),
     /// Validate brand.yaml, contrast, and every master SVG. Exit 0 ok, 1 errors (or warnings with --strict), 2 no kit.
     Check(CheckArgs),
+    /// Write one frame sheet per animation: frames at even times and the still frame, to review motion.
+    Frames(crate::frames_cmd::FramesArgs),
+    /// Print a plain-text page for AI agents: commands, flags, exit codes, the JSON shapes.
+    AgentHelp,
 }
 
 #[derive(Debug, clap::Args)]
@@ -163,6 +167,11 @@ pub fn run(cli: &Cli, out: &mut impl Write) -> io::Result<ExitCode> {
         Command::Resolve(args) => run_resolve(args, out),
         Command::Build(args) => run_build(args, out),
         Command::Check(args) => run_check(args, out),
+        Command::Frames(args) => crate::frames_cmd::run(args, out),
+        Command::AgentHelp => {
+            write!(out, "{}", crate::agent_help::page(JSON_SCHEMA_VERSION))?;
+            Ok(ExitCode::SUCCESS)
+        }
     }
 }
 

@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "summary": {
+    "repos": 7,
+    "cloned": 6,
+    "web_apps": 1,
+    "with_kit": 3,
+    "web_apps_with_kit": 0,
+    "clean": 1
+  },
+  "repos": [
+    {
+      "repo": "o/golden",
+      "clone": "<ROOT>/repos/o/golden",
+      "web": false,
+      "kits": [
+        {
+          "path": ".",
+          "profile": "web",
+          "status": "warnings",
+          "errors": 0,
+          "warnings": 1,
+          "missing_forms": [],
+          "missing_files": [
+            "favicon.svg",
+            "favicon.ico",
+            "png/apple-touch-icon.png",
+            "png/icon-192.png",
+            "png/icon-512.png",
+            "png/icon-maskable-512.png",
+            "tokens.css"
+          ],
+          "stale": [
+            "generated/REUSE.snippet.toml",
+            "generated/animated-dark.svg",
+            "generated/animated.svg",
+            "generated/banner-dark.svg",
+            "generated/banner.svg",
+            "generated/brandforge-animate.js",
+            "generated/circle-safe-dark.svg",
+            "generated/circle-safe-mono.svg",
+            "generated/extension/extension-icons.json",
+            "generated/favicon.svg",
+            "generated/manifest.json",
+            "generated/mark-dark.svg",
+            "generated/mark-mono.svg",
+            "generated/maskable-dark.svg",
+            "generated/readme-header.md",
+            "generated/small-mark-dark.svg",
+            "generated/small-mark-mono.svg",
+            "generated/still-dark.svg",
+            "generated/still-mono.svg",
+            "generated/terminal.json",
+            "generated/tokens.css",
+            "generated/tokens.json"
+          ],
+          "problems": []
+        }
+      ],
+      "status": "warnings"
+    },
+    {
+      "repo": "o/full",
+      "clone": "<ROOT>/repos/o/full",
+      "web": false,
+      "kits": [
+        {
+          "path": "brand",
+          "profile": "web",
+          "status": "ok",
+          "errors": 0,
+          "warnings": 0,
+          "missing_forms": [],
+          "missing_files": [],
+          "stale": [],
+          "problems": []
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "repo": "o/bad",
+      "clone": "<ROOT>/repos/o/bad",
+      "web": false,
+      "kits": [
+        {
+          "path": "brand",
+          "profile": null,
+          "status": "invalid",
+          "errors": 0,
+          "warnings": 0,
+          "missing_forms": [],
+          "missing_files": [],
+          "stale": [],
+          "problems": [
+            "brand.yaml: must be a mapping at the top level"
+          ]
+        }
+      ],
+      "status": "invalid"
+    },
+    {
+      "repo": "o/plain",
+      "clone": "<ROOT>/repos/o/plain",
+      "web": true,
+      "kits": [],
+      "status": "no-kit"
+    },
+    {
+      "repo": "o/empty",
+      "clone": "<ROOT>/repos/o/empty",
+      "web": false,
+      "kits": [],
+      "status": "no-kit"
+    },
+    {
+      "repo": "o/missing",
+      "clone": null,
+      "web": true,
+      "kits": [],
+      "status": "not-cloned"
+    },
+    {
+      "repo": "p/site",
+      "clone": "<ROOT>/repos/p/site",
+      "web": false,
+      "kits": [],
+      "status": "no-kit"
+    }
+  ]
+}
