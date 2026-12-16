@@ -15,6 +15,7 @@ use crate::grouped::{grouped_line, normalise};
 use crate::inherit::{self, Document, ExtendsError, ReadError};
 use crate::model::Brand;
 use crate::rules::{cross_field_problems, field_problems};
+use crate::schema_text::describe;
 
 pub const BRAND_FILE: &str = "brand.yaml";
 pub const KIT_DIR: &str = "brand";
@@ -83,12 +84,7 @@ fn schema_problems(document: &Value, version: u8) -> Vec<String> {
     };
     let mut lines: Vec<String> = validator
         .iter_errors(document)
-        .map(|error| {
-            let place = error.instance_path().to_string();
-            let place = place.trim_start_matches('/').replace('/', ".");
-            let place = if place.is_empty() { BRAND_FILE } else { &place };
-            format!("{place}: {error} (schema {file} #{})", error.schema_path())
-        })
+        .map(|error| describe(&error.to_owned(), file, BRAND_FILE))
         .collect();
     lines.sort();
     lines

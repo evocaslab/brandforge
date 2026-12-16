@@ -8,7 +8,7 @@ from brandforge.config import ConfigError, load_brand
 
 # An error line with one of these words comes from a library (JSON Schema, YAML), whose wording differs: the Rust
 # loader only has to refuse the same kit.
-FOREIGN = ("(schema ", "not valid YAML")
+FOREIGN = ("not valid YAML",)
 
 HEAD = """\
 schema: 1
@@ -217,6 +217,20 @@ CASES: dict[str, dict[str, str]] = {
     "not-yaml": {KIT: "a: [\n"},
     "unknown-key": {KIT: BASE + "surprise: 1\n"},
     "bad-colour": {KIT: BASE.replace("#FFFFFF", "white", 1)},
+    "missing-property": {KIT: BASE.replace(ASSETS, "")},
+    "wrong-type": {KIT: BASE.replace(ASSETS, "assets: 3\n")},
+    "wrong-nested-type": {KIT: BASE.replace("path: mark.svg", "path: 3")},
+    "extra-nested-key": {KIT: BASE.replace("path: mark.svg}", "path: mark.svg, surprise: 1}")},
+    "bad-enum": {KIT: BASE + "profile: nope\n"},
+    "bad-optional": {KIT: BASE + "legal: 3\n"},
+    "bad-optional-nested": {KIT: BASE + "legal: {owner: 3}\n"},
+    "bad-list-items": {KIT: BASE + "pairs: [{fg: ink}, 7]\nexports: [1, vale]\n"},
+    "bad-bool-and-float": {
+        KIT: BASE + "tokens: {line: {a: [1, 2.5]}}\nbook: {usage: {clear_space: {fraction: 0}}}\n",
+    },
+    "grouped-missing-property": {
+        KIT: GROUPED.replace("assets: [{id: mark, form: mark, path: mark.svg}]\n", "")
+    },
 }
 
 

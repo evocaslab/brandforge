@@ -30,6 +30,7 @@ pub mod raster;
 pub mod report;
 mod rules;
 pub mod scaffold;
+mod schema_text;
 pub mod sheet;
 pub mod still;
 pub mod svgtools;
