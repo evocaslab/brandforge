@@ -16,6 +16,7 @@ use crate::formats::{self, Format};
 use crate::load::{ConfigError, find_kit, load_brand};
 use crate::migrate::{Migration, migrate};
 use crate::model::Theme;
+use crate::report;
 use crate::scaffold::init_kit;
 use crate::text::json_string;
 
@@ -57,6 +58,40 @@ enum Command {
     Frames(crate::frames_cmd::FramesArgs),
     /// Print a plain-text page for AI agents: commands, flags, exit codes, the JSON shapes.
     AgentHelp,
+    /// Read-only: which repos of the registry have a brand kit, and its status.
+    Report(ReportArgs),
+}
+
+#[derive(Debug, clap::Args)]
+struct ReportArgs {
+    /// An HQ registry directory, or one registry YAML file.
+    registry: PathBuf,
+    /// Where the clones live: <root>/<owner>/<repo> (default: repos/ of the HQ).
+    #[arg(long)]
+    repos_root: Option<PathBuf>,
+    /// Print JSON instead of text.
+    #[arg(long)]
+    json: bool,
+}
+
+fn run_report(args: &ReportArgs, out: &mut impl Write) -> io::Result<ExitCode> {
+    let items = match report::make_report(
+        &args.registry,
+        args.repos_root.as_deref(),
+        &report::check_counts,
+    ) {
+        Ok(items) => items,
+        Err(error) => return fail(&error, EXIT_USAGE),
+    };
+    if args.json {
+        match report::to_json(&items, JSON_SCHEMA_VERSION) {
+            Ok(text) => writeln!(out, "{text}")?,
+            Err(error) => return fail(&error, EXIT_USAGE),
+        }
+    } else {
+        writeln!(out, "{}", report::to_text(&items))?;
+    }
+    Ok(ExitCode::SUCCESS)
 }
 
 #[derive(Debug, clap::Args)]
@@ -168,6 +203,7 @@ pub fn run(cli: &Cli, out: &mut impl Write) -> io::Result<ExitCode> {
         Command::Build(args) => run_build(args, out),
         Command::Check(args) => run_check(args, out),
         Command::Frames(args) => crate::frames_cmd::run(args, out),
+        Command::Report(args) => run_report(args, out),
         Command::AgentHelp => {
             write!(out, "{}", crate::agent_help::page(JSON_SCHEMA_VERSION))?;
             Ok(ExitCode::SUCCESS)

@@ -1,15 +1,13 @@
 //! `report` against the Python output (vectors: `tests/cli_cases.py`).
 //!
-//! Everything but the error and warning counts is computed by the Rust code. The counts come from `check`, which is
-//! not ported yet, so the test feeds them from the Python vector; when `check` lands, the closure goes away.
+//! The counts come from the Rust `check`, so this also pins that it counts what the Python one does.
 
 #![allow(clippy::unwrap_used, reason = "test file")]
 
-use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use brandforge::report::{make_report, to_json, to_text};
+use brandforge::report::{check_counts, make_report, to_json, to_text};
 
 const WORK: &str = include_str!("../../../tests/data/parity/report-work.yaml");
 const PERSONAL: &str = include_str!("../../../tests/data/parity/report-personal.yaml");
@@ -54,37 +52,12 @@ fn tree(root: &Path) {
     fs::create_dir_all(repos.join("p/site")).unwrap();
 }
 
-/// `(errors, warnings)` per kit directory, read from the Python JSON.
-fn counts_from_python(root: &str) -> HashMap<String, (usize, usize)> {
-    let document: serde_json::Value = serde_json::from_str(JSON).unwrap();
-    let mut found = HashMap::new();
-    for repo in document["repos"].as_array().unwrap() {
-        let Some(clone) = repo["clone"].as_str() else {
-            continue;
-        };
-        for kit in repo["kits"].as_array().unwrap() {
-            let path = kit["path"].as_str().unwrap();
-            let dir = if path == "." {
-                clone.to_owned()
-            } else {
-                format!("{clone}/{path}")
-            };
-            let key = dir.replace("<ROOT>", root);
-            let pair = |name: &str| usize::try_from(kit[name].as_u64().unwrap()).unwrap();
-            found.insert(key, (pair("errors"), pair("warnings")));
-        }
-    }
-    found
-}
-
 #[test]
-fn report_matches_python_apart_from_check_counts() {
+fn report_matches_python() {
     let root = std::env::temp_dir().join(format!("brandforge-report-{}", std::process::id()));
     tree(&root);
     let root_text = root.to_str().unwrap();
-    let counts = counts_from_python(root_text);
-    let by_check = |kit: &Path| counts[kit.to_str().unwrap()];
-    let items = make_report(&root.join("reg"), Some(&root.join("repos")), &by_check).unwrap();
+    let items = make_report(&root.join("reg"), Some(&root.join("repos")), &check_counts).unwrap();
     let text = to_text(&items).replace(root_text, "<ROOT>");
     let json = to_json(&items, 1).unwrap().replace(root_text, "<ROOT>");
     fs::remove_dir_all(&root).unwrap();

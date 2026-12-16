@@ -301,6 +301,13 @@ fn form_name(form: Form) -> &'static str {
 /// `(errors, warnings)` of a kit: what `check` found.
 pub type Counts<'a> = &'a dyn Fn(&Path) -> (usize, usize);
 
+/// `(errors, warnings)` of `check` on a kit; `(0, 0)` when the check cannot run (the kit is reported invalid before).
+#[must_use]
+pub fn check_counts(kit: &Path) -> (usize, usize) {
+    crate::check::run_check(kit)
+        .map_or((0, 0), |found| (found.error_count(), found.warning_count()))
+}
+
 fn inspect_kit(kit: &Path, clone: &Path, counts: Counts<'_>) -> KitReport {
     let relative = kit.strip_prefix(clone).unwrap_or(kit);
     let path = relative
