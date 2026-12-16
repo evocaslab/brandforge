@@ -13,7 +13,7 @@ macro_rules! sample {
     ($($name:literal),* $(,)?) => {
         [$((
             $name,
-            include_bytes!(concat!("../../../src/brandforge/templates/init/", $name)).as_slice(),
+            include_bytes!(concat!("../assets/templates/init/", $name)).as_slice(),
         )),*]
     };
 }
