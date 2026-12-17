@@ -1,9 +1,9 @@
 name: check
 
-# The same gate as the local one, `just q-check`, split in two jobs: `just q-py` (ruff, basedpyright, pytest,
-# boundaries) and the Rust port (`just q-rust`). Runner: GitHub-hosted once the repo is public; while it is private, the repository variable RUNNER
-# (e.g. ["self-hosted","hq-ci"]) may name a self-hosted one. A public repo never runs a pull request on a self-hosted
-# runner.
+# The same gate as the local one, `just q-check` (`just q-rust`), split in two jobs that main requires: `gate` (cargo fmt
+# and clippy) and `rust` (the tests of the shipped binary, which embeds its own templates and schemas). Runner: GitHub-hosted once the repo is public; while it is private, the
+# repository variable RUNNER (e.g. ["self-hosted","hq-ci"]) may name a self-hosted one. A public repo never runs a pull
+# request on a self-hosted runner.
 on:
   push:
     branches: [main]
@@ -15,22 +15,18 @@ permissions:
 jobs:
   gate:
     runs-on: ${{ github.event.repository.private && vars.RUNNER && fromJSON(vars.RUNNER) || 'ubuntu-24.04' }}
-    timeout-minutes: 15
-    env:
-      BRANDFORGE_REQUIRE_TOOLS: "1"
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
-        with:
-          version: "0.13.8"
       - uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
         with:
           tool: just@1.59.0
-      - uses: $/.github/actions/exporter-tools
-      - run: uv sync --locked
-      - run: just q-py
+      - name: Toolchain
+        run: rustup show active-toolchain || rustup toolchain install stable --profile minimal -c rustfmt,clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
 
   rust:
     runs-on: ${{ github.event.repository.private && vars.RUNNER && fromJSON(vars.RUNNER) || 'ubuntu-24.04' }}
@@ -43,5 +39,5 @@ jobs:
         with:
           tool: just@1.59.0
       - name: Toolchain
-        run: rustup show active-toolchain || rustup toolchain install stable --profile minimal -c rustfmt,clippy
-      - run: just q-rust
+        run: rustup show active-toolchain || rustup toolchain install stable --profile minimal
+      - run: cargo test --workspace

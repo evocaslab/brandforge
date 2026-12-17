@@ -7,7 +7,8 @@ shows the deepest non-null branch (first in Python's visiting order on a tie), a
 object. Covered keywords: `type`, `required`, `additionalProperties`, `enum`, `const`, `pattern`, `minLength`,
 `maxLength`, `minItems`, `maxItems`, `uniqueItems`, `minProperties`, `propertyNames`, `minimum`, `maximum`,
 `exclusiveMinimum`, `anyOf`; a unit test fails when a schema gains a keyword outside that set. 43 loader vectors
-(`tests/loader_cases.py`) compare whole lines, and the `check` and `dev` parity tests no longer skip them.
+(`tests/data/parity/loader.json`, recorded from Python before its removal) compare whole lines, and the `check` and
+`dev` parity tests no longer skip them.
 
 Known gaps: a string with an unassigned Unicode code point is shown unescaped (Python escapes it as `\x`/`\u`), since
 std has no code point category table; `additionalProperties` ties inside an `anyOf` follow a Python `set`, whose order

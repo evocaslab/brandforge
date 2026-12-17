@@ -6,10 +6,24 @@ this file is the summary per version.
 
 ## [Unreleased]
 
+### Fixed
+
+- The `$id` of both brand.yaml JSON Schemas points at their place in `crates/brandforge/assets/` (the old URL returned
+  404), and the README says how the schemas are maintained
+  ([docs/changelog/2026-12-17-after-python-removal.md](docs/changelog/2026-12-17-after-python-removal.md)).
+
+### Removed
+
+- The Python reference package and its test suite; the Rust binary is the only implementation
+  ([docs/changelog/2026-12-17-remove-python.md](docs/changelog/2026-12-17-remove-python.md)).
+
 ### Added
 
 - The Rust loader words JSON Schema errors exactly like the Python tool
   ([docs/changelog/2026-12-16-rust-loader-schema-messages.md](docs/changelog/2026-12-16-rust-loader-schema-messages.md)).
+- Releases ship the Rust binary for linux and macOS (x86_64, aarch64) with `SHA256SUMS`; the README installs from them,
+  the Docker image runs the binary, and the crate embeds its own templates and schemas
+  ([docs/changelog/2026-12-16-rust-cutover.md](docs/changelog/2026-12-16-rust-cutover.md)).
 - The Rust binary has `brandforge check [--json] [--strict]`, matching the Python command's findings, text, JSON and
   exit codes ([docs/changelog/2026-12-16-rust-check-command.md](docs/changelog/2026-12-16-rust-check-command.md)).
 - The Rust binary has `brandforge book` (alias `preview`): the offline brand book page, `--fragment` and `--folio`,

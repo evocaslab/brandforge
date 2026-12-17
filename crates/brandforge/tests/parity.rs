@@ -13,12 +13,12 @@ fn root() -> PathBuf {
 }
 
 fn sample_text() -> String {
-    std::fs::read_to_string(root().join("src/brandforge/templates/init/brand.yaml"))
+    std::fs::read_to_string(root().join("crates/brandforge/assets/templates/init/brand.yaml"))
         .expect("sample kit")
 }
 
 fn python_schema() -> Value {
-    let text = std::fs::read_to_string(root().join("src/brandforge/brand.schema.json"))
+    let text = std::fs::read_to_string(root().join("crates/brandforge/assets/brand.schema.json"))
         .expect("python schema");
     serde_json::from_str(&text).expect("schema json")
 }
@@ -42,20 +42,28 @@ fn sample_kit_loads_and_is_consistent() {
 }
 
 #[test]
-fn export_names_match_the_python_registry() {
-    let python = python_schema();
-    let python_names: Vec<&str> = python["properties"]["exports"]["items"]["enum"]
-        .as_array()
-        .expect("brand.schema.json: properties.exports.items.enum")
-        .iter()
-        .map(|v| v.as_str().expect("export name is a string"))
-        .collect();
-    assert_eq!(
-        python_names,
-        brandforge::model::EXPORT_NAMES,
-        "the Python exporter registry changed: copy its names (left, from brand.schema.json) into \
-         EXPORT_NAMES in crates/brandforge/src/model.rs (right)"
-    );
+fn export_names_match_both_schemas() {
+    let grouped: Value = serde_json::from_str(
+        &std::fs::read_to_string(root().join("crates/brandforge/assets/brand.schema-2.json"))
+            .expect("schema 2"),
+    )
+    .expect("schema json");
+    for (file, names) in [
+        (
+            "brand.schema.json",
+            &python_schema()["properties"]["exports"]["items"]["enum"],
+        ),
+        (
+            "brand.schema-2.json",
+            &grouped["$defs"]["Outputs"]["properties"]["exports"]["items"]["enum"],
+        ),
+    ] {
+        assert_eq!(
+            *names,
+            json!(brandforge::model::EXPORT_NAMES),
+            "{file}: its `exports` enum must equal EXPORT_NAMES in crates/brandforge/src/model.rs"
+        );
+    }
 }
 
 #[test]

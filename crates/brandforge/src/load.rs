@@ -19,8 +19,8 @@ use crate::schema_msg::problem_line;
 
 pub const BRAND_FILE: &str = "brand.yaml";
 pub const KIT_DIR: &str = "brand";
-const SCHEMA_1: &str = include_str!("../../../src/brandforge/brand.schema.json");
-const SCHEMA_2: &str = include_str!("../../../src/brandforge/brand.schema-2.json");
+const SCHEMA_1: &str = include_str!("../assets/brand.schema.json");
+const SCHEMA_2: &str = include_str!("../assets/brand.schema-2.json");
 
 /// `brand.yaml` is missing, not YAML, or does not match the model: one line per problem.
 #[derive(Debug, Clone, PartialEq, Eq)]
