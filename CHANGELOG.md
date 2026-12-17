@@ -6,6 +6,11 @@ this file is the summary per version.
 
 ## [Unreleased]
 
+### Changed
+
+- The README opens with one sentence on what brandforge is, then What / Why / How
+  ([docs/changelog/2026-12-17-readme-masthead.md](docs/changelog/2026-12-17-readme-masthead.md)).
+
 ### Fixed
 
 - The `$id` of both brand.yaml JSON Schemas points at their place in `crates/brandforge/assets/` (the old URL returned
