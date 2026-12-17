@@ -86,6 +86,20 @@ errors name the schema-2 path (`tokens.colour.primary.light`, `checks.pairs`). `
 level in both schemas. Not in the file yet (designed, not built): the type scale, `outputs` beyond `app_icons` and
 `exports`.
 
+### The JSON Schemas
+
+`brand.schema.json` (`schema: 1`) and `brand.schema-2.json` (`schema: 2`), both in `crates/brandforge/assets/`, are
+**maintained by hand**. They were first generated from the model of the former Python package; no generator replaces it.
+To add or change a key of `brand.yaml`, edit together:
+
+1. the type in `crates/brandforge/src/model.rs` (and `grouped.rs` if `schema: 2` places the key elsewhere);
+2. both schema files;
+3. a mutation for the key in `crates/brandforge/tests/parity.rs`.
+
+`parity.rs` checks that `brand.schema.json` and the schema derived from the Rust types give the same verdict on the
+sample kit and on its listed mutations, and that both files list the export names of the model. It is not a full
+equivalence proof, and `brand.schema-2.json` is covered only by the kits of the loader and `migrate` tests.
+
 ### Values (`values:` in brand.yaml, optional)
 
 How to write and review the tagline, mission, vision and values:
@@ -122,7 +136,7 @@ extends: ../family/brand.yaml   # relative to this file, inside the repository
 ```
 
 The kit inherits everything of the family file (roles, pairs, fonts, assets and masters, legal, book, ...) and
-overrides it by these rules (one pure function, `src/brandforge/inherit.py`, with table tests):
+overrides it by these rules (one pure function, `crates/brandforge/src/inherit.rs`):
 
 - maps merge by key, recursively (`roles: {primary: {light: "#123456"}}` keeps the family's `dark`);
 - scalars and lists replace; a list is never appended to (`assets:` in the kit replaces the family's whole list);
@@ -149,7 +163,7 @@ Generated files always go to the kit's own `generated/`; the family's directory 
 
 `profile: web | cli | library | docs` says what the kit is for (top level in schema 1 and schema 2; default `web`, so a
 kit without the key behaves as before). It picks the must-haves that `report` lists as missing (one table,
-`src/brandforge/profiles.py`):
+`must_haves` in `crates/brandforge/src/report.rs`):
 
 | Profile | Must-have master forms | Must-have files in `generated/` |
 | --- | --- | --- |
@@ -179,13 +193,12 @@ A pair under the minimum should differ by an icon or a label too, not by colour 
 
 `build` writes: `tokens.css` (`:root`, `prefers-color-scheme`, `[data-theme]`), `tokens.json` (DTCG; plus any
 [`exports:`](#export-formats-exports-in-brandyaml-optional) formats), `*-dark.svg`,
-`*-mono.svg` (`currentColor`), `favicon.svg` (adapts to the colour scheme), `terminal.json` (below), `manifest.json`, and with resvg the PNG sizes
+`*-mono.svg` (`currentColor`), `favicon.svg` (adapts to the colour scheme), `terminal.json` (below), `manifest.json`, the PNG sizes
 (favicon 16/32/48, apple-touch 180, icon 192/512, maskable 512, avatar 400/1024) and `favicon.ico`.
 
 ### Export formats (`exports:` in brand.yaml, optional)
 
-Other tools read a brand in their own formats. Each format is one exporter (`src/brandforge/exporters/`, one module
-per format) with a name, the spec version it targets and its output files under `generated/`; `brandforge formats`
+Other tools read a brand in their own formats. Each format is one exporter (`crates/brandforge/src/exporters/`) with a name, the spec version it targets and its output files under `generated/`; `brandforge formats`
 lists them. `dtcg` (`tokens.json`, W3C DTCG 2025.10) is always on. The others are opt-in: name them under `exports:`
 (schema 1: top level; schema 2: `outputs.exports`, beside `app_icons`, since both are build targets):
 
@@ -265,8 +278,8 @@ in `_quarto.yml`) or copy it next to your project. Paths in it are relative to `
 | `fonts.*.files` (self-hosted) | `typography.fonts` (`source: file`, one entry per family, `path`, `weight` 100 to 900, `style`) |
 | font roles `body`/`sans`, `display`/`heading`, `mono`/`code` | `typography.base`, `headings`, `monospace` (`family`) |
 
-Keys the kit cannot fill are left out. The test suite validates the output against brand.yml's published JSON Schema,
-vendored in `tests/fixtures/brand-yml/` (MIT, source and version in its `SOURCE.md`).
+Keys the kit cannot fill are left out. The tests compare the output byte for byte with recorded files; brand.yml's
+published JSON Schema is vendored in `tests/fixtures/brand-yml/` (MIT, source and version in its `SOURCE.md`).
 
 `design-md` writes `generated/DESIGN.md` for coding agents (Google Labs DESIGN.md, spec version `alpha`): YAML front
 matter with the tokens, then Markdown sections in the spec's order. Copy or link it to the app repo's root. The first
@@ -282,17 +295,16 @@ front matter line is a YAML comment saying the file is generated.
 | `pairs` | `components.<bg>-<fg>` (and `<bg>-<fg>-dark` when a role differs by mode) with `backgroundColor`/`textColor` as references (`{colors.<role>}` or `{colors.light.<role>}`/`{colors.dark.<role>}`), so `design.md lint` checks their contrast; `## Components` names each pair's kind, level and use |
 | `voice:` | `## Voice & Content Strategy` (personality as "plain, not bland", spellings, banned words per language) and `## Do's and Don'ts` (`- Do:` / `- Don't:` lines); both left out without a `voice:` block |
 
-A token value the spec cannot type is left out, and so is an empty category or section. The tests check the shape the
-spec states (`tests/design_md.py`) and run `design.md lint` when the CLI is on `PATH`
-(`npm install -g @google/design.md`, or `npx @google/design.md lint generated/DESIGN.md` by hand).
+A token value the spec cannot type is left out, and so is an empty category or section. The tests compare the file byte for
+byte with recorded files; to check it against the spec, run `npx @google/design.md lint generated/DESIGN.md`.
 
 `brandforge formats --json` prints `{"schema_version", "formats": [{"name", "spec", "spec_version", "url",
 "always_on", "outputs", "note"}]}`.
 
-Adding a format: a module in `crates/brandforge/src/exporters/` with a pure render function and an entry in the exporter
-registry; update the `outputs` enum in `crates/brandforge/assets/brand.schema-2.json` by hand. The contract test runs over every entry:
-two renders are equal, every path is relative, under `generated/` and declared in `outputs`, and the validator finds no
-problem.
+Adding a format: a module in `crates/brandforge/src/exporters/` with a pure render function, an entry in
+`formats::REGISTRY`, and its name in `model::EXPORT_NAMES` and in the `exports` enum of both
+[JSON Schemas](#the-json-schemas). Every path it writes is relative, under `generated/` and listed in the entry's
+`outputs`.
 
 ### Voice (`voice:` in brand.yaml, optional)
 

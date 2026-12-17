@@ -1,6 +1,7 @@
 # Vendored: the brand.yml schema (Posit)
 
-Third-party files, copied byte for byte so the `brand-yml` exporter's validator loads nothing from the network.
+Third-party files, copied byte for byte so a validator of the `brand-yml` export loads nothing from the network. The
+validator was part of the removed Python test suite; no Rust test reads these files yet.
 
 - Project: brand.yml, <https://posit-dev.github.io/brand-yml/>, repository <https://github.com/posit-dev/brand-yml>.
 - Commit: `ffd9b0aec3ce75385abfb911907d2679479b9350` (main, 2026-09-23). The schema files last changed in
@@ -13,5 +14,5 @@ Third-party files, copied byte for byte so the `brand-yml` exporter's validator 
 - Licence: MIT, Copyright (c) 2024 Posit Software, PBC; the notice is in `LICENSE-brand-yml.md` (the repository's
   `LICENSE.md`).
 
-Refresh: download both files from a newer commit, update the commit and hashes here and `SPEC_VERSION` in
-`src/brandforge/exporters/brand_yml.py`, then run `just q-test`.
+Refresh: download both files from a newer commit, update the commit and hashes here and the `brand-yml`
+`spec_version` in `crates/brandforge/src/formats.rs`, then run `just q-check`.
