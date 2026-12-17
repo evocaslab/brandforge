@@ -405,6 +405,7 @@ fn schema_path(error: &ValidationError<'_>) -> String {
 }
 
 #[cfg(test)]
+#[expect(clippy::unwrap_used, reason = "test code")]
 mod tests {
     use super::*;
     use serde_json::json;
