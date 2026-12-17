@@ -4,7 +4,7 @@ import 'just/docker.just'
 default:
     @just --list
 
-# Bulwark public-profile scan; needs `bulwark` on PATH and BULWARK_RULES (findings: fix or record in docs/security.md)
+# Ommascan public-profile scan; needs `ommascan` on PATH and OMMASCAN_RULES (findings: fix or record in docs/security.md)
 [group('quality')]
-q-bulwark:
-    bulwark scan static . --rules "${BULWARK_RULES:?set BULWARK_RULES to the bulwark rules directory}" --preset public --format result
+q-ommascan:
+    ommascan scan static . --rules "${OMMASCAN_RULES:?set OMMASCAN_RULES to the ommascan rules directory}" --preset public --format result
