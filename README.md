@@ -1,8 +1,13 @@
 # evocaslab-brandforge
 
-A CLI that builds and checks brand kits (command `brandforge`): the brand files of an app from one `brand.yaml` and a
-few master SVGs: colour tokens for light and dark, SVG variants, favicon, PNG/ICO icons, a contrast report, and a
-one-file brand book page.
+brandforge is a CLI that builds and checks the brand files of an app from one `brand.yaml` and a few master SVGs.
+
+<img src="brand/logo-full-en.svg" alt="brandforge: the brandforge logo" height="64">
+
+- **What.** Colour tokens for light and dark, SVG variants, a favicon, PNG/ICO icons, a contrast report and a one-file
+  brand book page, from the command `brandforge`.
+- **Why.** One source file instead of hand-made copies; a second `build` changes nothing, and `check` catches drift.
+- **How.** Install a release binary or build from a clone ([Install](#install)), then `brandforge build .`.
 
 Status: v0.2, early: the command set may still change between minor versions. The command is one static Rust binary
 built from `crates/brandforge`; the Python reference package it was ported from has been removed (its recorded output
