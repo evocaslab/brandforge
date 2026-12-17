@@ -17,6 +17,40 @@ Gate: `just q-check`. Prefix table (one prefix per concern, see the HQ practices
 
 | Prefix | Meaning |
 | --- | --- |
-| `q-` | quality: `q-fmt`, `q-lint`, `q-types`, `q-test`, `q-py`, `q-rust`, `q-check` (the gate: `q-py` + `q-rust`) |
+| `q-` | quality: `q-rust`, `q-check` (the gate: `q-rust`), `q-secrets` (whole-history secret scan) |
 
 The root `justfile` imports `just/*.just`.
+
+## Dev flow
+
+Repo kind: **library** (a Rust CLI, consumed as release binaries by tag; no deployed environment). Flow:
+[HQ dev-flow](https://github.com/evocaslab/hq/blob/main/practices/dev-flow.md), tiers in
+[gate-tiers](https://github.com/evocaslab/hq/blob/main/practices/gate-tiers.md); the model is
+`docs/architecture/dev-flow` (Atlas; `atlas check docs/architecture/dev-flow --repo-root .`).
+
+| Tier | Where | What runs |
+| --- | --- | --- |
+| T0 commit | the prek commit hooks (`.pre-commit-config.yaml`; once per clone: `prek install`) | file basics, gitleaks, justfile format, zizmor, cargo fmt, needs lint |
+| T1 push | `just q-check` | the whole gate (`q-rust`) before hand-back |
+| T2 landing | `check.yml` on a pull request | job `rust` (`q-rust`); light, so nothing is skipped |
+| T3 main | `check.yml` on push to main | the same job; `pages.yml` publishes the docs site |
+| T4 nightly | `nightly.yml` on `main`, daily | `just q-check`, the commit hooks on all files, `just q-secrets`; a red run blocks the next tag |
+
+- Environments: none deployed except the docs site (`pages.yml`). Promotion is by tag `vX.Y.Z`; `release.yml`
+  builds the Rust binaries for linux and macOS, writes checksums and provenance and attaches them to a GitHub Release.
+  Cut a tag only from a green main.
+- Changelog: every user-visible change adds its entry under `## [Unreleased]` in `CHANGELOG.md` in the same commit
+  (one note per landed branch also goes in `docs/changelog/`); internal-only changes are not listed.
+- A refusal at commit or landing is fixed at its cause on the branch, then run again. Never `--no-verify` or `SKIP=`,
+  never a hand-written push to main; a weakened gate needs a `Gate-change:` line.
+- WIP is committed and pushed to the work branch too. An unlanded or WIP branch merges `origin/main` first, then
+  continues, and lands only by the dev flow.
+- Conformance: dev-flow
+
+## Tasks live in HQ
+
+This repo keeps no `docs/backlog/B-*.md` files: its tasks live in HQ's backlog (`backlog_repo.source = hub`,
+exported at `318121013d9b5de3bb8f9132ecf7c70f520dabae`). Pick, claim, note, file and close them with the `hq` MCP (`backlog_next`,
+`backlog_file`, `backlog_done`) or `hq backlog`; the `no-backlog-files` hook refuses an item file. The old
+text of an item: `git show 318121013d9b5de3bb8f9132ecf7c70f520dabae:docs/backlog/<id>.md`. Practice:
+[tasks-in-hq](https://github.com/evocaslab/hq/blob/main/practices/tasks-in-hq.md).

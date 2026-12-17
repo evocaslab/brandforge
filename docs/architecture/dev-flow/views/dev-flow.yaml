@@ -1,0 +1,4 @@
+id: dev-flow
+title: "brandforge: commit to release"
+direction: LR
+include: ["parent = brandforge", "neighbours(parent = brandforge)"]

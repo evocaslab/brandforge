@@ -9,26 +9,38 @@ brandforge is a CLI that builds and checks the brand files of an app from one `b
 - **Why.** One source file instead of hand-made copies; a second `build` changes nothing, and `check` catches drift.
 - **How.** `uv tool install git+https://github.com/evocaslab/brandforge.git`, then `brandforge build .`.
 
-Status: v0.2, early: the command set may still change between minor versions. Python 3.14,
-[uv](https://docs.astral.sh/uv/), Typer. A Rust port lives in `crates/brandforge`; the Python CLI stays the reference.
+Status: v0.2, early: the command set may still change between minor versions. The command is one static Rust binary
+built from `crates/brandforge`; the Python reference package it was ported from has been removed (its recorded output
+lives on as the golden corpus in `tests/golden/` and the parity vectors in `tests/data/`).
 
 ## Install
 
+From a release binary (one file, no Python, no resvg: PNG and ICO rendering is built in). Pick the archive for your
+platform (`x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin`, `aarch64-apple-darwin`), check
+it against `SHA256SUMS` from the same release, and put `brandforge` on your `PATH`:
+
 ```bash
-uv tool install git+https://github.com/evocaslab/brandforge.git   # or: uv sync in a clone, then `uv run brandforge`
+TAG=v0.2.0; TARGET=x86_64-unknown-linux-gnu   # the release tag and your platform
+BASE=https://github.com/evocaslab/brandforge/releases/download/$TAG
+curl -fsSLO "$BASE/brandforge-$TAG-$TARGET.tar.gz" -O "$BASE/SHA256SUMS"
+sha256sum --ignore-missing -c SHA256SUMS      # on macOS: shasum -a 256 --ignore-missing -c SHA256SUMS
+tar -xzf "brandforge-$TAG-$TARGET.tar.gz" && install "brandforge-$TAG-$TARGET/brandforge" ~/.local/bin/
+brandforge --help
 ```
 
-PNG and ICO output needs [resvg](https://github.com/linebender/resvg) on `PATH`; everything else is pure Python.
+From a clone (needs a Rust toolchain, 1.85 or newer):
 
-PNG and ICO files need [resvg](https://github.com/linebender/resvg) on `PATH`, in `~/.cargo/bin`, or at
-`BRANDFORGE_RESVG=/path/to/resvg` (`cargo install --locked resvg`, or a release binary; the old name
-`BRANDKIT_RESVG` still works for one release, with a warning). Without it `build` still writes
-everything else and says so. For a pinned, reproducible toolchain use the Docker image below.
+```bash
+cargo install --locked --path crates/brandforge   # installs `brandforge` into ~/.cargo/bin
+```
+
+PNG and ICO rendering is built in (resvg is compiled into the binary). For a pinned, reproducible toolchain use the
+Docker image below.
 
 ### Docker
 
-The image holds a pinned resvg (built with `cargo install --locked`), the locked Python dependencies and brandforge, runs
-as a non-root user, and takes the base images by digest. It runs `brandforge <command>` on a mounted directory.
+The image holds the Rust binary built from the locked dependencies, runs as a non-root user, and takes the base images
+by digest. It runs `brandforge <command>` on a mounted directory.
 
 ```bash
 just docker-build                      # DOCKER_BUILDKIT=1 docker build -t brandforge:local .
@@ -36,8 +48,8 @@ just docker-run build .                # docker run --rm -v "$PWD:/work" -w /wor
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" -w /work brandforge:local check . --strict
 ```
 
-Pass `--user` so the generated files belong to you. Bump `RESVG_VERSION` and the base-image digests in the `Dockerfile`
-on purpose (`docker buildx imagetools inspect <tag>`).
+Pass `--user` so the generated files belong to you. Bump the base-image digests in the `Dockerfile` on purpose
+(`docker buildx imagetools inspect <tag>`); the resvg version is the one pinned in `crates/brandforge/Cargo.toml`.
 
 ## Commands
 
@@ -49,10 +61,15 @@ on purpose (`docker buildx imagetools inspect <tag>`).
 | `brandforge book <dir> [--out F] [--fragment F] [--folio D]` | Writes the brand book: `brand/generated/brand-book.html` (kept by `build` and ignored by `check`), or `--out F` elsewhere, or an embeddable fragment with `--fragment F`, or a [folio fragment pair](#a-folio-fragment-an-overviews-brand-tab) into the page folder `D`. |
 | `brandforge migrate <dir> [--dry-run] [--json]` | Rewrites `brand.yaml` from schema 1 to the grouped [schema 2](#schema-2-pre-release) (pre-release). `--dry-run` prints the diff and writes nothing; the result is proven to read back as the same brand before it is written; YAML comments are not carried over (the old file is in git). A schema-2 file is left alone. Exit 0 ok, 1 not migratable, 2 no kit. |
 | `brandforge dev add-item\|add-variant\|comment\|set-status <dir> ...` | Edits the `development:` block of `brand.yaml` ([Explorations](#explorations-development-in-brandyaml-optional)). |
-| `brandforge report <registry> [--repos-root D] [--json]` | Read-only. Lists the repos of an HQ registry (`work.yaml`, `personal.yaml`) with each kit's [profile](#kit-profile-profile-in-brandyaml-optional), status, missing must-have forms and files for that profile, stale files, and a summary line. |
+| `brandforge report <registry> [--repos-root D] [--json]` | Read-only. Lists the repos of a registry (a directory with `work.yaml` / `personal.yaml`, or one YAML file) with each kit's [profile](#kit-profile-profile-in-brandyaml-optional), status, missing must-have forms and files for that profile, stale files, and a summary line. |
+| `brandforge frames <dir> [--out D] [--count N]` | Writes one [frame sheet](#reviewing-motion-brandforge-frames) per animation, to review motion. |
 | `brandforge resolve <form> <size> <theme> [--reduced-motion] [--dir D] [--json]` | Prints the file to show. |
 | `brandforge formats [--json]` | Read-only, needs no kit. Lists every [export format](#export-formats-exports-in-brandyaml-optional): name, spec and version, always on or opt-in, output files, a note. |
 | `brandforge agent-help` | Prints a plain-text page for AI agents: commands, flags, exit codes, the `--json` shapes ([Use with AI agents](#use-with-ai-agents)). |
+
+`generated/manifest.json` records the brandforge version that built it. A `build` over the output of another version
+says so and lists the generated files the previous build did not make (`new <path>`), so they can be adopted or
+committed.
 
 `check` covers: strict schema, WCAG 2.2 AA/AAA contrast of the declared pairs in light and dark, every asset exists,
 SVG size budget, no external URLs, scripts or `foreignObject`, colours that are not roles, maskable and circle-safe
@@ -65,14 +82,52 @@ a colour-vision check, and stale generated files.
 > documented, stable shape; the tool reads both and works on one internal model.
 
 `schema: 2` groups the file by what each block is for: `languages` and `default_language`, then `identity` (name,
-tagline, mission, vision, [`voice`](#voice-voice-in-brandyaml-optional)), `tokens` (`palette` primitives, semantic `colour` roles, `type.families` and `required_chars`,
+tagline, mission, vision, optional [`values`](#values-values-in-brandyaml-optional), [`voice`](#voice-voice-in-brandyaml-optional)), `tokens` (`palette` primitives, semantic `colour` roles, `type.families` and `required_chars`,
 `custom` non-colour tokens, `colour_map`), `assets`, `outputs` (`app_icons.background_role`, `exports`), `checks` (`pairs`, `cvd`,
 `budgets`), `book` and `development`. A role's `light` and `dark` are a `#RRGGBB` literal or an alias
-`{palette.teal-700}`; an alias to an unknown palette entry fails. Its JSON Schema is `src/brandforge/brand.schema-2.json`
-(`brand.schema.json` stays the schema-1 file); both are generated by `uv run python -m brandforge.schema_gen`. Model
-errors name the schema-2 path (`tokens.colour.primary.light`, `checks.pairs`). Design: HQ
-`docs/design/brandforge-model-schema-rust.md`. `profile` and `extends` sit at the top level in both schemas. Not in the
-file yet (designed, not built): the type scale, `outputs` beyond `app_icons` and `exports`.
+`{palette.teal-700}`; an alias to an unknown palette entry fails. Its JSON Schema is `crates/brandforge/assets/brand.schema-2.json`
+(`brand.schema.json` beside it stays the schema-1 file); both are embedded in the binary. Model
+errors name the schema-2 path (`tokens.colour.primary.light`, `checks.pairs`). `profile` and `extends` sit at the top
+level in both schemas. Not in the file yet (designed, not built): the type scale, `outputs` beyond `app_icons` and
+`exports`.
+
+### The JSON Schemas
+
+`brand.schema.json` (`schema: 1`) and `brand.schema-2.json` (`schema: 2`), both in `crates/brandforge/assets/`, are
+**maintained by hand**. They were first generated from the model of the former Python package; no generator replaces it.
+To add or change a key of `brand.yaml`, edit together:
+
+1. the type in `crates/brandforge/src/model.rs` (and `grouped.rs` if `schema: 2` places the key elsewhere);
+2. both schema files;
+3. a mutation for the key in `crates/brandforge/tests/parity.rs`.
+
+`parity.rs` checks that `brand.schema.json` and the schema derived from the Rust types give the same verdict on the
+sample kit and on its listed mutations, and that both files list the export names of the model. It is not a full
+equivalence proof, and `brand.schema-2.json` is covered only by the kits of the loader and `migrate` tests.
+
+### Values (`values:` in brand.yaml, optional)
+
+How to write and review the tagline, mission, vision and values:
+[Tagline, mission, vision and values](docs/methodology/identity-statements.md).
+
+Three to five values, each with a word, one line, and one behaviour that shows it, in every language of the kit. The
+brand book shows them after the mission and the vision; fewer than three or more than five is refused. Schema 1 takes
+the key at the top level, schema 2 under `identity`.
+
+A kit with `extends:` (a product kit) lists one to five values of its own: the family's values are implied, never
+copied, and the book links to the family file. A list of six is refused everywhere.
+
+A value may add `costs`: one line per language saying what is given up for it. The book and the `design-md` export
+show it. It is optional.
+
+```yaml
+values:
+  - word: {en: Clarity}
+    line: {en: Simple, documented, reproducible.}
+    behaviour: {en: So we show real output on every docs page.}
+    costs: {en: We ship fewer features per release.}  # optional
+  # ... two to four more
+```
 
 ### Family kits (`extends:` in brand.yaml, optional)
 
@@ -86,7 +141,7 @@ extends: ../family/brand.yaml   # relative to this file, inside the repository
 ```
 
 The kit inherits everything of the family file (roles, pairs, fonts, assets and masters, legal, book, ...) and
-overrides it by these rules (one pure function, `src/brandforge/inherit.py`, with table tests):
+overrides it by these rules (one pure function, `crates/brandforge/src/inherit.rs`):
 
 - maps merge by key, recursively (`roles: {primary: {light: "#123456"}}` keeps the family's `dark`);
 - scalars and lists replace; a list is never appended to (`assets:` in the kit replaces the family's whole list);
@@ -113,7 +168,7 @@ Generated files always go to the kit's own `generated/`; the family's directory 
 
 `profile: web | cli | library | docs` says what the kit is for (top level in schema 1 and schema 2; default `web`, so a
 kit without the key behaves as before). It picks the must-haves that `report` lists as missing (one table,
-`src/brandforge/profiles.py`):
+`must_haves` in `crates/brandforge/src/report.rs`):
 
 | Profile | Must-have master forms | Must-have files in `generated/` |
 | --- | --- | --- |
@@ -143,13 +198,12 @@ A pair under the minimum should differ by an icon or a label too, not by colour 
 
 `build` writes: `tokens.css` (`:root`, `prefers-color-scheme`, `[data-theme]`), `tokens.json` (DTCG; plus any
 [`exports:`](#export-formats-exports-in-brandyaml-optional) formats), `*-dark.svg`,
-`*-mono.svg` (`currentColor`), `favicon.svg` (adapts to the colour scheme), `terminal.json` (below), `manifest.json`, and with resvg the PNG sizes
+`*-mono.svg` (`currentColor`), `favicon.svg` (adapts to the colour scheme), `terminal.json` (below), `manifest.json`, the PNG sizes
 (favicon 16/32/48, apple-touch 180, icon 192/512, maskable 512, avatar 400/1024) and `favicon.ico`.
 
 ### Export formats (`exports:` in brand.yaml, optional)
 
-Other tools read a brand in their own formats. Each format is one exporter (`src/brandforge/exporters/`, one module
-per format) with a name, the spec version it targets and its output files under `generated/`; `brandforge formats`
+Other tools read a brand in their own formats. Each format is one exporter (`crates/brandforge/src/exporters/`) with a name, the spec version it targets and its output files under `generated/`; `brandforge formats`
 lists them. `dtcg` (`tokens.json`, W3C DTCG 2025.10) is always on. The others are opt-in: name them under `exports:`
 (schema 1: top level; schema 2: `outputs.exports`, beside `app_icons`, since both are build targets):
 
@@ -181,9 +235,9 @@ listing it is a config error). Each file is written only when the voice has some
 
 Vale reads each word as a regular expression, so regex characters are escaped (`e.g.` becomes `e\.g\.`). Vale has no
 per-language scope, so the banned words of every language share one rule; a word banned in two languages is written
-once, with the replacement of the first language in `languages:`. Vale's word boundary (`\b`) is ASCII-only in Go's
-regex engine, so check that a banned word in a non-Latin script (Cyrillic, Greek, ...) is caught in your texts. Use it
-from the app repo's `.vale.ini`:
+once, with the replacement of the first language in `languages:`. A Cyrillic banned word is matched too (CI runs the
+export through Vale 3.30.0 with one, and the `design-md` export through `@google/design.md` 0.4.0). Use it from the app
+repo's `.vale.ini`:
 
 ```ini
 StylesPath = brand/generated/vale
@@ -229,8 +283,8 @@ in `_quarto.yml`) or copy it next to your project. Paths in it are relative to `
 | `fonts.*.files` (self-hosted) | `typography.fonts` (`source: file`, one entry per family, `path`, `weight` 100 to 900, `style`) |
 | font roles `body`/`sans`, `display`/`heading`, `mono`/`code` | `typography.base`, `headings`, `monospace` (`family`) |
 
-Keys the kit cannot fill are left out. The test suite validates the output against brand.yml's published JSON Schema,
-vendored in `tests/fixtures/brand-yml/` (MIT, source and version in its `SOURCE.md`).
+Keys the kit cannot fill are left out. The tests compare the output byte for byte with recorded files; brand.yml's
+published JSON Schema is vendored in `tests/fixtures/brand-yml/` (MIT, source and version in its `SOURCE.md`).
 
 `design-md` writes `generated/DESIGN.md` for coding agents (Google Labs DESIGN.md, spec version `alpha`): YAML front
 matter with the tokens, then Markdown sections in the spec's order. Copy or link it to the app repo's root. The first
@@ -246,18 +300,16 @@ front matter line is a YAML comment saying the file is generated.
 | `pairs` | `components.<bg>-<fg>` (and `<bg>-<fg>-dark` when a role differs by mode) with `backgroundColor`/`textColor` as references (`{colors.<role>}` or `{colors.light.<role>}`/`{colors.dark.<role>}`), so `design.md lint` checks their contrast; `## Components` names each pair's kind, level and use |
 | `voice:` | `## Voice & Content Strategy` (personality as "plain, not bland", spellings, banned words per language) and `## Do's and Don'ts` (`- Do:` / `- Don't:` lines); both left out without a `voice:` block |
 
-A token value the spec cannot type is left out, and so is an empty category or section. The tests check the shape the
-spec states (`tests/design_md.py`) and run `design.md lint` when the CLI is on `PATH`
-(`npm install -g @google/design.md`, or `npx @google/design.md lint generated/DESIGN.md` by hand).
+A token value the spec cannot type is left out, and so is an empty category or section. The tests compare the file byte for
+byte with recorded files; to check it against the spec, run `npx @google/design.md lint generated/DESIGN.md`.
 
 `brandforge formats --json` prints `{"schema_version", "formats": [{"name", "spec", "spec_version", "url",
 "always_on", "outputs", "note"}]}`.
 
-Adding a format: a module in `src/brandforge/exporters/` with a pure `render(brand) -> {path: text}`, an `Exporter`
-entry in `REGISTRY` (`exporters/__init__.py`), a validator in `tests/exporter_validators.py` (the contract test fails
-without one), then `uv run python -m brandforge.schema_gen` to refresh the enum. The contract test runs over every entry:
-two renders are equal, every path is relative, under `generated/` and declared in `outputs`, and the validator finds no
-problem.
+Adding a format: a module in `crates/brandforge/src/exporters/` with a pure render function, an entry in
+`formats::REGISTRY`, and its name in `model::EXPORT_NAMES` and in the `exports` enum of both
+[JSON Schemas](#the-json-schemas). Every path it writes is relative, under `generated/` and listed in the entry's
+`outputs`.
 
 ### Voice (`voice:` in brand.yaml, optional)
 
@@ -324,6 +376,20 @@ value on `banner.svg` and the cards, its dark value on `banner-dark.svg`, where 
 
 The sample kit ships a 16 KB subset of Inter SemiBold (`fonts/inter-semibold-subset.woff2`, OFL, licence in
 `legal/OFL-Inter.txt`; Inter 4.1 by rsms, Latin, Latin-1 and Cyrillic) so its banner has text.
+
+### Logo lockup text
+
+The text of a `form: lockup` master (and of its `dark_path` master) is drawn as paths too: `build` writes
+`generated/<id>.svg` with `role="img"`, the master's label and title (added when it has none), and `resolve`, the book
+and the dark and mono variants use that file. The font is chosen as for the banner, here by each element's
+`font-weight`; the other attributes (`class`, `fill`, `transform`) stay on the path.
+
+`check` warns and the master's `<text>` is kept as it is when there is no font file in the kit (`lockup-no-font`), the
+font lacks a character (`lockup-glyph-missing`), or the text uses layout `build` does not draw
+(`lockup-text-unsupported`): nested elements such as `<tspan>`, `x` or `font-size` that are not one number on the
+`<text>` element, `letter-spacing`, `dx`, `style`, or text layout set on a parent element or in CSS (a CSS rule that selects `text` or `tspan` elements, such as
+`text.t`, counts too: style the text by class alone). The master is never
+changed, and its size budget is checked on the master.
 
 ### Terminal palette (`generated/terminal.json`)
 
@@ -392,6 +458,55 @@ A reduce block that starts only opacity animations (a fade or a pulse) is allowe
 `draw-fill` draws an outline, fades the fill in, then fades the outline out (the target needs `stroke`, `stroke-width`
 and `stroke-opacity="0"`, and ends on the still). An asset's optional `note:` says where it is used.
 
+#### Sequences: `fade-out`, `slide`, `colour`, `back`, `loop`
+
+These presets share one timeline per target, so several parts on the same target follow each other (light, hold, leave).
+Between two parts the value holds; where the next one starts from another value, it jumps. `duration` of the animation
+is the whole timeline, and a part without its own `duration` runs to its end.
+
+| Preset or option | Does | Fields (defaults) |
+| --- | --- | --- |
+| `fade` | opacity up to 1 | `opacity`: start at (0) |
+| `fade-out` | opacity down from 1 | `opacity`: end at (0) |
+| `slide` | moves between two offsets | `from_offset`, `to_offset`: `[x, y]` in viewBox units (`[0, 0]`); one is needed |
+| `colour` | changes `fill` and `stroke` | `from_colour`, `to_colour`: `#RRGGBB` (the element's own); one is needed |
+| `back: true` | there in the first half, back in the second | on the four presets above |
+| `loop: true` | repeats the whole timeline for ever | on the animation; only the four presets above, no `replay` |
+
+- **The master is the still frame** unless the animation picks another with `still` (below). To bring in another element
+  (a check mark for the parts), put it in the master with `opacity="0"` and `fade` it in while the others `fade-out`.
+- Without `loop` the animation stays on the last value of each timeline: make it match the master.
+- `colour` needs a hex `fill` or `stroke` attribute on the targeted element itself. Make a grey start colour a role, so
+  the dark variant remaps it.
+- Use one selector per element: two selectors that match the same element are refused.
+- Put `ease: "cubic-bezier(.3,1.5,.6,1)"` on a `slide` for an overshoot.
+
+#### The still frame: `still`
+
+`still: end` or `still: <seconds>` on an animation picks what is shown under reduced motion and wherever nothing
+animates, so a "passed" animation can show its check without a second master:
+
+```yaml
+animation:
+  duration: 3.2
+  still: 2.9        # or: end (the state at `duration`)
+  parts: [...]
+```
+
+`build` writes that moment as plain CSS rules in the animated SVG, outside any media query; the animation overrides them
+while it runs. Without `still` the output is unchanged. Opacity and colour are widely supported; a still that needs
+`translate`, `rotate` or `scale` needs a renderer with CSS transforms (browsers have them). PNG, ICO and favicon exports
+are still made from the master.
+
+#### Reviewing motion: `brandforge frames`
+
+`brandforge frames <dir> [--out brandforge-frames] [--count 12]` writes `<out>/<asset id>.html` for every asset with an
+`animation:`: frames at even times (a loop leaves out its end, which equals its start) and the still frame. Each page is
+self-contained, with no script; the browser draws each frame from the animation paused at that time.
+
+[examples/motion](examples/motion/) has a synthetic master and five declarations: an opening, a loading wave, a run
+that ends in a check mark, and a passed and a failed progress.
+
 The book's Animation section lists every `animated: true` asset in its own large cell (light and dark `<img>`s, so the
 CSS of one animation cannot touch another), with its note, whether it plays once or loops, its size, and a Replay button
 named after the asset in both languages. Each animation plays once when scrolled into view. Under reduced motion the
@@ -438,7 +553,7 @@ $ brandforge dev comment brand mark-tail --author Bo --text "Reads better at 16 
 $ brandforge dev set-status brand mark-tail chosen --became mark
 ```
 
-A sample block for the Mentalang kit is in `examples/mentalang-development.yaml`.
+A sample block is in [`examples/development.yaml`](examples/development.yaml).
 
 ### Colour overrides, dark masters, extra tokens
 
@@ -446,6 +561,10 @@ A sample block for the Mentalang kit is in `examples/mentalang-development.yaml`
   it with `colour_map: {"#0F766E": primary}` (hex or role to hex or role) at the top level or per asset
   (`assets[].colour_map`).
 - `assets[].dark_path: masters/mark-night.svg` uses a hand-made dark master instead of a remap.
+- `check` warns `dark-look` when the mark's background tile (a first shape at least 80% of the viewBox with something
+  drawn on it) turns from dark to light, or back, in the remapped dark variant (contrast between the two colours 3:1 or
+  more). Keep the tile with `colour_map: {"#0F766E": "#0F766E"}` on the asset, give a `dark_path` master, or accept
+  the change with `assets[].accept_dark_look: true`.
 - `tokens:` holds non-colour tokens, for example `radius: {sm: 4px}` and `weight: {bold: 700}`. A group name starts
   with a letter; a token name inside it may start with a digit (`space: {"1": 4px}`, `text: {2xl: 2.25rem}`; quote a
   bare number in YAML). They become `--radius-sm: 4px;` in `tokens.css` and a `radius` group in `tokens.json`. `tokens.json` is valid W3C DTCG 2025.10:
@@ -538,7 +657,7 @@ folio (the overview page builder) includes with `- include: {id: brand}` (manife
 4. Wire it in: link `brand/generated/tokens.css` (or import it from your CSS), point the favicon and manifest icons at
    `brand/generated/favicon.svg`, `favicon.ico` and `png/`, and set `<meta name="theme-color">` from the primary role.
 5. Gate line for the app's `justfile` or CI: `brandforge check . --strict && brandforge build . --check`.
-6. `brandforge report ~/dev/hq/registry` shows which apps still have no kit.
+6. `brandforge report <registry>` shows which repos of a registry still have no kit.
 
 ## Example
 
@@ -575,15 +694,14 @@ itself: the user does (see Install).
 
 ## Development
 
-`just q-check` is the gate: `just q-py` (format check, ruff, basedpyright, pytest with coverage and the layer rules,
-`scripts/boundaries.sh`) and `just q-rust` (cargo fmt, clippy and tests of the Rust port, whose parity test pins the
-Python schema). CI runs the two halves as two jobs on every pull request. See
+`just q-check` is the gate: `just q-rust` (cargo fmt, clippy and the tests of the workspace). CI runs it as the `rust`
+job on every pull request, and a daily `nightly` workflow repeats the whole gate on `main`. Once per clone, `prek install` adds the commit hooks. See
 [AGENTS.md](AGENTS.md) and [ARCHITECTURE.md](ARCHITECTURE.md).
 
 `tests/golden/` freezes the outputs of the sample kit: text files byte-exact, PNG as a committed file plus a hash of
 its decoded RGBA pixels, ICO as directory entries plus a hash per embedded image, and the resvg version used
 (`sample-kit.meta.json`, now 0.45.1, the version of the Docker image). The PNG/ICO test is skipped, with a reason, when
-resvg is absent or another version. `just q-golden-refresh` rewrites the corpus (needs resvg); review the diff.
+resvg is absent or another version. The corpus is the recorded output of the former Python reference; change it only with a reviewed diff.
 
 ## Security
 
@@ -601,14 +719,16 @@ Details: [NOTICE](NOTICE).
 
 ## Needs
 
-Generated from `needs.yaml` (`scripts/needs.py render`).
+Generated from `needs.yaml` (`needs render`).
 
 <!-- needs:begin (generated by scripts/needs.py render; do not edit) -->
 | Need | Contexts | Level | Why |
 | --- | --- | --- | --- |
 | `git` (tool) | develop, ci | required | version control |
-| `uv` (tool) | develop, ci | required | runs scripts/needs.py and the other uv scripts |
+| `uv` (tool) | develop, ci | required | runs the needs app and the other uv scripts |
 | `prek` (tool) | develop, ci | required | runs the quality gate hooks |
 | `gh` (tool) | develop, release | optional | pull requests, issues and releases |
+| `brandforge` (tool) | release | optional | the Rust binary that builds and checks a brand kit (release archive, checked against SHA256SUMS) |
+| `cargo` (tool) | develop, ci | required | builds, tests and lints the Rust binary (just q-rust) |
 | `node` (tool) | develop, ci | optional | markdownlint for the docs |
 <!-- needs:end -->

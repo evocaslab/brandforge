@@ -1,6 +1,6 @@
 [package]
 name = "evocaslab-brandforge"
-version = "0.0.0"
+version = "0.2.0"
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
@@ -10,14 +10,28 @@ description = "Brand kit as code: the typed brand.yaml model, schema and tools"
 [lib]
 name = "brandforge"
 
+[[bin]]
+name = "brandforge"
+path = "src/main.rs"
+doc = false # same name as the library
+
 [dependencies]
-schemars = "1.2.3"
+base64 = "0.23.1" # font `data:` URIs (fonts.py `data_uri`)
+clap = { version = "4.6.10", features = ["derive"] } # the command line; usage errors exit 2 as in Python
+indexmap = { version = "2.14", features = ["serde"] } # maps keep the file's order, which outputs depend on
+jiff = { version = "=1.1.1", default-features = false, features = ["std", "tz-system", "tzdb-zoneinfo"] } # today's date in the local zone (`dev --date` default; std has no local time)
+jsonschema = { version = "0.61.2", default-features = false } # checks brand.yaml against the shipped schemas
+read-fonts = "0.47.0" # reads the font tables (cmap, hmtx, glyf, GPOS kerning); fontations, maintained by Google Fonts
+regex = "1.13"
+resvg = { version = "=0.45.1", default-features = false, features = ["raster-images"] } # PNG export: the version the golden corpus was made with (tests/golden/sample-kit.meta.json); no `text` feature, the masters are outlined
+roxmltree = "0.21.2" # reads SVG masters (svgtools): namespaces, strict, and no entity is fetched
+schemars = { version = "1.2.3", features = ["indexmap2"] }
 serde = { version = "1", features = ["derive"] }
 serde-saphyr = "1.1.0"
-serde_json = "1.0.154"
-
-[dev-dependencies]
-jsonschema = { version = "0.61.2", default-features = false }
+serde_json = { version = "1.0.154", features = ["preserve_order"] }
+sha2 = "0.10.9" # the manifest's `sha256` of each text file (0.11 needs Rust 1.88, the workspace says 1.85)
+similar = "2.7" # the unified diff of `migrate --dry-run`
+woff2-patched = "0.4.0" # WOFF2 to sfnt, pure Rust (read-fonts reads no WOFF2); the brotli crate comes with it
 
 [lints.rust]
 unsafe_code = "forbid"

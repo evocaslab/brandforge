@@ -6,17 +6,58 @@ this file is the summary per version.
 
 ## [Unreleased]
 
+### Fixed
+
+- The `$id` of both brand.yaml JSON Schemas points at their place in `crates/brandforge/assets/` (the old URL returned
+  404), and the README says how the schemas are maintained
+  ([docs/changelog/2026-12-17-after-python-removal.md](docs/changelog/2026-12-17-after-python-removal.md)).
+
+### Removed
+
+- The Python reference package and its test suite; the Rust binary is the only implementation
+  ([docs/changelog/2026-12-17-remove-python.md](docs/changelog/2026-12-17-remove-python.md)).
+
 ### Added
 
+- The Rust loader words JSON Schema errors exactly like the Python tool
+  ([docs/changelog/2026-12-16-rust-loader-schema-messages.md](docs/changelog/2026-12-16-rust-loader-schema-messages.md)).
+- Releases ship the Rust binary for linux and macOS (x86_64, aarch64) with `SHA256SUMS`; the README installs from them,
+  the Docker image runs the binary, and the crate embeds its own templates and schemas
+  ([docs/changelog/2026-12-16-rust-cutover.md](docs/changelog/2026-12-16-rust-cutover.md)).
+- The Rust binary has `brandforge check [--json] [--strict]`, matching the Python command's findings, text, JSON and
+  exit codes ([docs/changelog/2026-12-16-rust-check-command.md](docs/changelog/2026-12-16-rust-check-command.md)).
+- The Rust binary has `brandforge book` (alias `preview`): the offline brand book page, `--fragment` and `--folio`,
+  byte-identical to the Python output
+  ([docs/changelog/2026-12-16-rust-book-command.md](docs/changelog/2026-12-16-rust-book-command.md)).
+- A method page for a kit's tagline, mission, vision and values:
+  [docs/methodology/identity-statements.md](docs/methodology/identity-statements.md).
+- Optional `values:` in brand.yaml (schema 2: `identity.values`): three to five values, each a word, one line and one
+  behaviour; the brand book and the `design-md` export show them after mission and vision.
+- A value may carry `costs` (what is given up for it, one line per language), shown in the book and the export.
+- A kit with `extends:` lists 1-5 values of its own; the family's values are implied, never copied, and the brand book
+  links to the family file. A brand without `extends:` still lists 3-5.
+- Animation presets `fade-out`, `slide` and `colour`, the options `opacity` and `back`, and `loop` on an animation:
+  parts of one target share a timeline, so a logo can load, light up in turn or swap in another element. The master
+  stays the still frame; existing animations build as before. Examples in [examples/motion](examples/motion/).
+- `still: end` or `still: <seconds>` on an animation: the frame shown under reduced motion and where nothing animates.
+- `brandforge frames`: one self-contained page per animation with frames at even times, to review motion.
 - `brandforge agent-help`: a plain-text page for AI agents (commands, flags, exit codes, the `--json` shapes).
 - Every `--json` output (`check`, `resolve`, `report`, `migrate`) carries `schema_version` (now 1).
 - The skill [skills/brandforge/SKILL.md](skills/brandforge/SKILL.md) and the README section "Use with AI agents".
 - `dossier.yaml` and keyed user stories, checked by `dossier check`.
 - `exports:` in brand.yaml (schema 2: `outputs.exports`) and `brandforge formats [--json]`: one module per export
   format under `src/brandforge/exporters/`; DTCG `tokens.json` is always on, nothing else ships yet.
+- `check` warns `dark-look` when the dark variant turns the mark's background tile from dark to light or back; keep
+  the colour with `colour_map`, or accept it with `assets[].accept_dark_look: true`.
+- `generated/manifest.json` records the brandforge `version`; a `build` after an upgrade lists the files that are new.
+- The text of a lockup master is drawn as paths from the kit's font into `generated/<id>.svg`, so the logo no longer
+  depends on the viewer's fonts. `check` warns `lockup-no-font`, `lockup-glyph-missing` or `lockup-text-unsupported`
+  and `<text>` is kept.
 
 ### Changed
 
+- The [docs page](https://docs.evocaslab.com/brandforge/) shows install ways, a first run with real output, tasks and a
+  reference, with navigation, a 404 page, `llms.txt` and a sitemap.
 - The package is `evocaslab-brandforge` (the command and the import stay `brandforge`); the repo is
   `evocaslab/brandforge` (it was `evocaslab/brandkit`; GitHub redirects the old URL).
 - The resvg override is `BRANDFORGE_RESVG`. `BRANDKIT_RESVG` is still read for this release, with a deprecation

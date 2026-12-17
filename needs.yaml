@@ -1,7 +1,7 @@
 # What this repo needs, by context. Schema and rules: HQ practices/needs-by-context.md.
 # Replace this docs-only starter with the repo's real needs (a Rust GUI, a Python/uv service, ...).
-# Check:  scripts/needs.py lint && scripts/needs.py check --context develop
-# Render: scripts/needs.py render   (README table and the setup-check tool list; add the markers first)
+# Check:  needs lint && needs check --context develop
+# Render: needs render   (README table and the setup-check tool list; add the markers first)
 version: 1
 needs:
   - kind: tool
@@ -15,7 +15,7 @@ needs:
     name: uv
     contexts: [develop, ci]
     level: required
-    why: runs scripts/needs.py and the other uv scripts
+    why: runs the needs app and the other uv scripts
     check: command
     fix: "install uv: https://docs.astral.sh/uv/getting-started/installation/"
   - kind: tool
@@ -33,6 +33,21 @@ needs:
     fallback: use the GitHub web UI
     check: command
     fix: install GitHub CLI, then gh auth login
+  - kind: tool
+    name: brandforge
+    contexts: [release]
+    level: optional
+    why: the Rust binary that builds and checks a brand kit (release archive, checked against SHA256SUMS)
+    fallback: run the Docker image
+    check: command
+    fix: "download the archive and SHA256SUMS of a release (README, Install), or cargo install --locked --path crates/brandforge"
+  - kind: tool
+    name: cargo
+    contexts: [develop, ci]
+    level: required
+    why: builds, tests and lints the Rust binary (just q-rust)
+    check: command
+    fix: "install Rust 1.85 or newer: https://rustup.rs"
   - kind: tool
     name: node
     contexts: [develop, ci]

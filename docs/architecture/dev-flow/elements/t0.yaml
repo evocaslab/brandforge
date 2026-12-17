@@ -1,0 +1,7 @@
+id: t0
+kind: container
+name: "T0 commit: prek hooks"
+parent: brandforge
+tech: "prek"
+sources:
+  - {kind: file, ref: .pre-commit-config.yaml}

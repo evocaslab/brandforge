@@ -1,7 +1,8 @@
 # Architecture
 
 brandforge is a command line tool. It reads one `brand.yaml` and a few master SVGs (a "kit"), checks them, and writes
-derived files and a one-file brand book. It has no server, no database and no network use at run time.
+derived files and a one-file brand book. It is one static Rust binary: no server, no database and no network use at run
+time.
 
 ## Context
 
@@ -10,7 +11,6 @@ flowchart LR
     maintainer([Maintainer or CI])
     kit[(Kit in the app repo:<br/>brand/brand.yaml + masters + fonts)]
     registry[(HQ registry YAML<br/>work.yaml, personal.yaml)]
-    resvg[[resvg<br/>optional, external]]
     bf[brandforge CLI]
     out[(brand/generated/:<br/>tokens, SVG variants, favicon,<br/>PNG/ICO, brand-book.html)]
     app[App build or website]
@@ -18,78 +18,80 @@ flowchart LR
     maintainer -->|runs commands| bf
     kit -->|read| bf
     registry -->|read-only, report| bf
-    bf -->|rasterise| resvg
     bf -->|write| out
     out --> app
     out -->|reviewed in a browser| maintainer
 ```
 
 - The kit is the only input that matters; `generated/` is always rebuilt from it.
-- `resvg` is the one external tool. Without it `build` writes everything except PNG and ICO files and says so.
+- PNG and ICO rendering is compiled in (the `resvg` crate), so there is no external tool to install.
 - `report` reads an HQ registry and each listed repo's kit, and never writes.
 
-## Containers (modules)
+## Modules (`crates/brandforge/src/`)
 
-The package `src/brandforge/` is one Python process. Its parts, by layer:
+The parts, by layer. An arrow means "uses"; only the main ones are drawn.
 
 ```mermaid
 flowchart TD
-    cli[cli.py<br/>Typer commands]
+    cli[main.rs, cli.rs<br/>clap commands, exit codes]
     subgraph commands
-      scaffold[scaffold.py, bootstrap.py<br/>init, init --from]
-      check[check.py<br/>validate]
-      build[build.py, extension.py, banner.py<br/>plan + write, extension icons, README banner]
-      preview[preview.py, devtab.py<br/>brand book]
-      report[report.py<br/>registry report]
-      devedit[devedit.py<br/>dev block editor]
+      start[scaffold, bootstrap, migrate<br/>init, init --from, schema 1 to 2]
+      check[check<br/>validate]
+      build[build, extension, banner, lockup<br/>plan + write]
+      book[book_cmd, preview, devtab, folio,<br/>frames_cmd, sheet<br/>brand book, frame sheets]
+      report[report<br/>registry report]
+      dev[dev_cmd, devedit<br/>development block editor]
     end
     subgraph domain
-      config[config.py, schema.py, profiles.py<br/>strict model of brand.yaml, must-haves per profile]
-      inherit[inherit.py<br/>extends: merge, rebase, chain]
-      assets[assets.py<br/>asset list, resolver]
-      contrast[contrast.py, cvd.py, terminal.py<br/>WCAG ratios, colour-vision check, terminal palette]
-      svg[svgtools.py, animation.py, scope.py<br/>SVG and CSS transforms]
-      tokens[tokens.py, fonts.py<br/>DTCG tokens, @font-face]
-      exporters[exporters/<br/>one module per export format, REGISTRY]
-      text[booktext.py, preview_text.py<br/>safe Markdown, UI strings]
+      load[load, grouped, inherit, rules<br/>YAML, extends, schema, rules]
+      model[model<br/>the typed brand.yaml]
+      assets[assets<br/>asset list, resolver]
+      colour[colour, terminal<br/>WCAG ratios, colour vision, terminal palette]
+      svg[svgtools, animation, timeline, still, scope<br/>SVG and CSS transforms]
+      tokens[tokens, fonts, glyphs<br/>DTCG tokens, font-face, glyph outlines]
+      exporters[formats, exporters/<br/>one module per export format]
+      text[booktext, preview_text, text, pyyaml<br/>safe Markdown, UI strings, output formatting]
+      raster[raster<br/>PNG and ICO]
+      legal[legal<br/>licence and trademark notice]
     end
 
-    cli --> scaffold & check & build & preview & report & devedit
+    cli --> start & check & build & book & report & dev
     cli -->|formats| exporters
-    build --> exporters
-    exporters --> tokens
     check --> build
-    preview --> build
+    book --> build
     report --> check & build
-    check & build & preview & devedit --> config
-    config --> inherit
-    build & preview --> assets
-    build & check & preview --> contrast
-    build & check & preview --> svg
-    build & preview --> tokens
-    preview & check --> text
+    start & check & book & report & dev --> load
+    load --> model
+    build --> exporters & assets & svg & raster & legal
+    exporters --> tokens
+    check --> colour & svg & text
+    book --> colour & svg & tokens & text
 ```
 
-Layers: `cli.py` parses arguments and maps results to exit codes (0 ok, 1 findings, 2 no kit or bad usage); the command
-modules do one job each; the domain modules are pure functions of the parsed `Brand` model.
+Layers: `cli.rs` parses arguments and maps results to exit codes (0 ok, 1 findings, 2 no kit or bad usage); the command
+modules do one job each; the domain modules work on the parsed `Brand` model.
 
 ## Key decisions
 
-- **Parse, don't validate.** `brand.yaml` is checked against a generated JSON Schema (`brand.schema.json`, made from the
-  pydantic model by `schema_gen.py`), then parsed once into strict models in `config.py`. Later code takes the model.
-- **Plan, then write.** `build.plan` computes every output as bytes; the writer saves a file only when its bytes
+- **Parse, don't validate.** `load` checks `brand.yaml` against a JSON Schema built into the binary (one per file shape,
+  see [the JSON Schemas](README.md#the-json-schemas)), turns a `schema: 2` file into the `schema: 1` shape
+  (`grouped`), then parses it once into the strict types of `model` and applies the rules a schema cannot say (`rules`).
+  Later code takes the model.
+- **Plan, then write.** `build::plan` computes every output in memory; `build::build` saves a file only when its bytes
   change. There are no timestamps, so a second run changes nothing, and `build --check` lists stale files. A test pins
   this idempotency.
 - **`check` is pure.** It reads files and never writes. It compares `generated/` with a fresh plan to find stale files.
 - **The book loads nothing from the network.** Fonts, images and the replay script are inline; a test pins it. User text
-  goes through a small Markdown subset (`booktext.py`) that refuses external URLs and scripts.
-- **Safe SVG only.** `svgtools.py` rejects external URLs, scripts and `foreignObject`, and every animation sits inside
+  goes through a small Markdown subset (`booktext`) that refuses external URLs and scripts.
+- **Safe SVG only.** `svgtools` rejects external URLs, scripts and `foreignObject`, and every animation sits inside
   `prefers-reduced-motion: no-preference`.
-- **Family kits merge before parsing.** `extends:` names a family brand file in the repo. `inherit.resolve` follows
-  the chain with an injected file reader, rebases the family's file paths onto the kit, and merges (`inherit.merge`:
-  maps by key, lists and scalars replace, `null` unsets). The merged document then goes through the JSON Schema and the
-  model like any kit; the family directories travel as validation context, so inherited files may live there and only
-  there.
+- **The Python reference is the recorded spec.** The crate was ported from a Python package that has since been removed.
+  Its outputs and messages are kept as the golden corpus (`tests/golden/`) and the parity vectors (`tests/data/`), and
+  the `parity_*` tests compare the binary with them.
+- **Family kits merge before parsing.** `extends:` names a family brand file in the repo. `inherit::resolve` follows
+  the chain with an injected file reader, rebases the family's file paths onto the kit, and merges (maps by key, lists
+  and scalars replace, `null` unsets). The merged document then goes through the JSON Schema and the model like any kit;
+  the model keeps the family directories, so inherited files may live there and only there.
 
 ```mermaid
 flowchart LR
@@ -98,7 +100,7 @@ flowchart LR
     kit[(lib/brand.yaml<br/>extends: ../family/brand.yaml)]
     rebase[rebase paths<br/>onto the kit]
     merge[merge<br/>maps by key, replace, null unsets]
-    model[schema + model checks<br/>context: family dirs]
+    model[schema + model checks<br/>plus family dirs]
     out[(lib/generated/)]
     core --> rebase
     family --> rebase
@@ -107,47 +109,43 @@ flowchart LR
     merge --> model --> out
 ```
 
-- **One module per export format.** `exporters/` holds a registry of `Exporter` entries (name, spec and version,
-  declared outputs, `always_on`, a pure `render(brand) -> {path: text}`). `build.plan` renders the always-on ones
-  (`dtcg`: `tokens.json`) plus those `exports:` names, and refuses a path outside `generated/`, an undeclared path, or a
-  path another output writes. `config.EXPORT_NAMES` is filled from the registry when the package is imported (as
-  `NORMALISERS` is by `config2`), so the model checks names without importing the exporters; `schema_gen` writes the
-  names as the `exports` enum. A contract test runs over every entry and needs a validator per format.
+- **One module per export format.** `formats::REGISTRY` lists every format (name, spec and version, declared outputs,
+  `always_on`, a pure `render(&Brand)` from `exporters/`). `build::plan` renders the always-on ones (`dtcg`:
+  `tokens.json`) plus those `exports:` names. The accepted names are `model::EXPORT_NAMES`, which the JSON Schemas hold
+  as an enum.
 
 ```mermaid
 flowchart LR
     yaml[(brand.yaml<br/>exports: or outputs.exports)]
-    model[config.Brand.exports<br/>checked against EXPORT_NAMES]
-    registry[exporters.REGISTRY<br/>dtcg always on, others opt-in]
-    pick[selected: always-on + listed]
-    render[render each: path -> text<br/>under generated/, declared, no clash]
-    plan[build.plan texts<br/>+ manifest]
+    names[model::EXPORT_NAMES<br/>checked by schema and model]
+    registry[formats::REGISTRY<br/>dtcg always on, others opt-in]
+    render[exporters::render_selected<br/>path -> text under generated/]
+    plan[build::plan<br/>+ manifest]
     formats[brandforge formats<br/>text or --json]
-    yaml --> model --> pick
-    registry --> pick --> render --> plan
+    yaml --> names --> render
+    registry --> render --> plan
     registry --> formats
 ```
 
-- **The resolver is a pure function** (`assets.resolve`) with test vectors in `tests/data/resolve-vectors.json`, so
-  other implementations can copy it.
+- **The resolver is a pure function** (`assets`) with test vectors in `tests/data/resolve-vectors.json`, so other
+  implementations can copy it.
 
 ## Data flow of `build`
 
 ```mermaid
 sequenceDiagram
     participant U as User
-    participant C as cli.py
-    participant K as config.py
-    participant B as build.py
-    participant R as resvg
+    participant C as cli
+    participant L as load
+    participant B as build
     participant F as generated/
     U->>C: brandforge build DIR
-    C->>K: load brand.yaml (schema, then model)
-    K-->>C: Brand
-    C->>B: plan(Brand, masters)
-    B-->>C: files as bytes (tokens, SVGs, manifest)
-    C->>R: rasterise sizes (if resvg is found)
-    C->>F: write only changed files
+    C->>L: load brand.yaml (schema, then model)
+    L-->>C: Brand
+    C->>B: build(kit, Brand)
+    B->>B: plan: tokens, SVGs, manifest, raster jobs
+    B->>F: write only changed files (PNG and ICO rendered here)
+    B-->>C: report
     C-->>U: summary, exit code
 ```
 
@@ -155,10 +153,10 @@ sequenceDiagram
 
 | Path | Role |
 | --- | --- |
-| `src/brandforge/` | The package (above). `templates/` holds the sample kit and the book's CSS and JS. |
-| `tests/` | Unit, golden and integration tests; `resvg` tests skip when it is absent. |
+| `crates/brandforge/` | The crate (above). `assets/` holds the schemas, the sample kit and the book's CSS and JS; `tests/` the parity and acceptance tests. |
+| `tests/` | Golden corpus, parity vectors and third-party fixtures. |
 | `examples/` | Sample `development:` block. |
-| `Dockerfile` | Pinned toolchain image (resvg, locked dependencies, non-root). |
+| `Dockerfile` | Image with the Rust binary (locked dependencies, resvg compiled in, non-root). |
 | `just/` | `q-check`, the gate, and the Docker recipes. |
 
 See [user stories](docs/user-stories.md) for who uses which command, and the [README](README.md) for every option.

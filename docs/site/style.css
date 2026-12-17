@@ -1,60 +1,204 @@
+/* Colour roles from ../../brand/brand.yaml (change them there first, then here). System fonts only.
+   --fail and --warn are for the example output; the brand has no such roles. */
 :root {
+  --paper: #f6f7fb;
+  --surface: #ffffff;
+  --ink: #14151f;
+  --muted: #545868;
+  --link: #2f3db0;
+  --focus: #14151e;
+  --line: #e4e7f2;
+  --fail: #a1260d;
+  --warn: #7a4d00;
   color-scheme: light dark;
-  --fg: #1b1b1f;
-  --bg: #fbfbfd;
-  --muted: #5c5c66;
-  --code-bg: #eeeef2;
-  --link: #2851a3;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --fg: #e8e8ee;
-    --bg: #15151a;
-    --muted: #a0a0ab;
-    --code-bg: #25252d;
-    --link: #8fb0ff;
+    --paper: #111219;
+    --surface: #1a1c26;
+    --ink: #eceef8;
+    --muted: #a9aec4;
+    --link: #a9b3ff;
+    --focus: #edeff8;
+    --line: #262938;
+    --fail: #ff9b87;
+    --warn: #f0b84a;
   }
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--fg);
-  font: 16px/1.55 system-ui, sans-serif;
-}
-
-main {
-  max-width: 44rem;
-  margin: 0 auto;
-  padding: 2rem 1rem 3rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.6 system-ui, "Segoe UI", Roboto, "Noto Sans", "DejaVu Sans", sans-serif;
 }
 
 a {
   color: var(--link);
 }
 
-code,
-pre {
-  font-family: ui-monospace, monospace;
-  background: var(--code-bg);
-  border-radius: 4px;
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.skip {
+  position: absolute;
+  left: -999px;
+}
+
+.skip:focus {
+  left: 1rem;
+  top: 1rem;
+  background: var(--surface);
+  padding: 0.5rem;
+}
+
+.site-header,
+main,
+.site-footer {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 0.75rem 1rem;
+}
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.home {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.home b {
+  color: var(--link);
+}
+
+.site-header ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.5rem 0 0;
+  font-size: 2.2rem;
+  line-height: 1.2;
+}
+
+h2 {
+  margin: 2.5rem 0 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line);
+}
+
+h3 {
+  margin: 1.75rem 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.lead {
+  margin: 0.5rem 0;
+  font-size: 1.05rem;
 }
 
 code {
-  padding: 0 0.25em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
 }
 
 pre {
-  padding: 0.75rem 1rem;
   overflow-x: auto;
+  margin: 0.75rem 0;
+  padding: 0.6rem 0.8rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  line-height: 1.5;
 }
 
 pre code {
-  padding: 0;
+  font-size: 0.85rem;
+  overflow-wrap: normal;
 }
 
-.small {
+/* The first screen's command and output, readable whole on a phone. */
+.wrap {
+  white-space: pre-wrap;
+}
+
+.wrap code {
+  overflow-wrap: anywhere;
+}
+
+figure {
+  margin: 0.75rem 0;
+}
+
+figure pre {
+  margin-bottom: 0.25rem;
+}
+
+figcaption {
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: 0.9rem;
+}
+
+.cmd {
+  font-weight: 700;
+}
+
+.fail {
+  color: var(--fail);
+}
+
+.warn {
+  color: var(--warn);
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+td:first-child code {
+  overflow-wrap: normal;
+}
+
+.site-footer {
+  margin-top: 2rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.9rem;
 }

@@ -1,0 +1,1599 @@
+{
+ "foreign": [
+  "not valid YAML"
+ ],
+ "cases": [
+  {
+   "name": "minimal",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\n"
+   },
+   "brand": {
+    "schema": 1,
+    "extends": null,
+    "profile": "web",
+    "name": {
+     "en": "Example Co"
+    },
+    "tagline": {
+     "en": "Things"
+    },
+    "mission": {
+     "en": "Do things"
+    },
+    "vision": {
+     "en": "See things"
+    },
+    "values": null,
+    "languages": [
+     {
+      "code": "en",
+      "label": "EN",
+      "name": null
+     }
+    ],
+    "default_language": "en",
+    "roles": {
+     "paper": {
+      "light": "#FFFFFF",
+      "dark": "#000000",
+      "meaning": null
+     },
+     "ink": {
+      "light": "#000000",
+      "dark": "#FFFFFF",
+      "meaning": null
+     }
+    },
+    "pairs": [],
+    "fonts": {},
+    "required_chars": null,
+    "assets": [
+     {
+      "id": "mark",
+      "form": "mark",
+      "path": "mark.svg",
+      "label": null,
+      "note": null,
+      "animated": false,
+      "animation": null,
+      "dark": true,
+      "dark_path": null,
+      "colour_map": {},
+      "accept_dark_look": false,
+      "mono": null,
+      "max_bytes": null,
+      "safe_radius": null
+     }
+    ],
+    "budgets": {
+     "svg_bytes": 8192,
+     "animated_svg_bytes": 16384
+    },
+    "icons": {
+     "background_role": "paper"
+    },
+    "book": {
+     "story": null,
+     "candidates": [],
+     "usage": null,
+     "downloads": [],
+     "sections": [],
+     "footer": true,
+     "audience": "developer",
+     "show_development": false,
+     "development_label": null
+    },
+    "development": null,
+    "cvd": null,
+    "legal": null,
+    "voice": null,
+    "colour_map": {},
+    "tokens": {},
+    "exports": []
+   }
+  },
+  {
+   "name": "full",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\nprofile: cli\npairs: [{fg: ink, bg: paper, use: body}]\nfonts:\n  body: {family: Example Sans, fallback: [sans-serif], files: [{path: fonts/a.woff2, weight: \"100 900\"}]}\ntokens: {space: {\"2\": 8px, \"1\": 4px}, line: {tight: 1.2, one: 1}}\nvoice:\n  personality: [{is: {en: plain}, not: {en: blunt}}]\n  banned: {en: [{word: utilise, use: use}]}\n  spellings: [ExampleCo]\nlegal: {owner: Example Co, artwork_license: CC-BY-4.0, assets: {mark: {artwork_license: MIT}}}\nexports: [vale, dtcg]\nbook:\n  usage:\n    clear_space: {fraction: 0.5}\n    rules: [{kind: dont, text: {en: Never}, treatment: stretch, on: ink}]\ndevelopment:\n  items:\n    - id: motto\n      title: {en: Motto}\n      kind: copy\n      status: exploring\n      variants: [{id: a, label: A, author: Ann, date: \"2026-01-02\", text: Hello}]\n      comments: [{id: c1, author: Ann, date: \"2026-01-03\", text: Fine}]\n"
+   },
+   "brand": {
+    "schema": 1,
+    "extends": null,
+    "profile": "cli",
+    "name": {
+     "en": "Example Co"
+    },
+    "tagline": {
+     "en": "Things"
+    },
+    "mission": {
+     "en": "Do things"
+    },
+    "vision": {
+     "en": "See things"
+    },
+    "values": null,
+    "languages": [
+     {
+      "code": "en",
+      "label": "EN",
+      "name": null
+     }
+    ],
+    "default_language": "en",
+    "roles": {
+     "paper": {
+      "light": "#FFFFFF",
+      "dark": "#000000",
+      "meaning": null
+     },
+     "ink": {
+      "light": "#000000",
+      "dark": "#FFFFFF",
+      "meaning": null
+     }
+    },
+    "pairs": [
+     {
+      "fg": "ink",
+      "bg": "paper",
+      "kind": "text",
+      "level": "aa",
+      "use": "body",
+      "themes": [
+       "light",
+       "dark"
+      ]
+     }
+    ],
+    "fonts": {
+     "body": {
+      "family": "Example Sans",
+      "fallback": [
+       "sans-serif"
+      ],
+      "license": null,
+      "note": null,
+      "files": [
+       {
+        "path": "fonts/a.woff2",
+        "weight": "100 900",
+        "style": "normal",
+        "unicode_range": null
+       }
+      ],
+      "license_file": null,
+      "required_chars": null
+     }
+    },
+    "required_chars": null,
+    "assets": [
+     {
+      "id": "mark",
+      "form": "mark",
+      "path": "mark.svg",
+      "label": null,
+      "note": null,
+      "animated": false,
+      "animation": null,
+      "dark": true,
+      "dark_path": null,
+      "colour_map": {},
+      "accept_dark_look": false,
+      "mono": null,
+      "max_bytes": null,
+      "safe_radius": null
+     }
+    ],
+    "budgets": {
+     "svg_bytes": 8192,
+     "animated_svg_bytes": 16384
+    },
+    "icons": {
+     "background_role": "paper"
+    },
+    "book": {
+     "story": null,
+     "candidates": [],
+     "usage": {
+      "clear_space": {
+       "asset": "mark",
+       "fraction": 0.5,
+       "note": null
+      },
+      "min_sizes": [],
+      "rules": [
+       {
+        "kind": "dont",
+        "text": {
+         "en": "Never"
+        },
+        "asset": "mark",
+        "treatment": "stretch",
+        "background": "ink"
+       }
+      ]
+     },
+     "downloads": [],
+     "sections": [],
+     "footer": true,
+     "audience": "developer",
+     "show_development": false,
+     "development_label": null
+    },
+    "development": {
+     "items": [
+      {
+       "id": "motto",
+       "title": {
+        "en": "Motto"
+       },
+       "kind": "copy",
+       "status": "exploring",
+       "variants": [
+        {
+         "id": "a",
+         "label": "A",
+         "author": "Ann",
+         "date": "2026-01-02",
+         "path": null,
+         "colours": null,
+         "text": "Hello"
+        }
+       ],
+       "comments": [
+        {
+         "id": "c1",
+         "author": "Ann",
+         "date": "2026-01-03",
+         "text": "Fine",
+         "reply_to": null
+        }
+       ],
+       "pick": null,
+       "became": null
+      }
+     ]
+    },
+    "cvd": null,
+    "legal": {
+     "owner": "Example Co",
+     "artwork_license": "CC-BY-4.0",
+     "license_file": null,
+     "trademark": null,
+     "assets": {
+      "mark": {
+       "artwork_license": "MIT",
+       "license_file": null
+      }
+     }
+    },
+    "voice": {
+     "personality": [
+      {
+       "is": {
+        "en": "plain"
+       },
+       "not": {
+        "en": "blunt"
+       }
+      }
+     ],
+     "do_dont": [],
+     "banned": {
+      "en": [
+       {
+        "word": "utilise",
+        "use": "use"
+       }
+      ]
+     },
+     "spellings": [
+      "ExampleCo"
+     ]
+    },
+    "colour_map": {},
+    "tokens": {
+     "space": {
+      "2": "8px",
+      "1": "4px"
+     },
+     "line": {
+      "tight": 1.2,
+      "one": 1
+     }
+    },
+    "exports": [
+     "vale",
+     "dtcg"
+    ]
+   }
+  },
+  {
+   "name": "inconsistent",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {de: Dinge}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: fr\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets:\n  - {id: mark, form: mark, path: mark.svg, colour_map: {nope: ink}}\n  - {id: still, form: still, path: still.svg}\n  - {id: still, form: still, path: still.svg}\npairs: [{fg: ghost, bg: paper}]\nicons: {background_role: ghost}\ncvd: {groups: [[ink, ghost]]}\ntokens: {color: {a: 1}}\nexports: [vale]\nvoice:\n  banned: {de: [{word: Utilise}, {word: utilise}]}\n  spellings: [A, A]\nlegal: {owner: Example Co, artwork_license: MIT, assets: {gone: {artwork_license: MIT}}}\nbook:\n  usage: {min_sizes: [{asset: gone, px: 8}], rules: [{kind: do, text: {de: x}, background: ghost}]}\n  sections: [{id: a, title: {en: A}, files: {de: a.md}}, {id: a, title: {en: A}, files: {en: a.md}}]\ndevelopment:\n  items:\n    - id: one\n      title: {en: One}\n      kind: mark\n      status: chosen\n      pick: ghost\n      comments: [{author: Ann, date: \"2026-01-03\", text: {de: x}, reply_to: gone}]\n    - {id: one, title: {en: One}, kind: mark, status: idea, became: gone}\n"
+   },
+   "errors": [
+    "brand.yaml: Value error, default_language 'fr' is not in languages; tagline: keys ['de'] must equal languages ['en']; book.usage.rules[0].text: keys ['de'] must equal languages ['en']; book.usage.min_sizes.asset: unknown asset 'gone'; book.usage.rules.background: unknown role 'ghost'; book.sections.a.files: needs the default language; book.sections.a.files: 'de' is not in languages; book.sections.a.files: needs the default language; book.sections: duplicate id; legal.assets: unknown asset 'gone'; voice.banned: 'de' is not in languages; voice.banned.de: duplicate word 'utilise'; voice.spellings: duplicate spelling; development.items: duplicate id; development.items.one.pick: unknown variant 'ghost'; development.items.one: a chosen item must name the asset it became (`became: <asset id>`); development.items.one.comments[0].reply_to: unknown comment 'gone'; development.items.one.comments[0].text: keys ['de'] must equal languages ['en']; development.items.one.became: only a chosen item names the asset it became; development.items.one.became: unknown asset 'gone'; tokens.color: the group name is taken by the generated colour and font tokens; assets.mark.colour_map: 'nope' is neither a #RRGGBB colour nor a role; pairs: unknown role 'ghost'; cvd.groups: unknown role 'ghost'; icons.background_role: unknown role 'ghost'; assets: duplicate id"
+   ]
+  },
+  {
+   "name": "bad-parts",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: fr\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nfonts: {body: {family: Example Sans, fallback: [serif], files: [{path: ../a.woff2}]}}\nassets:\n  - id: mark\n    form: mark\n    path: mark.svg\n    animation:\n      duration: 2\n      parts: [{target: \"#a\", preset: fade, count: 2, speed: 1}, {target: \"#b\", preset: spin}]\n  - id: still\n    form: still\n    path: still.svg\n    animation: {duration: 2, parts: [{target: \"#a\", preset: fade, start: 1.5, duration: 1}]}\ndevelopment:\n  items:\n    - id: one\n      title: {en: One}\n      kind: mark\n      status: idea\n      variants:\n        - {id: a, label: A, author: Ann, date: \"2026-01-02\"}\n        - {id: b, label: B, author: Ann, date: \"2026-01-02\", text: x, path: x.svg}\n        - {id: c, label: C, author: Ann, date: \"2026-01-02\", colours: {}}\n"
+   },
+   "errors": [
+    "fonts.body.files.0: Value error, font path '../a.woff2' must be relative to the kit and stay inside it",
+    "assets.0.animation.parts.0: Value error, preset 'fade' does not take speed, count",
+    "assets.0.animation.parts.1: Value error, preset 'spin' needs `speed` (turns per second)",
+    "assets.1.animation: Value error, part #a: start + duration (2.5 s) is over the total 2 s",
+    "development.items.0.variants.0: Value error, variant 'a' needs exactly one of path, colours, text (has none)",
+    "development.items.0.variants.1: Value error, variant 'b' needs exactly one of path, colours, text (has ['path', 'text'])",
+    "development.items.0.variants.2: Value error, variant 'c': colours must not be empty"
+   ]
+  },
+  {
+   "name": "timeline",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets:\n  - {id: a0, form: mark, path: a.svg, animation: {duration: 4, loop: true, parts: [{target: \"#a\", preset: fade, duration: 1, back: true}, {target: \"#a\", preset: fade-out, start: 2, opacity: 0.2}, {target: \"#a\", preset: slide, to_offset: [4, 0]}, {target: \"#b\", preset: colour, from_colour: \"#112233\"}]}}\n  - {id: a1, form: mark, path: a.svg, animation: {duration: 2, still: end, parts: [{target: \"#a\", preset: fade}]}}\n  - {id: a2, form: mark, path: a.svg, animation: {duration: 2, still: 1.5, parts: [{target: \"#a\", preset: fade}]}}\n"
+   },
+   "brand": {
+    "schema": 1,
+    "extends": null,
+    "profile": "web",
+    "name": {
+     "en": "Example Co"
+    },
+    "tagline": {
+     "en": "Things"
+    },
+    "mission": {
+     "en": "Do things"
+    },
+    "vision": {
+     "en": "See things"
+    },
+    "values": null,
+    "languages": [
+     {
+      "code": "en",
+      "label": "EN",
+      "name": null
+     }
+    ],
+    "default_language": "en",
+    "roles": {
+     "paper": {
+      "light": "#FFFFFF",
+      "dark": "#000000",
+      "meaning": null
+     },
+     "ink": {
+      "light": "#000000",
+      "dark": "#FFFFFF",
+      "meaning": null
+     }
+    },
+    "pairs": [],
+    "fonts": {},
+    "required_chars": null,
+    "assets": [
+     {
+      "id": "a0",
+      "form": "mark",
+      "path": "a.svg",
+      "label": null,
+      "note": null,
+      "animated": false,
+      "animation": {
+       "duration": 4.0,
+       "parts": [
+        {
+         "target": "#a",
+         "preset": "fade",
+         "start": 0.0,
+         "duration": 1.0,
+         "ease": null,
+         "from_angle": null,
+         "origin": null,
+         "direction": null,
+         "speed": null,
+         "spin_up": null,
+         "settle": null,
+         "end": null,
+         "count": null,
+         "scale": null,
+         "from_offset": null,
+         "to_offset": null,
+         "opacity": null,
+         "from_colour": null,
+         "to_colour": null,
+         "back": true
+        },
+        {
+         "target": "#a",
+         "preset": "fade-out",
+         "start": 2.0,
+         "duration": null,
+         "ease": null,
+         "from_angle": null,
+         "origin": null,
+         "direction": null,
+         "speed": null,
+         "spin_up": null,
+         "settle": null,
+         "end": null,
+         "count": null,
+         "scale": null,
+         "from_offset": null,
+         "to_offset": null,
+         "opacity": 0.2,
+         "from_colour": null,
+         "to_colour": null,
+         "back": null
+        },
+        {
+         "target": "#a",
+         "preset": "slide",
+         "start": 0.0,
+         "duration": null,
+         "ease": null,
+         "from_angle": null,
+         "origin": null,
+         "direction": null,
+         "speed": null,
+         "spin_up": null,
+         "settle": null,
+         "end": null,
+         "count": null,
+         "scale": null,
+         "from_offset": null,
+         "to_offset": [
+          4.0,
+          0.0
+         ],
+         "opacity": null,
+         "from_colour": null,
+         "to_colour": null,
+         "back": null
+        },
+        {
+         "target": "#b",
+         "preset": "colour",
+         "start": 0.0,
+         "duration": null,
+         "ease": null,
+         "from_angle": null,
+         "origin": null,
+         "direction": null,
+         "speed": null,
+         "spin_up": null,
+         "settle": null,
+         "end": null,
+         "count": null,
+         "scale": null,
+         "from_offset": null,
+         "to_offset": null,
+         "opacity": null,
+         "from_colour": "#112233",
+         "to_colour": null,
+         "back": null
+        }
+       ],
+       "replay": [],
+       "loop": true,
+       "still": null
+      },
+      "dark": true,
+      "dark_path": null,
+      "colour_map": {},
+      "accept_dark_look": false,
+      "mono": null,
+      "max_bytes": null,
+      "safe_radius": null
+     },
+     {
+      "id": "a1",
+      "form": "mark",
+      "path": "a.svg",
+      "label": null,
+      "note": null,
+      "animated": false,
+      "animation": {
+       "duration": 2.0,
+       "parts": [
+        {
+         "target": "#a",
+         "preset": "fade",
+         "start": 0.0,
+         "duration": null,
+         "ease": null,
+         "from_angle": null,
+         "origin": null,
+         "direction": null,
+         "speed": null,
+         "spin_up": null,
+         "settle": null,
+         "end": null,
+         "count": null,
+         "scale": null,
+         "from_offset": null,
+         "to_offset": null,
+         "opacity": null,
+         "from_colour": null,
+         "to_colour": null,
+         "back": null
+        }
+       ],
+       "replay": [],
+       "loop": false,
+       "still": "end"
+      },
+      "dark": true,
+      "dark_path": null,
+      "colour_map": {},
+      "accept_dark_look": false,
+      "mono": null,
+      "max_bytes": null,
+      "safe_radius": null
+     },
+     {
+      "id": "a2",
+      "form": "mark",
+      "path": "a.svg",
+      "label": null,
+      "note": null,
+      "animated": false,
+      "animation": {
+       "duration": 2.0,
+       "parts": [
+        {
+         "target": "#a",
+         "preset": "fade",
+         "start": 0.0,
+         "duration": null,
+         "ease": null,
+         "from_angle": null,
+         "origin": null,
+         "direction": null,
+         "speed": null,
+         "spin_up": null,
+         "settle": null,
+         "end": null,
+         "count": null,
+         "scale": null,
+         "from_offset": null,
+         "to_offset": null,
+         "opacity": null,
+         "from_colour": null,
+         "to_colour": null,
+         "back": null
+        }
+       ],
+       "replay": [],
+       "loop": false,
+       "still": 1.5
+      },
+      "dark": true,
+      "dark_path": null,
+      "colour_map": {},
+      "accept_dark_look": false,
+      "mono": null,
+      "max_bytes": null,
+      "safe_radius": null
+     }
+    ],
+    "budgets": {
+     "svg_bytes": 8192,
+     "animated_svg_bytes": 16384
+    },
+    "icons": {
+     "background_role": "paper"
+    },
+    "book": {
+     "story": null,
+     "candidates": [],
+     "usage": null,
+     "downloads": [],
+     "sections": [],
+     "footer": true,
+     "audience": "developer",
+     "show_development": false,
+     "development_label": null
+    },
+    "development": null,
+    "cvd": null,
+    "legal": null,
+    "voice": null,
+    "colour_map": {},
+    "tokens": {},
+    "exports": []
+   }
+  },
+  {
+   "name": "bad-timeline",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets:\n  - {id: a0, form: mark, path: a.svg, animation: {duration: 2, loop: true, replay: [hover], parts: [{target: \"#a\", preset: spin, speed: 1}]}}\n  - {id: a1, form: mark, path: a.svg, animation: {duration: 2, loop: true, parts: [{target: \"#a\", preset: draw-in}]}}\n  - {id: a2, form: mark, path: a.svg, animation: {duration: 2, parts: [{target: \"#a\", preset: slide, to_offset: [1, 1]}, {target: \"#a\", preset: slide, start: 1, to_offset: [2, 2]}]}}\n  - {id: a3, form: mark, path: a.svg, animation: {duration: 2, parts: [{target: \"#a\", preset: fade, back: false}, {target: \"#a\", preset: fade-out, start: 3}]}}\n  - {id: a4, form: mark, path: a.svg, animation: {duration: 2, still: 2.5, parts: [{target: \"#a\", preset: fade, start: 3}]}}\n"
+   },
+   "errors": [
+    "assets.0.animation: Value error, a looping animation takes no `replay`",
+    "assets.1.animation: Value error, part #a: preset 'draw-in' cannot be in a loop (use fade, fade-out, slide, colour)",
+    "assets.2.animation: Value error, part #a: two translate parts overlap in time (give each a `duration`)",
+    "assets.3.animation: Value error, part #a: start 3 s is not before the total 2 s",
+    "assets.4.animation: Value error, still: 2.5 s is over the total 2 s"
+   ]
+  },
+  {
+   "name": "bad-timeline-parts",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets:\n  - {id: a0, form: mark, path: a.svg, animation: {duration: 2, parts: [{target: \"#a\", preset: slide}, {target: \"#a\", preset: colour}, {target: \"#a\", preset: draw-in, back: true, opacity: 0.5, to_offset: [1, 1]}, {target: \"#a\", preset: fade, from_colour: \"#112233\", to_colour: \"#112233\"}]}}\n"
+   },
+   "errors": [
+    "assets.0.animation.parts.0: Value error, preset 'slide' needs `from_offset` or `to_offset`",
+    "assets.0.animation.parts.1: Value error, preset 'colour' needs `from_colour` or `to_colour`",
+    "assets.0.animation.parts.2: Value error, preset 'draw-in' does not take to_offset, opacity, back",
+    "assets.0.animation.parts.3: Value error, preset 'fade' does not take from_colour, to_colour"
+   ]
+  },
+  {
+   "name": "grouped",
+   "files": {
+    "app/brand/brand.yaml": "schema: 2\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nidentity: {name: {en: Example Co}, tagline: {en: Things}, mission: {en: Do}, vision: {en: See}}\ntokens:\n  palette: {white: \"#FFFFFF\", black: \"#000000\"}\n  colour:\n    paper: {light: \"{palette.white}\", dark: \"{palette.black}\"}\n    ink: {light: \"{palette.black}\", dark: \"{palette.white}\"}\n  type: {families: {body: {family: Example Sans, fallback: [sans-serif]}}, required_chars: abc}\n  custom: {radius: {sm: 2px}}\nassets: [{id: mark, form: mark, path: mark.svg}]\noutputs: {app_icons: {background_role: ink}, exports: [dtcg]}\nchecks: {pairs: [{fg: ink, bg: paper}], budgets: {svg_bytes: 100}}\n"
+   },
+   "brand": {
+    "schema": 1,
+    "extends": null,
+    "profile": "web",
+    "name": {
+     "en": "Example Co"
+    },
+    "tagline": {
+     "en": "Things"
+    },
+    "mission": {
+     "en": "Do"
+    },
+    "vision": {
+     "en": "See"
+    },
+    "values": null,
+    "languages": [
+     {
+      "code": "en",
+      "label": "EN",
+      "name": null
+     }
+    ],
+    "default_language": "en",
+    "roles": {
+     "paper": {
+      "light": "#FFFFFF",
+      "dark": "#000000",
+      "meaning": null
+     },
+     "ink": {
+      "light": "#000000",
+      "dark": "#FFFFFF",
+      "meaning": null
+     }
+    },
+    "pairs": [
+     {
+      "fg": "ink",
+      "bg": "paper",
+      "kind": "text",
+      "level": "aa",
+      "use": "",
+      "themes": [
+       "light",
+       "dark"
+      ]
+     }
+    ],
+    "fonts": {
+     "body": {
+      "family": "Example Sans",
+      "fallback": [
+       "sans-serif"
+      ],
+      "license": null,
+      "note": null,
+      "files": [],
+      "license_file": null,
+      "required_chars": null
+     }
+    },
+    "required_chars": "abc",
+    "assets": [
+     {
+      "id": "mark",
+      "form": "mark",
+      "path": "mark.svg",
+      "label": null,
+      "note": null,
+      "animated": false,
+      "animation": null,
+      "dark": true,
+      "dark_path": null,
+      "colour_map": {},
+      "accept_dark_look": false,
+      "mono": null,
+      "max_bytes": null,
+      "safe_radius": null
+     }
+    ],
+    "budgets": {
+     "svg_bytes": 100,
+     "animated_svg_bytes": 16384
+    },
+    "icons": {
+     "background_role": "ink"
+    },
+    "book": {
+     "story": null,
+     "candidates": [],
+     "usage": null,
+     "downloads": [],
+     "sections": [],
+     "footer": true,
+     "audience": "developer",
+     "show_development": false,
+     "development_label": null
+    },
+    "development": null,
+    "cvd": null,
+    "legal": null,
+    "voice": null,
+    "colour_map": {},
+    "tokens": {
+     "radius": {
+      "sm": "2px"
+     }
+    },
+    "exports": [
+     "dtcg"
+    ]
+   }
+  },
+  {
+   "name": "grouped-unknown-palette",
+   "files": {
+    "app/brand/brand.yaml": "schema: 2\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nidentity: {name: {en: Example Co}, tagline: {en: Things}, mission: {en: Do}, vision: {en: See}}\ntokens:\n  palette: {white: \"#FFFFFF\", black: \"#000000\"}\n  colour:\n    paper: {light: \"{palette.white}\", dark: \"{palette.black}\"}\n    ink: {light: \"{palette.gone}\", dark: \"{palette.white}\"}\n  type: {families: {body: {family: Example Sans, fallback: [sans-serif]}}, required_chars: abc}\n  custom: {radius: {sm: 2px}}\nassets: [{id: mark, form: mark, path: mark.svg}]\noutputs: {app_icons: {background_role: ink}, exports: [dtcg]}\nchecks: {pairs: [{fg: ink, bg: paper}], budgets: {svg_bytes: 100}}\n"
+   },
+   "errors": [
+    "tokens.colour.ink.light: unknown palette entry '{palette.gone}'"
+   ]
+  },
+  {
+   "name": "grouped-inconsistent",
+   "files": {
+    "app/brand/brand.yaml": "schema: 2\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nidentity: {name: {en: Example Co}, tagline: {de: Dinge}, mission: {en: Do}, vision: {en: See}}\ntokens:\n  palette: {white: \"#FFFFFF\", black: \"#000000\"}\n  colour:\n    paper: {light: \"{palette.white}\", dark: \"{palette.black}\"}\n    ink: {light: \"{palette.black}\", dark: \"{palette.white}\"}\n  type: {families: {body: {family: Example Sans, fallback: [sans-serif]}}, required_chars: abc}\n  custom: {radius: {sm: 2px}}\nassets: [{id: mark, form: mark, path: mark.svg}]\noutputs: {app_icons: {background_role: ghost}, exports: [dtcg]}\nchecks: {pairs: [{fg: ghost, bg: paper}], budgets: {svg_bytes: 100}}\n"
+   },
+   "errors": [
+    "identity.tagline: keys ['de'] must equal languages ['en']",
+    "checks.pairs: unknown role 'ghost'",
+    "outputs.app_icons.background_role: unknown role 'ghost'"
+   ]
+  },
+  {
+   "name": "grouped-bad-font-path",
+   "files": {
+    "app/brand/brand.yaml": "schema: 2\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nidentity: {name: {en: Example Co}, tagline: {en: Things}, mission: {en: Do}, vision: {en: See}}\ntokens:\n  palette: {white: \"#FFFFFF\", black: \"#000000\"}\n  colour:\n    paper: {light: \"{palette.white}\", dark: \"{palette.black}\"}\n    ink: {light: \"{palette.black}\", dark: \"{palette.white}\"}\n  type: {families: {body: {family: Example Sans, fallback: [serif], files: [{path: /a.woff2}]}}, required_chars: abc}\n  custom: {radius: {sm: 2px}}\nassets: [{id: mark, form: mark, path: mark.svg}]\noutputs: {app_icons: {background_role: ink}, exports: [dtcg]}\nchecks: {pairs: [{fg: ink, bg: paper}], budgets: {svg_bytes: 100}}\n"
+   },
+   "errors": [
+    "tokens.type.families.body.files.0: font path '/a.woff2' must be relative to the kit and stay inside it"
+   ]
+  },
+  {
+   "name": "extends",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nextends: ../../family/brand.yaml\nname: {en: Example App}\nroles: {ink: {light: \"#111111\"}}\n",
+    "family/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\nfonts: {body: {family: Example Sans, fallback: [serif], files: [{path: \"f.woff2\"}]}}\n"
+   },
+   "brand": {
+    "schema": 1,
+    "extends": "../../family/brand.yaml",
+    "profile": "web",
+    "name": {
+     "en": "Example App"
+    },
+    "tagline": {
+     "en": "Things"
+    },
+    "mission": {
+     "en": "Do things"
+    },
+    "vision": {
+     "en": "See things"
+    },
+    "values": null,
+    "languages": [
+     {
+      "code": "en",
+      "label": "EN",
+      "name": null
+     }
+    ],
+    "default_language": "en",
+    "roles": {
+     "paper": {
+      "light": "#FFFFFF",
+      "dark": "#000000",
+      "meaning": null
+     },
+     "ink": {
+      "light": "#111111",
+      "dark": "#FFFFFF",
+      "meaning": null
+     }
+    },
+    "pairs": [],
+    "fonts": {
+     "body": {
+      "family": "Example Sans",
+      "fallback": [
+       "serif"
+      ],
+      "license": null,
+      "note": null,
+      "files": [
+       {
+        "path": "../../family/f.woff2",
+        "weight": 400,
+        "style": "normal",
+        "unicode_range": null
+       }
+      ],
+      "license_file": null,
+      "required_chars": null
+     }
+    },
+    "required_chars": null,
+    "assets": [
+     {
+      "id": "mark",
+      "form": "mark",
+      "path": "../../family/mark.svg",
+      "label": null,
+      "note": null,
+      "animated": false,
+      "animation": null,
+      "dark": true,
+      "dark_path": null,
+      "colour_map": {},
+      "accept_dark_look": false,
+      "mono": null,
+      "max_bytes": null,
+      "safe_radius": null
+     }
+    ],
+    "budgets": {
+     "svg_bytes": 8192,
+     "animated_svg_bytes": 16384
+    },
+    "icons": {
+     "background_role": "paper"
+    },
+    "book": {
+     "story": null,
+     "candidates": [],
+     "usage": null,
+     "downloads": [],
+     "sections": [],
+     "footer": true,
+     "audience": "developer",
+     "show_development": false,
+     "development_label": null
+    },
+    "development": null,
+    "cvd": null,
+    "legal": null,
+    "voice": null,
+    "colour_map": {},
+    "tokens": {},
+    "exports": []
+   }
+  },
+  {
+   "name": "extends-null-unsets",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nextends: ../../family/brand.yaml\nname: {en: Example App}\nroles: {ink: {light: \"#111111\"}}\nfonts: null\n",
+    "family/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\nfonts: {body: {family: Example Sans, fallback: [serif], files: [{path: \"f.woff2\"}]}}\n"
+   },
+   "brand": {
+    "schema": 1,
+    "extends": "../../family/brand.yaml",
+    "profile": "web",
+    "name": {
+     "en": "Example App"
+    },
+    "tagline": {
+     "en": "Things"
+    },
+    "mission": {
+     "en": "Do things"
+    },
+    "vision": {
+     "en": "See things"
+    },
+    "values": null,
+    "languages": [
+     {
+      "code": "en",
+      "label": "EN",
+      "name": null
+     }
+    ],
+    "default_language": "en",
+    "roles": {
+     "paper": {
+      "light": "#FFFFFF",
+      "dark": "#000000",
+      "meaning": null
+     },
+     "ink": {
+      "light": "#111111",
+      "dark": "#FFFFFF",
+      "meaning": null
+     }
+    },
+    "pairs": [],
+    "fonts": {},
+    "required_chars": null,
+    "assets": [
+     {
+      "id": "mark",
+      "form": "mark",
+      "path": "../../family/mark.svg",
+      "label": null,
+      "note": null,
+      "animated": false,
+      "animation": null,
+      "dark": true,
+      "dark_path": null,
+      "colour_map": {},
+      "accept_dark_look": false,
+      "mono": null,
+      "max_bytes": null,
+      "safe_radius": null
+     }
+    ],
+    "budgets": {
+     "svg_bytes": 8192,
+     "animated_svg_bytes": 16384
+    },
+    "icons": {
+     "background_role": "paper"
+    },
+    "book": {
+     "story": null,
+     "candidates": [],
+     "usage": null,
+     "downloads": [],
+     "sections": [],
+     "footer": true,
+     "audience": "developer",
+     "show_development": false,
+     "development_label": null
+    },
+    "development": null,
+    "cvd": null,
+    "legal": null,
+    "voice": null,
+    "colour_map": {},
+    "tokens": {},
+    "exports": []
+   }
+  },
+  {
+   "name": "extends-cycle",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nextends: ../../family/brand.yaml\nname: {en: Example App}\nroles: {ink: {light: \"#111111\"}}\n",
+    "family/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\nextends: ../app/brand/brand.yaml\n"
+   },
+   "errors": [
+    "extends: family/brand.yaml: the extends chain is a cycle: app/brand/brand.yaml -> family/brand.yaml -> app/brand/brand.yaml"
+   ]
+  },
+  {
+   "name": "extends-missing",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nextends: ../../family/brand.yaml\nname: {en: Example App}\nroles: {ink: {light: \"#111111\"}}\n"
+   },
+   "errors": [
+    "extends: app/brand/brand.yaml: the family file '../../family/brand.yaml' (family/brand.yaml) cannot be read: No such file or directory"
+   ]
+  },
+  {
+   "name": "extends-absolute",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\nextends: /etc/brand.yaml\n"
+   },
+   "errors": [
+    "extends: app/brand/brand.yaml: '/etc/brand.yaml' is absolute; name the family file relative to this brand.yaml"
+   ]
+  },
+  {
+   "name": "extends-url",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\nextends: https://example.org/brand.yaml\n"
+   },
+   "errors": [
+    "extends: app/brand/brand.yaml: 'https://example.org/brand.yaml' is a URL or has a drive letter; vendor the family file into the repo and name its path"
+   ]
+  },
+  {
+   "name": "extends-outside",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\nextends: ../../../brand.yaml\n"
+   },
+   "errors": [
+    "extends: app/brand/brand.yaml: '../../../brand.yaml' leaves the repository (<root>); vendor the family file into the repo"
+   ]
+  },
+  {
+   "name": "extends-blank",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\nextends: \" \"\n"
+   },
+   "errors": [
+    "extends: app/brand/brand.yaml: must be a relative path to a family brand file"
+   ]
+  },
+  {
+   "name": "extends-schema-mismatch",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nextends: ../../family/brand.yaml\nname: {en: Example App}\nroles: {ink: {light: \"#111111\"}}\n",
+    "family/brand.yaml": "schema: 2\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nidentity: {name: {en: Example Co}, tagline: {en: Things}, mission: {en: Do}, vision: {en: See}}\ntokens:\n  palette: {white: \"#FFFFFF\", black: \"#000000\"}\n  colour:\n    paper: {light: \"{palette.white}\", dark: \"{palette.black}\"}\n    ink: {light: \"{palette.black}\", dark: \"{palette.white}\"}\n  type: {families: {body: {family: Example Sans, fallback: [sans-serif]}}, required_chars: abc}\n  custom: {radius: {sm: 2px}}\nassets: [{id: mark, form: mark, path: mark.svg}]\noutputs: {app_icons: {background_role: ink}, exports: [dtcg]}\nchecks: {pairs: [{fg: ink, bg: paper}], budgets: {svg_bytes: 100}}\n"
+   },
+   "errors": [
+    "extends: app/brand/brand.yaml: `schema` is 1 but the family file family/brand.yaml has 2; a kit and its family must use the same schema version"
+   ]
+  },
+  {
+   "name": "extends-family-not-a-mapping",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nextends: ../../family/brand.yaml\nname: {en: Example App}\nroles: {ink: {light: \"#111111\"}}\n",
+    "family/brand.yaml": "- a\n"
+   },
+   "errors": [
+    "family file <root>/family/brand.yaml: must be a mapping at the top level"
+   ]
+  },
+  {
+   "name": "not-a-mapping",
+   "files": {
+    "app/brand/brand.yaml": "- a\n"
+   },
+   "errors": [
+    "brand.yaml: must be a mapping at the top level"
+   ]
+  },
+  {
+   "name": "not-yaml",
+   "files": {
+    "app/brand/brand.yaml": "a: [\n"
+   },
+   "errors": [
+    "not valid YAML: while parsing a flow node\nexpected the node content, but found '<stream end>'\n  in \"<unicode string>\", line 2, column 1:\n    \n    ^"
+   ]
+  },
+  {
+   "name": "unknown-key",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\nsurprise: 1\n"
+   },
+   "errors": [
+    "brand.yaml: Additional properties are not allowed ('surprise' was unexpected) (schema brand.schema.json #/additionalProperties)"
+   ]
+  },
+  {
+   "name": "bad-colour",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"white\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\n"
+   },
+   "errors": [
+    "roles.paper.light: 'white' does not match '^#[0-9A-Fa-f]{6}$' (schema brand.schema.json #/properties/roles/additionalProperties/properties/light/pattern)"
+   ]
+  },
+  {
+   "name": "schema-type-int",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: 5\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\n"
+   },
+   "errors": [
+    "tagline: 5 is not of type 'object' (schema brand.schema.json #/properties/tagline/type)"
+   ]
+  },
+  {
+   "name": "schema-type-bool",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\ntokens: true\n"
+   },
+   "errors": [
+    "tokens: True is not of type 'object' (schema brand.schema.json #/properties/tokens/type)"
+   ]
+  },
+  {
+   "name": "schema-type-list",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: [a, 1.5, null, {b: [true]}]\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\n"
+   },
+   "errors": [
+    "name: ['a', 1.5, None, {'b': [True]}] is not of type 'object' (schema brand.schema.json #/properties/name/type)"
+   ]
+  },
+  {
+   "name": "schema-type-null-value",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: null}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\n"
+   },
+   "errors": [
+    "name.en: None is not of type 'string' (schema brand.schema.json #/properties/name/additionalProperties/type)"
+   ]
+  },
+  {
+   "name": "schema-type-integer",
+   "files": {
+    "app/brand/brand.yaml": "schema: 2\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nidentity: {name: {en: Example Co}, tagline: {en: Things}, mission: {en: Do}, vision: {en: See}}\ntokens:\n  palette: {white: \"#FFFFFF\", black: \"#000000\"}\n  colour:\n    paper: {light: \"{palette.white}\", dark: \"{palette.black}\"}\n    ink: {light: \"{palette.black}\", dark: \"{palette.white}\"}\n  type: {families: {body: {family: Example Sans, fallback: [sans-serif]}}, required_chars: abc}\n  custom: {radius: {sm: 2px}}\nassets: [{id: mark, form: mark, path: mark.svg}]\noutputs: {app_icons: {background_role: ink}, exports: [dtcg]}\nchecks: {pairs: [{fg: ink, bg: paper}], budgets: {svg_bytes: x}}\n"
+   },
+   "errors": [
+    "checks.budgets.svg_bytes: 'x' is not of type 'integer' (schema brand.schema-2.json #/properties/checks/properties/budgets/properties/svg_bytes/type)"
+   ]
+  },
+  {
+   "name": "schema-type-float-as-integer",
+   "files": {
+    "app/brand/brand.yaml": "schema: 2\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nidentity: {name: {en: Example Co}, tagline: {en: Things}, mission: {en: Do}, vision: {en: See}}\ntokens:\n  palette: {white: \"#FFFFFF\", black: \"#000000\"}\n  colour:\n    paper: {light: \"{palette.white}\", dark: \"{palette.black}\"}\n    ink: {light: \"{palette.black}\", dark: \"{palette.white}\"}\n  type: {families: {body: {family: Example Sans, fallback: [sans-serif]}}, required_chars: abc}\n  custom: {radius: {sm: 2px}}\nassets: [{id: mark, form: mark, path: mark.svg}]\noutputs: {app_icons: {background_role: ink}, exports: [dtcg]}\nchecks: {pairs: [{fg: ink, bg: paper}], budgets: {svg_bytes: 1.5}}\n"
+   },
+   "errors": [
+    "checks.budgets.svg_bytes: 1.5 is not of type 'integer' (schema brand.schema-2.json #/properties/checks/properties/budgets/properties/svg_bytes/type)"
+   ]
+  },
+  {
+   "name": "schema-required",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\n"
+   },
+   "errors": [
+    "brand.yaml: 'vision' is a required property (schema brand.schema.json #/required)"
+   ]
+  },
+  {
+   "name": "schema-required-nested",
+   "files": {
+    "app/brand/brand.yaml": "schema: 2\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nidentity: {name: {en: Example Co}}\ntokens:\n  palette: {white: \"#FFFFFF\", black: \"#000000\"}\n  colour:\n    paper: {light: \"{palette.white}\", dark: \"{palette.black}\"}\n    ink: {light: \"{palette.black}\", dark: \"{palette.white}\"}\n  type: {families: {body: {family: Example Sans, fallback: [sans-serif]}}, required_chars: abc}\n  custom: {radius: {sm: 2px}}\nassets: [{id: mark, form: mark, path: mark.svg}]\noutputs: {app_icons: {background_role: ink}, exports: [dtcg]}\nchecks: {pairs: [{fg: ink, bg: paper}], budgets: {svg_bytes: 100}}\n"
+   },
+   "errors": [
+    "identity: 'mission' is a required property (schema brand.schema-2.json #/properties/identity/required)",
+    "identity: 'tagline' is a required property (schema brand.schema-2.json #/properties/identity/required)",
+    "identity: 'vision' is a required property (schema brand.schema-2.json #/properties/identity/required)"
+   ]
+  },
+  {
+   "name": "schema-additional",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\nsurprise: 1\nother: [a]\nthird: {x: y}\n"
+   },
+   "errors": [
+    "brand.yaml: Additional properties are not allowed ('other', 'surprise', 'third' were unexpected) (schema brand.schema.json #/additionalProperties)"
+   ]
+  },
+  {
+   "name": "schema-additional-one-nested",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg, junk: 2}]\n"
+   },
+   "errors": [
+    "assets.0: Additional properties are not allowed ('junk' was unexpected) (schema brand.schema.json #/properties/assets/items/additionalProperties)"
+   ]
+  },
+  {
+   "name": "schema-additional-unicode",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\n'café': 1\n"
+   },
+   "errors": [
+    "brand.yaml: Additional properties are not allowed ('café' was unexpected) (schema brand.schema.json #/additionalProperties)"
+   ]
+  },
+  {
+   "name": "schema-enum",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: bogus, path: mark.svg}]\n"
+   },
+   "errors": [
+    "assets.0.form: 'bogus' is not one of ['mark', 'small-mark', 'circle-safe', 'still', 'animated', 'maskable', 'mono', 'favicon', 'lockup'] (schema brand.schema.json #/properties/assets/items/properties/form/enum)"
+   ]
+  },
+  {
+   "name": "schema-enum-number",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\nprofile: 7\n"
+   },
+   "errors": [
+    "profile: 7 is not of type 'string' (schema brand.schema.json #/properties/profile/type)",
+    "profile: 7 is not one of ['web', 'cli', 'library', 'docs'] (schema brand.schema.json #/properties/profile/enum)"
+   ]
+  },
+  {
+   "name": "schema-const",
+   "files": {
+    "app/brand/brand.yaml": "schema: 3\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\n"
+   },
+   "errors": [
+    "schema: 1 was expected (schema brand.schema.json #/properties/schema/const)"
+   ]
+  },
+  {
+   "name": "schema-pattern",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"white\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\n"
+   },
+   "errors": [
+    "roles.paper.light: 'white' does not match '^#[0-9A-Fa-f]{6}$' (schema brand.schema.json #/properties/roles/additionalProperties/properties/light/pattern)"
+   ]
+  },
+  {
+   "name": "schema-pattern-quotes",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: 'it''s \"x\"', dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\n"
+   },
+   "errors": [
+    "roles.paper.light: 'it\\'s \"x\"' does not match '^#[0-9A-Fa-f]{6}$' (schema brand.schema.json #/properties/roles/additionalProperties/properties/light/pattern)"
+   ]
+  },
+  {
+   "name": "schema-pattern-newline",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"a\\nb\\tc\\\\d\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\n"
+   },
+   "errors": [
+    "roles.paper.light: 'a\\nb\\tc\\\\d' does not match '^#[0-9A-Fa-f]{6}$' (schema brand.schema.json #/properties/roles/additionalProperties/properties/light/pattern)"
+   ]
+  },
+  {
+   "name": "schema-pattern-unicode",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"é中😀\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\n"
+   },
+   "errors": [
+    "roles.paper.light: 'é中😀' does not match '^#[0-9A-Fa-f]{6}$' (schema brand.schema.json #/properties/roles/additionalProperties/properties/light/pattern)"
+   ]
+  },
+  {
+   "name": "schema-pattern-empty-id",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: '', form: mark, path: mark.svg}]\n"
+   },
+   "errors": [
+    "assets.0.id: '' does not match '^[a-z][a-z0-9-]*$' (schema brand.schema.json #/properties/assets/items/properties/id/pattern)"
+   ]
+  },
+  {
+   "name": "schema-min-length",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: ''}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\n"
+   },
+   "errors": [
+    "languages.0.label: '' should be non-empty (schema brand.schema.json #/properties/languages/items/properties/label/minLength)"
+   ]
+  },
+  {
+   "name": "schema-max-length",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EXTRA}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\n"
+   },
+   "errors": [
+    "languages.0.label: 'EXTRA' is too long (schema brand.schema.json #/properties/languages/items/properties/label/maxLength)"
+   ]
+  },
+  {
+   "name": "schema-min-items",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: []\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\n"
+   },
+   "errors": [
+    "languages: [] should be non-empty (schema brand.schema.json #/properties/languages/minItems)"
+   ]
+  },
+  {
+   "name": "schema-max-items",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\nvalues: [{word: {en: a}, line: {en: b}, behaviour: {en: c}}, {word: {en: a}, line: {en: b}, behaviour: {en: c}}, {word: {en: a}, line: {en: b}, behaviour: {en: c}}, {word: {en: a}, line: {en: b}, behaviour: {en: c}}, {word: {en: a}, line: {en: b}, behaviour: {en: c}}, {word: {en: a}, line: {en: b}, behaviour: {en: c}}]\n"
+   },
+   "errors": [
+    "values: [{'word': {'en': 'a'}, 'line': {'en': 'b'}, 'behaviour': {'en': 'c'}}, {'word': {'en': 'a'}, 'line': {'en': 'b'}, 'behaviour': {'en': 'c'}}, {'word': {'en': 'a'}, 'line': {'en': 'b'}, 'behaviour': {'en': 'c'}}, {'word': {'en': 'a'}, 'line': {'en': 'b'}, 'behaviour': {'en': 'c'}}, {'word': {'en': 'a'}, 'line': {'en': 'b'}, 'behaviour': {'en': 'c'}}, {'word': {'en': 'a'}, 'line': {'en': 'b'}, 'behaviour': {'en': 'c'}}] is too long (schema brand.schema.json #/properties/values/anyOf/0/maxItems)"
+   ]
+  },
+  {
+   "name": "schema-unique-items",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\nexports: [vale, vale]\n"
+   },
+   "errors": [
+    "exports: ['vale', 'vale'] has non-unique elements (schema brand.schema.json #/properties/exports/uniqueItems)"
+   ]
+  },
+  {
+   "name": "schema-min-properties",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles: {}\nassets: [{id: mark, form: mark, path: mark.svg}]\n"
+   },
+   "errors": [
+    "roles: {} should be non-empty (schema brand.schema.json #/properties/roles/minProperties)"
+   ]
+  },
+  {
+   "name": "schema-property-names",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles: {Bad_Name: {light: \"#000000\", dark: \"#FFFFFF\"}}\nassets: [{id: mark, form: mark, path: mark.svg}]\n"
+   },
+   "errors": [
+    "roles: 'Bad_Name' does not match '^[a-z][a-z0-9-]*$' (schema brand.schema.json #/properties/roles/propertyNames/pattern)"
+   ]
+  },
+  {
+   "name": "schema-minimum",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets:\n  - {id: a0, form: mark, path: a.svg, animation: {duration: 2, parts: [{target: \"#a\", preset: fade, opacity: -1}]}}\n"
+   },
+   "errors": [
+    "assets.0.animation.parts.0.opacity: -1 is not valid under any of the given schemas (schema brand.schema.json #/properties/assets/items/properties/animation/anyOf/0/properties/parts/items/properties/opacity/anyOf)"
+   ]
+  },
+  {
+   "name": "schema-maximum",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets:\n  - {id: a0, form: mark, path: a.svg, animation: {duration: 99, parts: [{target: \"#a\", preset: fade}]}}\n"
+   },
+   "errors": [
+    "assets.0.animation.duration: 99 is greater than the maximum of 30 (schema brand.schema.json #/properties/assets/items/properties/animation/anyOf/0/properties/duration/maximum)"
+   ]
+  },
+  {
+   "name": "schema-exclusive-minimum",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets:\n  - {id: a0, form: mark, path: a.svg, animation: {duration: 0, parts: [{target: \"#a\", preset: fade}]}}\n"
+   },
+   "errors": [
+    "assets.0.animation.duration: 0 is less than or equal to the minimum of 0 (schema brand.schema.json #/properties/assets/items/properties/animation/anyOf/0/properties/duration/exclusiveMinimum)"
+   ]
+  },
+  {
+   "name": "schema-any-of-wrong-type",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\nfonts: 5\nvoice: [a]\n"
+   },
+   "errors": [
+    "fonts: 5 is not of type 'object' (schema brand.schema.json #/properties/fonts/type)",
+    "voice: ['a'] is not of type 'object' (schema brand.schema.json #/properties/voice/anyOf/0/type)"
+   ]
+  },
+  {
+   "name": "schema-any-of-deep",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\nvoice: {banned: {en: [{word: 1}]}}\n"
+   },
+   "errors": [
+    "voice.banned.en.0.word: 1 is not of type 'string' (schema brand.schema.json #/properties/voice/anyOf/0/properties/banned/additionalProperties/items/properties/word/type)"
+   ]
+  },
+  {
+   "name": "schema-any-of-null-branch",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\nextends: ''\n"
+   },
+   "errors": [
+    "extends: app/brand/brand.yaml: must be a relative path to a family brand file"
+   ]
+  },
+  {
+   "name": "schema-any-of-inner-max",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets:\n  - {id: a0, form: mark, path: a.svg, animation: {duration: 2, parts: [{target: \"#a\", preset: fade, start: 1}, {target: \"bad\", preset: 3}], loop: maybe}}\n"
+   },
+   "errors": [
+    "assets.0.animation.parts.1.target: 'bad' does not match '^[#.][A-Za-z_][\\\\w-]*$' (schema brand.schema.json #/properties/assets/items/properties/animation/anyOf/0/properties/parts/items/properties/target/pattern)"
+   ]
+  },
+  {
+   "name": "schema-any-of-array-min",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets:\n  - {id: a0, form: mark, path: a.svg, animation: {duration: 2, parts: []}}\n"
+   },
+   "errors": [
+    "assets.0.animation.parts: [] should be non-empty (schema brand.schema.json #/properties/assets/items/properties/animation/anyOf/0/properties/parts/minItems)"
+   ]
+  },
+  {
+   "name": "schema-any-of-tie-siblings",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\nvoice: {banned: {en: [{use: 2, word: 1}]}}\n"
+   },
+   "errors": [
+    "voice.banned.en.0.word: 1 is not of type 'string' (schema brand.schema.json #/properties/voice/anyOf/0/properties/banned/additionalProperties/items/properties/word/type)"
+   ]
+  },
+  {
+   "name": "schema-any-of-tie-items",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\nvoice: {banned: {en: [{word: 1}, {word: 2}]}}\n"
+   },
+   "errors": [
+    "voice.banned.en.0.word: 1 is not of type 'string' (schema brand.schema.json #/properties/voice/anyOf/0/properties/banned/additionalProperties/items/properties/word/type)"
+   ]
+  },
+  {
+   "name": "schema-any-of-tie-mixed",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets:\n  - {id: a0, form: mark, path: a.svg, animation: {duration: 2, parts: [{target: \"bad\", preset: 3}]}}\n"
+   },
+   "errors": [
+    "assets.0.animation.parts.0.target: 'bad' does not match '^[#.][A-Za-z_][\\\\w-]*$' (schema brand.schema.json #/properties/assets/items/properties/animation/anyOf/0/properties/parts/items/properties/target/pattern)"
+   ]
+  },
+  {
+   "name": "schema-property-names-lang",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\nvoice: {banned: {BAD: []}}\n"
+   },
+   "errors": [
+    "voice.banned: 'BAD' does not match '^[a-z]{2,3}(-[A-Za-z0-9]+)*$' (schema brand.schema.json #/properties/voice/anyOf/0/properties/banned/propertyNames/pattern)"
+   ]
+  },
+  {
+   "name": "schema-ref-enum",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\nprofile: bogus\n"
+   },
+   "errors": [
+    "profile: 'bogus' is not one of ['web', 'cli', 'library', 'docs'] (schema brand.schema.json #/properties/profile/enum)"
+   ]
+  },
+  {
+   "name": "schema-many",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: 5\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"white\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\nsurprise: 1\nexports: [vale, vale]\n"
+   },
+   "errors": [
+    "brand.yaml: Additional properties are not allowed ('surprise' was unexpected) (schema brand.schema.json #/additionalProperties)",
+    "exports: ['vale', 'vale'] has non-unique elements (schema brand.schema.json #/properties/exports/uniqueItems)",
+    "roles.paper.light: 'white' does not match '^#[0-9A-Fa-f]{6}$' (schema brand.schema.json #/properties/roles/additionalProperties/properties/light/pattern)",
+    "tagline: 5 is not of type 'object' (schema brand.schema.json #/properties/tagline/type)"
+   ]
+  },
+  {
+   "name": "schema-top-level-type",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nroles: x\n"
+   },
+   "errors": [
+    "brand.yaml: 'assets' is a required property (schema brand.schema.json #/required)",
+    "brand.yaml: 'default_language' is a required property (schema brand.schema.json #/required)",
+    "brand.yaml: 'languages' is a required property (schema brand.schema.json #/required)",
+    "brand.yaml: 'mission' is a required property (schema brand.schema.json #/required)",
+    "brand.yaml: 'name' is a required property (schema brand.schema.json #/required)",
+    "brand.yaml: 'tagline' is a required property (schema brand.schema.json #/required)",
+    "brand.yaml: 'vision' is a required property (schema brand.schema.json #/required)",
+    "roles: 'x' is not of type 'object' (schema brand.schema.json #/properties/roles/type)"
+   ]
+  },
+  {
+   "name": "schema-grouped-nested",
+   "files": {
+    "app/brand/brand.yaml": "schema: 2\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nidentity: {name: {en: Example Co}, tagline: {en: Things}, mission: {en: Do}, vision: {en: See}}\ntokens:\n  palette: {white: \"#FFFFFF\", black: \"#000000\"}\n  colour:\n    paper: {light: \"{palette.white}\", dark: \"{palette.black}\"}\n    ink: {light: \"{palette.black}\", dark: \"{palette.white}\"}\n  type: {families: {body: {family: Example Sans, fallback: [sans-serif]}}, required_chars: abc}\n  custom: {radius: {sm: 2px}}\nassets: [{id: mark, form: mark, path: mark.svg}]\noutputs: {app_icons: {background_role: ink}, exports: [dtcg]}\nchecks: {pairs: [{fg: ink, bg: 3, junk: 1}], budgets: {svg_bytes: 100}}\n"
+   },
+   "errors": [
+    "checks.pairs.0.bg: 3 is not of type 'string' (schema brand.schema-2.json #/properties/checks/properties/pairs/items/properties/bg/type)",
+    "checks.pairs.0: Additional properties are not allowed ('junk' was unexpected) (schema brand.schema-2.json #/properties/checks/properties/pairs/items/additionalProperties)"
+   ]
+  },
+  {
+   "name": "schema-grouped-enum",
+   "files": {
+    "app/brand/brand.yaml": "schema: 2\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nidentity: {name: {en: Example Co}, tagline: {en: Things}, mission: {en: Do}, vision: {en: See}}\ntokens:\n  palette: {white: \"#FFFFFF\", black: \"#000000\"}\n  colour:\n    paper: {light: \"{palette.white}\", dark: \"{palette.black}\"}\n    ink: {light: \"{palette.black}\", dark: \"{palette.white}\"}\n  type: {families: {body: {family: Example Sans, fallback: [sans-serif]}}, required_chars: abc}\n  custom: {radius: {sm: 2px}}\nassets: [{id: mark, form: mark, path: mark.svg}]\noutputs: {app_icons: {background_role: ink}, exports: [nope]}\nchecks: {pairs: [{fg: ink, bg: paper}], budgets: {svg_bytes: 100}}\n"
+   },
+   "errors": [
+    "outputs.exports.0: 'nope' is not one of ['dtcg', 'brand-yml', 'vale', 'design-md'] (schema brand.schema-2.json #/properties/outputs/properties/exports/items/enum)"
+   ]
+  },
+  {
+   "name": "missing-property",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\n"
+   },
+   "errors": [
+    "brand.yaml: 'assets' is a required property (schema brand.schema.json #/required)"
+   ]
+  },
+  {
+   "name": "wrong-type",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: 3\n"
+   },
+   "errors": [
+    "assets: 3 is not of type 'array' (schema brand.schema.json #/properties/assets/type)"
+   ]
+  },
+  {
+   "name": "wrong-nested-type",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: 3}]\n"
+   },
+   "errors": [
+    "assets.0.path: 3 is not of type 'string' (schema brand.schema.json #/properties/assets/items/properties/path/type)"
+   ]
+  },
+  {
+   "name": "extra-nested-key",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg, surprise: 1}]\n"
+   },
+   "errors": [
+    "assets.0: Additional properties are not allowed ('surprise' was unexpected) (schema brand.schema.json #/properties/assets/items/additionalProperties)"
+   ]
+  },
+  {
+   "name": "bad-enum",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\nprofile: nope\n"
+   },
+   "errors": [
+    "profile: 'nope' is not one of ['web', 'cli', 'library', 'docs'] (schema brand.schema.json #/properties/profile/enum)"
+   ]
+  },
+  {
+   "name": "bad-optional",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\nlegal: 3\n"
+   },
+   "errors": [
+    "legal: 3 is not of type 'object' (schema brand.schema.json #/properties/legal/anyOf/0/type)"
+   ]
+  },
+  {
+   "name": "bad-optional-nested",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\nlegal: {owner: 3}\n"
+   },
+   "errors": [
+    "legal.owner: 3 is not of type 'string' (schema brand.schema.json #/properties/legal/anyOf/0/properties/owner/type)"
+   ]
+  },
+  {
+   "name": "bad-list-items",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\npairs: [{fg: ink}, 7]\nexports: [1, vale]\n"
+   },
+   "errors": [
+    "exports.0: 1 is not of type 'string' (schema brand.schema.json #/properties/exports/items/type)",
+    "exports.0: 1 is not one of ['dtcg', 'brand-yml', 'vale', 'design-md'] (schema brand.schema.json #/properties/exports/items/enum)",
+    "pairs.0: 'bg' is a required property (schema brand.schema.json #/properties/pairs/items/required)",
+    "pairs.1: 7 is not of type 'object' (schema brand.schema.json #/properties/pairs/items/type)"
+   ]
+  },
+  {
+   "name": "bad-bool-and-float",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\ntokens: {line: {a: [1, 2.5]}}\nbook: {usage: {clear_space: {fraction: 0}}}\n"
+   },
+   "errors": [
+    "book.usage.clear_space: {'fraction': 0} is not valid under any of the given schemas (schema brand.schema.json #/properties/book/properties/usage/anyOf/0/properties/clear_space/anyOf)",
+    "tokens.line.a: [1, 2.5] is not of type 'string' (schema brand.schema.json #/properties/tokens/additionalProperties/additionalProperties/anyOf/0/type)"
+   ]
+  },
+  {
+   "name": "grouped-missing-property",
+   "files": {
+    "app/brand/brand.yaml": "schema: 2\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nidentity: {name: {en: Example Co}, tagline: {en: Things}, mission: {en: Do}, vision: {en: See}}\ntokens:\n  palette: {white: \"#FFFFFF\", black: \"#000000\"}\n  colour:\n    paper: {light: \"{palette.white}\", dark: \"{palette.black}\"}\n    ink: {light: \"{palette.black}\", dark: \"{palette.white}\"}\n  type: {families: {body: {family: Example Sans, fallback: [sans-serif]}}, required_chars: abc}\n  custom: {radius: {sm: 2px}}\noutputs: {app_icons: {background_role: ink}, exports: [dtcg]}\nchecks: {pairs: [{fg: ink, bg: paper}], budgets: {svg_bytes: 100}}\n"
+   },
+   "errors": [
+    "brand.yaml: 'assets' is a required property (schema brand.schema-2.json #/required)"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+name: exporter tools
+description: >-
+  The pinned third-party linters for the `vale` and `design-md` exports (CI only, GitHub-hosted Linux x86_64 runners).
+  The calling job sets BRANDFORGE_REQUIRE_TOOLS, which turns a skip of their tests into a failure.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      with:
+        node-version: "22"
+    - name: Install Vale
+      shell: bash
+      env:
+        VALE_VERSION: "3.30.0"
+        VALE_SHA256: "7405d6da97dc2484650a96fefad003f844ff968def2d7a816e6953f001ab4819"
+      run: |
+        set -euo pipefail
+        cd "$RUNNER_TEMP"
+        curl --fail --silent --show-error --location --output vale.tar.gz \
+          "https://github.com/errata-ai/vale/releases/download/v${VALE_VERSION}/vale_${VALE_VERSION}_Linux_64-bit.tar.gz"
+        echo "${VALE_SHA256}  vale.tar.gz" | sha256sum --check
+        sudo tar -xzf vale.tar.gz -C /usr/local/bin --no-same-owner vale
+    - name: Install the DESIGN.md linter
+      shell: bash
+      run: |
+        set -euo pipefail
+        dir="$RUNNER_TEMP/exporter-tools"
+        mkdir -p "$dir"
+        cp .github/exporter-tools/package.json .github/exporter-tools/package-lock.json "$dir/"
+        npm ci --prefix "$dir" --ignore-scripts --no-audit --no-fund
+        sudo ln -s "$dir/node_modules/.bin/design.md" /usr/local/bin/design.md

@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "formats": [
+    {
+      "name": "dtcg",
+      "spec": "W3C Design Tokens Format Module (DTCG)",
+      "spec_version": "2025.10",
+      "url": "https://www.designtokens.org/tr/2025.10/format/",
+      "always_on": true,
+      "outputs": [
+        "generated/tokens.json"
+      ],
+      "note": "Colour roles (light and dark), font families, self-hosted fonts and typed custom tokens."
+    },
+    {
+      "name": "brand-yml",
+      "spec": "brand.yml (Posit)",
+      "spec_version": "Quarto 1.6.37 schema",
+      "url": "https://posit-dev.github.io/brand-yml/",
+      "always_on": false,
+      "outputs": [
+        "generated/_brand.yml"
+      ],
+      "note": "Quarto and Shiny brand file: name, logos (light and dark), colour palette and theme, self-hosted fonts."
+    },
+    {
+      "name": "vale",
+      "spec": "Vale styles and vocabularies",
+      "spec_version": "3",
+      "url": "https://vale.sh/docs/styles",
+      "always_on": false,
+      "outputs": [
+        "generated/vale/Brand/Banned.yml",
+        "generated/vale/Brand/BannedWords.yml",
+        "generated/vale/config/vocabularies/Brand/accept.txt"
+      ],
+      "note": "voice: banned words as error rules (substitution or existence) and the spellings as an accept vocabulary."
+    },
+    {
+      "name": "design-md",
+      "spec": "DESIGN.md (Google Labs)",
+      "spec_version": "alpha",
+      "url": "https://github.com/google-labs-code/design.md/blob/main/docs/spec.md",
+      "always_on": false,
+      "outputs": [
+        "generated/DESIGN.md"
+      ],
+      "note": "Design system file for coding agents: colour, typography and motion tokens, plus voice and do's and don'ts."
+    }
+  ]
+}

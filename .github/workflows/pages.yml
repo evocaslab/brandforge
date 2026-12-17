@@ -28,14 +28,15 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-      # The overview page (docs/site/), the favicon and the brand.yaml schema as a plain file. Every page carries
-      # rel=canonical on the docs. URL and the CSP <meta> tag.
+      # The overview page (docs/site/), the favicon, the social card and the brand.yaml schema as a plain file.
+      # Every page carries the CSP <meta> tag; crates/brandforge/tests/self_contained.rs checks that every cp source below exists.
       - name: Build the site into _site/
         run: |
           mkdir -p _site/schemas
           cp -R docs/site/. _site/
           cp brand/favicon.svg _site/favicon.svg
-          cp src/brandforge/brand.schema.json _site/schemas/brand.schema.json
+          cp brand/images/social-light-1200.png _site/og.png
+          cp crates/brandforge/assets/brand.schema.json _site/schemas/brand.schema.json
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: _site

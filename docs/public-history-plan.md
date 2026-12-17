@@ -1,6 +1,6 @@
 # Public history plan: fresh single-commit repo (dry run)
 
-Request R-2611240152-8d82, R-2611251011-4303. Standard: HQ `practices/public-repo-standard.md` rule 2 (no personal
+Request R-2611240152-8d82, R-2611251011-4303. Standard: the org's `public-repo-standard` practice, rule 2 (no personal
 mailbox in public history; do not rewrite this repo's history). Status: a plan, nothing is created. The choice between
 the two routes below, creating the public repo and the visibility switch are the maintainer's.
 
@@ -50,8 +50,8 @@ Left behind (or to review before the first commit):
 | --- | --- |
 | `docs/backlog/` (8 files) | internal planning items; the public repo starts its own backlog |
 | `.claude/settings.json` | agent settings of this checkout; recreate in the public repo only if wanted |
-| `examples/mentalang-development.yaml` | its header names another brand kit that lives in HQ and has Ukrainian and Russian sample texts; decide whether Mentalang is a public name before copying, else replace with an "Example Co" sample |
-| `docs/changelog/2026-11-24-feat-rename-brandforge.md` | cites internal question ids (`hq#178`); reword before copying |
+| `examples/development.yaml` | its header named a private brand kit and it has Ukrainian and Russian sample texts; keep it only as an "Example Co" sample |
+| `docs/changelog/2026-11-24-feat-rename-brandforge.md` | cites internal question ids (private tracker numbers); reword before copying |
 
 Scrub checks to run on the new tree before the first push: `just q-bulwark` (see `docs/security.md`), a search for
 `/home/`, tailnet names and the personal mailbox, and `just repos-public-ready` for the new repo, which must print

@@ -1,36 +1,191 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>brandforge</title>
-<meta name="description" content="A CLI that builds and checks brand kits from one brand.yaml and a few master SVGs.">
+<title>brandforge: build and check brand kits from one brand.yaml</title>
+<meta name="description" content="A command-line tool that builds an app's brand files from one brand.yaml and a few master SVGs, and checks contrast, assets and SVG rules.">
 <link rel="canonical" href="https://docs.evocaslab.com/brandforge/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<meta property="og:type" content="website">
+<meta property="og:title" content="brandforge: build and check brand kits from one brand.yaml">
+<meta property="og:description" content="One brand.yaml and a few master SVGs in; colour tokens, icons, a brand book and a pass or fail check out.">
+<meta property="og:url" content="https://docs.evocaslab.com/brandforge/">
+<meta property="og:image" content="https://docs.evocaslab.com/brandforge/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="brandforge: built, checked, specified">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
-<main>
-<h1>brandforge</h1>
-<p>A CLI that builds and checks brand kits: from one <code>brand.yaml</code> and a few master SVGs it writes colour
-tokens for light and dark, SVG variants, a favicon, PNG and ICO icons, a contrast report and a one-file brand book
-page. <code>brandforge check</code> verifies an existing kit without writing anything.</p>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="home" href="https://docs.evocaslab.com/">EvoCASLab <b>docs</b></a>
+  <nav aria-label="Page sections">
+    <ul>
+      <li><a href="#install">Install</a></li>
+      <li><a href="#first-run">First run</a></li>
+      <li><a href="#use">Use</a></li>
+      <li><a href="#reference">Reference</a></li>
+      <li><a href="#agents">AI agents</a></li>
+      <li><a href="https://github.com/evocaslab/brandforge">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
+<main id="main">
+  <h1><img src="favicon.svg" alt="" width="40" height="40">brandforge</h1>
+  <p class="lead">For people who ship apps: it builds the brand files from one <code>brand.yaml</code> and a few master
+    SVGs, and checks that they hold up.</p>
+  <pre class="wrap" tabindex="0" aria-label="Install command"><code>uv tool install git+https://github.com/evocaslab/<wbr>brandforge.git</code></pre>
+  <figure>
+    <pre class="wrap" tabindex="0" aria-label="Example output of a failed check"><code><span class="cmd">$ brandforge check .</span>
+<span class="fail">ERROR</span>   contrast-fail [brand.yaml]: light: muted #8A9A95 on paper #FFFFFF is 2.94:1, needs 4.5:1 (text, AA)
+<span class="fail">ERROR</span>   contrast-fail [brand.yaml]: light: muted #8A9A95 on surface #F1F5F4 is 2.68:1, needs 4.5:1 (text, AA)
+...
+2 error(s), 4 warning(s)</code></pre>
+    <figcaption>The sample kit after one colour was made too pale. Exit code 1.</figcaption>
+  </figure>
 
-<h2>Install</h2>
-<pre><code>uv tool install git+https://github.com/evocaslab/brandforge.git</code></pre>
-<p>Python 3.14 and <a href="https://docs.astral.sh/uv/">uv</a>. PNG and ICO output needs
-<a href="https://github.com/linebender/resvg">resvg</a> on <code>PATH</code>.</p>
+  <h2 id="install">Install</h2>
+  <p>You need <a href="https://docs.astral.sh/uv/">uv</a> and <code>git</code>. The tool runs on Python 3.14, which uv
+    downloads when the machine does not have it. There is no PyPI package yet, so uv installs from the repository, using
+    the command above. Then check that it runs:</p>
+  <pre tabindex="0"><code><span class="cmd">$ brandforge --version</span>
+brandforge 0.2.0</code></pre>
+  <p>If the shell does not find <code>brandforge</code>, run <code>uv tool update-shell</code> and open a new terminal.</p>
+  <p>PNG and ICO files also need <a href="https://github.com/linebender/resvg">resvg</a> (tested with 0.45.1), on
+    <code>PATH</code>, in <code>~/.cargo/bin</code> or named by <code>BRANDFORGE_RESVG</code>. With Rust installed:</p>
+  <pre tabindex="0"><code>cargo install --locked resvg</code></pre>
+  <p>Without it, <code>build</code> writes everything else and says so.</p>
+  <h3 id="clone">Or run from a clone</h3>
+  <pre tabindex="0"><code>git clone https://github.com/evocaslab/brandforge.git
+cd brandforge
+uv run brandforge --version</code></pre>
+  <h3 id="docker">Or use Docker</h3>
+  <p>The image holds resvg and the locked dependencies. Build it in the clone:</p>
+  <pre tabindex="0"><code>docker build -t brandforge:local .</code></pre>
+  <p>Then run it in the folder of your app:</p>
+  <pre tabindex="0"><code>docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" -w /work brandforge:local check .</code></pre>
 
-<h2>Links</h2>
-<ul>
-<li><a href="https://github.com/evocaslab/brandforge">Source and README</a> (commands, the resolver, use with AI agents)</li>
-<li><a href="schemas/brand.schema.json">brand.yaml JSON Schema</a> (CC0)</li>
-<li><a href="https://github.com/evocaslab/brandforge/blob/main/SECURITY.md">Security policy</a></li>
-</ul>
+  <h2 id="first-run">First run</h2>
+  <p>Start in an empty folder. <code>init</code> writes a sample kit for an invented company, "Example Co":</p>
+  <pre tabindex="0" aria-label="Output of init"><code><span class="cmd">$ brandforge init .</span>
+created brand/book/voice.en.md
+created brand/book/voice.uk.md
+created brand/brand.yaml
+...
+created brand/masters/still.svg
+next: edit brand/brand.yaml and the SVGs in brand/masters, then `brandforge check` and `brandforge build`</code></pre>
+  <p>Check the kit, build it, and check again. A second build changes nothing:</p>
+  <pre tabindex="0" aria-label="Output of check and build with resvg installed"><code><span class="cmd">$ brandforge check .</span>
+<span class="warn">WARNING</span> not-built [generated]: nothing is built yet; run `brandforge build`
+0 error(s), 1 warning(s)
+<span class="cmd">$ brandforge build .</span>
+wrote generated/tokens.css
+wrote generated/tokens.json
+...
+wrote generated/favicon.ico
+54 written, 0 unchanged, 0 removed
+<span class="cmd">$ brandforge check .</span>
+0 error(s), 0 warning(s)
+<span class="cmd">$ brandforge build .</span>
+0 written, 54 unchanged, 0 removed</code></pre>
+  <p>To see a failure like the one at the top, set the light value of <code>muted</code> in
+    <code>brand/brand.yaml</code> to <code>#8A9A95</code> and run <code>brandforge check .</code> again. The lines left
+    out there are warnings that the built files are now stale.</p>
 
-<p class="small">Code: MIT. Docs: CC BY 4.0. Brand names and logos: all rights reserved.</p>
+  <h2 id="use">Use</h2>
+  <h3 id="adopt">Start from an existing app</h3>
+  <p>In the app's folder. It reads the favicon, logo, manifest and theme colour, and prints what it had to guess:</p>
+  <pre tabindex="0"><code>brandforge init . --from .</code></pre>
+  <h3 id="ci">Gate a script or CI job</h3>
+  <p>Fail on any warning, and on generated files that are out of date:</p>
+  <pre tabindex="0"><code>brandforge check . --strict
+brandforge build . --check</code></pre>
+  <h3 id="book">Write the brand book</h3>
+  <p>One self-contained HTML page with the marks, colours, contrast ratios and type, to hand to someone:</p>
+  <pre tabindex="0"><code>brandforge book . --out brand-book.html</code></pre>
+  <h3 id="resolve">Ask which file to show</h3>
+  <p>By form, size in pixels and theme:</p>
+  <pre tabindex="0"><code><span class="cmd">$ brandforge resolve animated 64 dark --reduced-motion</span>
+generated/still-dark.svg</code></pre>
+  <h3 id="motion">Review an animation</h3>
+  <p>One page per animation with frames at even times:</p>
+  <pre tabindex="0"><code>brandforge frames .</code></pre>
+
+  <h2 id="reference">Reference</h2>
+  <h3 id="commands">Commands</h3>
+  <div class="scroll" tabindex="0">
+    <table>
+      <thead>
+        <tr><th scope="col">Command</th><th scope="col">What it does</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>init &lt;dir&gt;</code></td><td>creates <code>&lt;dir&gt;/brand/</code> with a sample kit</td></tr>
+        <tr><td><code>check &lt;dir&gt;</code></td><td>validates the kit and writes nothing; <code>--strict</code>, <code>--json</code></td></tr>
+        <tr><td><code>build &lt;dir&gt;</code></td><td>writes <code>brand/generated/</code>; <code>--check</code> only lists stale files</td></tr>
+        <tr><td><code>book &lt;dir&gt;</code></td><td>writes the brand book, or an embeddable fragment</td></tr>
+        <tr><td><code>resolve</code></td><td>prints the file to show for a form, size and theme</td></tr>
+        <tr><td><code>frames &lt;dir&gt;</code></td><td>writes one frame sheet per animation</td></tr>
+        <tr><td><code>formats</code></td><td>lists the export formats</td></tr>
+        <tr><td><code>report &lt;registry&gt;</code></td><td>shows which repositories of a repository list have a kit</td></tr>
+        <tr><td><code>migrate &lt;dir&gt;</code></td><td>rewrites <code>brand.yaml</code> to schema 2 (pre-release)</td></tr>
+        <tr><td><code>dev</code></td><td>edits the block of open brand choices in <code>brand.yaml</code></td></tr>
+        <tr><td><code>agent-help</code></td><td>prints commands, flags, exit codes and JSON shapes as plain text</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><code>brandforge &lt;command&gt; --help</code> lists the flags. The
+    <a href="https://github.com/evocaslab/brandforge#commands">README</a> describes each command in full.</p>
+  <h3 id="exit-codes">Exit codes</h3>
+  <div class="scroll" tabindex="0">
+    <table>
+      <thead>
+        <tr><th scope="col">Code</th><th scope="col">Meaning</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>0</code></td><td>ok</td></tr>
+        <tr><td><code>1</code></td><td>findings or failure: <code>check</code> found a problem, <code>build --check</code> found stale files, <code>resolve</code> found no file, or a command could not finish</td></tr>
+        <tr><td><code>2</code></td><td>usage error, for example no kit in the folder</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3 id="checks">What <code>check</code> looks at</h3>
+  <ul>
+    <li>The shape of <code>brand.yaml</code>: unknown keys and bad values fail.</li>
+    <li>WCAG 2.2 contrast of the colour pairs you declare, in light and dark.</li>
+    <li>Every listed asset exists and each SVG fits its size budget.</li>
+    <li>No external URL, script or <code>foreignObject</code> in an SVG; no colour outside the named roles.</li>
+    <li>Safe zones of the maskable and circle-safe icons.</li>
+    <li>A <code>prefers-reduced-motion</code> block in animated SVGs.</li>
+    <li>Colours that stay distinct with a colour-vision deficiency.</li>
+    <li>Generated files that no longer match the sources.</li>
+  </ul>
+  <h3 id="outputs">What <code>build</code> writes</h3>
+  <p>Colour tokens (<code>tokens.css</code> and <code>tokens.json</code>), dark and one-colour SVG variants, a favicon,
+    README banner, a terminal palette and, with resvg, PNG, ICO, browser-extension icons and social cards.</p>
+  <h3 id="configuration">Configuration</h3>
+  <p>Everything is in <code>brand/brand.yaml</code>, and the sample written by <code>init</code> explains its keys in
+    comments. Its shape is published as a <a href="schemas/brand.schema.json">JSON Schema</a> (schema 1). Extra export
+    formats are named under <code>exports:</code>. The environment variable <code>BRANDFORGE_RESVG</code> points at
+    resvg. The tool uses no network.</p>
+
+  <h2 id="agents">Use with AI agents</h2>
+  <p>The <a href="https://github.com/evocaslab/brandforge/blob/main/skills/brandforge/SKILL.md">agent skill</a> tells
+    an assistant how to check and build a kit; it has no scripts. The same contract is built into the tool:</p>
+  <pre tabindex="0"><code>brandforge agent-help</code></pre>
 </main>
+<footer class="site-footer">
+  <p><a href="https://github.com/evocaslab/brandforge">Source</a> ·
+    <a href="https://github.com/evocaslab/brandforge/blob/main/ARCHITECTURE.md">How it is built</a> ·
+    <a href="https://github.com/evocaslab/brandforge/blob/main/CHANGELOG.md">Changelog</a> ·
+    <a href="https://github.com/evocaslab/brandforge/blob/main/SECURITY.md">Security</a> ·
+    <a href="https://github.com/evocaslab/brandforge/blob/main/LICENSE">MIT licence</a> ·
+    <a href="https://docs.evocaslab.com/">More tools</a></p>
+  <p>Code: MIT. Docs: CC BY 4.0. Brand names and logos: all rights reserved. No cookies, no trackers, no scripts.</p>
+</footer>
 </body>
 </html>

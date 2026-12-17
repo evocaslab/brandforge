@@ -5,4 +5,4 @@ docker-build:
 
 # Run brandforge in the image on the current directory: `just docker-run build .`
 docker-run *ARGS:
-    docker run --rm -v "$PWD:/work" -w /work brandforge:local {{ARGS}}
+    docker run --rm -v "$PWD:/work" -w /work brandforge:local {{ ARGS }}
