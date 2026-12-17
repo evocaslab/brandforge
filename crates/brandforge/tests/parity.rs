@@ -13,12 +13,12 @@ fn root() -> PathBuf {
 }
 
 fn sample_text() -> String {
-    std::fs::read_to_string(root().join("src/brandforge/templates/init/brand.yaml"))
+    std::fs::read_to_string(root().join("crates/brandforge/assets/templates/init/brand.yaml"))
         .expect("sample kit")
 }
 
 fn python_schema() -> Value {
-    let text = std::fs::read_to_string(root().join("src/brandforge/brand.schema.json"))
+    let text = std::fs::read_to_string(root().join("crates/brandforge/assets/brand.schema.json"))
         .expect("python schema");
     serde_json::from_str(&text).expect("schema json")
 }

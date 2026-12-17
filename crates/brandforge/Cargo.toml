@@ -1,6 +1,6 @@
 [package]
 name = "evocaslab-brandforge"
-version = "0.2.0" # the Python package's version until cut-over (tests/test_parity_vectors.py)
+version = "0.2.0"
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true

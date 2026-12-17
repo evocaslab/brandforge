@@ -30,7 +30,9 @@ flowchart LR
 
 ## Containers (modules)
 
-The package `src/brandforge/` is one Python process. Its parts, by layer:
+Historical note: the diagram below was drawn for the Python package (removed 2026-12-17); the Rust modules in
+`crates/brandforge/src/` keep the same names and layers (`cli.py` is `cli.rs`, `check.py` is `check.rs`, and so on).
+Redrawing it for the crate is a follow-up. The parts, by layer:
 
 ```mermaid
 flowchart TD
