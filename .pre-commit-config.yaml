@@ -46,18 +46,8 @@ repos:
       - id: zizmor
 
   - repo: local
-    # The same ruff, cargo and needs versions the gate uses.
+    # The same cargo and needs versions the gate uses.
     hooks:
-      - id: ruff-check
-        name: ruff check
-        entry: uv run ruff check --force-exclude
-        language: system
-        types: [python]
-      - id: ruff-format
-        name: ruff format
-        entry: uv run ruff format --force-exclude
-        language: system
-        types: [python]
       - id: cargo-fmt
         name: cargo fmt
         entry: cargo fmt --check
@@ -69,7 +59,7 @@ repos:
         entry: needs lint
         language: python
         additional_dependencies: ["evocaslab-needs==0.1.2"]
-        files: ^(needs\.yaml|pyproject\.toml)$
+        files: ^needs\.yaml$
         pass_filenames: false
   - repo: local
     hooks:

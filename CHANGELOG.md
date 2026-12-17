@@ -6,6 +6,11 @@ this file is the summary per version.
 
 ## [Unreleased]
 
+### Removed
+
+- The Python reference package and its test suite; the Rust binary is the only implementation
+  ([docs/changelog/2026-12-17-remove-python.md](docs/changelog/2026-12-17-remove-python.md)).
+
 ### Added
 
 - Releases ship the Rust binary for linux and macOS (x86_64, aarch64) with `SHA256SUMS`; the README installs from them,

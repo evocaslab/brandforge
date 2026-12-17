@@ -64,31 +64,3 @@ fn embedded_assets_exist_in_the_crate() {
         assert!(crate_dir().join("assets").join(name).is_file(), "{name}");
     }
 }
-
-/// While the Python package still exists its copies must equal ours (the schemas are generated from it).
-#[test]
-fn assets_equal_the_python_package_copies_while_it_exists() {
-    let python = crate_dir().join("../../src/brandforge");
-    if !python.is_dir() {
-        return;
-    }
-    let mut stack = vec![PathBuf::from("")];
-    while let Some(rel) = stack.pop() {
-        let dir = crate_dir().join("assets").join(&rel);
-        for entry in fs::read_dir(&dir).expect("read assets") {
-            let path = entry.expect("entry").path();
-            let name = rel.join(path.file_name().expect("name"));
-            if path.is_dir() {
-                stack.push(name);
-            } else {
-                let theirs = fs::read(python.join(&name)).expect("python copy");
-                assert_eq!(
-                    fs::read(&path).expect("read"),
-                    theirs,
-                    "{} drifted",
-                    name.display()
-                );
-            }
-        }
-    }
-}
