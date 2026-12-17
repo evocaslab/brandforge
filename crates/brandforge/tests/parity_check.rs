@@ -141,9 +141,9 @@ fn make_kit(case: &Value, name: &str) -> Result<PathBuf, Box<dyn Error>> {
 }
 
 const UNREADABLE: &str = "cannot be read (";
-/// A `config-invalid` line with one of these words comes from a library (JSON Schema, YAML), whose wording differs:
-/// the loader's parity test (`parity_loader.rs`) only asks for the same refusal.
-const FOREIGN: [&str; 2] = ["(schema ", "not valid YAML"];
+/// A `config-invalid` line with one of these words comes from the YAML library, whose wording differs: the loader's
+/// parity test (`parity_loader.rs`) only asks for the same refusal. JSON Schema lines are compared whole.
+const FOREIGN: [&str; 1] = ["not valid YAML"];
 
 /// The message without the parts that differ by design: the font reader's own error text, a library's wording.
 fn loose_message(code: &str, message: &str) -> String {

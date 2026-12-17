@@ -1,7 +1,7 @@
 //! Reading `brand.yaml`: YAML to a document, the `extends:` chain, the JSON Schema, then the model and its rules.
 //!
 //! Port of the loading half of `src/brandforge/config.py`. The schemas are the ones the Python tool generates, so both
-//! accept the same shapes; a shape error names the same place but words it as the `jsonschema` crate does.
+//! accept the same shapes; a shape error is worded byte for byte as Python's `jsonschema` words it (`schema_msg`).
 
 use std::fmt;
 use std::fs;
@@ -15,6 +15,7 @@ use crate::grouped::{grouped_line, normalise};
 use crate::inherit::{self, Document, ExtendsError, ReadError};
 use crate::model::Brand;
 use crate::rules::{cross_field_problems, field_problems};
+use crate::schema_msg::problem_line;
 
 pub const BRAND_FILE: &str = "brand.yaml";
 pub const KIT_DIR: &str = "brand";
@@ -65,30 +66,29 @@ fn read_family(path: &Path) -> Result<Document, ReadError> {
         .map_err(|error| ReadError::Document(error.problems))
 }
 
-fn compile(text: &str) -> Option<Validator> {
+/// A compiled schema and its parsed text (the messages read the key order of the file).
+type Compiled = (Validator, Value);
+
+fn compile(text: &str) -> Option<Compiled> {
     let schema: Value = serde_json::from_str(text).ok()?;
-    jsonschema::draft202012::new(&schema).ok()
+    let validator = jsonschema::draft202012::new(&schema).ok()?;
+    Some((validator, schema))
 }
 
 fn schema_problems(document: &Value, version: u8) -> Vec<String> {
-    static FLAT: OnceLock<Option<Validator>> = OnceLock::new();
-    static GROUPED: OnceLock<Option<Validator>> = OnceLock::new();
+    static FLAT: OnceLock<Option<Compiled>> = OnceLock::new();
+    static GROUPED: OnceLock<Option<Compiled>> = OnceLock::new();
     let (cell, text, file) = if version == 2 {
         (&GROUPED, SCHEMA_2, "brand.schema-2.json")
     } else {
         (&FLAT, SCHEMA_1, "brand.schema.json")
     };
-    let Some(validator) = cell.get_or_init(|| compile(text)) else {
+    let Some((validator, schema)) = cell.get_or_init(|| compile(text)) else {
         return vec![format!("{file}: the built-in schema does not compile")];
     };
     let mut lines: Vec<String> = validator
         .iter_errors(document)
-        .map(|error| {
-            let place = error.instance_path().to_string();
-            let place = place.trim_start_matches('/').replace('/', ".");
-            let place = if place.is_empty() { BRAND_FILE } else { &place };
-            format!("{place}: {error} (schema {file} #{})", error.schema_path())
-        })
+        .map(|error| problem_line(&error.to_owned(), schema, file, BRAND_FILE))
         .collect();
     lines.sort();
     lines

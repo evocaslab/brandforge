@@ -36,6 +36,7 @@ pub mod raster;
 pub mod report;
 mod rules;
 pub mod scaffold;
+pub mod schema_msg;
 pub mod scope;
 pub mod sheet;
 pub mod still;
