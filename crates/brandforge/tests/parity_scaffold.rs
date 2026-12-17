@@ -56,7 +56,7 @@ fn count_files(folder: &Path) -> std::io::Result<usize> {
 
 #[test]
 fn init_writes_the_whole_template_once() -> Outcome {
-    let templates = repo().join("src/brandforge/templates/init");
+    let templates = repo().join("crates/brandforge/assets/templates/init");
     assert_eq!(count_files(&templates)?, SAMPLE.len());
     let target = scratch("init")?;
     let written = init_kit(&target, false)?;

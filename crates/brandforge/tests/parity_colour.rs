@@ -11,7 +11,7 @@ use serde_json::Value;
 const COLOURS: &str = include_str!("../../../tests/data/parity/colour.json");
 const ROWS: &str = include_str!("../../../tests/data/parity/sample-rows.json");
 const RESOLVE: &str = include_str!("../../../tests/data/resolve-vectors.json");
-const SAMPLE: &str = include_str!("../../../src/brandforge/templates/init/brand.yaml");
+const SAMPLE: &str = include_str!("../assets/templates/init/brand.yaml");
 
 fn json(text: &str) -> Value {
     serde_json::from_str(text).unwrap()

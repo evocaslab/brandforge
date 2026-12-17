@@ -17,28 +17,28 @@ Gate: `just q-check`. Prefix table (one prefix per concern, see the HQ practices
 
 | Prefix | Meaning |
 | --- | --- |
-| `q-` | quality: `q-fmt`, `q-lint`, `q-types`, `q-test`, `q-py`, `q-rust`, `q-check` (the gate: `q-py` + `q-rust`), `q-secrets` (whole-history secret scan) |
+| `q-` | quality: `q-rust`, `q-check` (the gate: `q-rust`), `q-secrets` (whole-history secret scan) |
 
 The root `justfile` imports `just/*.just`.
 
 ## Dev flow
 
-Repo kind: **library** (a Python package and CLI, consumed by tag; no deployed environment). Flow:
+Repo kind: **library** (a Rust CLI, consumed as release binaries by tag; no deployed environment). Flow:
 [HQ dev-flow](https://github.com/evocaslab/hq/blob/main/practices/dev-flow.md), tiers in
 [gate-tiers](https://github.com/evocaslab/hq/blob/main/practices/gate-tiers.md); the model is
 `docs/architecture/dev-flow` (Atlas; `atlas check docs/architecture/dev-flow --repo-root .`).
 
 | Tier | Where | What runs |
 | --- | --- | --- |
-| T0 commit | the prek commit hooks (`.pre-commit-config.yaml`; once per clone: `prek install`) | file basics, gitleaks, justfile format, zizmor, ruff, cargo fmt, needs lint |
-| T1 push | `just q-check` | the whole gate (`q-py` + `q-rust`) before hand-back |
-| T2 landing | `check.yml` on a pull request | jobs `gate` (`q-py`) and `rust` (`q-rust`); both are light, so nothing is skipped |
-| T3 main | `check.yml` on push to main | the same two jobs; `pages.yml` publishes the docs site |
+| T0 commit | the prek commit hooks (`.pre-commit-config.yaml`; once per clone: `prek install`) | file basics, gitleaks, justfile format, zizmor, cargo fmt, needs lint |
+| T1 push | `just q-check` | the whole gate (`q-rust`) before hand-back |
+| T2 landing | `check.yml` on a pull request | job `rust` (`q-rust`); light, so nothing is skipped |
+| T3 main | `check.yml` on push to main | the same job; `pages.yml` publishes the docs site |
 | T4 nightly | `nightly.yml` on `main`, daily | `just q-check`, the commit hooks on all files, `just q-secrets`; a red run blocks the next tag |
 
-- Environments: none deployed except the docs site (`pages.yml`). Promotion is by tag `vX.Y.Z`; `release.yml` runs the
-  gate, builds the wheel, sdist, checksums and provenance, and publishes to PyPI only when the repo variable
-  `PUBLISH_PYPI` is `true`. Cut a tag only from a green main.
+- Environments: none deployed except the docs site (`pages.yml`). Promotion is by tag `vX.Y.Z`; `release.yml`
+  builds the Rust binaries for linux and macOS, writes checksums and provenance and attaches them to a GitHub Release.
+  Cut a tag only from a green main.
 - Changelog: every user-visible change adds its entry under `## [Unreleased]` in `CHANGELOG.md` in the same commit
   (one note per landed branch also goes in `docs/changelog/`); internal-only changes are not listed.
 - A refusal at commit or landing is fixed at its cause on the branch, then run again. Never `--no-verify` or `SKIP=`,
