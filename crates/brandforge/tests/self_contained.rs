@@ -64,3 +64,24 @@ fn embedded_assets_exist_in_the_crate() {
         assert!(crate_dir().join("assets").join(name).is_file(), "{name}");
     }
 }
+
+/// The Pages workflow copies files by path; a moved file once broke the deploy (2026-12-17), so every source must exist.
+#[test]
+fn pages_workflow_copies_only_existing_files() {
+    let root = crate_dir().join("../..");
+    let text = fs::read_to_string(root.join(".github/workflows/pages.yml")).expect("pages.yml");
+    let mut seen = 0;
+    for line in text.lines().map(str::trim) {
+        let Some(rest) = line.strip_prefix("cp ") else {
+            continue;
+        };
+        let rest = rest.strip_prefix("-R ").unwrap_or(rest);
+        let source = rest.split_whitespace().next().expect("cp source");
+        assert!(
+            root.join(source).exists(),
+            "pages.yml copies a missing path: {source}"
+        );
+        seen += 1;
+    }
+    assert!(seen >= 4, "expected the cp lines of pages.yml, saw {seen}");
+}

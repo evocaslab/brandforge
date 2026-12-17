@@ -157,7 +157,7 @@ sequenceDiagram
 
 | Path | Role |
 | --- | --- |
-| `src/brandforge/` | The package (above). `templates/` holds the sample kit and the book's CSS and JS. |
+| `crates/brandforge/` | The crate (above). `assets/` holds the schemas, the sample kit and the book's CSS and JS. |
 | `tests/` | Unit, golden and integration tests; `resvg` tests skip when it is absent. |
 | `examples/` | Sample `development:` block. |
 | `Dockerfile` | Image with the Rust binary (locked dependencies, resvg compiled in, non-root). |

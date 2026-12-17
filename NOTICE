@@ -1,7 +1,7 @@
 Licenses at a glance
 
 - Code (src/, tests/, scripts/): MIT (LICENSE).
-- The JSON Schema src/brandforge/brand.schema.json: CC0 1.0 (public domain dedication).
+- The JSON Schema crates/brandforge/assets/brand.schema.json: CC0 1.0 (public domain dedication).
 - Documentation and prose (docs/, README.md, ARCHITECTURE.md): CC BY 4.0.
 
 All rights reserved, not licensed for reuse:
