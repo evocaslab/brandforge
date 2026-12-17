@@ -24,8 +24,7 @@ The root `justfile` imports `just/*.just`.
 ## Dev flow
 
 Repo kind: **library** (a Rust CLI, consumed as release binaries by tag; no deployed environment). Flow:
-[HQ dev-flow](https://github.com/evocaslab/hq/blob/main/practices/dev-flow.md), tiers in
-[gate-tiers](https://github.com/evocaslab/hq/blob/main/practices/gate-tiers.md); the model is
+the maintainer's `practices/dev-flow.md`, tiers in `practices/gate-tiers.md`; the model is
 `docs/architecture/dev-flow` (Atlas; `atlas check docs/architecture/dev-flow --repo-root .`).
 
 | Tier | Where | What runs |
@@ -53,4 +52,4 @@ This repo keeps no `docs/backlog/B-*.md` files: its tasks live in HQ's backlog (
 exported at `318121013d9b5de3bb8f9132ecf7c70f520dabae`). Pick, claim, note, file and close them with the `hq` MCP (`backlog_next`,
 `backlog_file`, `backlog_done`) or `hq backlog`; the `no-backlog-files` hook refuses an item file. The old
 text of an item: `git show 318121013d9b5de3bb8f9132ecf7c70f520dabae:docs/backlog/<id>.md`. Practice:
-[tasks-in-hq](https://github.com/evocaslab/hq/blob/main/practices/tasks-in-hq.md).
+`tasks-in-hq`.
