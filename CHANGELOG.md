@@ -6,6 +6,12 @@ this file is the summary per version.
 
 ## [Unreleased]
 
+### Fixed
+
+- The `$id` of both brand.yaml JSON Schemas points at their place in `crates/brandforge/assets/` (the old URL returned
+  404), and the README says how the schemas are maintained
+  ([docs/changelog/2026-12-17-after-python-removal.md](docs/changelog/2026-12-17-after-python-removal.md)).
+
 ### Removed
 
 - The Python reference package and its test suite; the Rust binary is the only implementation
