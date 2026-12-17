@@ -1,0 +1,2 @@
+# Clippy reads the first clippy.toml it finds walking up from the crate. This one stops a parent folder's settings
+# from applying to a local run that CI then judges without them.

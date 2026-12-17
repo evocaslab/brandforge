@@ -19,6 +19,8 @@ this file is the summary per version.
 
 ### Added
 
+- The Rust loader words JSON Schema errors exactly like the Python tool
+  ([docs/changelog/2026-12-16-rust-loader-schema-messages.md](docs/changelog/2026-12-16-rust-loader-schema-messages.md)).
 - Releases ship the Rust binary for linux and macOS (x86_64, aarch64) with `SHA256SUMS`; the README installs from them,
   the Docker image runs the binary, and the crate embeds its own templates and schemas
   ([docs/changelog/2026-12-16-rust-cutover.md](docs/changelog/2026-12-16-rust-cutover.md)).

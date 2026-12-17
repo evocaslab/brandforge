@@ -48,11 +48,6 @@ fn copy_dir(from: &Path, to: &Path) {
     }
 }
 
-/// The part of a message before the wording of a schema failure.
-fn place(message: &str) -> &str {
-    message.split_once(": ").map_or(message, |(head, _)| head)
-}
-
 #[test]
 fn dev_commands_match_python() {
     let scenarios: Vec<Scenario> = serde_json::from_str(VECTORS).unwrap();
@@ -81,11 +76,7 @@ fn dev_commands_match_python() {
                 .unwrap()
                 .replace(kit_text, "<KIT>");
             assert_eq!(stdout, step.stdout, "{what}");
-            if step.stderr.contains("(schema ") {
-                assert_eq!(place(&stderr), place(&step.stderr), "{what}");
-            } else {
-                assert_eq!(stderr, step.stderr, "{what}");
-            }
+            assert_eq!(stderr, step.stderr, "{what}");
             let brand = fs::read_to_string(kit.join("brand.yaml")).unwrap();
             assert_eq!(brand, step.brand, "{what}");
         }
