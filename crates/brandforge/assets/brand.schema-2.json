@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/evocaslab/brandforge/raw/main/src/brandforge/brand.schema-2.json",
+  "$id": "https://github.com/evocaslab/brandforge/raw/main/crates/brandforge/assets/brand.schema-2.json",
   "$defs": {
     "Alias": {
       "pattern": "^\\{palette\\.[a-z][a-z0-9-]*\\}$",
