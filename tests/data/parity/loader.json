@@ -1194,10 +1194,10 @@
   {
    "name": "schema-additional-unicode",
    "files": {
-    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\n'caf\u00e9': 1\n"
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\n'café': 1\n"
    },
    "errors": [
-    "brand.yaml: Additional properties are not allowed ('caf\u00e9' was unexpected) (schema brand.schema.json #/additionalProperties)"
+    "brand.yaml: Additional properties are not allowed ('café' was unexpected) (schema brand.schema.json #/additionalProperties)"
    ]
   },
   {
@@ -1258,10 +1258,10 @@
   {
    "name": "schema-pattern-unicode",
    "files": {
-    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"\u00e9\u4e2d\ud83d\ude00\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\n"
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"é中😀\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\n"
    },
    "errors": [
-    "roles.paper.light: '\u00e9\u4e2d\ud83d\ude00' does not match '^#[0-9A-Fa-f]{6}$' (schema brand.schema.json #/properties/roles/additionalProperties/properties/light/pattern)"
+    "roles.paper.light: 'é中😀' does not match '^#[0-9A-Fa-f]{6}$' (schema brand.schema.json #/properties/roles/additionalProperties/properties/light/pattern)"
    ]
   },
   {
@@ -1499,6 +1499,100 @@
    },
    "errors": [
     "outputs.exports.0: 'nope' is not one of ['dtcg', 'brand-yml', 'vale', 'design-md'] (schema brand.schema-2.json #/properties/outputs/properties/exports/items/enum)"
+   ]
+  },
+  {
+   "name": "missing-property",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\n"
+   },
+   "errors": [
+    "brand.yaml: 'assets' is a required property (schema brand.schema.json #/required)"
+   ]
+  },
+  {
+   "name": "wrong-type",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: 3\n"
+   },
+   "errors": [
+    "assets: 3 is not of type 'array' (schema brand.schema.json #/properties/assets/type)"
+   ]
+  },
+  {
+   "name": "wrong-nested-type",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: 3}]\n"
+   },
+   "errors": [
+    "assets.0.path: 3 is not of type 'string' (schema brand.schema.json #/properties/assets/items/properties/path/type)"
+   ]
+  },
+  {
+   "name": "extra-nested-key",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg, surprise: 1}]\n"
+   },
+   "errors": [
+    "assets.0: Additional properties are not allowed ('surprise' was unexpected) (schema brand.schema.json #/properties/assets/items/additionalProperties)"
+   ]
+  },
+  {
+   "name": "bad-enum",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\nprofile: nope\n"
+   },
+   "errors": [
+    "profile: 'nope' is not one of ['web', 'cli', 'library', 'docs'] (schema brand.schema.json #/properties/profile/enum)"
+   ]
+  },
+  {
+   "name": "bad-optional",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\nlegal: 3\n"
+   },
+   "errors": [
+    "legal: 3 is not of type 'object' (schema brand.schema.json #/properties/legal/anyOf/0/type)"
+   ]
+  },
+  {
+   "name": "bad-optional-nested",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\nlegal: {owner: 3}\n"
+   },
+   "errors": [
+    "legal.owner: 3 is not of type 'string' (schema brand.schema.json #/properties/legal/anyOf/0/properties/owner/type)"
+   ]
+  },
+  {
+   "name": "bad-list-items",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\npairs: [{fg: ink}, 7]\nexports: [1, vale]\n"
+   },
+   "errors": [
+    "exports.0: 1 is not of type 'string' (schema brand.schema.json #/properties/exports/items/type)",
+    "exports.0: 1 is not one of ['dtcg', 'brand-yml', 'vale', 'design-md'] (schema brand.schema.json #/properties/exports/items/enum)",
+    "pairs.0: 'bg' is a required property (schema brand.schema.json #/properties/pairs/items/required)",
+    "pairs.1: 7 is not of type 'object' (schema brand.schema.json #/properties/pairs/items/type)"
+   ]
+  },
+  {
+   "name": "bad-bool-and-float",
+   "files": {
+    "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\ntokens: {line: {a: [1, 2.5]}}\nbook: {usage: {clear_space: {fraction: 0}}}\n"
+   },
+   "errors": [
+    "book.usage.clear_space: {'fraction': 0} is not valid under any of the given schemas (schema brand.schema.json #/properties/book/properties/usage/anyOf/0/properties/clear_space/anyOf)",
+    "tokens.line.a: [1, 2.5] is not of type 'string' (schema brand.schema.json #/properties/tokens/additionalProperties/additionalProperties/anyOf/0/type)"
+   ]
+  },
+  {
+   "name": "grouped-missing-property",
+   "files": {
+    "app/brand/brand.yaml": "schema: 2\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nidentity: {name: {en: Example Co}, tagline: {en: Things}, mission: {en: Do}, vision: {en: See}}\ntokens:\n  palette: {white: \"#FFFFFF\", black: \"#000000\"}\n  colour:\n    paper: {light: \"{palette.white}\", dark: \"{palette.black}\"}\n    ink: {light: \"{palette.black}\", dark: \"{palette.white}\"}\n  type: {families: {body: {family: Example Sans, fallback: [sans-serif]}}, required_chars: abc}\n  custom: {radius: {sm: 2px}}\noutputs: {app_icons: {background_role: ink}, exports: [dtcg]}\nchecks: {pairs: [{fg: ink, bg: paper}], budgets: {svg_bytes: 100}}\n"
+   },
+   "errors": [
+    "brand.yaml: 'assets' is a required property (schema brand.schema-2.json #/required)"
    ]
   }
  ]
