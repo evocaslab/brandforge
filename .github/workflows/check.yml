@@ -1,8 +1,7 @@
 name: check
 
 # The same gate as the local one, `just q-check` (`just q-rust`), split in two jobs that main requires: `gate` (cargo fmt
-# and clippy) and `rust` (the tests of the shipped binary, which embeds its own templates and schemas). Runner: GitHub-hosted once the repo is public; while it is private, the
-# repository variable RUNNER (e.g. ["self-hosted","hq-ci"]) may name a self-hosted one. A public repo never runs a pull
+# and clippy) and `rust` (the tests of the shipped binary, which embeds its own templates and schemas). Runner: GitHub-hosted: the repo is public, and a public repo never runs a pull
 # request on a self-hosted runner.
 on:
   push:
@@ -14,7 +13,7 @@ permissions:
 
 jobs:
   gate:
-    runs-on: ${{ github.event.repository.private && vars.RUNNER && fromJSON(vars.RUNNER) || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -29,7 +28,7 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- -D warnings
 
   rust:
-    runs-on: ${{ github.event.repository.private && vars.RUNNER && fromJSON(vars.RUNNER) || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       BRANDFORGE_REQUIRE_TOOLS: "1"
