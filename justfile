@@ -1,5 +1,6 @@
 import 'just/quality.just'
 import 'just/docker.just'
+import 'just/release.just'
 
 default:
     @just --list
