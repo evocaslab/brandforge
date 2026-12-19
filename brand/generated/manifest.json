@@ -4,8 +4,8 @@
   "files": [
     {
       "path": "generated/REUSE.snippet.toml",
-      "bytes": 631,
-      "sha256": "7ce78c0728113e58cbb5ceb085a667f8fe945eb8a39cd9a7afe5eee633d7be93"
+      "bytes": 611,
+      "sha256": "8bbc4d99191d608b6b4f66bcb41d822bff7653c46b544ab136d2e64b34e74e1c"
     },
     {
       "path": "generated/animated-mark-dark.svg",
