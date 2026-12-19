@@ -13,6 +13,21 @@ Status: v0.2, early: the command set may still change between minor versions. Th
 built from `crates/brandforge`; the Python reference package it was ported from has been removed (its recorded output
 lives on as the golden corpus in `tests/golden/` and the parity vectors in `tests/data/`).
 
+## In plain words
+
+Keeping logos, icons, and colours consistent across an app, its website, and its docs is tedious by hand, and it is
+easy to ship colour pairs that are hard to read. `brandforge` works like a single master style sheet: you describe your
+colours and starter logo drawings once in one `brand.yaml` file, and it automatically builds all the resized icons,
+light and dark variants, colour tokens, and a one-file brand book page while checking contrast rules for you. Use it
+when you maintain an app, site, or docs that share one look and want every asset to stay in sync. Skip it if you only
+need a single static logo image and have no theme colours or multiple icon sizes to manage.
+
+```bash
+brandforge init .    # creates brand/brand.yaml and starter SVG logos
+brandforge build .   # writes icons, light/dark logos, and colour files to brand/generated/
+brandforge check .   # checks contrast and catches missing or out-of-date files
+```
+
 ## Install
 
 From a release binary (one file, no Python, no resvg: PNG and ICO rendering is built in). Pick the archive for your

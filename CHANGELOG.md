@@ -8,6 +8,7 @@ this file is the summary per version.
 
 ### Added
 
+- An "In plain words" section near the top of [README.md](README.md) explaining what brandforge does without jargon.
 - Release archives carry `THIRD-PARTY-LICENSES.txt`, the licence texts of the Rust crates linked into the binary.
 
 ### Changed
