@@ -34,9 +34,9 @@ jobs:
           version: "0.13.8"
           enable-cache: false
       - name: dev-flow rules
-        run: uvx prek@0.5.10 run dev-flow --all-files
+        run: uvx prek@0.6.1 run dev-flow --all-files
       - name: licence of every file
-        run: uvx prek@0.5.10 run reuse --all-files
+        run: uvx prek@0.6.1 run reuse --all-files
 
   rust:
     runs-on: ubuntu-24.04
