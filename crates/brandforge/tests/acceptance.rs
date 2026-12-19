@@ -139,12 +139,14 @@ fn check_book_and_report_agree_with_the_golden_kit() {
     copy_dir(&kit, &repos.join("o/full/brand"));
     let registry = root.join("work.yaml");
     fs::write(&registry, "repos:\n  - url: https://github.com/o/full\n").unwrap();
+    let untouched = snapshot(&repos);
     let report = ok(&[
         "report",
         registry.to_str().unwrap(),
         "--repos-root",
         repos.to_str().unwrap(),
     ]);
+    assert_eq!(snapshot(&repos), untouched, "report changed a repo");
     assert!(
         report.contains("o/full: ok (kit brand, profile web, 0 errors, 0 warnings)"),
         "{report}"
