@@ -1,7 +1,8 @@
 id: release
 kind: container
-name: "Release: tag vX.Y.Z; wheel, sdist, checksums, provenance"
+name: "Release: just release tags vX.Y.Z; binaries, checksums, provenance"
 parent: brandforge
 tech: "GitHub Actions"
 sources:
   - {kind: file, ref: .github/workflows/release.yml}
+  - {kind: file, ref: just/release.just}

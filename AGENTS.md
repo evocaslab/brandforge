@@ -18,6 +18,7 @@ Gate: `just q-check`. Prefix table (one prefix per concern, see the HQ practices
 | Prefix | Meaning |
 | --- | --- |
 | `q-` | quality: `q-rust`, `q-check` (the gate: `q-rust`), `q-secrets` (whole-history secret scan) |
+| `release` | `release <version> [push]`: cut the version tag |
 
 The root `justfile` imports `just/*.just`.
 
@@ -29,7 +30,7 @@ the maintainer's `practices/dev-flow.md`, tiers in `practices/gate-tiers.md`; th
 
 | Tier | Where | What runs |
 | --- | --- | --- |
-| T0 commit | the prek commit hooks (`.pre-commit-config.yaml`; once per clone: `prek install`) | file basics, gitleaks, justfile format, zizmor, cargo fmt, needs lint |
+| T0 commit | the prek commit hooks (`.pre-commit-config.yaml`; once per clone: `prek install`) | file basics, gitleaks, justfile format, zizmor, cargo fmt, needs lint, `dev-flow` |
 | T1 push | `just q-check` | the whole gate (`q-rust`) before hand-back |
 | T2 landing | `check.yml` on a pull request | job `rust` (`q-rust`); light, so nothing is skipped |
 | T3 main | `check.yml` on push to main | the same job; `pages.yml` publishes the docs site |
@@ -37,7 +38,7 @@ the maintainer's `practices/dev-flow.md`, tiers in `practices/gate-tiers.md`; th
 
 - Environments: none deployed except the docs site (`pages.yml`). Promotion is by tag `vX.Y.Z`; `release.yml`
   builds the Rust binaries for linux and macOS, writes checksums and provenance and attaches them to a GitHub Release.
-  Cut a tag only from a green main.
+  Cut a tag with `just release <version> push`, only from a green main.
 - Changelog: every user-visible change adds its entry under `## [Unreleased]` in `CHANGELOG.md` in the same commit
   (one note per landed branch also goes in `docs/changelog/`); internal-only changes are not listed.
 - A refusal at commit or landing is fixed at its cause on the branch, then run again. Never `--no-verify` or `SKIP=`,
