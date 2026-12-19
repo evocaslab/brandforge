@@ -10,11 +10,11 @@ COPY Cargo.toml Cargo.lock ./
 COPY crates ./crates
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/target \
-    cargo build --release --locked -p evocaslab-brandforge --bin brandforge \
-    && install -D target/release/brandforge /out/brandforge
+    cargo build --release --locked -p evocaslab-brandforge --bins \
+    && install -D -t /out target/release/brandforge target/release/evocaslab-brandforge
 
 FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e AS runtime
-COPY --from=build /out/brandforge /usr/local/bin/brandforge
+COPY --from=build /out/ /usr/local/bin/
 RUN useradd --create-home --uid 10001 brandforge
 USER 10001
 WORKDIR /work
