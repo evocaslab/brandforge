@@ -17,7 +17,7 @@ Gate: `just q-check`. Prefix table (one prefix per concern, see the HQ practices
 
 | Prefix | Meaning |
 | --- | --- |
-| `q-` | quality: `q-rust`, `q-check` (the gate: `q-rust`), `q-secrets` (whole-history secret scan) |
+| `q-` | quality: `q-rust`, `q-reuse` (a licence for every file), `q-check` (the gate: both), `q-secrets` (whole-history secret scan) |
 | `release` | `release <version> [push]`: cut the version tag |
 
 The root `justfile` imports `just/*.just`.
@@ -30,9 +30,9 @@ the maintainer's `practices/dev-flow.md`, tiers in `practices/gate-tiers.md`; th
 
 | Tier | Where | What runs |
 | --- | --- | --- |
-| T0 commit | the prek commit hooks (`.pre-commit-config.yaml`; once per clone: `prek install`) | file basics, gitleaks, justfile format, zizmor, cargo fmt, needs lint, `dev-flow` |
-| T1 push | `just q-check` | the whole gate (`q-rust`) before hand-back |
-| T2 landing | `check.yml` on a pull request | jobs `gate` (fmt, clippy, `dev-flow`) and `rust` (tests); light, so nothing is skipped |
+| T0 commit | the prek commit hooks (`.pre-commit-config.yaml`; once per clone: `prek install`) | file basics, gitleaks, justfile format, zizmor, cargo fmt, needs lint, `reuse`, `dev-flow` |
+| T1 push | `just q-check` | the whole gate (`q-rust`, `q-reuse`) before hand-back |
+| T2 landing | `check.yml` on a pull request | jobs `gate` (fmt, clippy, `dev-flow`, `reuse`) and `rust` (tests); light, so nothing is skipped |
 | T3 main | `check.yml` on push to main | the same job; `pages.yml` publishes the docs site |
 | T4 nightly | `nightly.yml` on `main`, daily | `just q-check`, the commit hooks on all files, `just q-secrets`; a red run blocks the next tag |
 
