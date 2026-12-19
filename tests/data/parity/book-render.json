@@ -165,8 +165,8 @@
      "8049c1bbca5ec729b710825609f4c15e68e8f699c8ea409aba5a6fbc2b77e62c"
     ],
     "brand.fragment.json": [
-     2663,
-     "435ec76a1edb3b31549f9f852a2bbaa1cf3bb1f32c6b8029d617d51566e73692"
+     3217,
+     "0004bf59f4c91e6e63074212288508b573e5b103354a5d5f2909287663d5a85b"
     ],
     "brand.tokens.css": [
      157678,
@@ -174,8 +174,7 @@
     ]
    },
    "notes": [
-    "11 source file(s) outside /page are not listed: folio cannot report the fragment stale after they change (put the page folder above the kit)",
-    "folio writes @font-face without unicode-range; subset files of one weight overlap"
+    "11 source file(s) outside /page are not listed: folio cannot report the fragment stale after they change (put the page folder above the kit)"
    ]
   },
   {

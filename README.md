@@ -645,7 +645,9 @@ folio (the overview page builder) includes with `- include: {id: brand}` (manife
   book section files, the fonts), so folio reports a stale fragment after an edit.
 - Paths are relative to the page folder and may not leave it. Put the page folder above the kit (for example the repo
   root with the kit in `brand/`): a font outside it is copied to `fonts/`, a source outside it is not listed (a note
-  says so). folio takes one numeric weight per font and writes no `unicode-range`.
+  says so). A font is listed with its weight (one number, or `"100 900"` for a variable font) and, when the file has
+  one, its `unicode_range`, so subset files of one weight do not overlap. This needs a folio that reads
+  `unicode_range`: an older one refuses the manifest.
 - Only files whose bytes change are written.
 
 ## Adopting brandforge in an app
