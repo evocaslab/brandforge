@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=../crates/brandforge/assets/brand.schema.json
 # Brand source of truth for brandforge itself (the tool's own brand kit; R-2611251011-e526).
 # The name lives in brand.config.json; texts below repeat it only where a sentence needs it.
 schema: 1
