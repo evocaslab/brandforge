@@ -529,7 +529,7 @@ development:
       status: exploring   # idea | exploring | candidate | chosen | rejected
       pick: round         # optional: the leading variant, marked in the book
       became: mark        # only for status chosen, and then required: the asset id it became
-      variants:           # exactly one of path (an .svg in the kit) | colours (name: "#hex") | text
+      variants:           # exactly one of path (an .svg, .png or .jpg in the kit) | colours (name: "#hex") | text
         - {id: round, label: Round, author: Ana, date: "2026-11-20", path: dev/round.svg}
       comments:           # text is at most 2000 characters; a string, or one text per language
         - {id: c1, author: Bo, date: "2026-11-21", text: Reads better at 16 px.}
@@ -540,8 +540,10 @@ Items are grouped by status with counts. Each variant is shown on a light and a 
 the asset cells (an animated SVG keeps its own reduced-motion guard), with author, date and a pick marker. Filter chips
 (kind, status) narrow the list when script runs; without script both tabs are shown one after the other. `check` fails
 on an unknown status or kind, a comment without a date, a `chosen` item with no `became` (or an unknown asset), a
-duplicate id, an unknown `pick` or `reply_to`, and a variant file that is missing, not an SVG, or animates without a
-`prefers-reduced-motion` guard.
+duplicate id, an unknown `pick` or `reply_to`, and a variant file that is missing, leaves the kit, is not an SVG, PNG or
+JPG, or is an SVG that animates without a `prefers-reduced-motion` guard. A PNG or JPG (an original drawing, say) is
+embedded as it is, so it looks the same on both backgrounds and keeps its metadata (strip location data from a photo
+before adding it); its `label` is the alt text.
 
 Edit it by hand or with helpers that rewrite only this block (order kept, the rest of the file untouched, the whole
 file validated before it is written):
