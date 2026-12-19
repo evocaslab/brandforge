@@ -1,6 +1,6 @@
 id: t1
 kind: container
-name: "T1 local gate: just q-check (q-py + q-rust)"
+name: "T1 local gate: just q-check (q-rust)"
 parent: brandforge
 tech: "just"
 sources:
