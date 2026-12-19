@@ -721,12 +721,10 @@ Report a vulnerability privately, never in a public issue: see [SECURITY.md](SEC
 
 ## License
 
-- Code: MIT ([LICENSE](LICENSE)).
-- `brand.schema.json`: CC0.
-- Docs and prose: CC BY 4.0.
-- Any brand name or logo is all rights reserved; fonts keep their own (OFL) licences.
-
-Details: [NOTICE](NOTICE).
+Code and examples: licensed under either of the Apache License 2.0 ([LICENSE-APACHE](LICENSE-APACHE)) or the MIT
+license ([LICENSE-MIT](LICENSE-MIT)), at your option. Documentation: CC BY 4.0. `brand.schema.json`: CC0. The name
+and logo are not licensed; see [TRADEMARKS.md](TRADEMARKS.md). Fonts keep their own (OFL) licences.
+Contributions: [CONTRIBUTING.md](CONTRIBUTING.md). Per file: [REUSE.toml](REUSE.toml) and [NOTICE](NOTICE).
 
 ## Needs
 

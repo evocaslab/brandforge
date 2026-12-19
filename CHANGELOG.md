@@ -8,6 +8,9 @@ this file is the summary per version.
 
 ### Changed
 
+- Licence: the code is now `MIT OR Apache-2.0` (was MIT), copyright EvoCASLab; the name and logo are reserved
+  (`TRADEMARKS.md`); release archives carry both licence texts
+  ([docs/changelog/2026-12-19-licence-option-b.md](docs/changelog/2026-12-19-licence-option-b.md)).
 - The command also ships as `evocaslab-brandforge`, and `--version` names the package.
 - The README opens with one sentence on what brandforge is, then What / Why / How
   ([docs/changelog/2026-12-17-readme-masthead.md](docs/changelog/2026-12-17-readme-masthead.md)).

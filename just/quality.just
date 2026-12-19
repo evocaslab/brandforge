@@ -7,8 +7,12 @@ q-rust:
     cargo clippy --workspace --all-targets -- -D warnings
     cargo test --workspace
 
+# Every file has a licence and a copyright holder (REUSE.toml).
+q-reuse:
+    uvx --from reuse==6.2.0 reuse lint
+
 # The gate.
-q-check: q-rust
+q-check: q-rust q-reuse
 
 # Scan the whole git history for secrets (gitleaks).
 q-secrets:
