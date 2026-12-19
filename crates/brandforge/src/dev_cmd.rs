@@ -65,7 +65,7 @@ struct AddVariantArgs {
     /// Who made it.
     #[arg(long)]
     author: String,
-    /// An .svg in the kit (relative path).
+    /// An .svg, .png or .jpg in the kit (relative path).
     #[arg(long)]
     path: Option<String>,
     /// A colour set: name=#RRGGBB,name=#RRGGBB

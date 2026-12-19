@@ -119,8 +119,101 @@ fn the_tabs_are_keyboard_operable_and_stay_out_of_print() {
     }
 }
 
+/// The first bytes of each raster format: all that `check` and `book` read of one.
+const PNG: &[u8] = b"\x89PNG\r\n\x1a\nsynthetic";
+const JPG: &[u8] = b"\xff\xd8\xff\xe0synthetic";
+
+/// The sample kit with one variant whose `path` is `dev/<name>`, holding `bytes`.
+fn raster_kit(tag: &str, name: &str, bytes: &[u8]) -> PathBuf {
+    let block = BLOCK.replace(
+        r##"colours: {teal: "#0F766E"}"##,
+        &format!("path: dev/{name}"),
+    );
+    let root = sample(tag, "", &block);
+    let dev = root.join("brand/dev");
+    std::fs::create_dir_all(&dev).unwrap();
+    std::fs::write(dev.join(name), bytes).unwrap();
+    root
+}
+
+#[test]
+fn a_raster_variant_is_an_image_on_light_and_dark() {
+    for (tag, name, bytes, uri) in [
+        (
+            "png",
+            "draw.png",
+            PNG,
+            "data:image/png;base64,iVBORw0KGgpzeW50aGV0aWM=",
+        ),
+        (
+            "jpg",
+            "draw.JPG",
+            JPG,
+            "data:image/jpeg;base64,/9j/4HN5bnRoZXRpYw==",
+        ),
+        (
+            "jpeg",
+            "draw.jpeg",
+            JPG,
+            "data:image/jpeg;base64,/9j/4HN5bnRoZXRpYw==",
+        ),
+    ] {
+        let root = raster_kit(tag, name, bytes);
+        let dir = root.to_str().unwrap();
+        for command in ["build", "book", "check"] {
+            let output = brandforge(&[command, dir]);
+            assert!(output.status.success(), "{tag} {command}: {output:?}");
+        }
+        let html = std::fs::read_to_string(root.join("brand/generated/brand-book.html")).unwrap();
+        let image = format!(r#"<img src="{uri}" alt="Tints">"#);
+        for theme in ["light", "dark"] {
+            let panel = format!(r#"<div class="dv-panel dv-{theme}">{image}</div>"#);
+            assert!(html.contains(&panel), "{tag}: no {panel}");
+        }
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+}
+
+#[test]
+fn a_raster_variant_must_be_the_image_its_name_says() {
+    for (tag, name, bytes) in [
+        ("renamed", "draw.png", JPG),
+        ("not-an-image", "draw.jpg", b"private notes".as_slice()),
+    ] {
+        let root = raster_kit(tag, name, bytes);
+        let dir = root.to_str().unwrap();
+        let check = brandforge(&["check", dir]);
+        let said = String::from_utf8_lossy(&check.stdout).into_owned();
+        assert!(!check.status.success(), "{tag}: {said}");
+        assert!(said.contains("dev-variant-not-raster"), "{tag}: {said}");
+        // `book` does not embed it either.
+        assert!(brandforge(&["build", dir]).status.success(), "{tag}");
+        assert!(!brandforge(&["book", dir]).status.success(), "{tag}");
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+}
+
+#[test]
+fn book_does_not_embed_a_raster_from_outside_the_kit() {
+    let block = BLOCK.replace(r##"colours: {teal: "#0F766E"}"##, "path: ../outside.png");
+    let root = sample("outside", "", &block);
+    std::fs::write(root.join("outside.png"), PNG).unwrap();
+    let dir = root.to_str().unwrap();
+    assert!(brandforge(&["build", dir]).status.success());
+    assert!(!brandforge(&["book", dir]).status.success());
+    check_refuses("outside-check", &block, "leaves the kit directory");
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
 #[test]
 fn check_refuses_a_broken_block() {
+    for name in ["dev/gone.png", "dev/gone.jpg"] {
+        check_refuses(
+            "raster-gone",
+            &BLOCK.replace(r##"colours: {teal: "#0F766E"}"##, &format!("path: {name}")),
+            "does not exist",
+        );
+    }
     check_refuses(
         "status",
         &BLOCK.replace("status: exploring", "status: maybe"),

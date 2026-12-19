@@ -8,6 +8,8 @@ this file is the summary per version.
 
 ### Added
 
+- An Explorations variant `path` may be a PNG or JPG: the brand book embeds the picture on light and dark instead of
+  needing an SVG ([docs/changelog/2026-12-19-explorations-raster-variants.md](docs/changelog/2026-12-19-explorations-raster-variants.md)).
 - Release archives carry `THIRD-PARTY-LICENSES.txt`, the licence texts of the Rust crates linked into the binary.
 
 ### Changed
