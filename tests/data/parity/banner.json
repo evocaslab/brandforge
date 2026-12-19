@@ -1,7 +1,7 @@
 {
  "kits": {
   "sample": "tests/golden/sample-kit",
-  "own": "brand"
+  "own": "tests/data/own-kit"
  },
  "brands": {
   "sample": {
@@ -638,47 +638,47 @@
     [
      100,
      [
-      "brand/fonts/Inter-latin-700.woff2",
-      "brand/fonts/Inter-cyrillic-700.woff2"
+      "tests/data/own-kit/fonts/Inter-latin-700.woff2",
+      "tests/data/own-kit/fonts/Inter-cyrillic-700.woff2"
      ]
     ],
     [
      400,
      [
-      "brand/fonts/Inter-latin-700.woff2",
-      "brand/fonts/Inter-cyrillic-700.woff2"
+      "tests/data/own-kit/fonts/Inter-latin-700.woff2",
+      "tests/data/own-kit/fonts/Inter-cyrillic-700.woff2"
      ]
     ],
     [
      500,
      [
-      "brand/fonts/Inter-latin-700.woff2",
-      "brand/fonts/Inter-cyrillic-700.woff2"
+      "tests/data/own-kit/fonts/Inter-latin-700.woff2",
+      "tests/data/own-kit/fonts/Inter-cyrillic-700.woff2"
      ]
     ],
     [
      600,
      [
-      "brand/fonts/Inter-latin-700.woff2",
-      "brand/fonts/Inter-cyrillic-700.woff2"
+      "tests/data/own-kit/fonts/Inter-latin-700.woff2",
+      "tests/data/own-kit/fonts/Inter-cyrillic-700.woff2"
      ]
     ],
     [
      700,
      [
-      "brand/fonts/Inter-latin-700.woff2",
-      "brand/fonts/Inter-cyrillic-700.woff2"
+      "tests/data/own-kit/fonts/Inter-latin-700.woff2",
+      "tests/data/own-kit/fonts/Inter-cyrillic-700.woff2"
      ]
     ],
     [
      900,
      [
-      "brand/fonts/Inter-latin-700.woff2",
-      "brand/fonts/Inter-cyrillic-700.woff2"
+      "tests/data/own-kit/fonts/Inter-latin-700.woff2",
+      "tests/data/own-kit/fonts/Inter-cyrillic-700.woff2"
      ]
     ]
    ],
-   "font_file": "brand/fonts/Inter-latin-700.woff2",
+   "font_file": "tests/data/own-kit/fonts/Inter-latin-700.woff2",
    "families": [
     [
      "display",
@@ -2928,37 +2928,37 @@
    "ok": "中"
   },
   {
-   "file": "brand/fonts/Inter-latin-700.woff2",
+   "file": "tests/data/own-kit/fonts/Inter-latin-700.woff2",
    "chars": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
    "range": null,
    "ok": "АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя"
   },
   {
-   "file": "brand/fonts/Inter-latin-700.woff2",
+   "file": "tests/data/own-kit/fonts/Inter-latin-700.woff2",
    "chars": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
    "range": "U+0000-00FF",
    "ok": ""
   },
   {
-   "file": "brand/fonts/Inter-cyrillic-700.woff2",
+   "file": "tests/data/own-kit/fonts/Inter-cyrillic-700.woff2",
    "chars": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
    "range": null,
    "ok": "BCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz’"
   },
   {
-   "file": "brand/fonts/Inter-cyrillic-700.woff2",
+   "file": "tests/data/own-kit/fonts/Inter-cyrillic-700.woff2",
    "chars": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя’",
    "range": "U+0301, U+0400-045F",
    "ok": ""
   },
   {
-   "file": "brand/fonts/Inter-cyrillic-700.woff2",
+   "file": "tests/data/own-kit/fonts/Inter-cyrillic-700.woff2",
    "chars": "АБВ",
    "range": "U+04??",
    "ok": ""
   },
   {
-   "file": "brand/fonts/Inter-cyrillic-700.woff2",
+   "file": "tests/data/own-kit/fonts/Inter-cyrillic-700.woff2",
    "chars": "",
    "range": null,
    "ok": ""

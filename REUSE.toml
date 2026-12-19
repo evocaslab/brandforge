@@ -31,6 +31,8 @@ path = [
     "docs/site/*.ico",
     "docs/site/*.png",
     "docs/site/*.svg",
+    # The frozen copy of the kit that the parity vectors were recorded from.
+    "tests/data/own-kit/**",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 EvoCASLab"
@@ -41,6 +43,7 @@ path = [
     "brand/fonts/**",
     "crates/brandforge/assets/templates/init/fonts/**",
     "crates/brandforge/assets/templates/init/legal/OFL-Inter.txt",
+    "tests/data/own-kit/fonts/**",
     "tests/golden/sample-kit/fonts/**",
     "tests/golden/sample-kit/legal/OFL-Inter.txt",
 ]

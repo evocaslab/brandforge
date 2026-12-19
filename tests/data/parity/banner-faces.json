@@ -1,7 +1,7 @@
 {
  "kits": {
   "sample": "tests/golden/sample-kit",
-  "own": "brand"
+  "own": "tests/data/own-kit"
  },
  "brands": {
   "sample": {
@@ -665,7 +665,7 @@
    ]
   },
   {
-   "file": "brand/fonts/Inter-latin-400.woff2",
+   "file": "tests/data/own-kit/fonts/Inter-latin-400.woff2",
    "face": true,
    "upm": 2048,
    "cap_height": 1490,
@@ -864,7 +864,7 @@
    ]
   },
   {
-   "file": "brand/fonts/Inter-latin-700.woff2",
+   "file": "tests/data/own-kit/fonts/Inter-latin-700.woff2",
    "face": true,
    "upm": 2048,
    "cap_height": 1490,
@@ -1133,7 +1133,7 @@
    ]
   },
   {
-   "file": "brand/fonts/Inter-cyrillic-400.woff2",
+   "file": "tests/data/own-kit/fonts/Inter-cyrillic-400.woff2",
    "face": true,
    "upm": 2048,
    "cap_height": 1490,
@@ -1332,7 +1332,7 @@
    ]
   },
   {
-   "file": "brand/fonts/Inter-cyrillic-700.woff2",
+   "file": "tests/data/own-kit/fonts/Inter-cyrillic-700.woff2",
    "face": true,
    "upm": 2048,
    "cap_height": 1490,

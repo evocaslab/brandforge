@@ -1,7 +1,7 @@
 {
  "kits": {
   "sample": "tests/golden/sample-kit",
-  "own": "brand"
+  "own": "tests/data/own-kit"
  },
  "brands": {
   "sample": {
