@@ -1,7 +1,7 @@
 name: check
 
-# The same gate as the local one, `just q-check` (`just q-rust`), split in two jobs that main requires: `gate` (cargo fmt
-# and clippy) and `rust` (the tests of the shipped binary, which embeds its own templates and schemas). Runner: GitHub-hosted: the repo is public, and a public repo never runs a pull
+# The same gate as the local one, `just q-check` (`q-rust`, `q-reuse`), split in two jobs that main requires: `gate` (cargo fmt,
+# clippy, REUSE) and `rust` (the tests of the shipped binary, which embeds its own templates and schemas). Runner: GitHub-hosted: the repo is public, and a public repo never runs a pull
 # request on a self-hosted runner.
 on:
   push:
@@ -35,6 +35,8 @@ jobs:
           enable-cache: false
       - name: dev-flow rules
         run: uvx prek@0.5.10 run dev-flow --all-files
+      - name: licence of every file
+        run: uvx prek@0.5.10 run reuse --all-files
 
   rust:
     runs-on: ubuntu-24.04

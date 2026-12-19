@@ -1,20 +1,18 @@
-Licenses at a glance
+brandforge
+Copyright 2026 EvoCASLab
 
-- Code (src/, tests/, scripts/): MIT (LICENSE).
-- The JSON Schema crates/brandforge/assets/brand.schema.json: CC0 1.0 (public domain dedication).
-- Documentation and prose (docs/, README.md, ARCHITECTURE.md): CC BY 4.0.
+Licences by kind of content (REUSE.toml says it per file):
 
-All rights reserved, not licensed for reuse:
-- the "evocaslab" name and any brand name, logo, mark or favicon that belongs to the author.
-A fork must remove or replace these and must not suggest endorsement by the author.
+- Code: MIT OR Apache-2.0 (LICENSE-MIT, LICENSE-APACHE).
+- The JSON Schemas crates/brandforge/assets/brand.schema.json and brand.schema-2.json: CC0 1.0.
+- Documentation and prose (Markdown, docs/): CC BY 4.0.
+- The name and logo: all rights reserved (TRADEMARKS.md).
 
-Third-party material keeps its own license:
-- Fonts that a kit bundles keep their own licences (for example the SIL Open Font License); `brandforge check` flags a
-  font that is not OFL.
-- Python dependencies are open source under their own licenses (see uv.lock).
+Third-party material keeps its own licence:
+
+- Inter font (brand/fonts/, the `init` template and the sample kit), Copyright 2016 The Inter Project Authors:
+  SIL Open Font License 1.1; the licence text lies next to the fonts.
 - tests/fixtures/brand-yml/: the brand.yml schema files of posit-dev/brand-yml, MIT, Copyright (c) 2024 Posit
   Software, PBC (notice and source in that directory).
 
 The sample kit and fixtures are synthetic ("Example Co") and carry no third-party rights.
-
-This is a plain statement of the maintainer's intent, not legal advice.
