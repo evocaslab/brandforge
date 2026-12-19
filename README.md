@@ -683,6 +683,9 @@ brandforge ships what a coding agent needs: one skill, [skills/brandforge/SKILL.
 Skills format, no scripts), and `brandforge agent-help`, a plain-text page with every command, flag, exit code and
 `--json` shape. Needs brandforge 0.2.0 or newer.
 
+The long form `evocaslab-brandforge` is the same command and cannot clash with another tool; scripts, hooks and agent
+skills call it. For the short form where only the long one is on PATH: `alias brandforge=evocaslab-brandforge`.
+
 ```bash
 npx skills add evocaslab/brandforge
 ```

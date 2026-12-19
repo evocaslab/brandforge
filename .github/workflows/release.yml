@@ -42,7 +42,7 @@ jobs:
           TARGET: ${{ matrix.target }}
         run: |
           rustup target add "$TARGET"
-          cargo build --release --locked --target "$TARGET" -p evocaslab-brandforge --bin brandforge
+          cargo build --release --locked --target "$TARGET" -p evocaslab-brandforge --bins
       - name: Package
         env:
           TARGET: ${{ matrix.target }}
@@ -50,7 +50,7 @@ jobs:
         run: |
           name="brandforge-${TAG}-${TARGET}"
           mkdir -p "stage/$name" out
-          cp "target/$TARGET/release/brandforge" LICENSE NOTICE README.md "stage/$name/"
+          cp "target/$TARGET/release/brandforge" "target/$TARGET/release/evocaslab-brandforge" LICENSE NOTICE README.md "stage/$name/"
           tar -C stage -czf "out/$name.tar.gz" "$name"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

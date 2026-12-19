@@ -33,7 +33,10 @@ fn formats_matches_python() {
 fn version_names_the_package_version() {
     assert_eq!(
         stdout(&["--version"]),
-        format!("brandforge {}\n", env!("CARGO_PKG_VERSION"))
+        format!(
+            "brandforge {} (package evocaslab-brandforge)\n",
+            env!("CARGO_PKG_VERSION")
+        )
     );
 }
 

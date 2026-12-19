@@ -8,6 +8,7 @@ this file is the summary per version.
 
 ### Changed
 
+- The command also ships as `evocaslab-brandforge`, and `--version` names the package.
 - The README opens with one sentence on what brandforge is, then What / Why / How
   ([docs/changelog/2026-12-17-readme-masthead.md](docs/changelog/2026-12-17-readme-masthead.md)).
 

@@ -27,7 +27,8 @@ const EXIT_USAGE: u8 = 2;
 
 /// Check and build the brand files of an app from brand.yaml and its master SVGs.
 #[derive(Debug, Parser)]
-#[command(name = "brandforge", version, disable_version_flag = true)]
+#[command(name = "brandforge", disable_version_flag = true)]
+#[command(version = concat!(env!("CARGO_PKG_VERSION"), " (package ", env!("CARGO_PKG_NAME"), ")"))]
 pub struct Cli {
     /// Show the version.
     #[arg(long, action = ArgAction::Version)]
