@@ -95,6 +95,117 @@ fn book_loads_nothing_from_the_network_and_is_idempotent() {
 }
 
 #[test]
+fn client_audience_hides_developer_parts() {
+    let root = sample("client");
+    let path = root.join("brand/brand.yaml");
+    let text = std::fs::read_to_string(&path).unwrap();
+    assert!(text.contains("\nbook:\n"));
+    std::fs::write(
+        &path,
+        text.replace("\nbook:\n", "\nbook:\n  audience: client\n"),
+    )
+    .unwrap();
+    run_ok(&["book", root.to_str().unwrap()]);
+    let page = std::fs::read_to_string(root.join("brand/generated/brand-book.html")).unwrap();
+    let developer = std::fs::read_to_string(golden().join("generated/brand-book.html")).unwrap();
+    // The resolver and file-list sections, the file paths and the "generated" footer are for developers.
+    for needle in [
+        "id=\"resolve\"",
+        "id=\"files\"",
+        "<code>generated/",
+        "<footer",
+    ] {
+        assert!(
+            developer.contains(needle),
+            "{needle} is in the developer page"
+        );
+        assert!(!page.contains(needle), "{needle}");
+    }
+    assert!(page.contains("id=\"colours\""));
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
+fn fragment_css_stays_inside_its_root_and_loads_nothing() {
+    let root = sample("scoped");
+    let fragment = root.join("fragment.html");
+    run_ok(&[
+        "book",
+        root.to_str().unwrap(),
+        "--fragment",
+        fragment.to_str().unwrap(),
+    ]);
+    let text = std::fs::read_to_string(&fragment).unwrap();
+    for needle in [
+        "src=\"http",
+        "url(http",
+        "url(//",
+        "@import",
+        "src=\"//",
+        "<script src",
+        "<link",
+    ] {
+        assert!(!text.contains(needle), "{needle}");
+    }
+    // Every style rule names the root `.bk-book`; at-rules and keyframe steps are not selectors.
+    let mut rules = 0;
+    for block in text.split("<style").skip(1) {
+        let css = block.split_once('>').unwrap().1;
+        let css = css.split_once("</style>").unwrap().0;
+        for selector in selectors(css) {
+            assert!(selector.contains(".bk-book"), "unscoped: {selector}");
+            rules += 1;
+        }
+    }
+    assert!(rules > 50, "{rules}");
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+/// The selector of each style rule (not at-rules, not keyframe steps), comments and strings aside.
+fn selectors(css: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut head = String::new();
+    // One entry per open block: whether it is a `@keyframes` block.
+    let mut open: Vec<bool> = Vec::new();
+    let mut quote = None;
+    let mut rest = css;
+    while let Some(c) = rest.chars().next() {
+        rest = &rest[c.len_utf8()..];
+        if let Some(q) = quote {
+            if c == q {
+                quote = None;
+            }
+            head.push(c);
+            continue;
+        }
+        match c {
+            '/' if rest.starts_with('*') => {
+                rest = rest.split_once("*/").map_or("", |(_, after)| after);
+            }
+            '"' | '\'' => {
+                quote = Some(c);
+                head.push(c);
+            }
+            '{' => {
+                let selector = head.trim();
+                if !selector.starts_with('@') && !open.contains(&true) {
+                    out.push(selector.to_owned());
+                }
+                open.push(selector.starts_with("@keyframes"));
+                head.clear();
+            }
+            '}' => {
+                open.pop();
+                head.clear();
+            }
+            ';' if !head.contains('(') => head.clear(),
+            _ => head.push(c),
+        }
+    }
+    out
+}
+
+#[test]
 fn preview_is_the_same_command_and_out_picks_the_file() {
     let root = sample("alias");
     let dir = root.to_str().unwrap();

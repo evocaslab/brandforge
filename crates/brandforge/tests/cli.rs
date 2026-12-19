@@ -48,6 +48,17 @@ fn usage_errors_exit_2() {
 }
 
 #[test]
+fn resolve_gives_the_still_file_under_reduced_motion() {
+    let kit = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/golden/sample-kit");
+    let args = ["resolve", "animated", "64", "dark", "--dir", kit];
+    assert_eq!(stdout(&args), "generated/animated-dark.svg\n");
+    assert_eq!(
+        stdout(&[&args[..], &["--reduced-motion"]].concat()),
+        "generated/still-dark.svg\n"
+    );
+}
+
+#[test]
 fn format_names_match_the_model() {
     let names: Vec<&str> = brandforge::formats::REGISTRY
         .iter()
@@ -69,6 +80,15 @@ fn build_reproduces_the_golden_kit_and_is_idempotent() {
     assert!(stdout(&["build", dir]).contains("54 written, 0 unchanged"));
     assert!(stdout(&["build", dir]).contains("0 written, 54 unchanged"));
     assert!(stdout(&["build", "--check", dir]).contains("0 stale"));
+    let tokens = kit.join("generated/tokens.css");
+    let built = std::fs::read(&tokens).unwrap();
+    std::fs::write(&tokens, "damaged").unwrap();
+    assert_eq!(
+        brandforge(&["build", "--check", dir]).status.code(),
+        Some(1)
+    );
+    assert_eq!(std::fs::read(&tokens).unwrap(), b"damaged");
+    std::fs::write(&tokens, built).unwrap();
     for entry in std::fs::read_dir(kit.join("generated")).unwrap() {
         let path = entry.unwrap().path();
         if path.is_file() {

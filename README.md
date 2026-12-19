@@ -695,16 +695,24 @@ Or point the agent at `skills/brandforge/SKILL.md` in a clone. The `--json` cont
 retyped. Exit codes: 0 ok, 1 findings or failure, 2 usage error. The agent should not install or upgrade brandforge
 itself: the user does (see Install).
 
+## How this is built
+
+Most of this code and documentation is written by AI coding agents (Claude Code and others) under the maintainer's
+direction. Before a change lands, CI checks formatting, lints (clippy) and runs the tests; commit hooks scan for
+secrets (gitleaks) and audit the workflows (zizmor), and a nightly run repeats the gate and scans the whole history.
+Not every line is reviewed by a person, so read the code with that in mind, and report a problem as described under
+[Security](#security).
+
 ## Development
 
-`just q-check` is the gate: `just q-rust` (cargo fmt, clippy and the tests of the workspace). CI runs it as the `rust`
-job on every pull request, and a daily `nightly` workflow repeats the whole gate on `main`. Once per clone, `prek install` adds the commit hooks. See
-[AGENTS.md](AGENTS.md) and [ARCHITECTURE.md](ARCHITECTURE.md).
+`just q-check` is the gate: `just q-rust` (cargo fmt, clippy and the tests of the workspace). CI runs the same checks
+on every pull request (the `gate` and `rust` jobs), and a daily `nightly` workflow repeats the whole gate on `main`.
+Once per clone, `prek install` adds the commit hooks. See [AGENTS.md](AGENTS.md) and
+[ARCHITECTURE.md](ARCHITECTURE.md).
 
 `tests/golden/` freezes the outputs of the sample kit: text files byte-exact, PNG as a committed file plus a hash of
-its decoded RGBA pixels, ICO as directory entries plus a hash per embedded image, and the resvg version used
-(`sample-kit.meta.json`, now 0.45.1, the version of the Docker image). The PNG/ICO test is skipped, with a reason, when
-resvg is absent or another version. The corpus is the recorded output of the former Python reference; change it only with a reviewed diff.
+its decoded RGBA pixels, ICO as directory entries plus a hash per embedded image (`sample-kit.meta.json`). The corpus
+is the recorded output of the former Python reference; change it only with a reviewed diff.
 
 ## Security
 
