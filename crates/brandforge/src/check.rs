@@ -25,6 +25,7 @@ use crate::banner;
 use crate::booktext;
 use crate::build::{self, GENERATED_DIR, dark_mapping, outlined_ids};
 use crate::colour::{ContrastRow, Rgb, contrast_rows, cvd_rows, ratio};
+use crate::devtab;
 use crate::extension::toolbar_rows;
 use crate::fonts::{is_ofl, locate, missing_chars, required_for};
 use crate::legal::is_license_ref;
@@ -324,16 +325,36 @@ fn check_development(kit: &Path, brand: &Brand, report: &mut Report) -> Checked 
                     format!("variant file {} does not exist", py_repr(path)),
                     &place,
                 ),
-                Some(target) if suffix(&target) != ".svg" => report.error(
-                    "dev-variant-not-svg",
-                    format!("variant file {} must be .svg", py_repr(path)),
-                    &place,
-                ),
-                Some(target) => check_variant_svg(&read_text(&target)?, &place, report),
+                Some(target) if suffix(&target) == ".svg" => {
+                    check_variant_svg(&read_text(&target)?, &place, report);
+                }
+                Some(target) => check_variant_raster(&target, path, &place, report),
             }
         }
     }
     Ok(())
+}
+
+/// A variant that is not an SVG must be a readable PNG or JPG, as its name says.
+fn check_variant_raster(target: &Path, path: &str, place: &str, report: &mut Report) {
+    let Some(mime) = devtab::raster_mime(path) else {
+        report.error(
+            "dev-variant-not-svg",
+            format!(
+                "variant file {} must be .svg, .png, .jpg or .jpeg",
+                py_repr(path)
+            ),
+            place,
+        );
+        return;
+    };
+    if !fs::read(target).is_ok_and(|bytes| devtab::is_raster(mime, &bytes)) {
+        report.error(
+            "dev-variant-not-raster",
+            format!("variant file {} is not an {mime} file", py_repr(path)),
+            place,
+        );
+    }
 }
 
 fn check_variant_svg(text: &str, place: &str, report: &mut Report) {
