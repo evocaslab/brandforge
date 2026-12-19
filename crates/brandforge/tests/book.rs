@@ -423,3 +423,70 @@ fn development_panel_matches_the_python_golden() {
     assert_eq!(format!("{panel}\n"), want);
     std::fs::remove_dir_all(&root).unwrap();
 }
+
+fn rule_body<'a>(css: &'a str, selector: &str) -> &'a str {
+    let start = css
+        .find(&format!("{selector}{{"))
+        .map(|i| i + selector.len() + 1)
+        .or_else(|| {
+            css.find(&format!("{selector} {{"))
+                .map(|i| i + selector.len() + 2)
+        })
+        .unwrap_or_else(|| panic!("missing rule for {selector}"));
+    let end = css[start..].find('}').unwrap();
+    &css[start..start + end]
+}
+
+fn assert_chip_rules(css: &str, prefix: &str) {
+    assert!(!css.contains("999px"), "unexpected pill radius in CSS");
+    for class in [".badge", ".chip"] {
+        let selector = format!("{prefix}{class}");
+        let body = rule_body(css, &selector);
+        for decl in [
+            "display: inline-flex",
+            "max-width: 100%",
+            "min-width: 0",
+            "overflow-wrap: anywhere",
+            "border-radius: .5rem",
+        ] {
+            assert!(body.contains(decl), "{selector} missing {decl}: {body}");
+        }
+    }
+}
+
+/// Badges and tab filter chips follow the overview chip rules so long labels wrap at 320 px.
+#[test]
+fn badges_and_chips_follow_chip_rules() {
+    let root = sample("chip-rules");
+    let dir = root.to_str().unwrap();
+    let fragment = root.join("fragment.html");
+    let folio = root.join("folio");
+    run_ok(&["book", dir]);
+    run_ok(&["book", dir, "--fragment", fragment.to_str().unwrap()]);
+    run_ok(&["book", dir, "--folio", folio.to_str().unwrap()]);
+
+    let book = std::fs::read_to_string(root.join("brand/generated/brand-book.html")).unwrap();
+    let book_css = book
+        .split_once("<style>")
+        .unwrap()
+        .1
+        .split_once("</style>")
+        .unwrap()
+        .0;
+    assert_chip_rules(book_css, "");
+
+    let frag = std::fs::read_to_string(&fragment).unwrap();
+    let frag_css = frag
+        .split_once("<style>")
+        .unwrap()
+        .1
+        .split_once("</style>")
+        .unwrap()
+        .0;
+    assert_chip_rules(frag_css, ".bk-book ");
+
+    let folio_css = std::fs::read_to_string(folio.join("brand.tokens.css")).unwrap();
+    assert_chip_rules(&folio_css, ".bk-book ");
+
+    std::fs::remove_dir_all(&root).unwrap();
+}
