@@ -1,7 +1,7 @@
 # Security scan record
 
-`just q-bulwark` runs `bulwark scan static . --preset public` (rules, gitleaks history, zizmor, osv). It needs `bulwark`
-on `PATH` and `BULWARK_RULES` set to the bulwark clone's `rules/` directory. Findings are fixed or recorded here, one by
+`just q-ommascan` runs `ommascan scan static . --preset public` (rules, gitleaks history, zizmor, osv). It needs `ommascan`
+on `PATH` and `OMMASCAN_RULES` set to the ommascan clone's `rules/` directory. Findings are fixed or recorded here, one by
 one (R-2611240152-8d82, R-2611251011-4303).
 
 ## Last scan: 2026-11-26

@@ -53,7 +53,7 @@ Left behind (or to review before the first commit):
 | `examples/development.yaml` | its header named a private brand kit and it has Ukrainian and Russian sample texts; keep it only as an "Example Co" sample |
 | `docs/changelog/2026-11-24-feat-rename-brandforge.md` | cites internal question ids (private tracker numbers); reword before copying |
 
-Scrub checks to run on the new tree before the first push: `just q-bulwark` (see `docs/security.md`), a search for
+Scrub checks to run on the new tree before the first push: `just q-ommascan` (see `docs/security.md`), a search for
 `/home/`, tailnet names and the personal mailbox, and `just repos-public-ready` for the new repo, which must print
 `ok      emails`.
 
