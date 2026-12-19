@@ -639,7 +639,7 @@ folio (the overview page builder) includes with `- include: {id: brand}` (manife
 
 - `brand.fragment.html`: one `<section class="bk-book" id="brand-book">`, no `<style>`, no script (so no Replay
   buttons), every id prefixed `brand-`, headings from `h3` down (the tab holds the `h2`), language spans with
-  `data-lang` and `lang`.
+  `data-lang` and `lang`. It has no "Files" section (the list of kit files); the brand book and `--fragment` keep it.
 - `brand.tokens.css`: the scoped CSS. `brand.fragment.json`: languages, titles, the sections with their titles, the
   fonts by SHA-256 (folio writes one `@font-face` per file) and the sources by SHA-256 (`brand.yaml`, the masters, the
   book section files, the fonts), so folio reports a stale fragment after an edit.

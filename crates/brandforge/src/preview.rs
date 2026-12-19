@@ -180,6 +180,8 @@ pub struct Page<'a> {
     pub scripted: bool,
     /// False: no `@font-face` rules; the host inlines the font files.
     pub embed_fonts: bool,
+    /// False: no "Files" section (the list of kit files), for a host that must not carry one.
+    pub files_section: bool,
 }
 
 impl<'a> Page<'a> {
@@ -191,6 +193,7 @@ impl<'a> Page<'a> {
             idp: idp.to_owned(),
             scripted: true,
             embed_fonts: true,
+            files_section: true,
         }
     }
 
@@ -1611,7 +1614,9 @@ fn sections_html(
     out.push_str(&legal(page));
     if brand.book.audience != Audience::Client {
         out.push_str(&resolver(page, &outlined));
-        out.push_str(&files(page, &sizes, &outlined));
+        if page.files_section {
+            out.push_str(&files(page, &sizes, &outlined));
+        }
     }
     Ok(out)
 }

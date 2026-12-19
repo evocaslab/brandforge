@@ -345,6 +345,37 @@ fn folio_lists_a_variable_weight_range_as_a_string() {
     );
 }
 
+/// The overview document has no "Files" section (R-2611242022-878b); the book itself keeps it.
+#[test]
+fn folio_leaves_out_the_files_section_and_the_book_keeps_it() {
+    let root = sample("folio-files");
+    let dir = root.to_str().unwrap();
+    let page = root.join("page");
+    let fragment = root.join("f.html");
+    run_ok(&["book", dir, "--folio", page.to_str().unwrap()]);
+    run_ok(&["book", dir, "--fragment", fragment.to_str().unwrap()]);
+    run_ok(&["book", dir]);
+
+    let folio = std::fs::read_to_string(page.join("brand.fragment.html")).unwrap();
+    assert!(!folio.contains("id=\"brand-files\""));
+    let manifest = std::fs::read_to_string(page.join("brand.fragment.json")).unwrap();
+    let manifest: serde_json::Value = serde_json::from_str(&manifest).unwrap();
+    let ids: Vec<&str> = manifest["sections"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|section| section["id"].as_str().unwrap())
+        .collect();
+    assert!(ids.contains(&"brand-assets"), "{ids:?}");
+    assert!(!ids.contains(&"brand-files"), "{ids:?}");
+
+    let book = std::fs::read_to_string(root.join("brand/generated/brand-book.html")).unwrap();
+    assert!(book.contains("id=\"files\""));
+    let fragment = std::fs::read_to_string(&fragment).unwrap();
+    assert!(fragment.contains("id=\"bk-files\""));
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
 const SVG_A: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#0F766E"/></svg>"##;
 const SVG_B: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="10" y="10" width="44" height="44" fill="#B45309"/></svg>"##;
 const DEVELOPMENT: &str = r##"

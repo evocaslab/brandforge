@@ -300,6 +300,8 @@ pub fn render_folio(
     let mut page = Page::new(brand, &format!("{frag_id}-"));
     page.scripted = false;
     page.embed_fonts = false;
+    // The overview document has no "Files" section (R-2611242022-878b).
+    page.files_section = false;
     let (inner, style) = fragment_parts(kit, &page, "lang", "data-theme", HEADING_BASE - 2)?;
     let html = format!(
         "<section class=\"bk-book\" id=\"{frag_id}-book\" aria-labelledby=\"{frag_id}-title\">{inner}</section>\n"
