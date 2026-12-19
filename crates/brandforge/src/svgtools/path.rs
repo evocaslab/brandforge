@@ -21,15 +21,16 @@ pub enum PathError {
     TooFewNumbers(char),
     /// An arc with an infinite rotation (`math.cos` refuses it).
     NotFinite(String),
-    /// A number after `Z`: Python reads it as an arc and fails with an `IndexError`.
+    /// A number after `Z`: unexpected because `Z` takes no arguments.
     NumberAfterClose,
 }
 
 impl PathError {
-    /// Whether Python raises `ValueError`, which the callers report or ignore; anything else goes up.
+    /// Whether this is a malformed-path error that callers report or ignore.
     #[must_use]
     pub const fn is_value_error(&self) -> bool {
-        !matches!(self, Self::NumberAfterClose)
+        let _ = self;
+        true
     }
 }
 
@@ -46,7 +47,7 @@ impl fmt::Display for PathError {
                 py_repr(&command.to_string())
             ),
             Self::NotFinite(value) => write!(f, "expected a finite input, got {value}"),
-            Self::NumberAfterClose => f.write_str("list index out of range"),
+            Self::NumberAfterClose => f.write_str("unexpected number after 'Z'"),
         }
     }
 }
@@ -150,13 +151,72 @@ fn is_command(token: &str) -> bool {
     token.chars().all(|c| c.is_ascii_alphabetic())
 }
 
-/// The numbers the command `letter` takes from the tokens at `at`.
-fn arguments(tokens: &[&str], at: usize, letter: char) -> Result<Vec<f64>, PathError> {
-    let count = argument_count(letter.to_ascii_lowercase());
-    let args = tokens[at..tokens.len().min(at + count)]
+fn next_number(tokens: &[&str], at: &mut usize, letter: char) -> Result<f64, PathError> {
+    let Some(&token) = tokens.get(*at) else {
+        return Err(PathError::TooFewNumbers(letter));
+    };
+    *at += 1;
+    float(token).ok_or_else(|| PathError::NotANumber(token.to_owned()))
+}
+
+fn next_arc_flag(
+    tokens: &[&str],
+    at: &mut usize,
+    rest: &mut &str,
+    letter: char,
+) -> Result<f64, PathError> {
+    if rest.is_empty() {
+        let Some(&token) = tokens.get(*at) else {
+            return Err(PathError::TooFewNumbers(letter));
+        };
+        *rest = token;
+        *at += 1;
+    }
+    if is_command(rest) {
+        return Err(PathError::NotANumber((*rest).to_owned()));
+    }
+    let bytes = rest.as_bytes();
+    let compact = bytes.first().is_some_and(|&b| b == b'0' || b == b'1')
+        && (bytes.len() == 1
+            || bytes
+                .get(1)
+                .is_some_and(|b| b.is_ascii_digit() || matches!(b, b'.' | b'+' | b'-')));
+    if compact {
+        let value = if bytes[0] == b'1' { 1.0 } else { 0.0 };
+        *rest = &rest[1..];
+        Ok(value)
+    } else {
+        let token = *rest;
+        *rest = "";
+        float(token).ok_or_else(|| PathError::NotANumber(token.to_owned()))
+    }
+}
+
+/// The numbers the command `letter` takes from the tokens at `at`, advancing `at`.
+fn arguments(tokens: &[&str], at: &mut usize, letter: char) -> Result<Vec<f64>, PathError> {
+    let low = letter.to_ascii_lowercase();
+    if low == 'a' {
+        let rx = next_number(tokens, at, letter)?;
+        let ry = next_number(tokens, at, letter)?;
+        let rot = next_number(tokens, at, letter)?;
+        let mut rest = "";
+        let large = next_arc_flag(tokens, at, &mut rest, letter)?;
+        let sweep = next_arc_flag(tokens, at, &mut rest, letter)?;
+        let x = if rest.is_empty() {
+            next_number(tokens, at, letter)?
+        } else {
+            float(rest).ok_or_else(|| PathError::NotANumber(rest.to_owned()))?
+        };
+        let y = next_number(tokens, at, letter)?;
+        return Ok(vec![rx, ry, rot, large, sweep, x, y]);
+    }
+    let count = argument_count(low);
+    let end = tokens.len().min(*at + count);
+    let args = tokens[*at..end]
         .iter()
         .map(|&t| float(t).ok_or_else(|| PathError::NotANumber(t.to_owned())))
         .collect::<Result<Vec<f64>, _>>()?;
+    *at = end;
     if args.len() < count {
         return Err(PathError::TooFewNumbers(letter));
     }
@@ -193,8 +253,7 @@ pub fn path_points(data: &str) -> Result<Vec<(f64, f64)>, PathError> {
             return Err(PathError::StartsWithNumber);
         };
         let low = letter.to_ascii_lowercase();
-        let args = arguments(&tokens, at, letter)?;
-        at += args.len();
+        let args = arguments(&tokens, &mut at, letter)?;
         let relative = letter.is_ascii_lowercase();
         let (ox, oy) = if relative { current } else { (0.0, 0.0) };
         let arg = |i: usize| args.get(i).copied().unwrap_or_default();

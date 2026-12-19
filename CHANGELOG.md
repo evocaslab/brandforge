@@ -25,6 +25,9 @@ this file is the summary per version.
 
 ### Fixed
 
+- SVG parsing and path handling now accept compact arc flags (`a1 1 0 011 1`), self-closing `<svg/>` and
+  `<svg:svg>` roots, and comments before `<svg>`, and report a number after `Z` (`M0 0 Z 5 5`) as a bad path instead
+  of failing with an index error.
 - `book --folio` lists a font's `unicode_range`, so subset files of one weight no longer overlap, and lists a variable
   font's weight range instead of dropping the font
   ([docs/changelog/2026-12-19-folio-unicode-range.md](docs/changelog/2026-12-19-folio-unicode-range.md)).

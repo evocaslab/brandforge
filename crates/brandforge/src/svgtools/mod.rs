@@ -296,15 +296,122 @@ pub fn to_mono(text: &str) -> String {
     })
 }
 
-/// The first `<svg\b[^>]*>` as byte offsets.
-fn svg_open(text: &str) -> Option<(usize, usize)> {
-    text.match_indices("<svg").find_map(|(start, tag)| {
-        let after = start + tag.len();
-        if !ends_a_word(text, after) {
+struct SvgOpen<'a> {
+    end: usize,
+    self_closing: bool,
+    tag_name: &'a str,
+}
+
+fn skip_doctype(text: &str, start: usize) -> usize {
+    let mut rest = &text[start + "<!DOCTYPE".len()..];
+    let mut internal = false;
+    while !rest.is_empty() {
+        if let Some(after) = rest.strip_prefix("<!--") {
+            rest = after.split_once("-->").map_or("", |(_, tail)| tail);
+            continue;
+        }
+        if let Some(after) = rest.strip_prefix("<?") {
+            rest = after.split_once("?>").map_or("", |(_, tail)| tail);
+            continue;
+        }
+        let mut chars = rest.chars();
+        match chars.next() {
+            None => break,
+            Some(quote @ ('"' | '\'')) => {
+                rest = chars
+                    .as_str()
+                    .split_once(quote)
+                    .map_or("", |(_, tail)| tail);
+                continue;
+            }
+            Some('[') => internal = true,
+            Some(']') => internal = false,
+            Some('>') if !internal => return text.len() - chars.as_str().len(),
+            Some(_) => {}
+        }
+        rest = chars.as_str();
+    }
+    text.len()
+}
+
+/// The first `<svg\b[^>]*>` (or `<svg:...>`) outside comments, processing instructions, CDATA, and DOCTYPE.
+fn svg_open(text: &str) -> Option<SvgOpen<'_>> {
+    let mut i = 0;
+    while i < text.len() {
+        let rest = &text[i..];
+        if let Some(after) = rest.strip_prefix("<!--") {
+            i = after.find("-->").map_or(text.len(), |rel| i + 4 + rel + 3);
+            continue;
+        }
+        if let Some(after) = rest.strip_prefix("<?") {
+            i = after.find("?>").map_or(text.len(), |rel| i + 2 + rel + 2);
+            continue;
+        }
+        if let Some(after) = rest.strip_prefix("<![CDATA[") {
+            i = after.find("]]>").map_or(text.len(), |rel| i + 9 + rel + 3);
+            continue;
+        }
+        if rest.starts_with("<!DOCTYPE") {
+            i = skip_doctype(text, i);
+            continue;
+        }
+        if rest.starts_with("<svg") {
+            let after_svg = i + 4;
+            let tag_end = if text[after_svg..].starts_with(':') {
+                let name_start = after_svg + 1;
+                let name_len = text[name_start..]
+                    .char_indices()
+                    .find(|&(_, c)| !is_word(c) && c != '-' && c != '.')
+                    .map_or(text.len() - name_start, |(offset, _)| offset);
+                name_start + name_len
+            } else if ends_a_word(text, after_svg) {
+                after_svg
+            } else {
+                i += 4;
+                continue;
+            };
+            let mut quote: Option<u8> = None;
+            for (offset, byte) in text[tag_end..].bytes().enumerate() {
+                if let Some(q) = quote {
+                    if byte == q {
+                        quote = None;
+                    }
+                } else {
+                    match byte {
+                        b'"' | b'\'' => quote = Some(byte),
+                        b'>' => {
+                            let close = tag_end + offset;
+                            let self_closing =
+                                close > tag_end && text.as_bytes().get(close - 1) == Some(&b'/');
+                            return Some(SvgOpen {
+                                end: close + 1,
+                                self_closing,
+                                tag_name: &text[i + 1..tag_end],
+                            });
+                        }
+                        _ => {}
+                    }
+                }
+            }
             return None;
         }
-        let close = text[after..].find('>')?;
-        Some((start, after + close + 1))
+        if rest.starts_with('<') {
+            i += 1;
+        } else if let Some(rel) = rest.find('<') {
+            i += rel;
+        } else {
+            break;
+        }
+    }
+    None
+}
+
+fn find_closing_tag(text: &str, tag_name: &str) -> Option<usize> {
+    let prefix = format!("</{tag_name}");
+    text.rmatch_indices(&prefix).find_map(|(at, _)| {
+        let rest = &text[at + prefix.len()..];
+        let after = rest.trim_start_matches(|c: char| c.is_ascii_whitespace());
+        after.starts_with('>').then_some(at)
     })
 }
 
@@ -329,7 +436,7 @@ pub fn with_dark_style(text: &str, mapping: &BTreeMap<String, String>) -> String
     }
     let style = format!("<style>@media (prefers-color-scheme: dark){{{rules}}}</style>");
     match svg_open(&normal) {
-        Some((_, end)) => format!("{}{style}{}", &normal[..end], &normal[end..]),
+        Some(open) => format!("{}{style}{}", &normal[..open.end], &normal[open.end..]),
         None => normal,
     }
 }
@@ -341,13 +448,17 @@ pub fn with_dark_style(text: &str, mapping: &BTreeMap<String, String>) -> String
 /// The text is not XML, has no viewBox, or has no `</svg>`.
 pub fn inner_and_box(text: &str) -> Result<(&str, String), SvgError> {
     let view = view_box(&parse(text)?);
-    let (Some(view), Some((_, end))) = (view, svg_open(text)) else {
+    let (Some(view), Some(open)) = (view, svg_open(text)) else {
         return Err(SvgError::NoViewBox);
     };
-    let close = text.rfind("</svg>").ok_or(SvgError::NoClosingTag)?;
-    // Python's slice is empty when the last `</svg>` comes before the opening tag ends.
-    let inner = text.get(end..close).unwrap_or_default();
-    Ok((inner, view.map(short_number).join(" ")))
+    let box_text = view.map(short_number).join(" ");
+    if open.self_closing {
+        return Ok(("", box_text));
+    }
+    let close = find_closing_tag(text, open.tag_name).ok_or(SvgError::NoClosingTag)?;
+    // Python's slice is empty when the last closing tag comes before the opening tag ends.
+    let inner = text.get(open.end..close).unwrap_or_default();
+    Ok((inner, box_text))
 }
 
 /// Wrap a master in an opaque square of `background`, the mark centred at `scale` of the canvas. Python's default
