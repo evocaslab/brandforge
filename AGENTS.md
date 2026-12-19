@@ -32,7 +32,7 @@ the maintainer's `practices/dev-flow.md`, tiers in `practices/gate-tiers.md`; th
 | --- | --- | --- |
 | T0 commit | the prek commit hooks (`.pre-commit-config.yaml`; once per clone: `prek install`) | file basics, gitleaks, justfile format, zizmor, cargo fmt, needs lint, `dev-flow` |
 | T1 push | `just q-check` | the whole gate (`q-rust`) before hand-back |
-| T2 landing | `check.yml` on a pull request | job `rust` (`q-rust`); light, so nothing is skipped |
+| T2 landing | `check.yml` on a pull request | jobs `gate` (fmt, clippy, `dev-flow`) and `rust` (tests); light, so nothing is skipped |
 | T3 main | `check.yml` on push to main | the same job; `pages.yml` publishes the docs site |
 | T4 nightly | `nightly.yml` on `main`, daily | `just q-check`, the commit hooks on all files, `just q-secrets`; a red run blocks the next tag |
 
