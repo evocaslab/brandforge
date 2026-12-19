@@ -6,6 +6,10 @@ this file is the summary per version.
 
 ## [Unreleased]
 
+### Added
+
+- Release archives carry `THIRD-PARTY-LICENSES.txt`, the licence texts of the Rust crates linked into the binary.
+
 ### Changed
 
 - Licence: the code is now `MIT OR Apache-2.0` (was MIT), copyright EvoCASLab; the name and logo are reserved
