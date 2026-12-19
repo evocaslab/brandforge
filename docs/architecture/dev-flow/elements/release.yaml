@@ -1,6 +1,6 @@
 id: release
 kind: container
-name: "Release: just release tags vX.Y.Z; binaries, checksums, provenance"
+name: "Release: just release tags vX.Y.Z; binaries with third-party licences, checksums, provenance"
 parent: brandforge
 tech: "GitHub Actions"
 sources:

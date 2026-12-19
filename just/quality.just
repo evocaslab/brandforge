@@ -11,6 +11,11 @@ q-rust:
 q-reuse:
     uvx --from reuse==6.2.0 reuse lint
 
+# Licence texts of the linked crates, for a release archive (about.toml lists the accepted ones); needs cargo-about
+q-notices out="target/THIRD-PARTY-LICENSES.txt":
+    mkdir -p "$(dirname "{{ out }}")"
+    cargo about generate --locked --fail --workspace about.hbs -o "{{ out }}"
+
 # The gate.
 q-check: q-rust q-reuse
 
