@@ -276,6 +276,106 @@ fn folio_writes_the_pair_and_then_reports_unchanged() {
     std::fs::remove_dir_all(&root).unwrap();
 }
 
+/// The fonts of the folio manifest and what was printed, for the sample kit with `edits` in its `brand.yaml`.
+fn folio_fonts(tag: &str, edits: &[(&str, &str)]) -> (Vec<serde_json::Value>, String) {
+    let root = sample(tag);
+    let yaml = root.join("brand/brand.yaml");
+    let mut text = std::fs::read_to_string(&yaml).unwrap();
+    for (from, to) in edits {
+        assert!(text.contains(from), "{from}");
+        text = text.replace(from, to);
+    }
+    std::fs::write(&yaml, text).unwrap();
+    let page = root.join("page");
+    let output = brandforge(&[
+        "book",
+        root.to_str().unwrap(),
+        "--folio",
+        page.to_str().unwrap(),
+    ]);
+    assert!(output.status.success(), "{output:?}");
+    // Notes go to stderr.
+    let said = String::from_utf8(output.stderr).unwrap();
+    let manifest = std::fs::read_to_string(page.join("brand.fragment.json")).unwrap();
+    let manifest: serde_json::Value = serde_json::from_str(&manifest).unwrap();
+    std::fs::remove_dir_all(&root).unwrap();
+    (manifest["fonts"].as_array().unwrap().clone(), said)
+}
+
+#[test]
+fn folio_lists_the_unicode_range_of_a_subset_file_only() {
+    let (fonts, said) = folio_fonts(
+        "folio-range",
+        &[
+            (
+                "inter-regular-subset.woff2, weight: 400}",
+                "inter-regular-subset.woff2, weight: 400, unicode_range: \"U+0000-00FF, U+0131\"}",
+            ),
+            (
+                "inter-semibold-subset.woff2, weight: 600}",
+                "inter-semibold-subset.woff2, weight: 600, unicode_range: null}",
+            ),
+        ],
+    );
+    assert_eq!(fonts[0]["unicode_range"], "U+0000-00FF, U+0131");
+    assert_eq!(fonts[1].get("unicode_range"), None);
+    assert!(!said.contains("unicode-range"), "{said}");
+}
+
+#[test]
+fn folio_lists_a_variable_weight_range_as_a_string() {
+    let (fonts, said) = folio_fonts(
+        "folio-variable",
+        &[
+            (
+                "inter-regular-subset.woff2, weight: 400}",
+                "inter-regular-subset.woff2, weight: \"100 900\"}",
+            ),
+            (
+                "inter-semibold-subset.woff2, weight: 600}",
+                "inter-semibold-subset.woff2, weight: \"900 100\"}",
+            ),
+        ],
+    );
+    assert_eq!(fonts.len(), 1, "{fonts:?}");
+    assert_eq!(fonts[0]["weight"], "100 900");
+    assert!(
+        said.contains("inter-semibold-subset.woff2 not listed"),
+        "{said}"
+    );
+}
+
+/// The overview document has no "Files" section (R-2611242022-878b); the book itself keeps it.
+#[test]
+fn folio_leaves_out_the_files_section_and_the_book_keeps_it() {
+    let root = sample("folio-files");
+    let dir = root.to_str().unwrap();
+    let page = root.join("page");
+    let fragment = root.join("f.html");
+    run_ok(&["book", dir, "--folio", page.to_str().unwrap()]);
+    run_ok(&["book", dir, "--fragment", fragment.to_str().unwrap()]);
+    run_ok(&["book", dir]);
+
+    let folio = std::fs::read_to_string(page.join("brand.fragment.html")).unwrap();
+    assert!(!folio.contains("id=\"brand-files\""));
+    let manifest = std::fs::read_to_string(page.join("brand.fragment.json")).unwrap();
+    let manifest: serde_json::Value = serde_json::from_str(&manifest).unwrap();
+    let ids: Vec<&str> = manifest["sections"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|section| section["id"].as_str().unwrap())
+        .collect();
+    assert!(ids.contains(&"brand-assets"), "{ids:?}");
+    assert!(!ids.contains(&"brand-files"), "{ids:?}");
+
+    let book = std::fs::read_to_string(root.join("brand/generated/brand-book.html")).unwrap();
+    assert!(book.contains("id=\"files\""));
+    let fragment = std::fs::read_to_string(&fragment).unwrap();
+    assert!(fragment.contains("id=\"bk-files\""));
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
 const SVG_A: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#0F766E"/></svg>"##;
 const SVG_B: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="10" y="10" width="44" height="44" fill="#B45309"/></svg>"##;
 const DEVELOPMENT: &str = r##"

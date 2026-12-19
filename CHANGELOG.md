@@ -8,6 +8,8 @@ this file is the summary per version.
 
 ### Changed
 
+- The folio fragment (`book --folio`) no longer has the "Files" section; the brand book and `--fragment` keep it
+  ([docs/changelog/2026-12-19-folio-unicode-range.md](docs/changelog/2026-12-19-folio-unicode-range.md)).
 - Licence: the code is now `MIT OR Apache-2.0` (was MIT), copyright EvoCASLab; the name and logo are reserved
   (`TRADEMARKS.md`); release archives carry both licence texts
   ([docs/changelog/2026-12-19-licence-option-b.md](docs/changelog/2026-12-19-licence-option-b.md)).
@@ -17,6 +19,9 @@ this file is the summary per version.
 
 ### Fixed
 
+- `book --folio` lists a font's `unicode_range`, so subset files of one weight no longer overlap, and lists a variable
+  font's weight range instead of dropping the font
+  ([docs/changelog/2026-12-19-folio-unicode-range.md](docs/changelog/2026-12-19-folio-unicode-range.md)).
 - The `$id` of both brand.yaml JSON Schemas points at their place in `crates/brandforge/assets/` (the old URL returned
   404), and the README says how the schemas are maintained
   ([docs/changelog/2026-12-17-after-python-removal.md](docs/changelog/2026-12-17-after-python-removal.md)).
