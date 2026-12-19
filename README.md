@@ -639,13 +639,15 @@ folio (the overview page builder) includes with `- include: {id: brand}` (manife
 
 - `brand.fragment.html`: one `<section class="bk-book" id="brand-book">`, no `<style>`, no script (so no Replay
   buttons), every id prefixed `brand-`, headings from `h3` down (the tab holds the `h2`), language spans with
-  `data-lang` and `lang`.
+  `data-lang` and `lang`. It has no "Files" section (the list of kit files); the brand book and `--fragment` keep it.
 - `brand.tokens.css`: the scoped CSS. `brand.fragment.json`: languages, titles, the sections with their titles, the
   fonts by SHA-256 (folio writes one `@font-face` per file) and the sources by SHA-256 (`brand.yaml`, the masters, the
   book section files, the fonts), so folio reports a stale fragment after an edit.
 - Paths are relative to the page folder and may not leave it. Put the page folder above the kit (for example the repo
   root with the kit in `brand/`): a font outside it is copied to `fonts/`, a source outside it is not listed (a note
-  says so). folio takes one numeric weight per font and writes no `unicode-range`.
+  says so). A font is listed with its weight (one number, or `"100 900"` for a variable font) and, when the file has
+  one, its `unicode_range`, so subset files of one weight do not overlap. This needs a folio that reads
+  `unicode_range`: an older one refuses the manifest.
 - Only files whose bytes change are written.
 
 ## Adopting brandforge in an app

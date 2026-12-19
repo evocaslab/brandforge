@@ -197,10 +197,19 @@ fn source_paths(kit: &Path, brand: &Brand) -> Vec<PathBuf> {
     paths
 }
 
-fn weight_text(weight: &Weight) -> String {
+/// folio's `weight`: one number, or `"100 900"` for a variable font; `None` when folio would refuse it (a weight
+/// outside 1..=1000 or a descending range).
+fn folio_weight(weight: &Weight) -> Option<Value> {
+    let number = |text: &str| text.parse::<u16>().ok().filter(|w| (1..=1000).contains(w));
     match weight {
-        Weight::Number(number) => number.to_string(),
-        Weight::Text(text) => text.clone(),
+        Weight::Number(one) => (1..=1000).contains(one).then(|| Value::from(*one)),
+        Weight::Text(text) => match text.split_once(' ') {
+            Some((from, to)) => {
+                let (from, to) = (number(from)?, number(to)?);
+                (from <= to).then(|| Value::String(format!("{from} {to}")))
+            }
+            None => number(text).map(Value::from),
+        },
     }
 }
 
@@ -217,16 +226,14 @@ fn fonts_of(
         else {
             continue;
         };
-        let weight = weight_text(&file.weight);
         let plain_family = FAMILY.as_ref().is_some_and(|re| re.is_match(&font.family));
-        let numeric = !weight.is_empty() && weight.chars().all(|c| c.is_ascii_digit());
-        if !numeric || !plain_family {
+        let Some(weight) = folio_weight(&file.weight).filter(|_| plain_family) else {
             result.notes.push(format!(
-                "font {} not listed: folio takes one numeric weight and a plain family name",
+                "font {} not listed: folio takes a weight of 1 to 1000 (or an ascending range) and a plain family name",
                 file.path
             ));
             continue;
-        }
+        };
         let data = fs::read(&path)?;
         let digest = sha256(&data);
         if !seen.insert(digest.clone()) {
@@ -252,24 +259,20 @@ fn fonts_of(
         };
         let mut entry = Map::new();
         entry.insert("family".to_owned(), Value::String(font.family.clone()));
-        entry.insert(
-            "weight".to_owned(),
-            Value::from(weight.parse::<u64>().unwrap_or(0)),
-        );
+        entry.insert("weight".to_owned(), weight);
         if file.style != FontStyle::Normal {
             entry.insert("style".to_owned(), Value::String("italic".to_owned()));
         }
         entry.insert("file".to_owned(), Value::String(rel));
         entry.insert("sha256".to_owned(), Value::String(digest));
+        if let Some(range) = file
+            .unicode_range
+            .as_ref()
+            .filter(|range| !range.is_empty())
+        {
+            entry.insert("unicode_range".to_owned(), Value::String(range.clone()));
+        }
         fonts.push(Value::Object(entry));
-    }
-    if font_files(brand)
-        .any(|(_, _, file)| file.unicode_range.as_deref().is_some_and(|r| !r.is_empty()))
-    {
-        result.notes.push(
-            "folio writes @font-face without unicode-range; subset files of one weight overlap"
-                .to_owned(),
-        );
     }
     Ok(fonts)
 }
@@ -297,6 +300,8 @@ pub fn render_folio(
     let mut page = Page::new(brand, &format!("{frag_id}-"));
     page.scripted = false;
     page.embed_fonts = false;
+    // The overview document has no "Files" section (R-2611242022-878b).
+    page.files_section = false;
     let (inner, style) = fragment_parts(kit, &page, "lang", "data-theme", HEADING_BASE - 2)?;
     let html = format!(
         "<section class=\"bk-book\" id=\"{frag_id}-book\" aria-labelledby=\"{frag_id}-title\">{inner}</section>\n"

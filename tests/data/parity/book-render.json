@@ -113,12 +113,12 @@
      "27c132d5f187f05854722dcbe4de89db8b0bea7359c3eeaff9d85582fedd9fb3"
     ],
     "brand.fragment.html": [
-     116452,
-     "a7228829dcab5aa2dab1aa6b5d5fe1a499831232bd0a90592121539617a8a7fe"
+     111929,
+     "ee4320b421c73b045bdbba394659a8b3e23c40d5cc0b9e61c2ed47e13a03fe2a"
     ],
     "brand.fragment.json": [
-     3236,
-     "df3ad6a3d8bed8bca0365ba003526846a071e5c19d2425ed052ede34c3c85dfe"
+     3103,
+     "c726eaf68ead5a94d8e432c0999c9eb60ee53d2198a6df666c00fa037aea9291"
     ],
     "brand.tokens.css": [
      29397,
@@ -161,12 +161,12 @@
      "f0bb586459ce8f09b238285040f17e3e9e9538b2c5a7aae0775194e33c36c3c3"
     ],
     "brand.fragment.html": [
-     55005,
-     "8049c1bbca5ec729b710825609f4c15e68e8f699c8ea409aba5a6fbc2b77e62c"
+     52062,
+     "c154644e61c672fdb6766d2de9fd742beaa5c40af1f088522b3347240fdd880c"
     ],
     "brand.fragment.json": [
-     2663,
-     "435ec76a1edb3b31549f9f852a2bbaa1cf3bb1f32c6b8029d617d51566e73692"
+     3084,
+     "f3d1f5e7004ba55093664e5c24bc9b3f941e6c01fbcc8f89b83e6cb1f03445f3"
     ],
     "brand.tokens.css": [
      157678,
@@ -174,8 +174,7 @@
     ]
    },
    "notes": [
-    "11 source file(s) outside /page are not listed: folio cannot report the fragment stale after they change (put the page folder above the kit)",
-    "folio writes @font-face without unicode-range; subset files of one weight overlap"
+    "11 source file(s) outside /page are not listed: folio cannot report the fragment stale after they change (put the page folder above the kit)"
    ]
   },
   {
@@ -202,12 +201,12 @@
      "27c132d5f187f05854722dcbe4de89db8b0bea7359c3eeaff9d85582fedd9fb3"
     ],
     "brand.fragment.html": [
-     116452,
-     "a7228829dcab5aa2dab1aa6b5d5fe1a499831232bd0a90592121539617a8a7fe"
+     111929,
+     "ee4320b421c73b045bdbba394659a8b3e23c40d5cc0b9e61c2ed47e13a03fe2a"
     ],
     "brand.fragment.json": [
-     3236,
-     "df3ad6a3d8bed8bca0365ba003526846a071e5c19d2425ed052ede34c3c85dfe"
+     3103,
+     "c726eaf68ead5a94d8e432c0999c9eb60ee53d2198a6df666c00fa037aea9291"
     ],
     "brand.tokens.css": [
      29397,
@@ -242,12 +241,12 @@
      "27c132d5f187f05854722dcbe4de89db8b0bea7359c3eeaff9d85582fedd9fb3"
     ],
     "brand.fragment.html": [
-     116490,
-     "132c6fd04a2bb23e5e2c5360b5e8032fabbe6ed25fe39c9714435cbdcd36f477"
+     111967,
+     "c0aadc4417dd33c1cc986f89b9f54fe6e7861337983ba06e6ef536069ab7c814"
     ],
     "brand.fragment.json": [
-     3251,
-     "a9d83cfadbeddc64e269ae929a40ebdaf75ea85135bd93657e434056ef3e5957"
+     3118,
+     "866a25ff31246336b97e9be25c10bf2fa4a9e817f29b53984b3f784890324487"
     ],
     "brand.tokens.css": [
      29397,
@@ -282,12 +281,12 @@
      "27c132d5f187f05854722dcbe4de89db8b0bea7359c3eeaff9d85582fedd9fb3"
     ],
     "brand.fragment.html": [
-     116487,
-     "43418fee16bfcb58eaf5b5b696ae8380cc4e675ab267aff3d0dc8e08a94fbcfa"
+     111964,
+     "e8127d2bd9a48e4804bbd89473023c1742c092fb085f76e769649bcf588e7928"
     ],
     "brand.fragment.json": [
-     3236,
-     "df3ad6a3d8bed8bca0365ba003526846a071e5c19d2425ed052ede34c3c85dfe"
+     3103,
+     "c726eaf68ead5a94d8e432c0999c9eb60ee53d2198a6df666c00fa037aea9291"
     ],
     "brand.tokens.css": [
      29517,
@@ -362,12 +361,12 @@
      "27c132d5f187f05854722dcbe4de89db8b0bea7359c3eeaff9d85582fedd9fb3"
     ],
     "brand.fragment.html": [
-     116135,
-     "de64320d5c38d021b72bc21fde53b9a008e8e024e0d4fe4fd90196b374c5d41c"
+     111612,
+     "af10ed98ad4b575c224dfb9d76a27c7bdc6c105771fdfd509b4a8a7975b34843"
     ],
     "brand.fragment.json": [
-     3236,
-     "df3ad6a3d8bed8bca0365ba003526846a071e5c19d2425ed052ede34c3c85dfe"
+     3103,
+     "c726eaf68ead5a94d8e432c0999c9eb60ee53d2198a6df666c00fa037aea9291"
     ],
     "brand.tokens.css": [
      29397,
@@ -402,12 +401,12 @@
      "27c132d5f187f05854722dcbe4de89db8b0bea7359c3eeaff9d85582fedd9fb3"
     ],
     "brand.fragment.html": [
-     115336,
-     "41f77b0e46c85f9635acb20b1b5406d02fa185984bfbd845eba9294fd2ecfed3"
+     110813,
+     "07fd7c9731b5e9c5b535d50a9f1dc6cd128fd62f31fe4fa1ab863df774bbb7aa"
     ],
     "brand.fragment.json": [
-     3236,
-     "df3ad6a3d8bed8bca0365ba003526846a071e5c19d2425ed052ede34c3c85dfe"
+     3103,
+     "c726eaf68ead5a94d8e432c0999c9eb60ee53d2198a6df666c00fa037aea9291"
     ],
     "brand.tokens.css": [
      29397,
@@ -442,12 +441,12 @@
      "27c132d5f187f05854722dcbe4de89db8b0bea7359c3eeaff9d85582fedd9fb3"
     ],
     "brand.fragment.html": [
-     116617,
-     "8625c279916cb5f45fcc76d0b458a33c8b6780b3bbbcedf152e7906bcc4ab4a0"
+     112094,
+     "70e7f55124a6235fd64a0b612ef240ffc03988b479dcb9590e1de3bc45141851"
     ],
     "brand.fragment.json": [
-     3236,
-     "df3ad6a3d8bed8bca0365ba003526846a071e5c19d2425ed052ede34c3c85dfe"
+     3103,
+     "c726eaf68ead5a94d8e432c0999c9eb60ee53d2198a6df666c00fa037aea9291"
     ],
     "brand.tokens.css": [
      29397,
