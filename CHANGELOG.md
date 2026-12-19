@@ -6,6 +6,10 @@ this file is the summary per version.
 
 ## [Unreleased]
 
+### Added
+
+- Release archives carry `THIRD-PARTY-LICENSES.txt`, the licence texts of the Rust crates linked into the binary.
+
 ### Changed
 
 - The folio fragment (`book --folio`) no longer has the "Files" section; the brand book and `--fragment` keep it
