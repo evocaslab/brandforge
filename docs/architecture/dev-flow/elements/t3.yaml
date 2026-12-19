@@ -5,3 +5,4 @@ parent: brandforge
 tech: "GitHub Actions"
 sources:
   - {kind: file, ref: .github/workflows/check.yml}
+description: "CI runs prek 0.6.1."
