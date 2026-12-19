@@ -82,8 +82,8 @@ assets:
   - {id: lockup-en, form: lockup, path: logo-full-en.svg, dark: false, mono: false, label: {uk: Лого з написом (лат), en: Lockup (Latin)}}
 
 legal:
-  owner: Aleksandr Sizov
-  artwork_license: LicenseRef-All-Rights-Reserved
+  owner: EvoCASLab
+  artwork_license: LicenseRef-Brand
   license_file: legal/all-rights-reserved.txt
 
 # The SVG masters carry their own dark-scheme style block: these are the dark values, kept as they are.
