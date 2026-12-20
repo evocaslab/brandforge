@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::model::{
     AnimPart, Animation, Asset, Brand, CommentBody, DevItem, DevStatus, Localized, Preset, Still,
-    VOICE_EXPORTS,
+    TokenValue, VOICE_EXPORTS,
 };
 use crate::text::{casefold, py_list, py_repr, short_number};
 
@@ -232,6 +232,21 @@ pub fn field_problems(brand: &Brand) -> Vec<FieldProblem> {
                     message: format!(
                         "font path {} must be relative to the kit and stay inside it",
                         py_repr(&file.path)
+                    ),
+                });
+            }
+        }
+    }
+    for (group, items) in &brand.tokens {
+        for (name, value) in &items.0 {
+            if let TokenValue::Text(text) = value
+                && !crate::tokens::is_safe_css_value(text)
+            {
+                out.push(FieldProblem {
+                    place: format!("tokens.{group}.{name}"),
+                    message: format!(
+                        "token value {} contains characters that cannot sit in a CSS property",
+                        py_repr(text)
                     ),
                 });
             }

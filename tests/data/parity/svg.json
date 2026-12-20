@@ -81,7 +81,7 @@
    "unsupported_colours": [],
    "recolour": "<svg viewBox=\"0 0 4 4\"><rect fill=\"#5EEAD4\" stroke='#10231F'/></svg>",
    "to_mono": "<svg viewBox=\"0 0 4 4\"><rect fill=\"currentColor\" stroke='currentColor'/></svg>",
-   "with_dark_style": "<svg viewBox=\"0 0 4 4\"><style>@media (prefers-color-scheme: dark){[fill=\"#0F766E\" i]{fill:#5EEAD4}}</style><rect fill=\"#0F766E\" stroke='#FFFFFF'/></svg>"
+   "with_dark_style": "<svg viewBox=\"0 0 4 4\"><style>@media (prefers-color-scheme: dark){[fill=\"#0F766E\" i]{fill:#5EEAD4}[stroke=\"#FFFFFF\" i]{stroke:#10231F}}</style><rect fill=\"#0F766E\" stroke='#FFFFFF'/></svg>"
   },
   {
    "text": "a{fill:#abc;stroke : #AABBCC ;stop-color:#0F766E;flood-color:#fff;color:#000}",
@@ -271,7 +271,7 @@
    "unsupported_colours": [],
    "recolour": "<svg><path fill='#5EEAD4'/><style>.a{fill:#5EEAD4}</style></svg>",
    "to_mono": "<svg><path fill='currentColor'/><style>.a{fill:currentColor}</style></svg>",
-   "with_dark_style": "<svg><path fill='#0F766E'/><style>.a{fill:#0F766E}</style></svg>"
+   "with_dark_style": "<svg><style>@media (prefers-color-scheme: dark){[fill=\"#0F766E\" i]{fill:#5EEAD4}}</style><path fill='#0F766E'/><style>.a{fill:#0F766E}</style></svg>"
   },
   {
    "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><image href=\"https://example.com/a.png\"/><a xlink:href='other.svg'/></svg>",
