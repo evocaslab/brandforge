@@ -318,7 +318,9 @@ pub fn with_dark_style(text: &str, mapping: &BTreeMap<String, String>) -> String
             continue;
         };
         for prop in ["fill", "stroke"] {
-            if normal.contains(&format!("{prop}=\"{light}\"")) {
+            if normal.contains(&format!("{prop}=\"{light}\""))
+                || normal.contains(&format!("{prop}='{light}'"))
+            {
                 // Writing to a `String` cannot fail.
                 let _ = write!(rules, "[{prop}=\"{light}\" i]{{{prop}:{dark}}}");
             }
