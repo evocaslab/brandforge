@@ -25,6 +25,12 @@ this file is the summary per version.
 
 ### Fixed
 
+- `extends:` resolves symlinks before checking that the family file stays inside the repository.
+- `book` checks that `book.downloads[].path` and `book.sections[].files` stay inside the kit (or its `extends:` family
+  directories), refusing `../` and escaping symlinks.
+- `with_dark_style` matches single-quoted `fill='...'` and `stroke='...'` attributes in addition to double-quoted ones.
+- CSS `font-family` quoting escapes backslashes, and custom token values are checked so they cannot break out of a CSS
+  property declaration.
 - `book --folio` lists a font's `unicode_range`, so subset files of one weight no longer overlap, and lists a variable
   font's weight range instead of dropping the font
   ([docs/changelog/2026-12-19-folio-unicode-range.md](docs/changelog/2026-12-19-folio-unicode-range.md)).

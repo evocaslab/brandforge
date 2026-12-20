@@ -858,7 +858,12 @@ pub fn custom_sections(page: &Page, kit: &Path) -> io::Result<String> {
                 .filter(|f| !f.is_empty())
                 .or_else(|| section.files.get(&page.brand.default_language))
                 .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "section file"))?;
-            let path = kit.join(rel);
+            let path = locate(kit, rel, &page.brand.family_dirs).ok_or_else(|| {
+                io::Error::new(
+                    io::ErrorKind::PermissionDenied,
+                    format!("section file {rel:?} leaves the kit"),
+                )
+            })?;
             let suffix = path
                 .extension()
                 .map(|e| format!(".{}", e.to_string_lossy()))
@@ -1532,8 +1537,8 @@ fn mime_of(rel: &str) -> &'static str {
     }
 }
 
-fn download_href(kit: &Path, rel: &str, inline: bool) -> Option<String> {
-    let target = kit.join(rel);
+fn download_href(kit: &Path, rel: &str, family_dirs: &[String], inline: bool) -> Option<String> {
+    let target = locate(kit, rel, family_dirs)?;
     if !target.is_file() {
         return None;
     }
@@ -1557,7 +1562,7 @@ fn download_href(kit: &Path, rel: &str, inline: bool) -> Option<String> {
 fn downloads(page: &Page, kit: &Path, inline: bool) -> String {
     let mut items = String::new();
     for download in &page.brand.book.downloads {
-        let Some(href) = download_href(kit, &download.path, inline) else {
+        let Some(href) = download_href(kit, &download.path, &page.brand.family_dirs, inline) else {
             continue;
         };
         let name = html_escape(
