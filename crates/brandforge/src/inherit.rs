@@ -188,21 +188,6 @@ fn extends_problem(value: &Value) -> Result<&str, String> {
     }
 }
 
-/// `os.path.normpath`: lexical, so a `..` removes the part before it.
-fn normalise(path: &Path) -> PathBuf {
-    let mut out = PathBuf::new();
-    for part in path.components() {
-        match part {
-            Component::CurDir => {}
-            Component::ParentDir => {
-                out.pop();
-            }
-            part => out.push(part),
-        }
-    }
-    out
-}
-
 fn shown(path: &Path, root: &Path) -> String {
     path.strip_prefix(root)
         .unwrap_or(path)
@@ -250,7 +235,13 @@ pub fn resolve(
     root: &Path,
     read: Reader<'_>,
 ) -> Result<Resolved, ExtendsError> {
-    follow(&normalise(path), &normalise(root), read, &[], document)
+    follow(
+        &crate::fonts::resolve(path),
+        &crate::fonts::resolve(root),
+        read,
+        &[],
+        document,
+    )
 }
 
 /// A family's `values` are implied in its kits, never copied: a kit lists only its own (1-5).
@@ -279,7 +270,7 @@ fn follow(
     let refuse = |text: String| ExtendsError::Chain(format!("{here}: {text}"));
     let value = extends_problem(value).map_err(refuse)?;
     let directory = path.parent().unwrap_or(root);
-    let parent = normalise(&directory.join(value));
+    let parent = crate::fonts::resolve(&directory.join(value));
     if !parent.starts_with(root) {
         return Err(refuse(format!(
             "{} leaves the repository ({}); vendor the family file into the repo",
