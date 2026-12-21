@@ -38,7 +38,7 @@ jobs:
       - name: Toolchain
         run: rustup show active-toolchain || rustup toolchain install stable --profile minimal -c rustfmt,clippy
       - name: Install prek
-        run: uv tool install prek==0.5.10
+        run: uv tool install prek==0.6.1
       - uses: $/.github/actions/exporter-tools
       - name: Run the gate
         run: just q-check

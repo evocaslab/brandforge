@@ -26,7 +26,7 @@ use crate::exporters;
 use crate::extension;
 use crate::legal::{REUSE_FILE, reuse_snippet};
 use crate::lockup;
-use crate::model::{Asset, Brand, Form, Replay, Theme};
+use crate::model::{Asset, Brand, Form, Profile, Replay, Theme};
 use crate::raster;
 use crate::svgtools::{compose_on_background, normalise_hex, recolour, to_mono, with_dark_style};
 use crate::terminal::{self, TERMINAL_FILE};
@@ -35,6 +35,8 @@ use crate::tokens::tokens_css;
 pub const GENERATED_DIR: &str = "generated";
 /// `brandforge book` output; `build` never deletes it.
 pub const PREVIEW_FILE: &str = "brand-book.html";
+/// The `<picture>` for an organisation's profile README (`profile: org` kits only).
+pub const PROFILE_HEADER_FILE: &str = "generated/github/profile-header.md";
 pub const CSS_FILE: &str = "generated/tokens.css";
 pub const MANIFEST_FILE: &str = "generated/manifest.json";
 /// The mark fills about 70 % of an opaque app icon (branding practice).
@@ -436,6 +438,14 @@ fn extension_and_banners(
         texts.insert(extension::FRAGMENT_FILE.to_owned(), fragment);
     }
     if let Some(banners) = banners(kit, brand, masters)? {
+        if brand.profile == Profile::Org
+            && let Some((_, header)) = banners
+                .texts
+                .iter()
+                .find(|(path, _)| path == banner::HEADER_FILE)
+        {
+            texts.insert(PROFILE_HEADER_FILE.to_owned(), header.clone());
+        }
         for (path, text) in banners.texts {
             texts.insert(path, text);
         }
