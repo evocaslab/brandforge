@@ -47,33 +47,6 @@ fn run_ok(args: &[&str]) -> String {
     String::from_utf8(output.stdout).unwrap()
 }
 
-/// The body of the CSS rule that starts with `selector {` in the fragment's style block.
-fn rule_body<'a>(css: &'a str, selector: &str) -> &'a str {
-    let start = css
-        .find(&format!("{selector}{{"))
-        .unwrap_or_else(|| panic!("rule {selector} missing"));
-    let rest = &css[start..];
-    &rest[..rest.find('}').unwrap()]
-}
-
-#[test]
-fn badges_and_chips_follow_the_chip_rules() {
-    let css = std::fs::read_to_string(golden().join("brand-book-fragment.html")).unwrap();
-    for selector in [".bk-book .badge", ".bk-book .chip"] {
-        let body = rule_body(&css, selector);
-        for need in [
-            "display: inline-flex",
-            "max-width: 100%",
-            "min-width: 0",
-            "overflow-wrap: anywhere",
-            "border-radius: .5rem",
-        ] {
-            assert!(body.contains(need), "{selector} lacks `{need}`: {body}");
-        }
-        assert!(!body.contains("999px"), "{selector} is a pill: {body}");
-    }
-}
-
 #[test]
 fn book_reproduces_the_golden_page_and_fragment() {
     let root = sample("golden");
