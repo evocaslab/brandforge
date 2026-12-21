@@ -116,8 +116,8 @@ th { color: var(--bk-muted); font-weight: 600; white-space: nowrap; }
 tr:last-child td { border-bottom: 0; }
 td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sw { display: inline-block; width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--bk-line-strong); vertical-align: middle; margin-inline-end: .4rem; }
-.badge { display: inline-flex; align-items: center; gap: .25em; max-width: 100%; min-width: 0; overflow-wrap: anywhere; padding: .05rem .5rem; border-radius: .5rem; border: 1px solid var(--bk-line-strong); font-weight: 600; font-size: .82rem; }
-.badge[data-mark]::before { content: attr(data-mark); }
+.badge { display: inline-flex; max-width: 100%; min-width: 0; overflow-wrap: anywhere; padding: .05rem .5rem; border-radius: .5rem; border: 1px solid var(--bk-line-strong); font-weight: 600; font-size: .82rem; }
+.badge::before { content: attr(data-mark) " "; }
 
 .font-card { border: 1px solid var(--bk-line); border-radius: 14px; background: var(--bk-surface); padding: 1rem; margin-bottom: 1rem; }
 .font-card .stack { color: var(--bk-muted); overflow-wrap: anywhere; }
@@ -169,11 +169,11 @@ td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dv-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
 .chip {
   appearance: none; border: 1px solid var(--bk-line-strong); background: var(--bk-surface); color: var(--bk-ink); font: inherit;
-  display: inline-flex; align-items: center; gap: .35em; max-width: 100%; min-width: 0; overflow-wrap: anywhere;
-  min-height: 40px; padding: .25rem .8rem; border-radius: .5rem; cursor: pointer; text-align: start;
+  display: inline-flex; align-items: center; max-width: 100%; min-width: 0; overflow-wrap: anywhere;
+  min-height: 40px; padding: 0 .8rem; border-radius: .5rem; cursor: pointer;
 }
 .chip[aria-pressed="true"] { background: var(--bk-ink); color: var(--bk-bg); border-color: var(--bk-ink); }
-.chip[aria-pressed="true"]::before { content: "✓"; }
+.chip[aria-pressed="true"]::before { content: "✓ "; }
 @media (pointer: coarse) { .chip { min-height: 44px; } }
 .dv-group h3 { margin: 2rem 0 .75rem; }
 .dv-group[hidden], .dv-item[hidden] { display: none; }
