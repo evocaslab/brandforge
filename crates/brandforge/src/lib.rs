@@ -21,6 +21,7 @@ pub mod folio;
 pub mod fonts;
 pub mod formats;
 pub mod frames_cmd;
+pub mod from_image;
 pub mod glyphs;
 mod grouped;
 mod inherit;
