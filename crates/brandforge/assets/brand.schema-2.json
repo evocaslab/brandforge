@@ -1540,7 +1540,8 @@
         "web",
         "cli",
         "library",
-        "docs"
+        "docs",
+        "org"
       ],
       "type": "string"
     },

@@ -8,6 +8,8 @@ this file is the summary per version.
 
 ### Added
 
+- `profile: org` for a GitHub organisation: the avatar must-have and `generated/github/profile-header.md`
+  ([docs/changelog/2026-12-21-org-profile.md](docs/changelog/2026-12-21-org-profile.md)).
 - A kit with no mark of its own may declare `assets: []` and pass `brandforge check`
   ([docs/changelog/2026-12-21-mark-less-kit.md](docs/changelog/2026-12-21-mark-less-kit.md)).
 - An Explorations variant `path` may be a PNG or JPG: the brand book embeds the picture on light and dark instead of

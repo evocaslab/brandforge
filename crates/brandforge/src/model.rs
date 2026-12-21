@@ -700,6 +700,8 @@ pub enum Profile {
     Cli,
     Library,
     Docs,
+    /// A GitHub organisation: avatar and profile header.
+    Org,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]

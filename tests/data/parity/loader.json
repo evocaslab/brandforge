@@ -1216,7 +1216,7 @@
    },
    "errors": [
     "profile: 7 is not of type 'string' (schema brand.schema.json #/properties/profile/type)",
-    "profile: 7 is not one of ['web', 'cli', 'library', 'docs'] (schema brand.schema.json #/properties/profile/enum)"
+    "profile: 7 is not one of ['web', 'cli', 'library', 'docs', 'org'] (schema brand.schema.json #/properties/profile/enum)"
    ]
   },
   {
@@ -1451,7 +1451,7 @@
     "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\nprofile: bogus\n"
    },
    "errors": [
-    "profile: 'bogus' is not one of ['web', 'cli', 'library', 'docs'] (schema brand.schema.json #/properties/profile/enum)"
+    "profile: 'bogus' is not one of ['web', 'cli', 'library', 'docs', 'org'] (schema brand.schema.json #/properties/profile/enum)"
    ]
   },
   {
@@ -1543,7 +1543,7 @@
     "app/brand/brand.yaml": "schema: 1\nname: {en: Example Co}\ntagline: {en: Things}\nmission: {en: Do things}\nvision: {en: See things}\nlanguages: [{code: en, label: EN}]\ndefault_language: en\nroles:\n  paper: {light: \"#FFFFFF\", dark: \"#000000\"}\n  ink: {light: \"#000000\", dark: \"#FFFFFF\"}\nassets: [{id: mark, form: mark, path: mark.svg}]\nprofile: nope\n"
    },
    "errors": [
-    "profile: 'nope' is not one of ['web', 'cli', 'library', 'docs'] (schema brand.schema.json #/properties/profile/enum)"
+    "profile: 'nope' is not one of ['web', 'cli', 'library', 'docs', 'org'] (schema brand.schema.json #/properties/profile/enum)"
    ]
   },
   {

@@ -166,7 +166,7 @@ Generated files always go to the kit's own `generated/`; the family's directory 
 
 ### Kit profile (`profile:` in brand.yaml, optional)
 
-`profile: web | cli | library | docs` says what the kit is for (top level in schema 1 and schema 2; default `web`, so a
+`profile: web | cli | library | docs | org` says what the kit is for (top level in schema 1 and schema 2; default `web`, so a
 kit without the key behaves as before). It picks the must-haves that `report` lists as missing (one table,
 `must_haves` in `crates/brandforge/src/report.rs`):
 
@@ -176,6 +176,11 @@ kit without the key behaves as before). It picks the must-haves that `report` li
 | `cli` | `mark` | `favicon.svg`, `tokens.css` |
 | `library` | `mark` | `favicon.svg`, `tokens.css` |
 | `docs` | `mark` | `favicon.svg`, `favicon.ico`, `tokens.css` |
+| `org` | `mark`, `circle-safe` | `favicon.svg`, `png/avatar-1024.png`, `github/profile-header.md`, `tokens.css` |
+
+A GitHub organisation kit (`profile: org`) gets the 1024 px opaque avatar (from the `circle-safe` master) and
+`generated/github/profile-header.md`, a light/dark `<picture>` with alt text for the profile README, kept current by
+`build --check`. Profile banner and social preview for orgs are planned.
 
 A `cli` or `library` kit needs no maskable icon, apple-touch icon or web-manifest icons; `check` never requires a form,
 so such a kit passes `check --strict`. `build` still writes every output the masters allow.
