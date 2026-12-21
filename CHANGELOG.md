@@ -6,6 +6,12 @@ this file is the summary per version.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-21
+
+First tagged release: everything below landed since 0.2.0 (never tagged). `brandforge --version` prints this version.
+A banner font that lacks a glyph of the name or tagline is reported by `brandforge check` (`banner-glyph-missing`), and
+split Latin and Cyrillic subsets complete each other when the banner is drawn.
+
 ### Added
 
 - `profile: org` for a GitHub organisation: the avatar must-have and `generated/github/profile-header.md`
