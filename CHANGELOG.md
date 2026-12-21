@@ -8,6 +8,12 @@ this file is the summary per version.
 
 ### Added
 
+- `profile: org` for a GitHub organisation: the avatar must-have and `generated/github/profile-header.md`
+  ([docs/changelog/2026-12-21-org-profile.md](docs/changelog/2026-12-21-org-profile.md)).
+- A kit with no mark of its own may declare `assets: []` and pass `brandforge check`
+  ([docs/changelog/2026-12-21-mark-less-kit.md](docs/changelog/2026-12-21-mark-less-kit.md)).
+- An Explorations variant `path` may be a PNG or JPG: the brand book embeds the picture on light and dark instead of
+  needing an SVG ([docs/changelog/2026-12-19-explorations-raster-variants.md](docs/changelog/2026-12-19-explorations-raster-variants.md)).
 - Release archives carry `THIRD-PARTY-LICENSES.txt`, the licence texts of the Rust crates linked into the binary.
 
 ### Changed
@@ -26,6 +32,15 @@ this file is the summary per version.
 
 ### Fixed
 
+- SVG masters no longer fail `check` or `build` on a number after `Z`, compact arc flags (`a1 1 0 011 1`), a
+  self-closing or prefixed root `<svg/>`, or `<svg` inside a comment; an entity declaration is an `svg-invalid` finding
+  ([docs/changelog/2026-12-21-svgtools-crashes.md](docs/changelog/2026-12-21-svgtools-crashes.md)).
+- `extends:` resolves symlinks before checking that the family file stays inside the repository.
+- `book` checks that `book.downloads[].path` and `book.sections[].files` stay inside the kit (or its `extends:` family
+  directories), refusing `../` and escaping symlinks.
+- `with_dark_style` matches single-quoted `fill='...'` and `stroke='...'` attributes in addition to double-quoted ones.
+- CSS `font-family` quoting escapes backslashes, and custom token values are checked so they cannot break out of a CSS
+  property declaration.
 - `book --folio` lists a font's `unicode_range`, so subset files of one weight no longer overlap, and lists a variable
   font's weight range instead of dropping the font
   ([docs/changelog/2026-12-19-folio-unicode-range.md](docs/changelog/2026-12-19-folio-unicode-range.md)).

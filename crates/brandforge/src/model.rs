@@ -700,6 +700,8 @@ pub enum Profile {
     Cli,
     Library,
     Docs,
+    /// A GitHub organisation: avatar and profile header.
+    Org,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -727,7 +729,7 @@ pub enum DevStatus {
 
 const DATE: &str = r"^\d{4}-\d{2}-\d{2}$";
 
-/// One option of a development item: an SVG in the kit, a colour set, or a text.
+/// One option of a development item: an image in the kit, a colour set, or a text.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct DevVariant {
@@ -739,7 +741,7 @@ pub struct DevVariant {
     pub author: String,
     #[schemars(regex(pattern = DATE))]
     pub date: String,
-    /// An `.svg` in the kit.
+    /// An `.svg`, `.png`, `.jpg` or `.jpeg` in the kit.
     #[serde(default)]
     pub path: Option<String>,
     /// A colour set: name to `#RRGGBB`.
@@ -837,7 +839,7 @@ pub struct Brand {
     #[serde(default)]
     #[schemars(length(min = 1))]
     pub required_chars: Option<String>,
-    #[schemars(length(min = 1))]
+    // May be empty: a library kit with no mark of its own carries the umbrella colours and the plain name.
     pub assets: Vec<Asset>,
     #[serde(default)]
     pub budgets: Budgets,

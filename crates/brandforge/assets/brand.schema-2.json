@@ -1540,7 +1540,8 @@
         "web",
         "cli",
         "library",
-        "docs"
+        "docs",
+        "org"
       ],
       "type": "string"
     },
@@ -1933,7 +1934,6 @@
       "items": {
         "$ref": "#/$defs/Asset"
       },
-      "minItems": 1,
       "title": "Assets",
       "type": "array"
     },
