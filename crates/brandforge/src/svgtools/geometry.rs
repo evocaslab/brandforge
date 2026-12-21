@@ -126,31 +126,22 @@ impl<'a> Stroke<'a> {
     }
 }
 
-fn walk(
-    element: &Element,
-    extent: &mut Extent,
-    view: [f64; 4],
-    inherited: Stroke<'_>,
-) -> Result<(), PathError> {
+fn walk(element: &Element, extent: &mut Extent, view: [f64; 4], inherited: Stroke<'_>) {
     let stroke = inherited.with(element);
     let tag = local(&element.tag);
     if SKIP_TAGS.contains(&tag) {
-        return Ok(());
+        return;
     }
     if element.get("transform").is_some_and(|t| !t.is_empty()) {
         extent.unverified.push(format!("<{tag}> has a transform"));
-        return Ok(());
+        return;
     }
     if let Err(error) = measure(tag, element, extent, view, stroke.pad()) {
-        if !error.is_value_error() {
-            return Err(error);
-        }
         extent.unverified.push(format!("<{tag}> {error}"));
     }
     for child in &element.children {
-        walk(child, extent, view, stroke)?;
+        walk(child, extent, view, stroke);
     }
-    Ok(())
 }
 
 fn measure(
@@ -206,13 +197,11 @@ fn measure(
 
 /// Farthest reach from the viewBox centre of the visible shapes; `None` when the SVG has no viewBox.
 ///
-/// # Errors
 ///
-/// Path data Python fails on without reporting it ([`PathError::NumberAfterClose`]).
-pub fn measure_extent(root: &Element) -> Result<Option<Extent>, PathError> {
-    let Some(view) = view_box(root) else {
-        return Ok(None);
-    };
+/// Path data that cannot be read is listed in `unverified`, never raised.
+#[must_use]
+pub fn measure_extent(root: &Element) -> Option<Extent> {
+    let view = view_box(root)?;
     let mut extent = Extent::new((view[0] + view[2] / 2.0, view[1] + view[3] / 2.0));
     let inherited = Stroke {
         paint: None,
@@ -220,9 +209,9 @@ pub fn measure_extent(root: &Element) -> Result<Option<Extent>, PathError> {
     }
     .with(root);
     for child in &root.children {
-        walk(child, &mut extent, view, inherited)?;
+        walk(child, &mut extent, view, inherited);
     }
-    Ok(Some(extent))
+    Some(extent)
 }
 
 /// The `fill` of an element's `style`, when it sets one.
@@ -263,52 +252,45 @@ fn span(values: impl Iterator<Item = f64> + Clone) -> f64 {
 }
 
 /// Width and height of a shape's bounding box (transforms ignored); (0, 0) when it cannot be measured.
-fn size(element: &Element) -> Result<(f64, f64), PathError> {
+fn size(element: &Element) -> (f64, f64) {
     let both = |a: &str, b: &str| (num(element, a), num(element, b));
     let points = match local(&element.tag) {
-        "rect" => return Ok(both("width", "height")),
+        "rect" => return both("width", "height"),
         "circle" => {
             let diameter = 2.0 * num(element, "r");
-            return Ok((diameter, diameter));
+            return (diameter, diameter);
         }
         "ellipse" => {
             let (rx, ry) = both("rx", "ry");
-            return Ok((2.0 * rx, 2.0 * ry));
+            return (2.0 * rx, 2.0 * ry);
         }
         "polygon" => pairs(element),
-        _ => match path_points(element.get("d").unwrap_or_default()) {
-            Ok(points) => points,
-            Err(error) if error.is_value_error() => Vec::new(),
-            Err(error) => return Err(error),
-        },
+        _ => path_points(element.get("d").unwrap_or_default()).unwrap_or_default(),
     };
-    Ok((
+    (
         span(points.iter().map(|p| p.0)),
         span(points.iter().map(|p| p.1)),
-    ))
+    )
 }
 
 /// The hex fill of the master's background tile; `None` when its first shape is not one.
-///
-/// # Errors
-///
-/// As [`measure_extent`].
-pub fn tile_fill(root: &Element) -> Result<Option<String>, PathError> {
+#[must_use]
+pub fn tile_fill(root: &Element) -> Option<String> {
     let view = view_box(root);
     let mut found = Vec::new();
     shapes(root, "#000000", &mut found);
     // A tile has something drawn on it.
     let (Some(view), [(first, fill), _, ..]) = (view, found.as_slice()) else {
-        return Ok(None);
+        return None;
     };
     if !SHAPES.contains(&local(&first.tag))
         || !HEX_FILL.as_ref().is_some_and(|hex| hex.is_match(fill))
     {
-        return Ok(None);
+        return None;
     }
-    let (width, height) = size(first)?;
+    let (width, height) = size(first);
     if width < TILE_COVER * view[2] || height < TILE_COVER * view[3] {
-        return Ok(None);
+        return None;
     }
-    Ok(Some(normalise_hex(fill)))
+    Some(normalise_hex(fill))
 }
