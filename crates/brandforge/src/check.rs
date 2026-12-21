@@ -813,9 +813,10 @@ fn check_asset(kit: &Path, brand: &Brand, asset: &Asset, report: &mut Report) ->
     check_colours(brand, asset, &text, report, place);
     check_dark_master(kit, brand, asset, report)?;
     check_lockup(kit, brand, asset, report);
-    check_dark_look(brand, asset, &root, report, place)?;
+    check_dark_look(brand, asset, &root, report, place);
     check_motion(asset, &text, report, place);
-    check_safe_zone(asset, &root, report, place)
+    check_safe_zone(asset, &root, report, place);
+    Ok(())
 }
 
 fn check_colours(brand: &Brand, asset: &Asset, text: &str, report: &mut Report, place: &str) {
@@ -849,13 +850,7 @@ fn check_colours(brand: &Brand, asset: &Asset, text: &str, report: &mut Report, 
 /// A background tile that turns from dark to light (or back) under the colour mapping changes the look.
 ///
 /// A hand-made `dark_path` master is the author's choice; a maskable icon has no dark use.
-fn check_dark_look(
-    brand: &Brand,
-    asset: &Asset,
-    root: &Element,
-    report: &mut Report,
-    place: &str,
-) -> Checked {
+fn check_dark_look(brand: &Brand, asset: &Asset, root: &Element, report: &mut Report, place: &str) {
     if !asset.dark
         || asset
             .dark_path
@@ -864,16 +859,15 @@ fn check_dark_look(
         || asset.accept_dark_look
         || matches!(asset.form, Form::Maskable | Form::Mono)
     {
-        return Ok(());
+        return;
     }
-    let tile = tile_fill(root).map_err(|error| CheckError(format!("{error:?}")))?;
-    let Some(light) = tile else {
-        return Ok(());
+    let Some(light) = tile_fill(root) else {
+        return;
     };
     let mapping = dark_mapping(brand, Some(asset));
     let dark = mapping.get(&light).unwrap_or(&light);
     let (Some(light_rgb), Some(dark_rgb)) = (Rgb::parse(&light), Rgb::parse(dark)) else {
-        return Ok(());
+        return;
     };
     let flipped = (light_rgb.luminance() < MID_LUMINANCE) != (dark_rgb.luminance() < MID_LUMINANCE);
     if flipped && ratio(light_rgb, dark_rgb) >= LOOK_RATIO {
@@ -888,7 +882,6 @@ fn check_dark_look(
             place,
         );
     }
-    Ok(())
 }
 
 fn check_dark_master(kit: &Path, brand: &Brand, asset: &Asset, report: &mut Report) -> Checked {
@@ -990,18 +983,18 @@ fn check_motion(asset: &Asset, text: &str, report: &mut Report, place: &str) {
     }
 }
 
-fn check_safe_zone(asset: &Asset, root: &Element, report: &mut Report, place: &str) -> Checked {
+fn check_safe_zone(asset: &Asset, root: &Element, report: &mut Report, place: &str) {
     let Some(radius) = asset
         .safe_radius
         .filter(|radius| *radius != 0.0)
         .or_else(|| safe_radius_of(asset.form))
     else {
-        return Ok(());
+        return;
     };
     let view = view_box(root);
-    let extent = measure_extent(root).map_err(|error| CheckError(format!("{error:?}")))?;
+    let extent = measure_extent(root);
     let (Some(view), Some(extent)) = (view, extent) else {
-        return Ok(());
+        return;
     };
     let limit = radius * view[2].min(view[3]);
     if extent.reach > limit + SAFE_TOLERANCE * view[2] {
@@ -1029,7 +1022,6 @@ fn check_safe_zone(asset: &Asset, root: &Element, report: &mut Report, place: &s
             place,
         );
     }
-    Ok(())
 }
 
 fn check_generated(kit: &Path, brand: &Brand, report: &mut Report) {
@@ -1070,5 +1062,26 @@ fn check_generated(kit: &Path, brand: &Brand, report: &mut Report) {
                 );
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// An SVG that declares an entity is a finding, not a failure of the run.
+    #[test]
+    fn entity_declaration_is_a_finding() {
+        let text = "<!DOCTYPE svg [<!ENTITY a \"b\">]><svg viewBox=\"0 0 1 1\">&a;</svg>";
+        let mut report = Report {
+            findings: Vec::new(),
+            contrast: Vec::new(),
+        };
+        check_variant_svg(text, "mark.svg", &mut report);
+        assert!(
+            report.findings.iter().any(|f| f.code == "svg-invalid"),
+            "{:?}",
+            report.findings
+        );
     }
 }
