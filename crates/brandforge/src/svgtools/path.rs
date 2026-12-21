@@ -21,16 +21,8 @@ pub enum PathError {
     TooFewNumbers(char),
     /// An arc with an infinite rotation (`math.cos` refuses it).
     NotFinite(String),
-    /// A number after `Z`: Python reads it as an arc and fails with an `IndexError`.
+    /// A number after `Z`, where no command takes it (Python failed with an `IndexError`).
     NumberAfterClose,
-}
-
-impl PathError {
-    /// Whether Python raises `ValueError`, which the callers report or ignore; anything else goes up.
-    #[must_use]
-    pub const fn is_value_error(&self) -> bool {
-        !matches!(self, Self::NumberAfterClose)
-    }
 }
 
 impl fmt::Display for PathError {
@@ -46,7 +38,7 @@ impl fmt::Display for PathError {
                 py_repr(&command.to_string())
             ),
             Self::NotFinite(value) => write!(f, "expected a finite input, got {value}"),
-            Self::NumberAfterClose => f.write_str("list index out of range"),
+            Self::NumberAfterClose => f.write_str("path data has numbers no command takes"),
         }
     }
 }
@@ -150,6 +142,38 @@ fn is_command(token: &str) -> bool {
     token.chars().all(|c| c.is_ascii_alphabetic())
 }
 
+/// The tokens of `data`. An arc's two flags are one character each, so `a1 1 0 011 1` reads `0 1 1 1` after the
+/// rotation (SVG 1.1 grammar: no separator is needed after a flag).
+fn tokenize(data: &str) -> Vec<&str> {
+    let Some(regex) = TOKENS.as_ref() else {
+        return Vec::new();
+    };
+    let mut tokens = Vec::new();
+    let (mut at, mut arc_index) = (0, None::<usize>);
+    while let Some(found) = regex.find_at(data, at) {
+        let token = found.as_str();
+        at = found.end();
+        if is_command(token) {
+            arc_index = matches!(token, "A" | "a").then_some(0);
+            tokens.push(token);
+            continue;
+        }
+        let Some(index) = arc_index else {
+            tokens.push(token);
+            continue;
+        };
+        let flag = index % 7 == 3 || index % 7 == 4;
+        arc_index = Some(index + 1);
+        if flag && token.len() > 1 && (token.starts_with('0') || token.starts_with('1')) {
+            tokens.push(&data[found.start()..=found.start()]);
+            at = found.start() + 1;
+        } else {
+            tokens.push(token);
+        }
+    }
+    tokens
+}
+
 /// The numbers the command `letter` takes from the tokens at `at`.
 fn arguments(tokens: &[&str], at: usize, letter: char) -> Result<Vec<f64>, PathError> {
     let count = argument_count(letter.to_ascii_lowercase());
@@ -169,9 +193,7 @@ fn arguments(tokens: &[&str], at: usize, letter: char) -> Result<Vec<f64>, PathE
 ///
 /// Malformed data.
 pub fn path_points(data: &str) -> Result<Vec<(f64, f64)>, PathError> {
-    let tokens: Vec<&str> = TOKENS.as_ref().map_or_else(Vec::new, |regex| {
-        regex.find_iter(data).map(|found| found.as_str()).collect()
-    });
+    let tokens = tokenize(data);
     let mut points: Vec<Point> = Vec::new();
     let (mut current, mut start) = ((0.0, 0.0), (0.0, 0.0));
     let mut previous_control: Option<Point> = None;

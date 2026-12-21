@@ -296,16 +296,101 @@ pub fn to_mono(text: &str) -> String {
     })
 }
 
-/// The first `<svg\b[^>]*>` as byte offsets.
-fn svg_open(text: &str) -> Option<(usize, usize)> {
-    text.match_indices("<svg").find_map(|(start, tag)| {
-        let after = start + tag.len();
-        if !ends_a_word(text, after) {
-            return None;
-        }
-        let close = text[after..].find('>')?;
-        Some((start, after + close + 1))
+/// The root element's opening tag.
+struct RootOpen<'t> {
+    /// Qualified name, e.g. `svg` or `svg:svg`.
+    name: &'t str,
+    /// Byte offset just after the tag's `>`.
+    end: usize,
+    /// The tag ends in `/>`, so the root has no content and no closing tag.
+    empty: bool,
+}
+
+/// Skip `text[at..]` past `close` when it starts with `open`.
+fn skip_past(text: &str, at: usize, open: &str, close: &str) -> Option<usize> {
+    text[at..].starts_with(open).then(|| {
+        text[at..]
+            .find(close)
+            .map_or(text.len(), |n| at + n + close.len())
     })
+}
+
+/// The first element's opening tag, skipping comments, processing instructions, CDATA and the DOCTYPE (which may
+/// hold `<svg` or `>` inside), and quoted attribute values.
+fn root_open(text: &str) -> Option<RootOpen<'_>> {
+    let mut at = 0;
+    loop {
+        at += text[at..].find('<')?;
+        if let Some(next) = skip_past(text, at, "<!--", "-->")
+            .or_else(|| skip_past(text, at, "<?", "?>"))
+            .or_else(|| skip_past(text, at, "<![CDATA[", "]]>"))
+        {
+            at = next;
+            continue;
+        }
+        if text[at..].starts_with("<!") {
+            // A DOCTYPE: its internal subset sits in `[...]` and may contain `>`.
+            let mut depth = 0_usize;
+            let mut quote = None;
+            let mut end = text.len();
+            for (i, c) in text[at..].char_indices() {
+                match (quote, c) {
+                    (Some(q), c) if c == q => quote = None,
+                    (None, '"' | '\'') => quote = Some(c),
+                    (None, '[') => depth += 1,
+                    (None, ']') => depth = depth.saturating_sub(1),
+                    (None, '>') if depth == 0 => {
+                        end = at + i + 1;
+                        break;
+                    }
+                    _ => {}
+                }
+            }
+            at = end;
+            continue;
+        }
+        break;
+    }
+    let name_start = at + 1;
+    let name_len = text[name_start..].find(|c: char| c.is_whitespace() || c == '/' || c == '>')?;
+    let name = &text[name_start..name_start + name_len];
+    let mut quote = None;
+    let mut last = ' ';
+    for (i, c) in text[name_start + name_len..].char_indices() {
+        match (quote, c) {
+            (Some(q), c) if c == q => quote = None,
+            (None, '"' | '\'') => quote = Some(c),
+            (None, '>') => {
+                return Some(RootOpen {
+                    name,
+                    end: name_start + name_len + i + 1,
+                    empty: last == '/',
+                });
+            }
+            _ => {}
+        }
+        if quote.is_none() {
+            last = c;
+        }
+    }
+    None
+}
+
+/// Byte offset of the root's closing tag `</name>`, after any trailing comments and processing instructions.
+fn root_close(text: &str, name: &str) -> Option<usize> {
+    let mut rest = text.trim_end();
+    loop {
+        if let Some(head) = rest.strip_suffix("-->") {
+            rest = head[..head.rfind("<!--")?].trim_end();
+        } else if let Some(head) = rest.strip_suffix("?>") {
+            rest = head[..head.rfind("<?")?].trim_end();
+        } else {
+            break;
+        }
+    }
+    let start = rest.rfind("</")?;
+    let tag = rest[start + 2..].strip_suffix('>')?;
+    (tag.trim_end() == name).then_some(start)
 }
 
 /// Normalise colours and add a `prefers-color-scheme: dark` block that swaps those in `mapping`.
@@ -330,8 +415,15 @@ pub fn with_dark_style(text: &str, mapping: &BTreeMap<String, String>) -> String
         return normal;
     }
     let style = format!("<style>@media (prefers-color-scheme: dark){{{rules}}}</style>");
-    match svg_open(&normal) {
-        Some((_, end)) => format!("{}{style}{}", &normal[..end], &normal[end..]),
+    match root_open(&normal) {
+        // `<svg/>` gets a body, so the style is inside the root.
+        Some(open) if open.empty => format!(
+            "{}>{style}</{}>{}",
+            &normal[..open.end - 2],
+            open.name,
+            &normal[open.end..]
+        ),
+        Some(open) => format!("{}{style}{}", &normal[..open.end], &normal[open.end..]),
         None => normal,
     }
 }
@@ -340,15 +432,18 @@ pub fn with_dark_style(text: &str, mapping: &BTreeMap<String, String>) -> String
 ///
 /// # Errors
 ///
-/// The text is not XML, has no viewBox, or has no `</svg>`.
+/// The text is not XML, has no viewBox, or its root has no closing tag.
 pub fn inner_and_box(text: &str) -> Result<(&str, String), SvgError> {
     let view = view_box(&parse(text)?);
-    let (Some(view), Some((_, end))) = (view, svg_open(text)) else {
+    let (Some(view), Some(open)) = (view, root_open(text)) else {
         return Err(SvgError::NoViewBox);
     };
-    let close = text.rfind("</svg>").ok_or(SvgError::NoClosingTag)?;
-    // Python's slice is empty when the last `</svg>` comes before the opening tag ends.
-    let inner = text.get(end..close).unwrap_or_default();
+    let inner = if open.empty {
+        ""
+    } else {
+        let close = root_close(text, open.name).ok_or(SvgError::NoClosingTag)?;
+        text.get(open.end..close).unwrap_or_default()
+    };
     Ok((inner, view.map(short_number).join(" ")))
 }
 
