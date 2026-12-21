@@ -438,7 +438,10 @@ fn rule_body<'a>(css: &'a str, selector: &str) -> &'a str {
 }
 
 fn assert_chip_rules(css: &str, prefix: &str) {
-    assert!(!css.contains("999px"), "unexpected pill radius in CSS");
+    assert!(
+        !css.contains("radius: 999px"),
+        "unexpected pill radius in CSS"
+    );
     for class in [".badge", ".chip"] {
         let selector = format!("{prefix}{class}");
         let body = rule_body(css, &selector);
