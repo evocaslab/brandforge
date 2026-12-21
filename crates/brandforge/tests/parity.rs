@@ -88,6 +88,18 @@ fn export_problems_are_reported() {
 }
 
 #[test]
+fn mark_less_library_kit_is_accepted() {
+    let mut doc = sample_json();
+    doc["assets"] = json!([]);
+    doc.as_object_mut().expect("object").remove("book");
+    assert!(accepts(&brandforge::model::json_schema(), &doc));
+    assert!(accepts(&python_schema(), &doc));
+    let text = serde_json::to_string(&doc).expect("json");
+    let brand = brandforge::load::parse_brand(&text, None).expect("mark-less kit loads");
+    assert!(brand.assets.is_empty());
+}
+
+#[test]
 fn generated_schema_is_stable() {
     assert_eq!(
         brandforge::model::json_schema(),

@@ -1933,7 +1933,6 @@
       "items": {
         "$ref": "#/$defs/Asset"
       },
-      "minItems": 1,
       "title": "Assets",
       "type": "array"
     },

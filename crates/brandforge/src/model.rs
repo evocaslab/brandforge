@@ -837,7 +837,7 @@ pub struct Brand {
     #[serde(default)]
     #[schemars(length(min = 1))]
     pub required_chars: Option<String>,
-    #[schemars(length(min = 1))]
+    // May be empty: a library kit with no mark of its own carries the umbrella colours and the plain name.
     pub assets: Vec<Asset>,
     #[serde(default)]
     pub budgets: Budgets,
