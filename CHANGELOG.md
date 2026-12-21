@@ -25,6 +25,9 @@ this file is the summary per version.
 
 ### Fixed
 
+- SVG masters no longer fail `check` or `build` on a number after `Z`, compact arc flags (`a1 1 0 011 1`), a
+  self-closing or prefixed root `<svg/>`, or `<svg` inside a comment; an entity declaration is an `svg-invalid` finding
+  ([docs/changelog/2026-12-21-svgtools-crashes.md](docs/changelog/2026-12-21-svgtools-crashes.md)).
 - `extends:` resolves symlinks before checking that the family file stays inside the repository.
 - `book` checks that `book.downloads[].path` and `book.sections[].files` stay inside the kit (or its `extends:` family
   directories), refusing `../` and escaping symlinks.

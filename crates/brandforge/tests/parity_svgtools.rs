@@ -200,16 +200,14 @@ fn extents() -> TestResult {
     let vectors = vectors()?;
     for case in cases(&vectors, "measure_extent")? {
         let source = text(&case["text"])?;
-        let found = measure_extent(&parse(source)?).map(|extent| {
-            extent.map(|e| {
-                json!({
-                    "centre": [number(e.centre.0), number(e.centre.1)],
-                    "reach": number(e.reach),
-                    "unverified": e.unverified,
-                })
+        let found = measure_extent(&parse(source)?).map(|e| {
+            json!({
+                "centre": [number(e.centre.0), number(e.centre.1)],
+                "reach": number(e.reach),
+                "unverified": e.unverified,
             })
         });
-        assert_eq!(outcome(found), expected(case), "{source:?}");
+        assert_eq!(json!({"ok": found}), expected(case), "{source:?}");
     }
     for case in cases(&vectors, "extent")? {
         let input: Vec<String> = serde_json::from_value(case["input"].clone())?;
@@ -229,10 +227,68 @@ fn extents() -> TestResult {
     for case in cases(&vectors, "tile_fill")? {
         let source = text(&case["text"])?;
         assert_eq!(
-            outcome(tile_fill(&parse(source)?)),
+            json!({"ok": tile_fill(&parse(source)?)}),
             expected(case),
             "{source:?}"
         );
     }
+    Ok(())
+}
+
+/// Compact arc flags (`a1 1 0 011 1`, as minifiers write them) read like the spaced form.
+#[test]
+fn compact_arc_flags() {
+    let spaced = path_points("M0 0a1 1 0 0 1 1 1");
+    assert!(spaced.is_ok());
+    for compact in [
+        "M0 0a1 1 0 011 1",
+        "M0 0a1 1 0 01 1 1",
+        "M0 0a1 1 0 0 11 1",
+        "M0 0a1,1,0,0,1,1,1",
+    ] {
+        assert_eq!(path_points(compact), spaced, "{compact}");
+    }
+    // A second arc after the first keeps counting flags from its own start.
+    assert_eq!(
+        path_points("M0 0a1 1 0 011 1 1 1 0 011 1"),
+        path_points("M0 0a1 1 0 0 1 1 1 1 1 0 0 1 1 1")
+    );
+}
+
+/// A number after `Z` is a bad path (a listed finding of `measure_extent`), never a panic.
+#[test]
+fn number_after_close_is_an_error() -> TestResult {
+    assert!(path_points("M0 0 Z 5 5").is_err());
+    let root = parse(r#"<svg viewBox="0 0 100 100"><path d="M0 0 Z 5 5"/></svg>"#)?;
+    let extent = measure_extent(&root).ok_or("has a viewBox")?;
+    assert_eq!(extent.unverified.len(), 1);
+    Ok(())
+}
+
+/// A self-closing root and `<svg` inside a comment both compose and take the dark style.
+#[test]
+fn root_forms_of_the_svg_element() -> TestResult {
+    let mapping = BTreeMap::from([("#112233".to_owned(), "#AABBCC".to_owned())]);
+    let empty = r##"<svg viewBox="0 0 4 4" fill="#112233"/>"##;
+    let dark = with_dark_style(empty, &mapping);
+    assert!(
+        dark.starts_with(r##"<svg viewBox="0 0 4 4" fill="#112233"><style>"##),
+        "{dark}"
+    );
+    assert!(dark.ends_with("</style></svg>"), "{dark}");
+    parse(&dark)?;
+
+    let commented =
+        r##"<!-- <svg viewBox="9 9 9 9"> --><svg viewBox="0 0 4 4"><rect fill="#112233"/></svg>"##;
+    let dark = with_dark_style(commented, &mapping);
+    assert!(
+        dark.contains(r#"<svg viewBox="0 0 4 4"><style>"#) && dark.starts_with("<!-- <svg"),
+        "{dark}"
+    );
+    parse(&dark)?;
+
+    let (inner, view) = inner_and_box(&dark)?;
+    assert!(inner.ends_with("<rect fill=\"#112233\"/>"), "{inner}");
+    assert_eq!(view, "0 0 4 4");
     Ok(())
 }
