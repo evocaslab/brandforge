@@ -8,8 +8,13 @@ this file is the summary per version.
 
 ### Added
 
+- `icons.source` (schema 2: `outputs.app_icons.source`): the asset the touch icon and icon-192/512 are rendered from,
+  used as drawn ([docs/changelog/2026-12-21-icons-source.md](docs/changelog/2026-12-21-icons-source.md)).
 - `profile: org` for a GitHub organisation: the avatar must-have and `generated/github/profile-header.md`
   ([docs/changelog/2026-12-21-org-profile.md](docs/changelog/2026-12-21-org-profile.md)).
+- `brandforge init --from-image logo.png`: colours from a raster logo mapped to roles with AA pairs, and a draft
+  master traced with vtracer or potrace when installed
+  ([docs/changelog/2026-12-21-init-from-image.md](docs/changelog/2026-12-21-init-from-image.md)).
 - A kit with no mark of its own may declare `assets: []` and pass `brandforge check`
   ([docs/changelog/2026-12-21-mark-less-kit.md](docs/changelog/2026-12-21-mark-less-kit.md)).
 - An Explorations variant `path` may be a PNG or JPG: the brand book embeds the picture on light and dark instead of
@@ -18,6 +23,9 @@ this file is the summary per version.
 
 ### Changed
 
+- The brand book's `.badge` and `.chip` styles now follow the chip rules (`inline-flex`, `max-width: 100%`,
+  `min-width: 0`, `overflow-wrap: anywhere`, `.5rem` border radius) instead of `999px` pills so long labels wrap at
+  320 px.
 - The folio fragment (`book --folio`) no longer has the "Files" section; the brand book and `--fragment` keep it
   ([docs/changelog/2026-12-19-folio-unicode-range.md](docs/changelog/2026-12-19-folio-unicode-range.md)).
 - Licence: the code is now `MIT OR Apache-2.0` (was MIT), copyright EvoCASLab; the name and logo are reserved
