@@ -10,6 +10,7 @@ use crate::text::py_repr;
 /// Where a schema-1 field lives in a schema-2 file, for messages (longest prefix first).
 const V2_PATHS: &[(&str, &str)] = &[
     ("icons.background_role", "outputs.app_icons.background_role"),
+    ("icons.source", "outputs.app_icons.source"),
     ("roles.", "tokens.colour."),
     ("tokens.", "tokens.custom."),
     ("fonts.", "tokens.type.families."),
@@ -114,9 +115,16 @@ pub fn normalise(document: &Document) -> Result<Document, Vec<String>> {
     put(&mut out, "tokens", at("/tokens/custom"));
     put(&mut out, "colour_map", at("/tokens/colour_map"));
     put(&mut out, "exports", at("/outputs/exports"));
-    if let Some(role) = at("/outputs/app_icons/background_role") {
+    let role = at("/outputs/app_icons/background_role");
+    let source = at("/outputs/app_icons/source");
+    if role.is_some() || source.is_some() {
         let mut icons = Map::new();
-        icons.insert("background_role".to_owned(), role.clone());
+        if let Some(role) = role {
+            icons.insert("background_role".to_owned(), role.clone());
+        }
+        if let Some(source) = source {
+            icons.insert("source".to_owned(), source.clone());
+        }
         out.insert("icons".to_owned(), Value::Object(icons));
     }
     Ok(out)

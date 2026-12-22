@@ -1154,6 +1154,9 @@
         "background_role": {
           "$ref": "#/$defs/Slug",
           "default": "paper"
+        },
+        "source": {
+          "$ref": "#/$defs/Slug"
         }
       },
       "title": "Icons",

@@ -528,16 +528,18 @@ fn raster_plan(
         );
     }
     let mark = first_of_form(brand, Form::Mark).map(|asset| asset.id.as_str());
-    if let Some(mark) = mark {
+    // A chosen `icons.source` is an opaque master drawn as the icon: used as is, never composed on the background.
+    let source = brand.icons.source.as_deref();
+    if let Some(icon) = source.or(mark) {
         square(
-            mark,
+            icon,
             format!("{png}/apple-touch-icon.png"),
             180,
-            true,
+            source.is_none(),
             ICON_SCALE,
         )?;
-        square(mark, format!("{png}/icon-192.png"), 192, false, ICON_SCALE)?;
-        square(mark, format!("{png}/icon-512.png"), 512, false, ICON_SCALE)?;
+        square(icon, format!("{png}/icon-192.png"), 192, false, ICON_SCALE)?;
+        square(icon, format!("{png}/icon-512.png"), 512, false, ICON_SCALE)?;
     }
     if let Some(maskable) = first_of_form(brand, Form::Maskable) {
         square(

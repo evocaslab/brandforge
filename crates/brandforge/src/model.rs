@@ -399,12 +399,18 @@ pub struct Icons {
     #[serde(default = "paper")]
     #[schemars(regex(pattern = SLUG))]
     pub background_role: String,
+    /// The asset the touch icon and icon-192/512 are rendered from, instead of the first `mark`. An opaque
+    /// master (its own rounded square) is used as drawn, not composed on the background again.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(regex(pattern = SLUG))]
+    pub source: Option<String>,
 }
 
 impl Default for Icons {
     fn default() -> Self {
         Self {
             background_role: paper(),
+            source: None,
         }
     }
 }

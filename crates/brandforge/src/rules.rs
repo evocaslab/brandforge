@@ -640,6 +640,11 @@ fn reference_problems(brand: &Brand, out: &mut Vec<String>) {
     if ids.len() != brand.assets.len() {
         out.push("assets: duplicate id".to_owned());
     }
+    if let Some(source) = brand.icons.source.as_deref() {
+        if !ids.contains(source) {
+            out.push(format!("icons.source: unknown asset {}", py_repr(source)));
+        }
+    }
 }
 
 fn export_problems(brand: &Brand, out: &mut Vec<String>) {
