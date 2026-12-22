@@ -171,6 +171,15 @@ fn sections_of(html: &str, frag_id: &str, codes: &[&str]) -> Vec<Value> {
     out
 }
 
+/// folio's `sections:` include copies single `<section id>` elements without the outer one, so each carries the scope
+/// class of the CSS too.
+fn scope_sections(html: &str, frag_id: &str) -> String {
+    html.replace(
+        &format!("<section id=\"{frag_id}-"),
+        &format!("<section class=\"bk-book\" id=\"{frag_id}-"),
+    )
+}
+
 /// The kit files the book reads: brand.yaml, the masters, the book section files and the fonts.
 fn source_paths(kit: &Path, brand: &Brand) -> Vec<PathBuf> {
     let mut rels: Vec<&str> = vec![BRAND_FILE];
@@ -376,9 +385,11 @@ pub fn render_folio(
     manifest.insert("sources".to_owned(), Value::Array(sources));
     let json = serde_json::to_string_pretty(&Value::Object(manifest))
         .map_err(|error| RenderError::Build(crate::build::BuildError(error.to_string())))?;
-    result
-        .files
-        .insert(format!("{frag_id}.fragment.html"), html.into_bytes());
+    // After `sections_of`, which reads the tags as they were.
+    result.files.insert(
+        format!("{frag_id}.fragment.html"),
+        scope_sections(&html, frag_id).into_bytes(),
+    );
     result.files.insert(
         format!("{frag_id}.fragment.json"),
         format!("{json}\n").into_bytes(),
