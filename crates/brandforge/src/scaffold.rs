@@ -42,6 +42,8 @@ pub enum ScaffoldError {
     Exists(PathBuf),
     /// A file or folder could not be read or written.
     Io(PathBuf, io::Error),
+    /// An input file is not usable (a PNG that does not decode).
+    Invalid(String),
 }
 
 impl fmt::Display for ScaffoldError {
@@ -53,6 +55,7 @@ impl fmt::Display for ScaffoldError {
                 path.display()
             ),
             Self::Io(path, error) => write!(f, "{}: {error}", path.display()),
+            Self::Invalid(why) => f.write_str(why),
         }
     }
 }
