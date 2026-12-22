@@ -51,6 +51,12 @@ repos:
     hooks:
       - id: zizmor
 
+  - repo: https://github.com/evocaslab/dossier
+    # The repo dossier: the documents that explain this repo exist and match it.
+    rev: 6cff083cd1c38e8095ca2726ac36bb9dbaad9325 # frozen: v0.4.0
+    hooks:
+      - id: dossier
+
   - repo: local
     # The same cargo and needs versions the gate uses.
     hooks:
