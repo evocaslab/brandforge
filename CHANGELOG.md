@@ -8,6 +8,9 @@ this file is the summary per version.
 
 ### Added
 
+- `brandforge check` warns, per language, on a tagline over 8 words, a tagline that repeats `description` (a new
+  optional identity field), a mission or vision of more than one sentence and a mission over 35 words (`--strict`
+  fails on them).
 - `brandforge readme-logo`: animated light and dark logo SVGs, a 2x PNG fallback, a GIF for fade and colour
   animations, `<picture>` snippets, tag-pinned URLs for package registries, and checks on the set
   ([docs/readme-logo.md](docs/readme-logo.md)).

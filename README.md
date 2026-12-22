@@ -111,6 +111,9 @@ equivalence proof, and `brand.schema-2.json` is covered only by the kits of the 
 How to write and review the tagline, mission, vision and values:
 [Tagline, mission, vision and values](docs/methodology/identity-statements.md).
 
+`check` warns (so `--strict` fails), per language, on a tagline over 8 words or equal to the optional `description`
+field, on a mission or vision of more than one sentence, and on a mission over 35 words.
+
 Three to five values, each with a word, one line, and one behaviour that shows it, in every language of the kit. The
 brand book shows them after the mission and the vision; fewer than three or more than five is refused. Schema 1 takes
 the key at the top level, schema 2 under `identity`.

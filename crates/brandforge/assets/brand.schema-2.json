@@ -1254,6 +1254,9 @@
         "tagline": {
           "$ref": "#/$defs/Localized"
         },
+        "description": {
+          "$ref": "#/$defs/Localized"
+        },
         "mission": {
           "$ref": "#/$defs/Localized"
         },
