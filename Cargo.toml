@@ -3,6 +3,7 @@ resolver = "3"
 members = ["crates/brandforge"]
 
 [workspace.package]
+version = "0.2.0"
 edition = "2024"
 license = "MIT OR Apache-2.0" # LICENSE-MIT, LICENSE-APACHE; NOTICE lists the rest
 rust-version = "1.85"
