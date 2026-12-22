@@ -1,6 +1,6 @@
 id: t0
 kind: container
-name: "T0 commit: prek hooks, with dev-flow (tierline check)"
+name: "T0 commit: prek hooks, with dossier check and dev-flow (tierline check)"
 parent: brandforge
 tech: "prek"
 sources:

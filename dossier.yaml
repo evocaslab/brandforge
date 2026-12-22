@@ -19,3 +19,6 @@ parts:
     exempt: one maintainer and no outside contributions yet; the README Development section covers setup
   agents:
     present: [AGENTS.md, skills/brandforge/SKILL.md]
+# The layering rule of ARCHITECTURE.md, checked by `dossier check`.
+boundaries:
+  cmd: [scripts/quality/boundaries.sh]
