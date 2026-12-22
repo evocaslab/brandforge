@@ -248,6 +248,9 @@ pub fn run_check(kit: &Path) -> Result<Report, CheckError> {
             return Ok(report);
         }
     };
+    for problem in crate::identity::problems(&brand) {
+        report.warning(problem.code, problem.message, &problem.place);
+    }
     check_contrast(kit, &brand, &mut report);
     check_palette(&brand, &mut report);
     check_cvd(&brand, &mut report);
