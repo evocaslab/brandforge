@@ -1,0 +1,60 @@
+# Synthetic org kit ("Example Org"): the fixture for `profile: org` (avatar and GitHub profile header).
+schema: 1
+profile: org
+
+languages:
+  - {code: en, label: EN, name: English}
+default_language: en
+
+name:
+  en: Example Org
+tagline:
+  en: Plain tools for plain work.
+mission:
+  en: We make everyday tools that explain themselves.
+vision:
+  en: A workplace where nobody needs a manual for the basics.
+
+roles:
+  paper:      {light: "#FFFFFF", dark: "#0B1F1E", meaning: {en: Page background}}
+  surface:    {light: "#F1F5F4", dark: "#12302E", meaning: {en: Cards and panels}}
+  ink:        {light: "#10231F", dark: "#E6F0EE", meaning: {en: Body text}}
+  muted:      {light: "#4B5F5A", dark: "#A9BDB8", meaning: {en: Secondary text}}
+  primary:    {light: "#0F766E", dark: "#5EEAD4", meaning: {en: "Brand colour for links and marks"}}
+  accent:     {light: "#B45309", dark: "#FBBF24", meaning: {en: Rare warm highlight}}
+  focus:      {light: "#1D4ED8", dark: "#8AB4FF", meaning: {en: Keyboard focus ring}}
+
+pairs:
+  - {fg: ink, bg: paper, kind: text, level: aaa, use: Body text on the page}
+  - {fg: ink, bg: surface, kind: text, level: aa, use: Body text on a card}
+  - {fg: muted, bg: paper, kind: text, level: aa, use: Secondary text on the page}
+  - {fg: primary, bg: paper, kind: text, level: aa, use: Links and labels}
+  - {fg: focus, bg: paper, kind: ui, level: aa, use: Focus ring on the page}
+
+fonts:
+  sans:
+    family: Inter
+    fallback: [system-ui, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif]
+    license: OFL-1.1
+    note: Latin, Latin-1 and Cyrillic (self-host the files).
+    license_file: legal/OFL-Inter.txt
+    files:
+      - {path: fonts/inter-regular-subset.woff2, weight: 400}
+      - {path: fonts/inter-semibold-subset.woff2, weight: 600}
+
+assets:
+  - {id: mark, form: mark, path: masters/mark.svg, label: {en: Mark}}
+  - {id: circle-safe, form: circle-safe, path: masters/circle-safe.svg, label: {en: Avatar (circle-safe)}}
+
+budgets:
+  svg_bytes: 8192
+
+icons:
+  background_role: paper
+
+legal:
+  owner: Example Org
+  artwork_license: LicenseRef-All-Rights-Reserved
+  license_file: legal/all-rights-reserved.txt
+  trademark:
+    en: "Example Org and the Example Org mark are trademarks of Example Org. Do not use them in a way that suggests endorsement."
