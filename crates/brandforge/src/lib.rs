@@ -34,6 +34,7 @@ pub mod preview;
 pub mod preview_text;
 pub mod pyyaml;
 pub mod raster;
+pub mod readme_logo;
 pub mod report;
 mod rules;
 pub mod scaffold;

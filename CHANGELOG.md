@@ -8,6 +8,9 @@ this file is the summary per version.
 
 ### Added
 
+- `brandforge readme-logo`: animated light and dark logo SVGs, a 2x PNG fallback, a GIF for fade and colour
+  animations, `<picture>` snippets, tag-pinned URLs for package registries, and checks on the set
+  ([docs/readme-logo.md](docs/readme-logo.md)).
 - `icons.source` (schema 2: `outputs.app_icons.source`): the asset the touch icon and icon-192/512 are rendered from,
   used as drawn ([docs/changelog/2026-12-21-icons-source.md](docs/changelog/2026-12-21-icons-source.md)).
 - `profile: org` for a GitHub organisation: the avatar must-have and `generated/github/profile-header.md`
