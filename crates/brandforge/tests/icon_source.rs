@@ -87,7 +87,7 @@ fn a_source_master_is_used_as_drawn_for_the_touch_icon_and_the_app_icons() {
     let mark = root.join("masters/mark.svg");
     let svg = fs::read_to_string(&mark).unwrap().replace(
         "</svg>",
-        r#"<style>@keyframes blink{from{opacity:0}to{opacity:1}}circle{animation:blink 1s}@media (prefers-reduced-motion:reduce){circle{animation:none}}</style></svg>"#,
+        r"<style>@keyframes blink{from{opacity:0}to{opacity:1}}circle{animation:blink 1s}@media (prefers-reduced-motion:reduce){circle{animation:none}}</style></svg>",
     );
     fs::write(&mark, svg).unwrap();
     ok(&["build", root.to_str().unwrap()]);
