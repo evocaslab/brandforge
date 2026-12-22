@@ -40,6 +40,7 @@ pub mod scaffold;
 pub mod schema_msg;
 pub mod scope;
 pub mod sheet;
+pub mod sketch;
 pub mod still;
 pub mod svgtools;
 pub mod terminal;
