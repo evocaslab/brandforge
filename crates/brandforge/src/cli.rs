@@ -13,6 +13,7 @@ use crate::bootstrap::bootstrap;
 use crate::build;
 use crate::check;
 use crate::formats::{self, Format};
+use crate::from_image::from_image;
 use crate::load::{ConfigError, find_kit, load_brand};
 use crate::migrate::{Migration, migrate};
 use crate::model::Theme;
@@ -131,6 +132,13 @@ struct InitArgs {
     /// Bootstrap from the brand assets of an existing app (favicon, logo, manifest).
     #[arg(long = "from")]
     from: Option<PathBuf>,
+    /// Start from a raster logo: its colours become roles with AA pairs; the masters are a draft (traced when
+    /// vtracer or potrace is on PATH).
+    #[arg(long = "from-image", conflicts_with = "from")]
+    from_image: Option<PathBuf>,
+    /// The brand name for `--from-image` (default: from the file name).
+    #[arg(long, requires = "from_image")]
+    name: Option<String>,
 }
 
 #[derive(Debug, clap::Args)]
@@ -299,10 +307,12 @@ fn fail(message: &dyn std::fmt::Display, code: u8) -> io::Result<ExitCode> {
 }
 
 fn run_init(args: &InitArgs, out: &mut impl Write) -> io::Result<ExitCode> {
-    let result = match &args.from {
-        Some(source) => bootstrap(source, &args.directory, args.force)
+    let result = match (&args.from, &args.from_image) {
+        (Some(source), _) => bootstrap(source, &args.directory, args.force)
             .map(|guess| (guess.written, Some(guess.notes))),
-        None => init_kit(&args.directory, args.force).map(|written| (written, None)),
+        (None, Some(image)) => from_image(image, &args.directory, args.force, args.name.as_deref())
+            .map(|guess| (guess.written, Some(guess.notes))),
+        (None, None) => init_kit(&args.directory, args.force).map(|written| (written, None)),
     };
     let (written, notes) = match result {
         Ok(done) => done,
