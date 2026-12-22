@@ -45,7 +45,7 @@ Markdown image targets, not links, and not fenced code. The URLs are
 | --- | --- |
 | Size | SVG at most 100 kB, PNG and GIF at most 200 kB (this tool's budgets); social card at most 1 MB (GitHub's limit) |
 | Safety | no `<script>`, event handler, `foreignObject`, `@import` or external reference in an SVG |
-| Fallback | the snippets' `<img>` is the PNG; the static banners and social card exist and are current |
+| Fallback | the snippets' `<img>` is the PNG; the static banners exist and are current; the social card exists |
 | Reduced motion | each animated SVG has a `prefers-reduced-motion` rule |
 | Contrast | the text at 4.5:1 or more on `#FFFFFF`, `#0D1117` and the PNG plate. Mark colours are not checked here |
 
