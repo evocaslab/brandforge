@@ -18,6 +18,9 @@ this file is the summary per version.
 
 ### Changed
 
+- The brand book's `.badge` and `.chip` styles now follow the chip rules (`inline-flex`, `max-width: 100%`,
+  `min-width: 0`, `overflow-wrap: anywhere`, `.5rem` border radius) instead of `999px` pills so long labels wrap at
+  320 px.
 - The folio fragment (`book --folio`) no longer has the "Files" section; the brand book and `--fragment` keep it
   ([docs/changelog/2026-12-19-folio-unicode-range.md](docs/changelog/2026-12-19-folio-unicode-range.md)).
 - Licence: the code is now `MIT OR Apache-2.0` (was MIT), copyright EvoCASLab; the name and logo are reserved
