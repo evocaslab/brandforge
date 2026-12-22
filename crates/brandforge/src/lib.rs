@@ -24,6 +24,7 @@ pub mod frames_cmd;
 pub mod from_image;
 pub mod glyphs;
 mod grouped;
+mod identity;
 mod inherit;
 pub mod legal;
 pub mod load;
