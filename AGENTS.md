@@ -45,7 +45,8 @@ the maintainer's `practices/dev-flow.md`, tiers in `practices/gate-tiers.md`; th
   never a hand-written push to main; a weakened gate needs a `Gate-change:` line.
 - WIP is committed and pushed to the work branch too. An unlanded or WIP branch merges `origin/main` first, then
   continues, and lands only by the dev flow.
-- Conformance: dev-flow
+- To find HQ practices or backlog items, call the `hq` MCP tools first (`practices_for`, `practices_get`, `practices_search`, `backlog_list`, `backlog_get`; load them with ToolSearch `hq`); fall back to the HQ checkout's files (`~/dev/hq/practices/`) and `just` when the server is not connected. Reasoning: the HQ practice `agent-instructions` (section "Use the MCP for practices and tasks").
+- Conformance: dev-flow, mcp-practices-rule
 
 ## Tasks live in HQ
 
