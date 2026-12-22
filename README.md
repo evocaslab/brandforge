@@ -60,7 +60,7 @@ Pass `--user` so the generated files belong to you. Bump the base-image digests 
 | `brandforge build <dir> [--check]` | Writes `brand/generated/`. A second run changes nothing; `--check` lists stale files. |
 | `brandforge book <dir> [--out F] [--fragment F] [--folio D]` | Writes the brand book: `brand/generated/brand-book.html` (kept by `build` and ignored by `check`), or `--out F` elsewhere, or an embeddable fragment with `--fragment F`, or a [folio fragment pair](#a-folio-fragment-an-overviews-brand-tab) into the page folder `D`. |
 | `brandforge migrate <dir> [--dry-run] [--json]` | Rewrites `brand.yaml` from schema 1 to the grouped [schema 2](#schema-2-pre-release) (pre-release). `--dry-run` prints the diff and writes nothing; the result is proven to read back as the same brand before it is written; YAML comments are not carried over (the old file is in git). A schema-2 file is left alone. Exit 0 ok, 1 not migratable, 2 no kit. |
-| `brandforge dev add-item\|add-variant\|comment\|set-status <dir> ...` | Edits the `development:` block of `brand.yaml` ([Explorations](#explorations-development-in-brandyaml-optional)). |
+| `brandforge dev add-item\|add-variant\|comment\|set-status\|sketch <dir> ...` | Edits the `development:` block of `brand.yaml` ([Explorations](#explorations-development-in-brandyaml-optional)). |
 | `brandforge report <registry> [--repos-root D] [--json]` | Read-only. Lists the repos of a registry (a directory with `work.yaml` / `personal.yaml`, or one YAML file) with each kit's [profile](#kit-profile-profile-in-brandyaml-optional), status, missing must-have forms and files for that profile, stale files, and a summary line. |
 | `brandforge frames <dir> [--out D] [--count N]` | Writes one [frame sheet](#reviewing-motion-brandforge-frames) per animation, to review motion. |
 | `brandforge resolve <form> <size> <theme> [--reduced-motion] [--dir D] [--json]` | Prints the file to show. |
@@ -176,11 +176,11 @@ kit without the key behaves as before). It picks the must-haves that `report` li
 | `cli` | `mark` | `favicon.svg`, `tokens.css` |
 | `library` | `mark` | `favicon.svg`, `tokens.css` |
 | `docs` | `mark` | `favicon.svg`, `favicon.ico`, `tokens.css` |
-| `org` | `mark`, `circle-safe` | `favicon.svg`, `png/avatar-1024.png`, `github/profile-header.md`, `tokens.css` |
+| `org` | `mark`, `circle-safe` | `favicon.svg`, `png/avatar-1024.png`, `banner.svg`, `banner-dark.svg`, `github/profile-header.md`, `png/social-1280x640.png`, `tokens.css` |
 
-A GitHub organisation kit (`profile: org`) gets the 1024 px opaque avatar (from the `circle-safe` master) and
-`generated/github/profile-header.md`, a light/dark `<picture>` with alt text for the profile README, kept current by
-`build --check`. Profile banner and social preview for orgs are planned.
+A GitHub organisation kit (`profile: org`) gets the 1024 px opaque avatar (from the `circle-safe` master), the light and
+dark profile banner, `generated/github/profile-header.md` (a `<picture>` with alt text for the profile README, kept
+current by `build --check`) and the 1280 x 640 repository social preview.
 
 A `cli` or `library` kit needs no maskable icon, apple-touch icon or web-manifest icons; `check` never requires a form,
 so such a kit passes `check --strict`. `build` still writes every output the masters allow.
@@ -559,6 +559,17 @@ $ brandforge dev add-variant brand mark-tail round --label Round --author Ana --
 $ brandforge dev comment brand mark-tail --author Bo --text "Reads better at 16 px." --reply-to c1
 $ brandforge dev set-status brand mark-tail chosen --became mark
 ```
+
+`dev sketch` drafts mark candidates from a brief: 1 to 3 letters, a tile shape and a palette of role names or `#RRGGBB`
+colours.
+
+```console
+$ brandforge dev sketch brand monogram --letters EO --author Ana --shape hexagon --palette primary,paper,accent
+```
+
+It writes three SVGs (solid tile, outlined tile, tile with a bar) to `brand/dev/monogram/`, adds them as variants of the
+`monogram` item and writes `brand/dev/monogram/sheet.html`, a contact sheet on light and dark at 128, 32 and 16 px. The
+letters are outlines of the Inter semibold subset built into the binary (OFL). The same brief writes the same bytes.
 
 A sample block is in [`examples/development.yaml`](examples/development.yaml).
 

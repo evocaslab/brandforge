@@ -8,8 +8,9 @@ use std::process::ExitCode;
 use clap::{Args, Subcommand};
 use serde_json::{Map, Value};
 
-use crate::devedit::{self, Comment, DevEditError, Source, Variant};
+use crate::devedit::{self, Comment, DevEditError, Sketch, Source, Variant};
 use crate::load::{find_kit, load_brand};
+use crate::sketch::{self, Shape};
 use crate::text::strip;
 
 const EXIT_FINDINGS: u8 = 1;
@@ -32,6 +33,31 @@ enum DevCommand {
     Comment(CommentArgs),
     /// Set an item's status; `chosen` needs --became <asset id> unless the item already has it.
     SetStatus(SetStatusArgs),
+    /// Draft three monogram marks from a brief as variants of an item, with a contact sheet.
+    Sketch(SketchArgs),
+}
+
+#[derive(Debug, Args)]
+struct SketchArgs {
+    /// The project directory (or the brand/ directory itself).
+    directory: PathBuf,
+    /// The development item id; a new `mark` item when the block has none with this id.
+    item_id: String,
+    /// The monogram, 1 to 3 characters.
+    #[arg(long)]
+    letters: String,
+    /// Who made it.
+    #[arg(long)]
+    author: String,
+    /// The tile behind the letters.
+    #[arg(long, value_enum, default_value = "circle")]
+    shape: Shape,
+    /// base,letters[,accent]: role names or #RRGGBB.
+    #[arg(long, default_value = "primary,paper,accent")]
+    palette: String,
+    /// YYYY-MM-DD (default: today).
+    #[arg(long = "date")]
+    when: Option<String>,
 }
 
 #[derive(Debug, Args)]
@@ -131,7 +157,66 @@ pub fn run(args: &DevArgs, out: &mut impl Write) -> io::Result<ExitCode> {
         DevCommand::AddVariant(a) => add_variant(a, out),
         DevCommand::Comment(a) => comment(a, out),
         DevCommand::SetStatus(a) => set_status(a, out),
+        DevCommand::Sketch(a) => sketch_marks(a, out),
     }
+}
+
+fn sketch_marks(args: &SketchArgs, out: &mut impl Write) -> io::Result<ExitCode> {
+    let kit = match kit_of(&args.directory) {
+        Ok(kit) => kit,
+        Err(code) => return Ok(code),
+    };
+    let brand = match load_brand(&kit) {
+        Ok(brand) => brand,
+        Err(error) => return fail(&error, EXIT_FINDINGS),
+    };
+    let made = sketch::palette(&brand, &args.palette).and_then(|palette| {
+        sketch::candidates(&args.letters, args.shape, &palette, brand.budgets.svg_bytes)
+    });
+    let candidates = match made {
+        Ok(candidates) => candidates,
+        Err(message) => return fail(&message, EXIT_USAGE),
+    };
+    let folder = format!("dev/{}", args.item_id);
+    let variants: Vec<(&str, &str, String)> = candidates
+        .iter()
+        .map(|c| (c.id, c.label, format!("{folder}/{}.svg", c.id)))
+        .collect();
+    let codes: Vec<String> = brand.languages.iter().map(|l| l.code.clone()).collect();
+    let title = format!("Monogram {}", args.letters);
+    let entry = Sketch {
+        item_id: &args.item_id,
+        title: &title,
+        codes: &codes,
+        author: &args.author,
+        when: args.when.as_deref(),
+        variants: &variants,
+    };
+    // The block is edited (and the item id validated) before any file is written under `dev/<item id>/`.
+    if let Err(error) = devedit::add_sketch(&kit, &entry) {
+        return failed(&error);
+    }
+    let sheet = format!("{folder}/sheet.html");
+    let files = candidates
+        .iter()
+        .zip(&variants)
+        .map(|(c, (_, _, path))| (path.clone(), c.svg.clone()))
+        .chain([(
+            sheet.clone(),
+            sketch::contact_sheet(&brand, &title, &candidates),
+        )]);
+    for (path, text) in files {
+        if let Err(message) = sketch::write_file(&kit, &path, &text) {
+            return fail(&message, EXIT_FINDINGS);
+        }
+    }
+    writeln!(
+        out,
+        "sketched {} variants of {}; contact sheet {sheet}",
+        variants.len(),
+        args.item_id
+    )?;
+    Ok(ExitCode::SUCCESS)
 }
 
 /// The kit directory, or the usage failure the Python `_kit` makes.

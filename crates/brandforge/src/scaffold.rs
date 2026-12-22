@@ -35,6 +35,10 @@ pub const SAMPLE: [(&str, &[u8]); 13] = sample![
     "masters/still.svg",
 ];
 
+/// The sample kit's semibold font (Inter, OFL): the pinned font `dev sketch` draws its letters with.
+pub const PINNED_FONT: &[u8] =
+    include_bytes!("../assets/templates/init/fonts/inter-semibold-subset.woff2");
+
 /// Why a kit could not be created.
 #[derive(Debug)]
 pub enum ScaffoldError {
