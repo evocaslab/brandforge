@@ -28,6 +28,8 @@ COMMANDS
       schema 2: `outputs.exports`): spec and version, outputs, a note. Read-only, needs no kit.
   brandforge dev add-item|add-variant|comment|set-status DIR ...
       Edit the development: block of brand.yaml (the book's Explorations tab).
+  brandforge dev sketch DIR ITEM --letters AB --author NAME [--shape S] [--palette base,letters[,accent]]
+      Write three monogram mark candidates as variants of ITEM, with a contact sheet in dev/ITEM/.
   brandforge agent-help
       This page.
   brandforge --version
