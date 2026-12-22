@@ -376,6 +376,57 @@ fn folio_leaves_out_the_files_section_and_the_book_keeps_it() {
     std::fs::remove_dir_all(&root).unwrap();
 }
 
+/// The element with `id`, cut out as folio's `section_html` does for `sections:` (nested sections stay inside).
+fn cut_section<'a>(html: &'a str, id: &str) -> &'a str {
+    let at = html.find(&format!("id=\"{id}\"")).unwrap();
+    let start = html[..at].rfind("<section").unwrap();
+    let mut depth = 0_usize;
+    for (index, _) in html[start..].match_indices('<') {
+        let rest = &html[start + index..];
+        if rest.starts_with("<section") {
+            depth += 1;
+        } else if rest.starts_with("</section>") {
+            depth -= 1;
+            if depth == 0 {
+                return &html[start..start + index + "</section>".len()];
+            }
+        }
+    }
+    panic!("section {id} is not closed");
+}
+
+#[test]
+fn a_single_folio_section_keeps_the_scoped_css() {
+    let root = sample("folio-section");
+    let page = root.join("page");
+    run_ok(&[
+        "book",
+        root.to_str().unwrap(),
+        "--folio",
+        page.to_str().unwrap(),
+    ]);
+    let html = std::fs::read_to_string(page.join("brand.fragment.html")).unwrap();
+    let css = std::fs::read_to_string(page.join("brand.tokens.css")).unwrap();
+    let manifest = std::fs::read_to_string(page.join("brand.fragment.json")).unwrap();
+    let manifest: serde_json::Value = serde_json::from_str(&manifest).unwrap();
+    // The rules are scoped under `.bk-book`, so the cut-out element itself has to carry the class.
+    let selectors = selectors(&css);
+    assert!(selectors.iter().all(|s| s.contains(".bk-book")));
+    assert!(
+        selectors.iter().any(|s| s == ".bk-book"),
+        "no variables rule"
+    );
+    let sections = manifest["sections"].as_array().unwrap();
+    assert_ne!(sections.len(), 0);
+    for section in sections {
+        let id = section["id"].as_str().unwrap();
+        let cut = cut_section(&html, id);
+        let open = cut.split_once('>').unwrap().0;
+        assert!(open.contains("class=\"bk-book\""), "{id}: {open}");
+    }
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
 const SVG_A: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#0F766E"/></svg>"##;
 const SVG_B: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="10" y="10" width="44" height="44" fill="#B45309"/></svg>"##;
 const DEVELOPMENT: &str = r##"

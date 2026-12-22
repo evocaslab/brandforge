@@ -45,6 +45,9 @@ this file is the summary per version.
 
 ### Fixed
 
+- A folio `sections:` include of single brand sections keeps the fragment's styles: each section of the
+  `book --folio` fragment carries the scope class
+  ([docs/changelog/2026-12-22-folio-section-scope.md](docs/changelog/2026-12-22-folio-section-scope.md)).
 - SVG masters no longer fail `check` or `build` on a number after `Z`, compact arc flags (`a1 1 0 011 1`), a
   self-closing or prefixed root `<svg/>`, or `<svg` inside a comment; an entity declaration is an `svg-invalid` finding
   ([docs/changelog/2026-12-21-svgtools-crashes.md](docs/changelog/2026-12-21-svgtools-crashes.md)).
