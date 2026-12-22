@@ -35,6 +35,10 @@ pub const SAMPLE: [(&str, &[u8]); 13] = sample![
     "masters/still.svg",
 ];
 
+/// The sample kit's semibold font (Inter, OFL): the pinned font `dev sketch` draws its letters with.
+pub const PINNED_FONT: &[u8] =
+    include_bytes!("../assets/templates/init/fonts/inter-semibold-subset.woff2");
+
 /// Why a kit could not be created.
 #[derive(Debug)]
 pub enum ScaffoldError {
@@ -42,6 +46,8 @@ pub enum ScaffoldError {
     Exists(PathBuf),
     /// A file or folder could not be read or written.
     Io(PathBuf, io::Error),
+    /// An input file is not usable (a PNG that does not decode).
+    Invalid(String),
 }
 
 impl fmt::Display for ScaffoldError {
@@ -53,6 +59,7 @@ impl fmt::Display for ScaffoldError {
                 path.display()
             ),
             Self::Io(path, error) => write!(f, "{}: {error}", path.display()),
+            Self::Invalid(why) => f.write_str(why),
         }
     }
 }

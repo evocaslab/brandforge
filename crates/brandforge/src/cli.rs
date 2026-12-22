@@ -13,6 +13,7 @@ use crate::bootstrap::bootstrap;
 use crate::build;
 use crate::check;
 use crate::formats::{self, Format};
+use crate::from_image::from_image;
 use crate::load::{ConfigError, find_kit, load_brand};
 use crate::migrate::{Migration, migrate};
 use crate::model::Theme;
@@ -60,6 +61,8 @@ enum Command {
     Book(crate::book_cmd::BookArgs),
     /// Write one frame sheet per animation: frames at even times and the still frame, to review motion.
     Frames(crate::frames_cmd::FramesArgs),
+    /// Write the README logo set (animated SVGs, 2x PNG, GIF, <picture> snippets) into brand/readme-logo, and check it.
+    ReadmeLogo(crate::readme_logo::ReadmeLogoArgs),
     /// Print a plain-text page for AI agents: commands, flags, exit codes, the JSON shapes.
     AgentHelp,
     /// Read-only: which repos of the registry have a brand kit, and its status.
@@ -131,6 +134,13 @@ struct InitArgs {
     /// Bootstrap from the brand assets of an existing app (favicon, logo, manifest).
     #[arg(long = "from")]
     from: Option<PathBuf>,
+    /// Start from a raster logo: its colours become roles with AA pairs; the masters are a draft (traced when
+    /// vtracer or potrace is on PATH).
+    #[arg(long = "from-image", conflicts_with = "from")]
+    from_image: Option<PathBuf>,
+    /// The brand name for `--from-image` (default: from the file name).
+    #[arg(long, requires = "from_image")]
+    name: Option<String>,
 }
 
 #[derive(Debug, clap::Args)]
@@ -210,6 +220,7 @@ pub fn run(cli: &Cli, out: &mut impl Write) -> io::Result<ExitCode> {
         Command::Check(args) => run_check(args, out),
         Command::Book(args) => crate::book_cmd::run(args, out),
         Command::Frames(args) => crate::frames_cmd::run(args, out),
+        Command::ReadmeLogo(args) => crate::readme_logo::run(args, out),
         Command::Report(args) => run_report(args, out),
         Command::Dev(args) => crate::dev_cmd::run(args, out),
         Command::AgentHelp => {
@@ -299,10 +310,12 @@ fn fail(message: &dyn std::fmt::Display, code: u8) -> io::Result<ExitCode> {
 }
 
 fn run_init(args: &InitArgs, out: &mut impl Write) -> io::Result<ExitCode> {
-    let result = match &args.from {
-        Some(source) => bootstrap(source, &args.directory, args.force)
+    let result = match (&args.from, &args.from_image) {
+        (Some(source), _) => bootstrap(source, &args.directory, args.force)
             .map(|guess| (guess.written, Some(guess.notes))),
-        None => init_kit(&args.directory, args.force).map(|written| (written, None)),
+        (None, Some(image)) => from_image(image, &args.directory, args.force, args.name.as_deref())
+            .map(|guess| (guess.written, Some(guess.notes))),
+        (None, None) => init_kit(&args.directory, args.force).map(|written| (written, None)),
     };
     let (written, notes) = match result {
         Ok(done) => done,
