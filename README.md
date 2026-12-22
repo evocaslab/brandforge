@@ -63,6 +63,7 @@ Pass `--user` so the generated files belong to you. Bump the base-image digests 
 | `brandforge dev add-item\|add-variant\|comment\|set-status\|sketch <dir> ...` | Edits the `development:` block of `brand.yaml` ([Explorations](#explorations-development-in-brandyaml-optional)). |
 | `brandforge report <registry> [--repos-root D] [--json]` | Read-only. Lists the repos of a registry (a directory with `work.yaml` / `personal.yaml`, or one YAML file) with each kit's [profile](#kit-profile-profile-in-brandyaml-optional), status, missing must-have forms and files for that profile, stale files, and a summary line. |
 | `brandforge frames <dir> [--out D] [--count N]` | Writes one [frame sheet](#reviewing-motion-brandforge-frames) per animation, to review motion. |
+| `brandforge readme-logo <dir> [--check]` | Writes the [README logo set](docs/readme-logo.md) into `brand/readme-logo/` and checks it; `--repo`/`--tag` print tag-pinned URLs for package registries. |
 | `brandforge resolve <form> <size> <theme> [--reduced-motion] [--dir D] [--json]` | Prints the file to show. |
 | `brandforge formats [--json]` | Read-only, needs no kit. Lists every [export format](#export-formats-exports-in-brandyaml-optional): name, spec and version, always on or opt-in, output files, a note. |
 | `brandforge agent-help` | Prints a plain-text page for AI agents: commands, flags, exit codes, the `--json` shapes ([Use with AI agents](#use-with-ai-agents)). |
@@ -381,6 +382,9 @@ value on `banner.svg` and the cards, its dark value on `banner-dark.svg`, where 
 
 The sample kit ships a 16 KB subset of Inter SemiBold (`fonts/inter-semibold-subset.woff2`, OFL, licence in
 `legal/OFL-Inter.txt`; Inter 4.1 by rsms, Latin, Latin-1 and Cyrillic) so its banner has text.
+
+For animated and raster variants of this header, and what GitHub, PyPI, crates.io and npm show of it, see
+[docs/readme-logo.md](docs/readme-logo.md).
 
 ### Logo lockup text
 

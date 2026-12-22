@@ -28,6 +28,7 @@ path = [
     "brand/generated/**",
     "brand/images/**",
     "brand/logo-**.svg",
+    "brand/readme-logo/**",
     "docs/site/*.ico",
     "docs/site/*.png",
     "docs/site/*.svg",

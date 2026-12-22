@@ -8,6 +8,9 @@ this file is the summary per version.
 
 ### Added
 
+- `brandforge readme-logo`: animated light and dark logo SVGs, a 2x PNG fallback, a GIF for fade and colour
+  animations, `<picture>` snippets, tag-pinned URLs for package registries, and checks on the set
+  ([docs/readme-logo.md](docs/readme-logo.md)).
 - `brandforge dev sketch`: three monogram mark candidates from letters, a shape and a palette, written as
   `development:` variants with a contact sheet
   ([docs/changelog/2026-12-22-dev-sketch.md](docs/changelog/2026-12-22-dev-sketch.md)).

@@ -61,6 +61,8 @@ enum Command {
     Book(crate::book_cmd::BookArgs),
     /// Write one frame sheet per animation: frames at even times and the still frame, to review motion.
     Frames(crate::frames_cmd::FramesArgs),
+    /// Write the README logo set (animated SVGs, 2x PNG, GIF, <picture> snippets) into brand/readme-logo, and check it.
+    ReadmeLogo(crate::readme_logo::ReadmeLogoArgs),
     /// Print a plain-text page for AI agents: commands, flags, exit codes, the JSON shapes.
     AgentHelp,
     /// Read-only: which repos of the registry have a brand kit, and its status.
@@ -218,6 +220,7 @@ pub fn run(cli: &Cli, out: &mut impl Write) -> io::Result<ExitCode> {
         Command::Check(args) => run_check(args, out),
         Command::Book(args) => crate::book_cmd::run(args, out),
         Command::Frames(args) => crate::frames_cmd::run(args, out),
+        Command::ReadmeLogo(args) => crate::readme_logo::run(args, out),
         Command::Report(args) => run_report(args, out),
         Command::Dev(args) => crate::dev_cmd::run(args, out),
         Command::AgentHelp => {
