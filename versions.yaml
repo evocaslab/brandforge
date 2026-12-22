@@ -4,5 +4,5 @@ parts:
   - id: release
     kind: package
     scheme: semver
-    source: {file: crates/brandforge/Cargo.toml, key: package.version}
-    paths: [crates/brandforge/Cargo.toml, Cargo.lock, CHANGELOG.md]
+    source: {file: Cargo.toml, key: workspace.package.version}
+    paths: [Cargo.toml, Cargo.lock, CHANGELOG.md]
