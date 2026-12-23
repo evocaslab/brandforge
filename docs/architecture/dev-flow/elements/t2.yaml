@@ -5,3 +5,4 @@ parent: brandforge
 tech: "GitHub Actions"
 sources:
   - {kind: file, ref: .github/workflows/check.yml}
+description: "The gate job also checks licences (reuse) and the repo dossier. Both jobs restore a build cache that only a run on main writes. On a pull request autofix.yml commits what the fixer hooks, lint fixes and regeneration change, runs the gate on that commit and reports it as the required check."

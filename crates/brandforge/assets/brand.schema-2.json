@@ -318,6 +318,9 @@
         "background_role": {
           "$ref": "#/$defs/Slug",
           "default": "paper"
+        },
+        "source": {
+          "$ref": "#/$defs/Slug"
         }
       },
       "title": "AppIcons",
@@ -1249,6 +1252,9 @@
           "$ref": "#/$defs/Localized"
         },
         "tagline": {
+          "$ref": "#/$defs/Localized"
+        },
+        "description": {
           "$ref": "#/$defs/Localized"
         },
         "mission": {
