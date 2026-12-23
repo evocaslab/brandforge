@@ -344,6 +344,9 @@ fn text_problems(brand: &Brand, codes: &BTreeSet<&str>, out: &mut Vec<String>) {
         ("mission".into(), &brand.mission),
         ("vision".into(), &brand.vision),
     ];
+    if let Some(text) = &brand.description {
+        texts.push(("description".into(), text));
+    }
     for (key, role) in &brand.roles {
         if let Some(text) = &role.meaning {
             texts.push((format!("roles.{key}.meaning"), text));
@@ -639,6 +642,11 @@ fn reference_problems(brand: &Brand, out: &mut Vec<String>) {
     let ids: BTreeSet<&str> = brand.assets.iter().map(|a| a.id.as_str()).collect();
     if ids.len() != brand.assets.len() {
         out.push("assets: duplicate id".to_owned());
+    }
+    if let Some(source) = brand.icons.source.as_deref() {
+        if !ids.contains(source) {
+            out.push(format!("icons.source: unknown asset {}", py_repr(source)));
+        }
     }
 }
 

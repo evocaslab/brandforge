@@ -3,6 +3,9 @@ name: release
 # On a version tag only (the workflow has no other trigger): build the Rust binary for linux and macOS (x86_64 and
 # aarch64), write SHA256SUMS and a build provenance attestation, and attach the binaries and SHA256SUMS to a GitHub
 # Release of that tag. Nothing runs without a pushed tag.
+# Runner: GitHub-hosted only, never self-hosted. The repo is public (a pull request could run code on a self-hosted
+# runner), the `release` job needs the hosted OIDC token for the provenance attestation (`id-token`, `attestations`), and
+# the matrix builds on hosted linux (x86_64, arm) and macOS (Intel, Apple Silicon) images the self-hosted runners lack.
 on:
   push:
     tags: ["v*"]
@@ -53,7 +56,7 @@ jobs:
         env:
           TAG: ${{ github.ref_name }}
         run: |
-          version="$(sed -n 's/^version = "\([^"]*\)".*/\1/p' crates/brandforge/Cargo.toml | head -n 1)"
+          version="$(sed -n 's/^version = "\([^"]*\)".*/\1/p' Cargo.toml | head -n 1)"
           test "v$version" = "$TAG" || { echo "tag $TAG != crate version $version"; exit 1; }
       - name: Toolchain
         run: rustup show active-toolchain || rustup toolchain install stable --profile minimal

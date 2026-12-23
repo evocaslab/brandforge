@@ -1154,6 +1154,9 @@
         "background_role": {
           "$ref": "#/$defs/Slug",
           "default": "paper"
+        },
+        "source": {
+          "$ref": "#/$defs/Slug"
         }
       },
       "title": "Icons",
@@ -1680,6 +1683,18 @@
     },
     "tagline": {
       "$ref": "#/$defs/Localized"
+    },
+    "description": {
+      "description": "The descriptor, the same text as the registry and GitHub description; the tagline must differ from it.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Localized"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "mission": {
       "$ref": "#/$defs/Localized"

@@ -12,6 +12,9 @@ COMMANDS
   brandforge frames DIR [--out D] [--count N]
       Write one frame sheet per animation (D/<asset id>.html, default brandforge-frames/): frames at even times and
       the still frame, to review motion in a browser. An animation's still: end|SECONDS picks that frame.
+  brandforge readme-logo DIR [--check] [--repo OWNER/NAME --tag TAG [--animated | --rewrite FILE]]
+      Write brand/readme-logo/ (animated light and dark SVG, 2x PNG, GIF when drawable, <picture> snippets) after
+      build, and check sizes, safety and contrast. --repo prints tag-pinned URLs for package registries instead.
   brandforge book DIR [--out F] [--fragment F] [--folio D]
       Write the one-file brand book (no network), an embeddable fragment, or a folio fragment pair into D.
   brandforge migrate DIR [--dry-run] [--json]
@@ -25,6 +28,8 @@ COMMANDS
       schema 2: `outputs.exports`): spec and version, outputs, a note. Read-only, needs no kit.
   brandforge dev add-item|add-variant|comment|set-status DIR ...
       Edit the development: block of brand.yaml (the book's Explorations tab).
+  brandforge dev sketch DIR ITEM --letters AB --author NAME [--shape S] [--palette base,letters[,accent]]
+      Write three monogram mark candidates as variants of ITEM, with a contact sheet in dev/ITEM/.
   brandforge agent-help
       This page.
   brandforge --version
