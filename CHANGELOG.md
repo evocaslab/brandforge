@@ -6,6 +6,11 @@ this file is the summary per version.
 
 ## [Unreleased]
 
+### Added
+
+- The README has an "In plain words" section: what brandforge does without jargon, a three-command example and where
+  the comparison breaks ([docs/changelog/2026-12-23-readme-plain-words.md](docs/changelog/2026-12-23-readme-plain-words.md)).
+
 ### Changed
 
 - A master may carry its own `@media (prefers-color-scheme: dark)` block: `brandforge check` accepts a role's `dark`
