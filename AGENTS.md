@@ -30,9 +30,9 @@ the maintainer's `practices/dev-flow.md`, tiers in `practices/gate-tiers.md`; th
 
 | Tier | Where | What runs |
 | --- | --- | --- |
-| T0 commit | the prek commit hooks (`.pre-commit-config.yaml`; once per clone: `prek install`) | file basics, gitleaks, justfile format, zizmor, cargo fmt, needs lint, `reuse`, `dev-flow` |
+| T0 commit | the prek commit hooks (`.pre-commit-config.yaml`; once per clone: `prek install`) | file basics, gitleaks, justfile format, zizmor, cargo fmt, needs lint, `reuse`, `dossier`, `dev-flow` |
 | T1 push | `just q-check` | the whole gate (`q-rust`, `q-reuse`) before hand-back |
-| T2 landing | `check.yml` on a pull request | jobs `gate` (fmt, clippy, `dev-flow`, `reuse`) and `rust` (tests); light, so nothing is skipped |
+| T2 landing | `check.yml` on a pull request | jobs `gate` (fmt, clippy, `dev-flow`, `reuse`, `dossier`) and `rust` (tests); light, so nothing is skipped |
 | T3 main | `check.yml` on push to main | the same job; `pages.yml` publishes the docs site |
 | T4 nightly | `nightly.yml` on `main`, daily | `just q-check`, the commit hooks on all files, `just q-secrets`; a red run blocks the next tag |
 
@@ -45,7 +45,8 @@ the maintainer's `practices/dev-flow.md`, tiers in `practices/gate-tiers.md`; th
   never a hand-written push to main; a weakened gate needs a `Gate-change:` line.
 - WIP is committed and pushed to the work branch too. An unlanded or WIP branch merges `origin/main` first, then
   continues, and lands only by the dev flow.
-- Conformance: dev-flow
+- To find HQ practices or backlog items, call the `hq` MCP tools first (`practices_for`, `practices_get`, `practices_search`, `backlog_list`, `backlog_get`; load them with ToolSearch `hq`); fall back to the HQ checkout's files (`~/dev/hq/practices/`) and `just` when the server is not connected. Reasoning: the HQ practice `agent-instructions` (section "Use the MCP for practices and tasks").
+- Conformance: dev-flow, mcp-practices-rule
 
 ## Tasks live in HQ
 

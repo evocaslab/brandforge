@@ -26,15 +26,19 @@ use crate::exporters;
 use crate::extension;
 use crate::legal::{REUSE_FILE, reuse_snippet};
 use crate::lockup;
-use crate::model::{Asset, Brand, Form, Replay, Theme};
+use crate::model::{Asset, Brand, Form, Profile, Replay, Theme};
 use crate::raster;
-use crate::svgtools::{compose_on_background, normalise_hex, recolour, to_mono, with_dark_style};
+use crate::svgtools::{
+    compose_on_background, dark_recolour, normalise_hex, recolour, to_mono, with_dark_style,
+};
 use crate::terminal::{self, TERMINAL_FILE};
 use crate::tokens::tokens_css;
 
 pub const GENERATED_DIR: &str = "generated";
 /// `brandforge book` output; `build` never deletes it.
 pub const PREVIEW_FILE: &str = "brand-book.html";
+/// The `<picture>` for an organisation's profile README (`profile: org` kits only).
+pub const PROFILE_HEADER_FILE: &str = "generated/github/profile-header.md";
 pub const CSS_FILE: &str = "generated/tokens.css";
 pub const MANIFEST_FILE: &str = "generated/manifest.json";
 /// The mark fills about 70 % of an opaque app icon (branding practice).
@@ -196,7 +200,7 @@ pub fn dark_version(
             &BTreeMap::new(),
         ));
     }
-    Ok(recolour(light_text, &dark_mapping(brand, Some(asset))))
+    Ok(dark_recolour(light_text, &dark_mapping(brand, Some(asset))))
 }
 
 /// Asset id to animated SVG text, for the assets that declare an `animation`.
@@ -352,7 +356,7 @@ pub fn plan(kit: &Path, brand: &Brand) -> Result<Plan, BuildError> {
                     };
                     recolour(&dark_source, &BTreeMap::new())
                 }
-                None => recolour(source, &dark_mapping(brand, owner)),
+                None => dark_recolour(source, &dark_mapping(brand, owner)),
             }
         } else {
             to_mono(&recolour(source, &BTreeMap::new()))
@@ -436,6 +440,14 @@ fn extension_and_banners(
         texts.insert(extension::FRAGMENT_FILE.to_owned(), fragment);
     }
     if let Some(banners) = banners(kit, brand, masters)? {
+        if brand.profile == Profile::Org
+            && let Some((_, header)) = banners
+                .texts
+                .iter()
+                .find(|(path, _)| path == banner::HEADER_FILE)
+        {
+            texts.insert(PROFILE_HEADER_FILE.to_owned(), header.clone());
+        }
         for (path, text) in banners.texts {
             texts.insert(path, text);
         }
@@ -518,16 +530,18 @@ fn raster_plan(
         );
     }
     let mark = first_of_form(brand, Form::Mark).map(|asset| asset.id.as_str());
-    if let Some(mark) = mark {
+    // A chosen `icons.source` is an opaque master drawn as the icon: used as is, never composed on the background.
+    let source = brand.icons.source.as_deref();
+    if let Some(icon) = source.or(mark) {
         square(
-            mark,
+            icon,
             format!("{png}/apple-touch-icon.png"),
             180,
-            true,
+            source.is_none(),
             ICON_SCALE,
         )?;
-        square(mark, format!("{png}/icon-192.png"), 192, false, ICON_SCALE)?;
-        square(mark, format!("{png}/icon-512.png"), 512, false, ICON_SCALE)?;
+        square(icon, format!("{png}/icon-192.png"), 192, false, ICON_SCALE)?;
+        square(icon, format!("{png}/icon-512.png"), 512, false, ICON_SCALE)?;
     }
     if let Some(maskable) = first_of_form(brand, Form::Maskable) {
         square(

@@ -305,6 +305,66 @@ pub fn add_variant(kit: &Path, item_id: &str, variant: Variant<'_>) -> Result<()
     })
 }
 
+/// The variants `dev sketch` made, to be recorded in one edit.
+pub struct Sketch<'a> {
+    pub item_id: &'a str,
+    /// The title and language codes of the item, used only when it does not exist yet.
+    pub title: &'a str,
+    pub codes: &'a [String],
+    pub author: &'a str,
+    pub when: Option<&'a str>,
+    /// (variant id, label, kit-relative path).
+    pub variants: &'a [(&'a str, &'a str, String)],
+}
+
+/// `dev sketch`: the item (a `mark` in `exploring`, when new) and one `path` variant per candidate. A variant that
+/// already names the same path stays as it is, so a second run changes nothing.
+///
+/// # Errors
+///
+/// [`DevEditError`] when a variant id is taken by something else, or the result would be invalid.
+pub fn add_sketch(kit: &Path, sketch: &Sketch<'_>) -> Result<(), DevEditError> {
+    edit(kit, |data| {
+        let items = items_of(data)?;
+        if !items.iter().any(|i| id_of(i) == Some(sketch.item_id)) {
+            let titles: Map<String, Value> = sketch
+                .codes
+                .iter()
+                .map(|code| (code.clone(), text(sketch.title)))
+                .collect();
+            items.push(object(vec![
+                ("id", text(sketch.item_id)),
+                ("title", Value::Object(titles)),
+                ("kind", text("mark")),
+                ("status", text("exploring")),
+                ("variants", Value::Array(Vec::new())),
+                ("comments", Value::Array(Vec::new())),
+            ]));
+        }
+        let variants = list_of(item_mut(data, sketch.item_id)?, "variants")?;
+        for (id, label, path) in sketch.variants {
+            match variants.iter().find(|v| id_of(v) == Some(id)) {
+                Some(have) if have.get("path").and_then(Value::as_str) == Some(path) => {}
+                Some(_) => {
+                    return fail(format!(
+                        "variant {} already exists in {}",
+                        py_repr(id),
+                        py_repr(sketch.item_id)
+                    ));
+                }
+                None => variants.push(object(vec![
+                    ("id", text(id)),
+                    ("label", text(label)),
+                    ("author", text(sketch.author)),
+                    ("date", Value::String(date_or_today(sketch.when))),
+                    ("path", text(path)),
+                ])),
+            }
+        }
+        Ok(())
+    })
+}
+
 /// The number in a `c<number>` id.
 fn comment_number(id: &str) -> Option<usize> {
     let digits = id.strip_prefix('c')?;
