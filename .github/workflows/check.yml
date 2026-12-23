@@ -42,6 +42,8 @@ jobs:
         run: uvx prek@0.6.1 run dev-flow --all-files
       - name: licence of every file
         run: uvx prek@0.6.1 run reuse --all-files
+      - name: the repo dossier
+        run: uvx prek@0.6.1 run dossier --all-files
 
   rust:
     runs-on: ubuntu-24.04
