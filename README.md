@@ -77,6 +77,10 @@ SVG size budget, no external URLs, scripts or `foreignObject`, colours that are 
 geometry (a warning when a transform or text makes it unverifiable), a `prefers-reduced-motion` block in animated SVGs,
 a colour-vision check, and stale generated files.
 
+A master may adapt itself with its own `@media (prefers-color-scheme: dark)` block. Colours in that block must be some
+role's `dark` value (`svg-colour-not-a-role` names the others); the rest of the master uses `light` values. The dark
+variant `build` writes keeps the block as written and remaps only the rest.
+
 ### `schema: 2` (pre-release)
 
 > **Pre-release.** The `schema: 2` file shape may still change until the first public tag. `schema: 1` stays the

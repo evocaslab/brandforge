@@ -6,6 +6,12 @@ this file is the summary per version.
 
 ## [Unreleased]
 
+### Changed
+
+- A master may carry its own `@media (prefers-color-scheme: dark)` block: `brandforge check` accepts a role's `dark`
+  value there (and reports any other colour in the block), and the dark variant keeps the block as written instead
+  of remapping its colours.
+
 ## [0.3.0] - 2026-12-22
 
 First tagged release: everything below landed since 0.2.0 (never tagged). `brandforge --version` prints this version.

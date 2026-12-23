@@ -33,7 +33,7 @@ use crate::load::load_brand;
 use crate::lockup;
 use crate::model::{Asset, Brand, Font, Form};
 use crate::svgtools::{
-    self, Element, SAFE_TOLERANCE, is_animated, measure_extent, normalise_hex, scan_safety,
+    self, Element, Piece, SAFE_TOLERANCE, is_animated, measure_extent, normalise_hex, scan_safety,
     tile_fill, view_box,
 };
 use crate::terminal::terminal_rows;
@@ -834,10 +834,41 @@ fn check_colours(brand: &Brand, asset: &Asset, text: &str, report: &mut Report, 
         );
     }
     let mapping = dark_mapping(brand, Some(asset));
-    let unmapped: Vec<String> = svgtools::used_colours(text)
+    // A dark block holds dark values, the rest of the master light ones.
+    let mut light = String::new();
+    let mut dark = String::new();
+    for piece in svgtools::scheme_pieces(text) {
+        match piece {
+            Piece::Plain(plain) => light.push_str(plain),
+            Piece::Block {
+                dark: true, body, ..
+            } => dark.push_str(body),
+            Piece::Block { whole, .. } => light.push_str(whole),
+        }
+    }
+    let unmapped: Vec<String> = svgtools::used_colours(&light)
         .into_iter()
         .filter(|colour| !mapping.contains_key(colour))
         .collect();
+    let dark_values: BTreeSet<String> = brand
+        .roles
+        .values()
+        .map(|role| svgtools::normalise_hex(&role.dark))
+        .collect();
+    let stray: Vec<String> = svgtools::used_colours(&dark)
+        .into_iter()
+        .filter(|colour| !dark_values.contains(colour))
+        .collect();
+    if !stray.is_empty() {
+        report.warning(
+            "svg-colour-not-a-role",
+            format!(
+                "colours {} in the dark-scheme block match no role's dark value",
+                stray.join(", ")
+            ),
+            place,
+        );
+    }
     if !unmapped.is_empty() {
         report.warning(
             "svg-colour-not-a-role",

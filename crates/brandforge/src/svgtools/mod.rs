@@ -12,6 +12,7 @@
 
 mod geometry;
 mod path;
+mod scheme;
 mod xml;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -22,6 +23,7 @@ use regex::{Captures, Regex};
 
 pub use geometry::{Extent, TILE_COVER, measure_extent, tile_fill};
 pub use path::{PathError, path_points};
+pub use scheme::{Piece, dark_recolour, scheme_pieces};
 pub use xml::{Element, SvgError, local, parse, view_box};
 
 use crate::text::{py_repr, short_number};
