@@ -40,6 +40,9 @@ Where the picture of a print shop breaks:
 
 ## Install
 
+No release is published yet: until the first `v*` release appears on the
+[releases page](https://github.com/evocaslab/brandforge/releases), install from a clone (below).
+
 From a release binary (one file, no Python, no resvg: PNG and ICO rendering is built in). Pick the archive for your
 platform (`x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin`, `aarch64-apple-darwin`), check
 it against `SHA256SUMS` from the same release, and put `brandforge` on your `PATH`:
