@@ -26,6 +26,11 @@ jobs:
           tool: just@1.59.0
       - name: Toolchain
         run: rustup show active-toolchain || rustup toolchain install stable --profile minimal -c rustfmt,clippy
+      # After the toolchain step: the cache key holds the compiler version. Saved from main only, so a pull request
+      # reads the cache and cannot fill it.
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo fmt --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       # The development-flow rules (the `dev-flow` prek hook); this job is already required on main.
@@ -53,6 +58,9 @@ jobs:
       - uses: $/.github/actions/exporter-tools
       - name: Toolchain
         run: rustup show active-toolchain || rustup toolchain install stable --profile minimal
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo test --workspace
       # a dependency with an unaccepted licence fails here, not at the release tag
       - run: just q-notices
