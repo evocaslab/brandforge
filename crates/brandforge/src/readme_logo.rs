@@ -32,7 +32,7 @@ use crate::model::{Animation, Asset, Brand, Form, Preset, Theme};
 use crate::raster;
 use crate::sheet;
 use crate::still;
-use crate::svgtools::{inner_and_box, normalise_hex, scan_safety};
+use crate::svgtools::{Piece, inner_and_box, normalise_hex, scan_safety, scheme_pieces};
 
 pub const DIR: &str = "readme-logo";
 pub const ANIMATED_FILE: &str = "readme-logo/logo-animated.svg";
@@ -56,9 +56,6 @@ const FADE: &str = "@media (prefers-reduced-motion:no-preference){:root{animatio
 
 static HANDLER: LazyLock<Option<Regex>> =
     LazyLock::new(|| Regex::new(r#"<[^>]*\son[a-z]+\s*=\s*["']"#).ok());
-static SCHEME: LazyLock<Option<Regex>> = LazyLock::new(|| {
-    Regex::new(r"@media\s*\(\s*prefers-color-scheme\s*:\s*(dark|light)\s*\)\s*\{").ok()
-});
 /// `src=` / `srcset=` attributes and Markdown images.
 static IMAGE_REF: LazyLock<Option<Regex>> = LazyLock::new(|| {
     Regex::new(
@@ -98,40 +95,15 @@ pub struct LogoSet {
 /// the others removed, so the file no longer follows the viewer's operating system.
 #[must_use]
 pub fn fixed_scheme(svg: &str, theme: Theme) -> String {
-    let wanted = match theme {
-        Theme::Light => "light",
-        Theme::Dark => "dark",
-    };
-    let Some(scheme) = SCHEME.as_ref() else {
-        return svg.to_owned();
-    };
-    let mut out = String::new();
-    let mut rest = svg;
-    while let Some(found) = scheme.captures(rest) {
-        let (Some(whole), Some(name)) = (found.get(0), found.get(1)) else {
-            break;
-        };
-        let body = &rest[whole.end()..];
-        let mut depth = 1_u32;
-        let close = body.char_indices().find(|&(_, ch)| {
-            match ch {
-                '{' => depth += 1,
-                '}' => depth -= 1,
-                _ => {}
-            }
-            depth == 0
-        });
-        let Some((end, _)) = close else {
-            break;
-        };
-        out.push_str(&rest[..whole.start()]);
-        if name.as_str() == wanted {
-            out.push_str(&body[..end]);
-        }
-        rest = &body[end + 1..];
-    }
-    out.push_str(rest);
-    out
+    let wanted_dark = theme == Theme::Dark;
+    scheme_pieces(svg)
+        .into_iter()
+        .map(|piece| match piece {
+            Piece::Plain(plain) => plain,
+            Piece::Block { dark, body, .. } if dark == wanted_dark => body,
+            Piece::Block { .. } => "",
+        })
+        .collect()
 }
 
 /// The first animated asset: a mark before anything else.
@@ -146,9 +118,9 @@ fn animated_asset(brand: &Brand) -> Option<&Asset> {
 fn drawing(kit: &Path, brand: &Brand, asset: &Asset, theme: Theme) -> Result<String, LogoError> {
     let text = read_master(kit, &asset.path).map_err(fail)?;
     let master = lockup::drawn(kit, brand, asset, &text);
-    let own_dark_block = SCHEME
-        .as_ref()
-        .is_some_and(|re| re.captures_iter(&master).any(|c| &c[1] == "dark"));
+    let own_dark_block = scheme_pieces(&master)
+        .iter()
+        .any(|piece| matches!(piece, Piece::Block { dark: true, .. }));
     if theme == Theme::Dark && (asset.dark_path.is_some() || !own_dark_block) {
         let dark = dark_version(kit, brand, asset, &master).map_err(fail)?;
         return Ok(fixed_scheme(&dark, Theme::Dark));
