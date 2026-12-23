@@ -20,7 +20,7 @@ platform (`x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple
 it against `SHA256SUMS` from the same release, and put `brandforge` on your `PATH`:
 
 ```bash
-TAG=v0.2.0; TARGET=x86_64-unknown-linux-gnu   # the release tag and your platform
+TAG=v0.3.0; TARGET=x86_64-unknown-linux-gnu   # the release tag and your platform
 BASE=https://github.com/evocaslab/brandforge/releases/download/$TAG
 curl -fsSLO "$BASE/brandforge-$TAG-$TARGET.tar.gz" -O "$BASE/SHA256SUMS"
 sha256sum --ignore-missing -c SHA256SUMS      # on macOS: shasum -a 256 --ignore-missing -c SHA256SUMS
@@ -77,6 +77,10 @@ SVG size budget, no external URLs, scripts or `foreignObject`, colours that are 
 geometry (a warning when a transform or text makes it unverifiable), a `prefers-reduced-motion` block in animated SVGs,
 a colour-vision check, and stale generated files.
 
+A master may adapt itself with its own `@media (prefers-color-scheme: dark)` block. Colours in that block must be some
+role's `dark` value (`svg-colour-not-a-role` names the others); the rest of the master uses `light` values. The dark
+variant `build` writes keeps the block as written and remaps only the rest.
+
 ### `schema: 2` (pre-release)
 
 > **Pre-release.** The `schema: 2` file shape may still change until the first public tag. `schema: 1` stays the
@@ -110,6 +114,9 @@ equivalence proof, and `brand.schema-2.json` is covered only by the kits of the 
 
 How to write and review the tagline, mission, vision and values:
 [Tagline, mission, vision and values](docs/methodology/identity-statements.md).
+
+`check` warns (so `--strict` fails), per language, on a tagline over 8 words or equal to the optional `description`
+field, on a mission or vision of more than one sentence, and on a mission over 35 words.
 
 Three to five values, each with a word, one line, and one behaviour that shows it, in every language of the kit. The
 brand book shows them after the mission and the vision; fewer than three or more than five is refused. Schema 1 takes
