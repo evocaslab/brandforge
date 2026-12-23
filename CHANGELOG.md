@@ -6,8 +6,23 @@ this file is the summary per version.
 
 ## [Unreleased]
 
+### Changed
+
+- A master may carry its own `@media (prefers-color-scheme: dark)` block: `brandforge check` accepts a role's `dark`
+  value there (and reports any other colour in the block), and the dark variant keeps the block as written instead
+  of remapping its colours.
+
+## [0.3.0] - 2026-12-22
+
+First tagged release: everything below landed since 0.2.0 (never tagged). `brandforge --version` prints this version.
+A banner font that lacks a glyph of the name or tagline is reported by `brandforge check` (`banner-glyph-missing`), and
+split Latin and Cyrillic subsets complete each other when the banner is drawn.
+
 ### Added
 
+- `brandforge check` warns, per language, on a tagline over 8 words, a tagline that repeats `description` (a new
+  optional identity field), a mission or vision of more than one sentence and a mission over 35 words (`--strict`
+  fails on them).
 - `brandforge readme-logo`: animated light and dark logo SVGs, a 2x PNG fallback, a GIF for fade and colour
   animations, `<picture>` snippets, tag-pinned URLs for package registries, and checks on the set
   ([docs/readme-logo.md](docs/readme-logo.md)).
