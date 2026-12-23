@@ -13,6 +13,31 @@ Status: v0.2, in development: the command set may still change between minor ver
 built from `crates/brandforge`; the Python reference package it was ported from has been removed (its recorded output
 lives on as the golden corpus in `tests/golden/` and the parity vectors in `tests/data/`). Why it is built this way: the [decision records](docs/decisions/).
 
+## In plain words
+
+brandforge takes your logo drawings and colours and makes every icon, logo variant and colour file from them, then
+checks the result.
+
+Think of a print shop that keeps one original of your design. You ask for a badge, a poster or a shop sign, and each
+is made from that original, so they all match. Before anything leaves the shop, someone checks that the lettering can
+be read against its background. When you change the original, everything is made again from it. It is worth it when
+your design appears in many places, and not when you need one picture once.
+
+A small example, run in your project folder:
+
+```bash
+brandforge init .    # creates brand/brand.yaml (your colours and names) and sample SVG drawings
+brandforge build .   # writes icons, light and dark logos and colour files to brand/generated/
+brandforge check .   # reports unreadable colour pairs, missing files and out-of-date output
+```
+
+Where the picture of a print shop breaks:
+
+- It does not design for you: the sample drawings are placeholders that you replace with your own.
+- Passing `check` means the listed rules hold, such as contrast for the colour pairs you declared, not that the design
+  is good.
+- It does not deliver anything: your app or site still has to use the files in `brand/generated/`.
+
 ## Install
 
 From a release binary (one file, no Python, no resvg: PNG and ICO rendering is built in). Pick the archive for your
