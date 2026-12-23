@@ -56,7 +56,7 @@ jobs:
         env:
           TAG: ${{ github.ref_name }}
         run: |
-          version="$(sed -n 's/^version = "\([^"]*\)".*/\1/p' crates/brandforge/Cargo.toml | head -n 1)"
+          version="$(sed -n 's/^version = "\([^"]*\)".*/\1/p' Cargo.toml | head -n 1)"
           test "v$version" = "$TAG" || { echo "tag $TAG != crate version $version"; exit 1; }
       - name: Toolchain
         run: rustup show active-toolchain || rustup toolchain install stable --profile minimal

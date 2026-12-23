@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Cut a release: tag v<version> on a clean, pushed main after a green gate (HQ practices/releases-and-versions.md).
 # Usage: scripts/release/release.sh <version> [push]
-#   <version>  e.g. 1.2.0, no "v"; must equal the version in crates/brandforge/Cargo.toml
+#   <version>  e.g. 1.2.0, no "v"; must equal the version in Cargo.toml
 #   push       also push the tag to origin, which starts release.yml (without it the tag stays local)
 # Tags are never moved or deleted: a bad release is superseded by the next patch.
 set -euo pipefail
@@ -25,7 +25,7 @@ push="${2:-}"
 tag="v${version}"
 
 cd "$(git rev-parse --show-toplevel)"
-manifest=crates/brandforge/Cargo.toml
+manifest=Cargo.toml
 crate="$(sed -n 's/^version = "\([^"]*\)".*/\1/p' "${manifest}" | head -n 1)"
 [[ "${crate}" == "${version}" ]] || fail "${manifest} has version ${crate}, not ${version}"
 [[ -z "$(git status --porcelain)" ]] || fail "the working tree is not clean"
