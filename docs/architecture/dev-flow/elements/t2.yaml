@@ -5,3 +5,4 @@ parent: brandforge
 tech: "GitHub Actions"
 sources:
   - {kind: file, ref: .github/workflows/check.yml}
+description: "Both jobs restore a build cache that only a run on main writes."
