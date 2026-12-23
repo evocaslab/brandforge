@@ -74,7 +74,7 @@ modules do one job each; the domain modules work on the parsed `Brand` model.
 ## Key decisions
 
 - **Parse, don't validate.** `load` checks `brand.yaml` against a JSON Schema built into the binary (one per file shape,
-  see [the JSON Schemas](README.md#the-json-schemas)), turns a `schema: 2` file into the `schema: 1` shape
+  see [the JSON Schemas](CONTRIBUTING.md#the-json-schemas)), turns a `schema: 2` file into the `schema: 1` shape
   (`grouped`), then parses it once into the strict types of `model` and applies the rules a schema cannot say (`rules`).
   Later code takes the model.
 - **Plan, then write.** `build::plan` computes every output in memory; `build::build` saves a file only when its bytes
@@ -159,4 +159,5 @@ sequenceDiagram
 | `Dockerfile` | Image with the Rust binary (locked dependencies, resvg compiled in, non-root). |
 | `just/` | `q-check`, the gate, and the Docker recipes. |
 
-See [user stories](docs/user-stories.md) for who uses which command, and the [README](README.md) for every option.
+See [user stories](docs/user-stories.md) for who uses which command, and [usage](docs/usage.md) and
+[configuration](docs/configuration.md) for every option.

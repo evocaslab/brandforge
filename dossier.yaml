@@ -12,7 +12,7 @@ parts:
   design:
     present: [ARCHITECTURE.md, docs/user-stories.md]
   contract:
-    present: [README.md, CHANGELOG.md, crates/brandforge/assets/brand.schema.json]
+    present: [README.md, docs/usage.md, docs/configuration.md, CHANGELOG.md, crates/brandforge/assets/brand.schema.json]
   trust:
     present: [LICENSE, NOTICE, SECURITY.md, docs/security.md]
   help:

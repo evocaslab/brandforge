@@ -13,6 +13,8 @@ this file is the summary per version.
 
 ### Changed
 
+- The README is short: the reference moved, unchanged, to [docs/usage.md](docs/usage.md),
+  [docs/configuration.md](docs/configuration.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 - A master may carry its own `@media (prefers-color-scheme: dark)` block: `brandforge check` accepts a role's `dark`
   value there (and reports any other colour in the block), and the dark variant keeps the block as written instead
   of remapping its colours.

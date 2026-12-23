@@ -40,7 +40,7 @@ Example Co is a made-up company with a tool that sends invoices.
 | Vision | Ship version 2 next year. | No small team waits for money because of a wrong invoice. | a state of the world |
 | Value | Quality. | Clarity: every amount can be traced. So we show the calculation next to each total. | decides between options |
 
-In `brand.yaml` (schema 1 keys at the top level; [schema 2](../../README.md#schema-2-pre-release) puts them under
+In `brand.yaml` (schema 1 keys at the top level; [schema 2](../configuration.md#schema-2-pre-release) puts them under
 `identity`):
 
 ```yaml
