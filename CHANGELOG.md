@@ -13,6 +13,7 @@ this file is the summary per version.
 
 ### Changed
 
+- The README says that no release binary is published yet and points to the install from a clone.
 - The README is short: the reference moved, unchanged, to [docs/usage.md](docs/usage.md),
   [docs/configuration.md](docs/configuration.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 - A master may carry its own `@media (prefers-color-scheme: dark)` block: `brandforge check` accepts a role's `dark`
