@@ -20,7 +20,7 @@ platform (`x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple
 it against `SHA256SUMS` from the same release, and put `brandforge` on your `PATH`:
 
 ```bash
-TAG=v0.2.0; TARGET=x86_64-unknown-linux-gnu   # the release tag and your platform
+TAG=v0.3.0; TARGET=x86_64-unknown-linux-gnu   # the release tag and your platform
 BASE=https://github.com/evocaslab/brandforge/releases/download/$TAG
 curl -fsSLO "$BASE/brandforge-$TAG-$TARGET.tar.gz" -O "$BASE/SHA256SUMS"
 sha256sum --ignore-missing -c SHA256SUMS      # on macOS: shasum -a 256 --ignore-missing -c SHA256SUMS
