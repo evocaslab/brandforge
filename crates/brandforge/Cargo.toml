@@ -1,11 +1,16 @@
 [package]
 name = "evocaslab-brandforge"
-version = "0.2.0"
+version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
 publish = false
 description = "Brand kit as code: the typed brand.yaml model, schema and tools"
+autotests = false # one test binary, tests/it.rs: a file per binary linked 35 times and ran them one after another
+
+[[test]]
+name = "it"
+path = "tests/it.rs"
 
 [lib]
 name = "brandforge"
@@ -18,6 +23,7 @@ doc = false # same name as the library
 [dependencies]
 base64 = "0.23.1" # font `data:` URIs (fonts.py `data_uri`)
 clap = { version = "4.6.10", features = ["derive"] } # the command line; usage errors exit 2 as in Python
+gif = "=0.13.3" # the animated logo fallback; the version `resvg` already brings into the lock, so no new crate
 indexmap = { version = "2.14", features = ["serde"] } # maps keep the file's order, which outputs depend on
 jiff = { version = "=1.1.1", default-features = false, features = ["std", "tz-system", "tzdb-zoneinfo"] } # today's date in the local zone (`dev --date` default; std has no local time)
 jsonschema = { version = "0.61.2", default-features = false } # checks brand.yaml against the shipped schemas

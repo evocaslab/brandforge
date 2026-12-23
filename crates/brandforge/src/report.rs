@@ -272,6 +272,18 @@ fn must_haves(profile: Profile) -> (&'static [Form], &'static [&'static str]) {
         Profile::Web => (&[Form::Mark, Form::Maskable], &WEB_FILES),
         Profile::Cli | Profile::Library => (&[Form::Mark], &["favicon.svg", "tokens.css"]),
         Profile::Docs => (&[Form::Mark], &["favicon.svg", "favicon.ico", "tokens.css"]),
+        Profile::Org => (
+            &[Form::Mark, Form::CircleSafe],
+            &[
+                "favicon.svg",
+                "png/avatar-1024.png",
+                "banner.svg",
+                "banner-dark.svg",
+                "github/profile-header.md",
+                "png/social-1280x640.png",
+                "tokens.css",
+            ],
+        ),
     }
 }
 
@@ -281,6 +293,7 @@ fn profile_name(profile: Profile) -> &'static str {
         Profile::Cli => "cli",
         Profile::Library => "library",
         Profile::Docs => "docs",
+        Profile::Org => "org",
     }
 }
 
