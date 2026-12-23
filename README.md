@@ -9,9 +9,9 @@ brandforge is a CLI that builds and checks the brand files of an app from one `b
 - **Why.** One source file instead of hand-made copies; a second `build` changes nothing, and `check` catches drift.
 - **How.** Install a release binary or build from a clone ([Install](#install)), then `brandforge build .`.
 
-Status: v0.2, early: the command set may still change between minor versions. The command is one static Rust binary
+Status: v0.2, in development: the command set may still change between minor versions. The command is one static Rust binary
 built from `crates/brandforge`; the Python reference package it was ported from has been removed (its recorded output
-lives on as the golden corpus in `tests/golden/` and the parity vectors in `tests/data/`).
+lives on as the golden corpus in `tests/golden/` and the parity vectors in `tests/data/`). Why it is built this way: the [decision records](docs/decisions/).
 
 ## Install
 
@@ -20,7 +20,7 @@ platform (`x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple
 it against `SHA256SUMS` from the same release, and put `brandforge` on your `PATH`:
 
 ```bash
-TAG=v0.2.0; TARGET=x86_64-unknown-linux-gnu   # the release tag and your platform
+TAG=v0.3.0; TARGET=x86_64-unknown-linux-gnu   # the release tag and your platform
 BASE=https://github.com/evocaslab/brandforge/releases/download/$TAG
 curl -fsSLO "$BASE/brandforge-$TAG-$TARGET.tar.gz" -O "$BASE/SHA256SUMS"
 sha256sum --ignore-missing -c SHA256SUMS      # on macOS: shasum -a 256 --ignore-missing -c SHA256SUMS
@@ -55,14 +55,15 @@ Pass `--user` so the generated files belong to you. Bump the base-image digests 
 
 | Command | What it does |
 | --- | --- |
-| `brandforge init <dir> [--from <app>]` | Creates `<dir>/brand/` with a sample `brand.yaml` and master SVGs; `--from` guesses name, colours and masters from an existing app (favicon, logo, manifest, `index.html`) and prints what it guessed. |
+| `brandforge init <dir> [--from <app>] [--from-image <png> [--name <name>]]` | Creates `<dir>/brand/` with a sample `brand.yaml` and master SVGs; `--from` guesses name, colours and masters from an existing app (favicon, logo, manifest, `index.html`) and prints what it guessed; `--from-image` takes the dominant colours of a raster logo as roles (AA pairs adjusted until they pass) and writes draft masters (traced with `vtracer` or `potrace` when on `PATH`, else a placeholder). |
 | `brandforge check <dir> [--json] [--strict]` | Validates the kit. Exit 0 ok, 1 findings, 2 no kit or bad usage. |
 | `brandforge build <dir> [--check]` | Writes `brand/generated/`. A second run changes nothing; `--check` lists stale files. |
 | `brandforge book <dir> [--out F] [--fragment F] [--folio D]` | Writes the brand book: `brand/generated/brand-book.html` (kept by `build` and ignored by `check`), or `--out F` elsewhere, or an embeddable fragment with `--fragment F`, or a [folio fragment pair](#a-folio-fragment-an-overviews-brand-tab) into the page folder `D`. |
 | `brandforge migrate <dir> [--dry-run] [--json]` | Rewrites `brand.yaml` from schema 1 to the grouped [schema 2](#schema-2-pre-release) (pre-release). `--dry-run` prints the diff and writes nothing; the result is proven to read back as the same brand before it is written; YAML comments are not carried over (the old file is in git). A schema-2 file is left alone. Exit 0 ok, 1 not migratable, 2 no kit. |
-| `brandforge dev add-item\|add-variant\|comment\|set-status <dir> ...` | Edits the `development:` block of `brand.yaml` ([Explorations](#explorations-development-in-brandyaml-optional)). |
+| `brandforge dev add-item\|add-variant\|comment\|set-status\|sketch <dir> ...` | Edits the `development:` block of `brand.yaml` ([Explorations](#explorations-development-in-brandyaml-optional)). |
 | `brandforge report <registry> [--repos-root D] [--json]` | Read-only. Lists the repos of a registry (a directory with `work.yaml` / `personal.yaml`, or one YAML file) with each kit's [profile](#kit-profile-profile-in-brandyaml-optional), status, missing must-have forms and files for that profile, stale files, and a summary line. |
 | `brandforge frames <dir> [--out D] [--count N]` | Writes one [frame sheet](#reviewing-motion-brandforge-frames) per animation, to review motion. |
+| `brandforge readme-logo <dir> [--check]` | Writes the [README logo set](docs/readme-logo.md) into `brand/readme-logo/` and checks it; `--repo`/`--tag` print tag-pinned URLs for package registries. |
 | `brandforge resolve <form> <size> <theme> [--reduced-motion] [--dir D] [--json]` | Prints the file to show. |
 | `brandforge formats [--json]` | Read-only, needs no kit. Lists every [export format](#export-formats-exports-in-brandyaml-optional): name, spec and version, always on or opt-in, output files, a note. |
 | `brandforge agent-help` | Prints a plain-text page for AI agents: commands, flags, exit codes, the `--json` shapes ([Use with AI agents](#use-with-ai-agents)). |
@@ -75,6 +76,10 @@ committed.
 SVG size budget, no external URLs, scripts or `foreignObject`, colours that are not roles, maskable and circle-safe
 geometry (a warning when a transform or text makes it unverifiable), a `prefers-reduced-motion` block in animated SVGs,
 a colour-vision check, and stale generated files.
+
+A master may adapt itself with its own `@media (prefers-color-scheme: dark)` block. Colours in that block must be some
+role's `dark` value (`svg-colour-not-a-role` names the others); the rest of the master uses `light` values. The dark
+variant `build` writes keeps the block as written and remaps only the rest.
 
 ### `schema: 2` (pre-release)
 
@@ -109,6 +114,9 @@ equivalence proof, and `brand.schema-2.json` is covered only by the kits of the 
 
 How to write and review the tagline, mission, vision and values:
 [Tagline, mission, vision and values](docs/methodology/identity-statements.md).
+
+`check` warns (so `--strict` fails), per language, on a tagline over 8 words or equal to the optional `description`
+field, on a mission or vision of more than one sentence, and on a mission over 35 words.
 
 Three to five values, each with a word, one line, and one behaviour that shows it, in every language of the kit. The
 brand book shows them after the mission and the vision; fewer than three or more than five is refused. Schema 1 takes
@@ -176,11 +184,11 @@ kit without the key behaves as before). It picks the must-haves that `report` li
 | `cli` | `mark` | `favicon.svg`, `tokens.css` |
 | `library` | `mark` | `favicon.svg`, `tokens.css` |
 | `docs` | `mark` | `favicon.svg`, `favicon.ico`, `tokens.css` |
-| `org` | `mark`, `circle-safe` | `favicon.svg`, `png/avatar-1024.png`, `github/profile-header.md`, `tokens.css` |
+| `org` | `mark`, `circle-safe` | `favicon.svg`, `png/avatar-1024.png`, `banner.svg`, `banner-dark.svg`, `github/profile-header.md`, `png/social-1280x640.png`, `tokens.css` |
 
-A GitHub organisation kit (`profile: org`) gets the 1024 px opaque avatar (from the `circle-safe` master) and
-`generated/github/profile-header.md`, a light/dark `<picture>` with alt text for the profile README, kept current by
-`build --check`. Profile banner and social preview for orgs are planned.
+A GitHub organisation kit (`profile: org`) gets the 1024 px opaque avatar (from the `circle-safe` master), the light and
+dark profile banner, `generated/github/profile-header.md` (a `<picture>` with alt text for the profile README, kept
+current by `build --check`) and the 1280 x 640 repository social preview.
 
 A `cli` or `library` kit needs no maskable icon, apple-touch icon or web-manifest icons; `check` never requires a form,
 so such a kit passes `check --strict`. `build` still writes every output the masters allow.
@@ -382,6 +390,9 @@ value on `banner.svg` and the cards, its dark value on `banner-dark.svg`, where 
 The sample kit ships a 16 KB subset of Inter SemiBold (`fonts/inter-semibold-subset.woff2`, OFL, licence in
 `legal/OFL-Inter.txt`; Inter 4.1 by rsms, Latin, Latin-1 and Cyrillic) so its banner has text.
 
+For animated and raster variants of this header, and what GitHub, PyPI, crates.io and npm show of it, see
+[docs/readme-logo.md](docs/readme-logo.md).
+
 ### Logo lockup text
 
 The text of a `form: lockup` master (and of its `dark_path` master) is drawn as paths too: `build` writes
@@ -560,6 +571,17 @@ $ brandforge dev comment brand mark-tail --author Bo --text "Reads better at 16 
 $ brandforge dev set-status brand mark-tail chosen --became mark
 ```
 
+`dev sketch` drafts mark candidates from a brief: 1 to 3 letters, a tile shape and a palette of role names or `#RRGGBB`
+colours.
+
+```console
+$ brandforge dev sketch brand monogram --letters EO --author Ana --shape hexagon --palette primary,paper,accent
+```
+
+It writes three SVGs (solid tile, outlined tile, tile with a bar) to `brand/dev/monogram/`, adds them as variants of the
+`monogram` item and writes `brand/dev/monogram/sheet.html`, a contact sheet on light and dark at 128, 32 and 16 px. The
+letters are outlines of the Inter semibold subset built into the binary (OFL). The same brief writes the same bytes.
+
 A sample block is in [`examples/development.yaml`](examples/development.yaml).
 
 ### Colour overrides, dark masters, extra tokens
@@ -647,6 +669,7 @@ folio (the overview page builder) includes with `- include: {id: brand}` (manife
 - `brand.fragment.html`: one `<section class="bk-book" id="brand-book">`, no `<style>`, no script (so no Replay
   buttons), every id prefixed `brand-`, headings from `h3` down (the tab holds the `h2`), language spans with
   `data-lang` and `lang`. It has no "Files" section (the list of kit files); the brand book and `--fragment` keep it.
+  Every section with an id also carries `class="bk-book"`, so a `sections:` include of single ones keeps its styles.
 - `brand.tokens.css`: the scoped CSS. `brand.fragment.json`: languages, titles, the sections with their titles, the
   fonts by SHA-256 (folio writes one `@font-face` per file) and the sources by SHA-256 (`brand.yaml`, the masters, the
   book section files, the fonts), so folio reports a stale fragment after an edit.

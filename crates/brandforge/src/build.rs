@@ -28,7 +28,9 @@ use crate::legal::{REUSE_FILE, reuse_snippet};
 use crate::lockup;
 use crate::model::{Asset, Brand, Form, Profile, Replay, Theme};
 use crate::raster;
-use crate::svgtools::{compose_on_background, normalise_hex, recolour, to_mono, with_dark_style};
+use crate::svgtools::{
+    compose_on_background, dark_recolour, normalise_hex, recolour, to_mono, with_dark_style,
+};
 use crate::terminal::{self, TERMINAL_FILE};
 use crate::tokens::tokens_css;
 
@@ -198,7 +200,7 @@ pub fn dark_version(
             &BTreeMap::new(),
         ));
     }
-    Ok(recolour(light_text, &dark_mapping(brand, Some(asset))))
+    Ok(dark_recolour(light_text, &dark_mapping(brand, Some(asset))))
 }
 
 /// Asset id to animated SVG text, for the assets that declare an `animation`.
@@ -354,7 +356,7 @@ pub fn plan(kit: &Path, brand: &Brand) -> Result<Plan, BuildError> {
                     };
                     recolour(&dark_source, &BTreeMap::new())
                 }
-                None => recolour(source, &dark_mapping(brand, owner)),
+                None => dark_recolour(source, &dark_mapping(brand, owner)),
             }
         } else {
             to_mono(&recolour(source, &BTreeMap::new()))

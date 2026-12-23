@@ -277,7 +277,10 @@ fn must_haves(profile: Profile) -> (&'static [Form], &'static [&'static str]) {
             &[
                 "favicon.svg",
                 "png/avatar-1024.png",
+                "banner.svg",
+                "banner-dark.svg",
                 "github/profile-header.md",
+                "png/social-1280x640.png",
                 "tokens.css",
             ],
         ),
