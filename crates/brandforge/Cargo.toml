@@ -6,6 +6,11 @@ license.workspace = true
 rust-version.workspace = true
 publish = false
 description = "Brand kit as code: the typed brand.yaml model, schema and tools"
+autotests = false # one test binary, tests/it.rs: a file per binary linked 35 times and ran them one after another
+
+[[test]]
+name = "it"
+path = "tests/it.rs"
 
 [lib]
 name = "brandforge"
