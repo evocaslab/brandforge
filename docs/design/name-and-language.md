@@ -10,15 +10,16 @@ Three terms stay apart, and none of them carries the tool's name:
 | Term | Meaning | Today |
 | --- | --- | --- |
 | Brand kit | the source folder `brand/` (`brand.yaml`, masters) | same |
-| Brand book | the generated human page | `generated/brandkit.html`, command `preview` |
+| Brand book | the generated human page | `generated/brand-book.html`, command `book` (`preview` is an alias) |
 | Generated files | tokens, favicons, PNG, ICO | `generated/` |
-
-The book file and command carry the tool's name today, so a rename would leave them stale. In the rename change: file
-`brand-book.html`, command `<tool> book`, `preview` stays an alias.
 
 ## Name
 
-`brandkit` is a generic noun: weak for search and for a trademark. `livery` (an earlier working name) is taken on crates.io, PyPI and npm, so it cannot be a registry name.
+**Decision:** `brandforge` (confirmed by the maintainer on 2026-11-23 and applied; checked again on 2026-11-28). The
+repository and command are `brandforge`; the package name is `evocaslab-brandforge`.
+
+`brandkit`, the earlier name, is a generic noun: weak for search and for a trademark. `livery` (an earlier working name)
+is taken on crates.io, PyPI and npm, so it cannot be a registry name.
 
 Registry lookups on 2026-11-23 (plain HTTP name lookups, 404 = free):
 
@@ -26,42 +27,26 @@ Registry lookups on 2026-11-23 (plain HTTP name lookups, 404 = free):
 | --- | --- | --- | --- | --- |
 | `livery` | taken | placeholder | taken | unknown |
 | `brandkit` | free | free | free | unknown |
-| `brandforge` | free | free | free | unknown |
+| `brandforge` | free | free | free | checked later, below |
 | `kitmark` | free | free | free | unknown |
 | `tintbook`, `palettekit`, `chromaset` | free | free | free | unknown |
 
 Taken on at least one registry: swatch, hueforge, crest, signet, emblem, inkpot, stencil, swatchbook, colophon.
 
-**Decision (default, pending the maintainer's answer to the open question):** `brandforge`; runner-up `kitmark`. It says
-what the tool does, is short and is free on all three registries. `unknown` surfaces (GitHub org, domain, trademark
-search) are checked before anything is reserved. Reserving a name publishes a placeholder, so it is a maintainer step
-(a `manual-action`), not something an agent does.
+The other surfaces of `brandforge`:
 
-Until the rename lands, the repo and CLI stay `brandkit`.
+- The bare GitHub account `brandforge` is taken; `brandforge.com`, `.dev` and `.app` are registered; `brandforge.io`
+  had no registration record on 2026-12-22.
+- A web search (no trademark database) found an unrelated AI brand builder called BrandForge. So write the prefixed
+  package name in titles and describe the tool as a CLI that builds and checks brand kits, never as an "AI brand
+  builder". No professional trademark search was made.
+- Reserving a name publishes to a registry, so it is a maintainer step. The package is not published yet.
 
 ## Language
 
-**Decision: port to Rust.** The maintainer's rule is "we try to move all to Rust" for public tools. The tool fits:
+**Decision: Rust** (done: the tool is a Rust crate and the Python code is removed). The maintainer's rule is "we try to
+move all to Rust" for public tools, and the tool fits:
 
-- It is file transforms and checks: YAML in, SVG, CSS, JSON and HTML out, plus PNG and ICO through resvg, which is a
-  Rust crate (`resvg`), so the pinned binary and the Docker image go away.
-- One static binary replaces uv, Python 3.14 and the resvg download.
-- The acceptance suite already exists and is language-neutral: the idempotency test (two builds, no diff), the golden
-  outputs of the sample kit, the JSON Schema for `brand.yaml` and the DTCG validator.
-
-Port plan (each step its own item, Python stays the reference until the last one):
-
-1. A Rust workspace in the repo with the `brand.yaml` model and loader, validated against the same JSON Schema.
-2. `check`: every finding code of the Python tool, compared on the sample kit and on the test fixtures.
-3. `build`: tokens (CSS, DTCG JSON), SVG variants, manifest, favicons and the raster export through the `resvg` crate;
-   byte-identical output to the Python build on the sample kit.
-4. `preview` / `book`: the book page, no network, the offline test kept.
-5. Cut over: the Rust binary passes the whole suite, Python is removed, the Docker image is rebuilt from the binary.
-
-Fonts need care: `check` reads the font's cmap (fontTools today); the Rust equivalent is a font-parsing crate, picked in
-step 2 after a docs check.
-
-## Open
-
-- Maintainer question: the final name (default `brandforge`).
-- Rename item and port items: filed in HQ with `repo: evocaslab/brandkit`.
+- It is file transforms and checks: YAML in, SVG, CSS, JSON and HTML out, plus PNG and ICO through `resvg`, which is a
+  Rust crate.
+- One static binary replaces an interpreter and a separate renderer download.
