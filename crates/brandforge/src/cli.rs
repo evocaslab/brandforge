@@ -164,6 +164,12 @@ fn run_upgrade(args: &UpgradeArgs, out: &mut impl Write) -> io::Result<ExitCode>
     } else {
         "created"
     };
+    if plan.moved {
+        writeln!(
+            out,
+            "note: `mark.motion` ends here; the animated mark and banner are no longer built"
+        )?;
+    }
     for (path, _) in &plan.files {
         writeln!(out, "{verb} {}", path.display())?;
     }
@@ -200,9 +206,9 @@ fn run_family_update(args: &FamilyUpdateArgs, out: &mut impl Write) -> io::Resul
         Ok(changes) => changes,
         Err(error) => return fail(&error, EXIT_USAGE),
     };
-    let changed = changes.iter().filter(|change| !change.diff.is_empty());
-    let count = changed.clone().count();
-    for change in changed {
+    let differing = changes.iter().filter(|change| !change.diff.is_empty());
+    let count = differing.clone().count();
+    for change in differing {
         write!(out, "{}", change.diff)?;
     }
     if count == 0 {

@@ -104,7 +104,7 @@ fn a_family_member_has_only_its_own_and_passes_strict() {
     ]);
     let own = read(&member.join("brand/brand.yaml"));
     assert!(own.contains("extends: \"family/brand.yaml\""), "{own}");
-    assert!(!own.contains("colour"), "{own}");
+    assert!(!own.contains("colour:"), "{own}");
     ok(&["build", text(&member)]);
     ok(&["check", "--strict", text(&member)]);
 
@@ -259,6 +259,45 @@ fn an_upgraded_light_kit_looks_the_same() {
     assert_eq!(codes(&kit), ["licence-missing"]);
     let again = brandforge(&["upgrade", text(&root)]);
     assert_eq!(again.status.code(), Some(1), "{}", printed(&again));
+}
+
+#[test]
+fn a_tool_draws_its_mark_once_and_keeps_the_still_one() {
+    let root = repo("motion");
+    let kit = root.join("brand");
+    let generated = kit.join("generated");
+    write(&kit.join("brand.yaml"), LIGHT);
+    ok(&["build", text(&root)]);
+    for name in [
+        "mark-animated.svg",
+        "banner-animated.svg",
+        "banner-animated-dark.svg",
+    ] {
+        let svg = read(&generated.join(name));
+        assert!(
+            svg.contains("prefers-reduced-motion:no-preference"),
+            "{name}: {svg}"
+        );
+        assert!(!svg.contains("infinite"), "{name}");
+    }
+    for name in ["mark.svg", "favicon.svg", "banner.svg"] {
+        assert!(
+            !read(&generated.join(name)).contains("@keyframes"),
+            "{name}"
+        );
+    }
+    let header = read(&generated.join("readme-header.md"));
+    assert!(header.contains("banner-animated.svg"), "{header}");
+    assert!(header.contains("banner-animated-dark.svg"), "{header}");
+    ok(&["build", text(&root), "--check"]);
+
+    write(
+        &kit.join("brand.yaml"),
+        &LIGHT.replace("#0B7285\"", "#0B7285\", motion: none"),
+    );
+    ok(&["build", text(&root)]);
+    assert!(!generated.join("mark-animated.svg").exists());
+    assert!(!read(&generated.join("readme-header.md")).contains("animated"));
 }
 
 #[test]

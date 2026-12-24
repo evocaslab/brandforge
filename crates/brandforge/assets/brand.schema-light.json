@@ -67,6 +67,16 @@
             "shield"
           ],
           "type": "string"
+        },
+        "motion": {
+          "description": "How the mark comes in (`mark-animated.svg` and the README banner), once; the still mark everywhere else. Default: draw for `profile: cli`, none otherwise.",
+          "enum": [
+            "draw",
+            "settle",
+            "pulse",
+            "none"
+          ],
+          "type": "string"
         }
       },
       "type": "object"

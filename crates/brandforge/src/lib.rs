@@ -35,6 +35,7 @@ pub mod lockup;
 mod mark_contrast;
 pub mod migrate;
 pub mod model;
+pub mod motion;
 mod painted;
 pub mod preview;
 pub mod preview_text;

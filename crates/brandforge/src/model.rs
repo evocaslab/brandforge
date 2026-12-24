@@ -909,6 +909,9 @@ pub struct Brand {
     /// What the generated mark looks like; `None` for a drawn mark.
     #[serde(skip)]
     pub tile: Option<crate::light::Tile>,
+    /// How the generated mark comes in (`mark.motion`); `None` when the mark is not generated or stays still.
+    #[serde(skip)]
+    pub motion: Option<crate::motion::Motion>,
 }
 
 /// The JSON Schema (Draft 2020-12) of `brand.yaml`, generated from the types.

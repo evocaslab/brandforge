@@ -18,6 +18,7 @@ use crate::colour::{Rgb, ratio, threshold};
 use crate::glyphs::num;
 use crate::inherit::{Document, merge};
 use crate::model::{Asset, Brand, Form, PairKind, PairLevel, Role};
+use crate::motion::Motion;
 use crate::scaffold::PINNED_FONT;
 use crate::sketch::{Shape, monogram, tile};
 use crate::svgtools::{inner_and_box, normalise_hex};
@@ -55,6 +56,8 @@ pub struct Spec {
     pub letters: Option<String>,
     #[serde(default)]
     pub shape: Option<Shape>,
+    #[serde(default)]
+    pub motion: Option<Motion>,
 }
 
 /// The code of the notice `check` already words on its own, from the font the banner really uses.
@@ -384,6 +387,10 @@ pub fn draw(brand: &mut Brand, spec: &Spec) -> Result<(), String> {
     }
     let (drawn, made) = drawings(brand, spec)?;
     brand.tile = Some(drawn);
+    let motion = spec
+        .motion
+        .unwrap_or_else(|| Motion::default_for(brand.profile));
+    brand.motion = (motion != Motion::Still).then_some(motion);
     for (asset, text) in made {
         brand.made.insert(asset.path.clone(), text);
         brand.assets.push(asset);
@@ -433,13 +440,13 @@ fn notices(brand: &Brand, spec: &Spec) -> Result<Vec<Notice>, String> {
     let mut found = Vec::new();
     let own = own_mark(brand);
     if let Some(asset) = own
-        && (spec.letters.is_some() || spec.shape.is_some())
+        && (spec.letters.is_some() || spec.shape.is_some() || spec.motion.is_some())
     {
         found.push(Notice {
             code: "mark-keys-unused",
             message: format!(
-                "`letters` and `shape` of `{KEY}:` do nothing: the asset {} ({}) is the mark of this kit; remove \
-                 them, or the asset",
+                "`letters`, `shape` and `motion` of `{KEY}:` do nothing: the asset {} ({}) is the mark of this kit; \
+                 remove them, or the asset",
                 asset.id, asset.path
             ),
         });
@@ -512,8 +519,8 @@ pub fn near_colours(first: &str, second: &str) -> bool {
 /// The shapes a mark can take, the ones picked from a name first.
 #[must_use]
 pub fn shapes() -> [Shape; 6] {
-    let [a, b, c, d, e] = SHAPES;
-    [a, b, c, d, e, Shape::Square]
+    let [rounded, circle, hexagon, leaf, shield] = SHAPES;
+    [rounded, circle, hexagon, leaf, shield, Shape::Square]
 }
 
 fn drawings(brand: &Brand, spec: &Spec) -> Result<(Tile, Vec<(Asset, String)>), String> {

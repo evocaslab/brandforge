@@ -28,6 +28,8 @@ pub struct Upgrade {
     pub new: String,
     /// New files of the kit: masters, and the font the banner was drawn with.
     pub files: Vec<(PathBuf, Vec<u8>)>,
+    /// The light kit's mark was animated; the full kit's is not.
+    pub moved: bool,
 }
 
 impl Upgrade {
@@ -190,6 +192,7 @@ pub fn plan(kit: &Path) -> Result<Upgrade, String> {
         old,
         new,
         files,
+        moved: brand.motion.is_some(),
     })
 }
 

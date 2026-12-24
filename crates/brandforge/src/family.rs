@@ -102,14 +102,14 @@ fn family_files(source: &Path) -> Result<Vec<(String, Vec<u8>)>, ScaffoldError> 
             continue;
         }
         let file = folder.join(&rel);
-        let real = fs::canonicalize(&file).map_err(io_at(&file))?;
-        if !real.starts_with(&folder) {
+        let resolved = fs::canonicalize(&file).map_err(io_at(&file))?;
+        if !resolved.starts_with(&folder) {
             return Err(invalid(format!(
                 "{}: {rel} is a link out of the family's folder",
                 source.display()
             )));
         }
-        out.push((rel, fs::read(&real).map_err(io_at(&real))?));
+        out.push((rel, fs::read(&resolved).map_err(io_at(&resolved))?));
     }
     Ok(out)
 }
