@@ -524,7 +524,11 @@ fn check_mark_contrast(kit: &Path, brand: &Brand, report: &mut Report) {
         return;
     };
     for drawing in faint {
-        report.error("mark-contrast", drawing.message, &drawing.path);
+        if drawing.invisible {
+            report.error("mark-contrast", drawing.message, &drawing.path);
+        } else {
+            report.warning("mark-contrast", drawing.message, &drawing.path);
+        }
     }
 }
 

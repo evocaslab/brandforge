@@ -1,8 +1,10 @@
 //! The house rule `mark-contrast`: the mark and the favicon are visible on the kit's light and dark paper.
 //!
-//! WCAG exempts logos from its contrast minimums, so this is our own rule. It reuses the toolbar calculation: a
-//! drawing passes on a paper when at least one of its colours reaches 3:1 against it. A master with no hex colour
-//! (`currentColor`, the implicit black) is not judged, and an unreadable one is left to the master checks.
+//! WCAG exempts logos from its contrast minimums, so this is our own rule, with two limits of our own. It reuses the
+//! toolbar calculation on the drawing's best colour: under [`INVISIBLE`] it is practically invisible (an error: a
+//! mark at 1.02:1 on white once passed), under 3:1 it is hard to see (a warning: good-looking marks measured 2.47:1
+//! and 2.49:1). A master with no hex colour (`currentColor`, the implicit black) is not judged, and an unreadable one
+//! is left to the master checks.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -16,9 +18,14 @@ use crate::lockup;
 use crate::model::{Asset, Brand, Form, PairKind, PairLevel};
 use crate::svgtools::{Piece, normalise_hex, recolour, scheme_pieces, used_colours};
 
-/// One drawing that no colour makes visible on one paper.
+/// The house limit under which a drawing is practically invisible on its paper.
+const INVISIBLE: f64 = 1.5;
+
+/// One drawing that no colour makes stand out on one paper.
 #[derive(Debug)]
 pub struct Faint {
+    /// Under [`INVISIBLE`]: an error rather than a warning.
+    pub invisible: bool,
     /// The master's path, relative to the kit.
     pub path: String,
     /// What is wrong, ready to print.
@@ -72,10 +79,17 @@ pub fn faint(kit: &Path, brand: &Brand) -> Option<Vec<Faint>> {
                 continue;
             };
             if value < required {
+                let invisible = value < INVISIBLE;
+                let verdict = if invisible {
+                    format!("under {INVISIBLE}:1, practically invisible")
+                } else {
+                    format!("under {required}:1, hard to see")
+                };
                 found.push(Faint {
+                    invisible,
                     path: asset.path.clone(),
                     message: format!(
-                        "{name} on the {theme} paper {}: its best colour {} is {value:.2}:1, needs {required}:1 \
+                        "{name} on the {theme} paper {}: its best colour {} is {value:.2}:1, {verdict} \
                          (house rule, WCAG exempts logos: change the colours of {} or the `paper` role)",
                         hex.to_uppercase(),
                         colour.to_uppercase(),
