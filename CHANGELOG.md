@@ -13,6 +13,13 @@ this file is the summary per version.
 
 ### Changed
 
+- **Stricter `check`:** the mark and the favicon must show on the kit's `paper`, light and dark. When no colour of one
+  reaches 1.5:1 it is the error `mark-contrast`; from there to under 3:1 it is a warning of the same code (a failure
+  under `--strict`). A kit without a `paper` role gets the warning `mark-contrast-none`. Both limits are house rules
+  (WCAG exempts logos). On a finding, give the mark a dark variant (`dark: true` or `dark_path`), add a plate, or
+  change its colours or `paper`
+  ([docs/changelog/2026-12-24-mark-contrast.md](docs/changelog/2026-12-24-mark-contrast.md)).
+
 - The README says that no release binary is published yet and points to the install from a clone.
 - The README is short: the reference moved, unchanged, to [docs/usage.md](docs/usage.md),
   [docs/configuration.md](docs/configuration.md) and [CONTRIBUTING.md](CONTRIBUTING.md).

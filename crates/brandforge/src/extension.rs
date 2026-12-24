@@ -220,6 +220,22 @@ pub fn fragment(brand: &Brand) -> Option<String> {
         .map(|text| text + "\n")
 }
 
+/// The colour that stands out most against `background`, with its contrast ratio: the first of the sorted colours
+/// with the highest one, as Python's `max`.
+pub(crate) fn best_colour(colours: &BTreeSet<String>, background: Rgb) -> Option<(&String, f64)> {
+    let mut best: Option<(&String, f64)> = None;
+    for colour in colours {
+        let Some(rgb) = Rgb::parse(colour) else {
+            continue;
+        };
+        let value = ratio(rgb, background);
+        if best.is_none_or(|(_, top)| value > top) {
+            best = Some((colour, value));
+        }
+    }
+    best
+}
+
 /// Contrast of the 16 px icon and action icon on the light and dark toolbars.
 ///
 /// A toolbar icon is a UI component (WCAG 1.4.11, 3:1): it passes when at least one of its colours (the plate or the
@@ -253,18 +269,7 @@ pub fn toolbar_rows(kit: &Path, brand: &Brand) -> Vec<ContrastRow> {
             let Some(background) = Rgb::parse(toolbar) else {
                 continue;
             };
-            // The first of the sorted colours with the highest ratio, as Python's `max`.
-            let mut best: Option<(&String, f64)> = None;
-            for colour in colours {
-                let Some(rgb) = Rgb::parse(colour) else {
-                    continue;
-                };
-                let value = ratio(rgb, background);
-                if best.is_none_or(|(_, top)| value > top) {
-                    best = Some((colour, value));
-                }
-            }
-            let Some((colour, value)) = best else {
+            let Some((colour, value)) = best_colour(colours, background) else {
                 continue;
             };
             let theme_name = match theme {
