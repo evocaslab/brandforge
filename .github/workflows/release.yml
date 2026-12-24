@@ -2,13 +2,17 @@ name: release
 
 # On a version tag only (the workflow has no other trigger): build the Rust binary for linux and macOS (x86_64 and
 # aarch64), write SHA256SUMS and a build provenance attestation, and attach the binaries and SHA256SUMS to a GitHub
-# Release of that tag. Nothing runs without a pushed tag.
+# Release of that tag. Nothing is published without a pushed tag. A pull request that changes the release inputs runs
+# the `notices` and `binary` jobs as a dry run (read-only token), so a broken build shows before the tag; `release` is
+# skipped there.
 # Runner: GitHub-hosted only, never self-hosted. The repo is public (a pull request could run code on a self-hosted
 # runner), the `release` job needs the hosted OIDC token for the provenance attestation (`id-token`, `attestations`), and
 # the matrix builds on hosted linux (x86_64, arm) and macOS (Intel, Apple Silicon) images the self-hosted runners lack.
 on:
   push:
     tags: ["v*"]
+  pull_request:
+    paths: [".github/workflows/release.yml", "Cargo.toml", "about.toml", "about.hbs"]
 
 permissions:
   contents: read
@@ -53,6 +57,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Tag equals the crate version
+        if: github.ref_type == 'tag'
         env:
           TAG: ${{ github.ref_name }}
         run: |
@@ -73,7 +78,8 @@ jobs:
       - name: Package
         env:
           TARGET: ${{ matrix.target }}
-          TAG: ${{ github.ref_name }}
+          # A pull request's ref name has a slash (`123/merge`): a dry run names its archive `dry-run`.
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'dry-run' }}
         run: |
           name="brandforge-${TAG}-${TARGET}"
           mkdir -p "stage/$name" out

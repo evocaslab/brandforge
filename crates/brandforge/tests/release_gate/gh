@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Stand-in for `gh` in release_gate.rs: records its arguments, prints FAKE_GH_ANSWER, exits FAKE_GH_EXIT.
+set -euo pipefail
+printf '%s\n' "$*" >"${FAKE_GH_ARGS}"
+[[ -z "${FAKE_GH_ANSWER:-}" ]] || printf '%s\n' "${FAKE_GH_ANSWER}"
+exit "${FAKE_GH_EXIT:-0}"

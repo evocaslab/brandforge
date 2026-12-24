@@ -7,6 +7,7 @@ use std::fmt::Write as _;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use crate::recorded::as_recorded;
 use brandforge::folio::render_folio;
 use brandforge::load::parse_brand;
 use brandforge::preview::{render_fragment, render_preview};
@@ -24,6 +25,7 @@ fn text(value: &Value) -> Result<&str, Box<dyn Error>> {
 }
 
 fn digest(data: &[u8]) -> Value {
+    let data = &as_recorded(data);
     let mut hex = String::new();
     for byte in Sha256::digest(data) {
         write!(hex, "{byte:02x}").unwrap();

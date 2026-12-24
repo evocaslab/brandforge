@@ -35,8 +35,8 @@ git fetch -q --tags origin main
 git rev-parse -q --verify "refs/tags/${tag}" >/dev/null && fail "tag ${tag} already exists"
 grep -Eq "^## \[${version//./\\.}\]" CHANGELOG.md || fail "CHANGELOG.md has no '## [${version}]' section"
 
-just q-check
-[[ -z "$(git status --porcelain)" ]] || fail "the gate changed files"
+# Gate-change: a release no longer runs `just q-check` here; it needs a recorded pass or green CI on main for HEAD.
+scripts/release/gate_passed.sh || fail "no gate pass for HEAD"
 
 git tag -a "${tag}" -m "Release ${tag}"
 echo "release: created tag ${tag} on $(git rev-parse --short HEAD)"
