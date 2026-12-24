@@ -33,13 +33,19 @@ Polish ł, the Turkish İ, Greek or arrows. For a name or tagline with such a ch
 a warning: there is no wordmark (`wordmark-glyph-missing`, for the name), and the banner shows an empty box
 (`banner-glyph-missing`). `check` reports both.
 
-**The mark.** All three keys of `mark:` are optional.
+**The mark.** All keys of `mark:` are optional.
 
 | Key | Default |
 | --- | --- |
 | `colour` | Without it the kit needs its own `primary` role. |
 | `letters` | The first letters of the first and the last word of the name (`example-lint`: EL), or the first two of a single word. |
 | `shape` | One of `rounded`, `circle`, `hexagon`, `leaf`, `shield`, picked from the name and always the same for it; `square` only when asked for. |
+
+| `motion` | `draw`, `settle`, `pulse` or `none`; `draw` for `profile: cli`, `none` otherwise ([Motion](#motion)). |
+
+**Choosing first:** `brandforge init . --light --preview --name … --tagline …` writes no kit, only
+`brandforge-options.html`: every shape in a few colours (yours first with `--colour`), at 200, 32 and 16 px, light and
+dark, with the `mark:` line of each. The page loads nothing from the network. Delete it when you have chosen.
 
 Two tools with the same letters and colour get different tiles in four of five cases; when they do not, set `letters`
 or `shape`.
@@ -60,9 +66,26 @@ use them.
 
 - To start from the generated drawing, copy it to `masters/` first. `build` deletes what it did not make in
   `generated/`, so with `mark:` an asset path in that directory is refused.
-- `letters` and `shape` do nothing beside a drawn or inherited mark; `build` and `check` say so (`mark-keys-unused`).
+- `letters`, `shape` and `motion` do nothing beside a drawn or inherited mark; `build` and `check` say so (`mark-keys-unused`).
 - `build` then also writes the browser extension icons (`generated/extension/`) in a `cli`, `library` or `docs` kit, as
   for any kit with a drawn mark.
+
+### Motion
+
+With a motion, `build` also writes `mark-animated.svg`, `banner-animated.svg` and `banner-animated-dark.svg`, and
+`readme-header.md` shows the animated banners. It plays once and never loops. With reduced motion, or where an SVG is
+not animated, the reader sees the still drawing. `mark.svg`, the favicon and the social cards stay still.
+
+`draw` draws the outlines of the tile and the letters and then fills them; `settle` turns the letters into place;
+`pulse` grows them once.
+
+### From light to full
+
+`brandforge upgrade .` copies the generated mark, small mark and wordmark to `masters/`, unchanged, and writes into
+`brand.yaml` what `mark:` had filled in (roles, pairs, texts, assets, and the built-in font as files of the kit), so
+the mark looks as before and every part is yours to edit. `--dry-run` prints the diff. Comments are not carried over
+(the old file is in git), and `mark.motion` ends: declare an [`animation:`](#animation-animation-on-an-asset) on the
+asset if the mark should still move.
 
 `mark:` needs `schema: 1`, and `migrate` refuses such a kit. The short form has its own JSON Schema for editors,
 `crates/brandforge/assets/brand.schema-light.json`; the filled-in file is checked against the schema-1 one.
@@ -135,6 +158,24 @@ parent with `.git`; without one, the kit's parent directory), a missing family f
 `schema:` version is a configuration error: `check` reports it and `build` refuses. A kit and its family must use the
 same `schema` version (`migrate` refuses a kit with `extends:`; convert the kit and its family files together).
 
+**A light kit of a family.** The family file holds the colours, the legal block and whatever else is shared; a member
+has only its name, tagline, letters and shape:
+
+```bash
+brandforge init . --light --family ../family/brand.yaml --name example-lib --tagline "Reads example files."
+```
+
+A family file inside the repository is named in `extends:`. A family file from elsewhere (its own repository) is copied,
+with the files it names beside it, into `brand/family/` and that copy is named; `build` never fetches anything. When the
+family changes, run in the member:
+
+```bash
+brandforge family-update . --from ~/family-repo/brand/brand.yaml
+```
+
+It prints the diff of every copied file and writes it; `--dry-run` only prints. A result that does not load is rolled
+back.
+
 **Inherited files.** A path written in a family file (asset `path` and `dark_path`, font `files[].path` and
 `license_file`, `legal.license_file` and `legal.assets.*.license_file`, `book.downloads[].path`, `book.sections[].files`,
 `development` variant `path`) is relative to that family file's directory. Before the merge, these values are rebased
@@ -144,10 +185,11 @@ point into them (font paths and `check`'s "inside the kit" rules accept them), b
 `extends:` keeps the strict rules. Paths under `generated/` are not rebased: they name the output of the kit being built.
 Generated files always go to the kit's own `generated/`; the family's directory is never written.
 
-## Kit profile (`profile:` in brand.yaml, optional)
+## Kit profile (`profile:` in brand.yaml)
 
 `profile: web | cli | library | docs | org` says what the kit is for (top level in schema 1 and schema 2; default `web`, so a
-kit without the key behaves as before). It picks the must-haves that `report` lists as missing (one table,
+kit without the key behaves as before). Name it: `check` warns (`profile-missing`, so `--strict` fails) on a kit that
+does not, and `init` always writes it. It picks the must-haves that `report` lists as missing (one table,
 `must_haves` in `crates/brandforge/src/report.rs`):
 
 | Profile | Must-have master forms | Must-have files in `generated/` |
@@ -164,6 +206,31 @@ current by `build --check`) and the 1280 x 640 repository social preview.
 
 A `cli` or `library` kit needs no maskable icon, apple-touch icon or web-manifest icons; `check` never requires a form,
 so such a kit passes `check --strict`. `build` still writes every output the masters allow.
+
+**Marks that look the same.** `brandforge report` also lists generated marks of different kits that have the same
+letters and shape in near colours (hues under 30 degrees apart, or both grey), and names a shape, or else other letters,
+that is still free.
+
+## Installed copies (`install:` in brand.yaml, optional)
+
+A README header or a docs favicon is a copy of a generated file. Declare the copies and brandforge keeps them:
+
+```yaml
+install:
+  - {from: favicon.svg, to: docs/favicon.svg}
+  - {from: readme-header.md, to: README.md}
+```
+
+`from` is a file of `generated/`, `to` a path from the repository root. `brandforge build . --install` writes the copies,
+and `brandforge build . --check` fails when one differs (`stale copy docs/favicon.svg`). A Markdown file copied into a
+Markdown file replaces only what stands between these two lines, which you put in once:
+
+```markdown
+<!-- brandforge:begin -->
+<!-- brandforge:end -->
+```
+
+A destination outside the repository, inside `generated/`, or a link is refused.
 
 ## Colour-vision check (`cvd:` in brand.yaml, optional)
 
