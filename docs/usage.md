@@ -122,6 +122,12 @@ the `paper` role, light and dark. WCAG exempts logos, so both limits of `mark-co
 
 `--strict` turns the warning into a failure too. A kit without a `paper` role gets the warning `mark-contrast-none`.
 
+Only what is really painted counts, as the renderer resolves it: a shape without a `fill` is black; masks, clip
+paths, unused definitions and nearly transparent shapes do not count; in dark mode the master's own dark rules
+replace the light ones. When a colour is not all known (`var()`, `currentColor` with no `color`, a filter, a
+pattern, an image or live text), the drawing gets the note `mark-contrast-none` ("not judged"), which `--strict`
+does not fail on.
+
 **`NO_COLOR`.** A tool must print no colour when the `NO_COLOR` environment variable is set and not empty
 ([no-color.org](https://no-color.org)). A minimal consumer:
 
