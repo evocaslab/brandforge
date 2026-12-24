@@ -21,6 +21,10 @@ this file is the summary per version.
   ([docs/changelog/2026-12-24-mark-contrast.md](docs/changelog/2026-12-24-mark-contrast.md)). Only what is really
   painted is judged; a drawing whose colours are not all known gets a "not judged" note (severity `note`, never a
   failure).
+- **Stricter `check`:** a mark or favicon that draws nothing visible (empty, transparent, hidden, off the canvas or a
+  speck at 32 px) is the error `mark-contrast`, with or without a `paper` role; before, it got a "not judged" note
+  ([docs/changelog/2026-12-24-blank-mark.md](docs/changelog/2026-12-24-blank-mark.md)). An animated drawing whose still
+  frame shows nothing keeps the note.
 
 - The README says that no release binary is published yet and points to the install from a clone.
 - The README is short: the reference moved, unchanged, to [docs/usage.md](docs/usage.md),

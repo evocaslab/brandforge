@@ -3,8 +3,9 @@
 //! WCAG exempts logos from its contrast minimums, so this is our own rule, with two limits of our own. It reuses the
 //! toolbar calculation on the drawing's best colour: under [`INVISIBLE`] it is practically invisible (an error: a
 //! mark at 1.02:1 on white once passed), under 3:1 it is hard to see (a warning: good-looking marks measured 2.47:1
-//! and 2.49:1). Only what is really painted counts ([`painted`]); a drawing whose colours are not all known is a note,
-//! never an error, and an unreadable one is left to the master checks.
+//! and 2.49:1). Only what is really painted counts ([`painted`]); a drawing that shows nothing is an error, with or
+//! without a `paper` role; one whose colours are not all known is a note, never an error, and an unreadable one is left
+//! to the master checks.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -20,7 +21,7 @@ use crate::colour::{Rgb, threshold};
 use crate::extension::best_colour;
 use crate::lockup;
 use crate::model::{Asset, Brand, Form, PairKind, PairLevel};
-use crate::painted::{self, Painted};
+use crate::painted::{self, Painted, Unjudged};
 use crate::svgtools::{Piece, normalise_hex, recolour, scheme_pieces};
 
 /// The house limit under which a drawing is practically invisible on its paper.
@@ -47,9 +48,31 @@ struct Shown {
     dark: String,
 }
 
-/// The mark and the favicon that fail on a paper; `None` when the kit has no `paper` role to judge them on.
+/// What the rule found.
+#[derive(Debug, Default)]
+pub struct Judged {
+    /// The kit has no `paper` role, so only blank drawings are reported.
+    pub no_paper: bool,
+    /// One entry per drawing and message.
+    pub found: Vec<Faint>,
+}
+
+impl Judged {
+    /// Record a finding once: both themes of a drawing often say the same.
+    fn add(&mut self, severity: Severity, path: &str, message: String) {
+        if self.found.iter().all(|f| f.message != message) {
+            self.found.push(Faint {
+                severity,
+                path: path.to_owned(),
+                message,
+            });
+        }
+    }
+}
+
+/// The mark and the favicon that are blank, or that fail on a paper.
 #[must_use]
-pub fn faint(kit: &Path, brand: &Brand) -> Option<Vec<Faint>> {
+pub fn faint(kit: &Path, brand: &Brand) -> Judged {
     let mark = brand.assets.iter().find(|asset| asset.form == Form::Mark);
     let own_favicon = brand
         .assets
@@ -61,45 +84,49 @@ pub fn faint(kit: &Path, brand: &Brand) -> Option<Vec<Faint>> {
         .then(|| favicon_source(brand))
         .flatten()
         .and_then(|id| brand.assets.iter().find(|asset| asset.id == id));
+    let mut judged = Judged::default();
     if mark.is_none() && own_favicon.is_none() {
-        return Some(Vec::new());
+        return judged;
     }
-    let paper = brand.roles.get("paper")?;
+    let paper = brand.roles.get("paper");
+    judged.no_paper = paper.is_none();
     let drawings = [
         ("mark", mark, false),
         ("favicon", own_favicon, false),
         ("favicon", source, true),
     ];
     let required = threshold(PairKind::Ui, PairLevel::Aa);
-    let mut found = Vec::new();
     for (name, asset, generated) in drawings {
         let Some(asset) = asset else { continue };
         let Some(shown) = shown(kit, brand, asset, generated) else {
             continue;
         };
         for (theme, hex, svg) in [
-            ("light", &paper.light, &shown.light),
-            ("dark", &paper.dark, &shown.dark),
+            ("light", paper.map(|role| &role.light), &shown.light),
+            ("dark", paper.map(|role| &role.dark), &shown.dark),
         ] {
+            let colours = match painted::colours(svg) {
+                Ok(colours) => colours,
+                Err(Unjudged::Blank) => {
+                    let message = format!(
+                        "{name}: it is blank, nothing visible is drawn at a small size ({})",
+                        asset.path
+                    );
+                    judged.add(Severity::Error, &asset.path, message);
+                    continue;
+                }
+                Err(Unjudged::Unknown(reason)) => {
+                    let message = format!("{name}: not judged, {reason} ({})", asset.path);
+                    judged.add(Severity::Note, &asset.path, message);
+                    continue;
+                }
+                Err(Unjudged::Unreadable) => continue,
+            };
+            let Some(hex) = hex else { continue };
             let Some(background) = Rgb::parse(hex) else {
                 continue;
             };
-            let colours = match painted::colours(svg) {
-                Ok(colours) => over(&colours, background),
-                Err(reason) => {
-                    if let Some(reason) = reason {
-                        let message = format!("{name}: not judged, {reason} ({})", asset.path);
-                        if found.iter().all(|f: &Faint| f.message != message) {
-                            found.push(Faint {
-                                severity: Severity::Note,
-                                path: asset.path.clone(),
-                                message,
-                            });
-                        }
-                    }
-                    continue;
-                }
-            };
+            let colours = over(&colours, background);
             let Some((colour, value)) = best_colour(&colours, background) else {
                 continue;
             };
@@ -115,21 +142,18 @@ pub fn faint(kit: &Path, brand: &Brand) -> Option<Vec<Faint>> {
                         format!("under {required}:1, hard to see"),
                     )
                 };
-                found.push(Faint {
-                    severity,
-                    path: asset.path.clone(),
-                    message: format!(
-                        "{name} on the {theme} paper {}: its best colour {} is {value:.2}:1, {verdict} \
-                         (house rule, WCAG exempts logos: change the colours of {} or the `paper` role)",
-                        hex.to_uppercase(),
-                        colour.to_uppercase(),
-                        asset.path,
-                    ),
-                });
+                let message = format!(
+                    "{name} on the {theme} paper {}: its best colour {} is {value:.2}:1, {verdict} \
+                     (house rule, WCAG exempts logos: change the colours of {} or the `paper` role)",
+                    hex.to_uppercase(),
+                    colour.to_uppercase(),
+                    asset.path,
+                );
+                judged.add(severity, &asset.path, message);
             }
         }
     }
-    Some(found)
+    judged
 }
 
 /// What `asset` looks like on each paper. `generated` is the `favicon.svg` cut from it, whose dark style swaps only

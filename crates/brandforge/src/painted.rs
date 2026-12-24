@@ -4,6 +4,7 @@
 use std::sync::LazyLock;
 
 use regex::Regex;
+use resvg::tiny_skia::{Pixmap, Transform};
 use resvg::usvg::{self, Group, Node, Paint};
 use roxmltree::{Document, ParsingOptions};
 
@@ -24,36 +25,94 @@ pub struct Painted {
     pub alpha: f64,
 }
 
+/// The edge, in px, of the square a drawing is rendered into to see whether it shows at all: a small favicon.
+const SEEN_AT: u16 = 32;
+/// Less paint than this many opaque pixels' worth at [`SEEN_AT`] is a speck nobody sees.
+const LEAST_PIXELS: u32 = 4;
+
+/// Why there are no colours to judge.
+#[derive(Debug)]
+pub enum Unjudged {
+    /// The drawing shows nothing: nothing is painted, or no visible paint comes out of the renderer.
+    Blank,
+    /// The colours are not all known, for this reason.
+    Unknown(String),
+    /// The text is not an SVG at all (the master checks report that).
+    Unreadable,
+}
+
 /// Every painted colour of `svg`.
 ///
 /// # Errors
 ///
-/// Why the colours are not all known. `None` when the text is not an SVG at all (the master checks report that).
-pub fn colours(svg: &str) -> Result<Vec<Painted>, Option<String>> {
-    if let Some(reason) = unresolved(svg).map_err(|_| None)? {
-        return Err(Some(reason));
-    }
-    let tree = usvg::Tree::from_str(svg, &usvg::Options::default()).map_err(|_| None)?;
-    let mut found = Vec::new();
-    walk(tree.root(), 1.0, &mut found).map_err(Some)?;
-    if found.is_empty() {
-        return Err(Some("nothing in it is painted".to_owned()));
-    }
-    Ok(found)
-}
-
-/// What the renderer would drop or replace by a default without saying: an unknown colour value, `currentColor` with
-/// no `color` set, and text (there are no fonts). `Ok(None)` when there is nothing of the kind.
-fn unresolved(svg: &str) -> Result<Option<String>, roxmltree::Error> {
+/// Why there are no colours to judge. An animated drawing whose still frame shows nothing is [`Unjudged::Unknown`],
+/// never [`Unjudged::Blank`].
+pub fn colours(svg: &str) -> Result<Vec<Painted>, Unjudged> {
     let options = ParsingOptions {
         allow_dtd: true,
         ..ParsingOptions::default()
     };
-    let document = Document::parse_with_options(svg, options)?;
+    let document = Document::parse_with_options(svg, options).map_err(|_| Unjudged::Unreadable)?;
+    if let Some(reason) = unresolved(&document) {
+        return Err(Unjudged::Unknown(reason));
+    }
+    let tree =
+        usvg::Tree::from_str(svg, &usvg::Options::default()).map_err(|_| Unjudged::Unreadable)?;
+    let mut found = Vec::new();
+    walk(tree.root(), 1.0, &mut found).map_err(Unjudged::Unknown)?;
+    if found.is_empty() || !shows(&tree) {
+        return Err(if animated(&document) {
+            Unjudged::Unknown("it is animated and its still frame shows nothing".to_owned())
+        } else {
+            Unjudged::Blank
+        });
+    }
+    Ok(found)
+}
+
+/// Whether `tree`, fitted into a square of [`SEEN_AT`] px, leaves enough paint to be seen.
+fn shows(tree: &usvg::Tree) -> bool {
+    let edge = u32::from(SEEN_AT);
+    let Some(mut pixmap) = Pixmap::new(edge, edge) else {
+        return true;
+    };
+    let size = tree.size();
+    let scale = f32::from(SEEN_AT) / size.width().max(size.height());
+    resvg::render(
+        tree,
+        Transform::from_scale(scale, scale),
+        &mut pixmap.as_mut(),
+    );
+    let paint: u32 = pixmap
+        .pixels()
+        .iter()
+        .map(|pixel| u32::from(pixel.alpha()))
+        .sum();
+    paint >= LEAST_PIXELS * u32::from(u8::MAX)
+}
+
+/// Whether the drawing moves by itself, by SMIL elements or CSS keyframes.
+fn animated(document: &Document<'_>) -> bool {
+    document
+        .descendants()
+        .filter(roxmltree::Node::is_element)
+        .any(|node| match node.tag_name().name() {
+            "animate" | "animateMotion" | "animateTransform" | "set" => true,
+            "style" => node
+                .children()
+                .filter_map(|child| child.text())
+                .any(|text| text.contains("@keyframes")),
+            _ => false,
+        })
+}
+
+/// What the renderer would drop or replace by a default without saying: an unknown colour value, `currentColor` with
+/// no `color` set, and text (there are no fonts). `None` when there is nothing of the kind.
+fn unresolved(document: &Document<'_>) -> Option<String> {
     let mut declared: Vec<(String, String)> = Vec::new();
     for node in document.descendants().filter(roxmltree::Node::is_element) {
         match node.tag_name().name() {
-            "text" => return Ok(Some("it holds text that is not outlined".to_owned())),
+            "text" => return Some("it holds text that is not outlined".to_owned()),
             "style" => {
                 let text: String = node.children().filter_map(|child| child.text()).collect();
                 declarations(&text, &mut declared);
@@ -69,7 +128,7 @@ fn unresolved(svg: &str) -> Result<Option<String>, roxmltree::Error> {
         }
     }
     let coloured = declared.iter().any(|(property, _)| property == "color");
-    Ok(declared.iter().find_map(|(property, value)| {
+    declared.iter().find_map(|(property, value)| {
         let value = value.split('!').next().unwrap_or_default().trim();
         let host_sets_it = value.eq_ignore_ascii_case("currentColor") && !coloured;
         let known = matches!(
@@ -81,7 +140,7 @@ fn unresolved(svg: &str) -> Result<Option<String>, roxmltree::Error> {
         );
         (host_sets_it || !known)
             .then(|| format!("the colour `{property}: {value}` is set outside it"))
-    }))
+    })
 }
 
 /// The colour declarations of a style sheet or a `style` attribute.

@@ -19,20 +19,31 @@ fn copy_dir(from: &Path, to: &Path) {
     }
 }
 
-/// The contrast findings of a sample kit whose `file` master holds `body`; no master is replaced for `None`.
-fn contrast_findings(tag: &str, master: Option<(&str, &str)>) -> Vec<Finding> {
+/// A scratch copy of the sample kit.
+fn sample_kit(tag: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("brandforge-mark-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     copy_dir(
         &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/golden/sample-kit"),
         &dir,
     );
+    dir
+}
+
+/// Replace the master `file` of the kit in `dir` with one that holds `body`.
+fn write_master(dir: &Path, file: &str, body: &str) {
+    let svg = format!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" role=\"img\" aria-label=\"X\">\
+         <title>X</title>{body}</svg>\n"
+    );
+    std::fs::write(dir.join("masters").join(file), svg).unwrap();
+}
+
+/// The contrast findings of a sample kit whose `file` master holds `body`; no master is replaced for `None`.
+fn contrast_findings(tag: &str, master: Option<(&str, &str)>) -> Vec<Finding> {
+    let dir = sample_kit(tag);
     if let Some((file, body)) = master {
-        let svg = format!(
-            "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" role=\"img\" aria-label=\"X\">\
-             <title>X</title>{body}</svg>\n"
-        );
-        std::fs::write(PathBuf::from(&dir).join("masters").join(file), svg).unwrap();
+        write_master(&dir, file, body);
     }
     let report = run_check(&dir).unwrap();
     let _ = std::fs::remove_dir_all(dir);
@@ -181,6 +192,79 @@ fn a_blank_favicon_fails() {
             .any(|f| f.message.starts_with("favicon on the light paper")),
         "{found:?}"
     );
+}
+
+/// Drawings that show nothing at all, however they get there.
+const BLANK: [(&str, &str); 5] = [
+    ("empty", ""),
+    (
+        "transparent",
+        "<rect width=\"64\" height=\"64\" fill=\"#333333\" fill-opacity=\"0\"/>",
+    ),
+    (
+        "hidden",
+        "<rect width=\"64\" height=\"64\" fill=\"#333333\" display=\"none\"/>",
+    ),
+    (
+        "outside",
+        "<circle cx=\"500\" cy=\"500\" r=\"24\" fill=\"#333333\"/>",
+    ),
+    (
+        "speck",
+        "<circle cx=\"32\" cy=\"32\" r=\"0.1\" fill=\"#333333\"/>",
+    ),
+];
+
+#[test]
+fn a_blank_mark_is_an_error() {
+    for (tag, body) in BLANK {
+        let found = contrast_findings(&format!("blank-{tag}"), Some(("mark.svg", body)));
+        assert_eq!(found.len(), 1, "{tag}: {found:?}");
+        let finding = found.first().unwrap();
+        assert_eq!(finding.severity, Severity::Error, "{tag}: {found:?}");
+        assert!(
+            finding.message.starts_with("mark: it is blank"),
+            "{found:?}"
+        );
+    }
+}
+
+#[test]
+fn a_favicon_with_nothing_in_it_is_an_error() {
+    let found = contrast_findings("blank-favicon", Some(("small-mark.svg", "")));
+    assert!(
+        found
+            .iter()
+            .any(|f| f.severity == Severity::Error && f.message.starts_with("favicon: it is blank")),
+        "{found:?}"
+    );
+}
+
+/// Blankness does not depend on the paper.
+#[test]
+fn a_blank_mark_fails_without_a_paper_role() {
+    let dir = sample_kit("blank-no-paper");
+    let brand = dir.join("brand.yaml");
+    let renamed = std::fs::read_to_string(&brand)
+        .unwrap()
+        .replace("paper", "page");
+    std::fs::write(brand, renamed).unwrap();
+    write_master(&dir, "mark.svg", "");
+    let report = run_check(&dir).unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+    for (code, severity) in [
+        ("mark-contrast", Severity::Error),
+        ("mark-contrast-none", Severity::Warning),
+    ] {
+        assert!(
+            report
+                .findings
+                .iter()
+                .any(|f| f.code == code && f.severity == severity),
+            "{code}: {:?}",
+            report.findings
+        );
+    }
 }
 
 #[test]
