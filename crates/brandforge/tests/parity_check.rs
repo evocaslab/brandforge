@@ -206,7 +206,11 @@ fn reports_are_the_python_reports() -> TestResult {
         }
         let id = case["id"].as_str().ok_or("id")?;
         let kit = make_kit(&case, "report")?;
-        let report = run_check(&kit)?;
+        let mut report = run_check(&kit)?;
+        // The house rule the Python reference never had: `mark_contrast.rs` tests it.
+        report
+            .findings
+            .retain(|finding| !finding.code.starts_with("mark-contrast"));
         let mut json: Value = serde_json::from_str(&report.to_json(false))?;
         let mut want = case["json"].clone();
         loose_json(&mut json);
