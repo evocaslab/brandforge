@@ -41,6 +41,10 @@ pub fn reuse_snippet(brand: &Brand) -> Option<String> {
             .assets
             .get(&asset.id)
             .map_or(&legal.artwork_license, |own| &own.artwork_license);
+        if licence == &legal.artwork_license && brand.made.contains_key(&asset.path) {
+            // `generated/**` below has it.
+            continue;
+        }
         by_licence.entry(licence).or_default().extend(
             std::iter::once(&asset.path)
                 .chain(asset.dark_path.as_ref())

@@ -12,11 +12,10 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
-use std::fs;
 use std::path::Path;
 
 use crate::colour::{ContrastRow, Rgb, ratio, threshold};
-use crate::model::{Brand, Form, PairKind, PairLevel, Theme};
+use crate::model::{Brand, Form, PairKind, PairLevel, Profile, Theme};
 use crate::svgtools::{SvgError, inner_and_box, normalise_hex, recolour, to_mono, used_colours};
 use crate::text::short_number;
 
@@ -74,8 +73,12 @@ pub struct IconJob {
     pub size: u32,
 }
 
-/// Asset ids of the large and the small source mark, or `None` when the kit has no mark.
+/// Asset ids of the large and the small source mark, or `None` when the kit has no mark, or only a generated one
+/// (`mark:`) in a kit that is no web app: a command-line tool or a library ships no browser extension.
 fn sources(brand: &Brand) -> Option<(&str, &str)> {
+    if !brand.made.is_empty() && brand.profile != Profile::Web {
+        return None;
+    }
     let first = |form| {
         brand
             .assets
@@ -248,7 +251,7 @@ pub fn toolbar_rows(kit: &Path, brand: &Brand) -> Vec<ContrastRow> {
     let Some(asset) = brand.assets.iter().find(|asset| asset.id == small_id) else {
         return Vec::new();
     };
-    let Ok(master) = fs::read_to_string(kit.join(&asset.path)) else {
+    let Ok(master) = crate::build::asset_text(kit, brand, asset) else {
         return Vec::new();
     };
     let small = recolour(&master, &BTreeMap::new());

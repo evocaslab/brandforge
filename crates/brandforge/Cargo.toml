@@ -38,6 +38,7 @@ serde_json = { version = "1.0.154", features = ["preserve_order"] }
 sha2 = "0.10.9" # the manifest's `sha256` of each text file (0.11 needs Rust 1.88, the workspace says 1.85)
 similar = "2.7" # the unified diff of `migrate --dry-run`
 svgtypes = "=0.15.3" # tells a colour value from one the renderer would replace; already in the lock via `resvg`
+unicode-normalization = "0.1.25" # NFC of a light kit's name: a letter and its accent are one letter of the mark (no such crate in the lock before)
 woff2-patched = "0.4.0" # WOFF2 to sfnt, pure Rust (read-fonts reads no WOFF2); the brotli crate comes with it
 
 [lints.rust]

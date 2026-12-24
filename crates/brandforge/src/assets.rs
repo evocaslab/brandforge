@@ -90,7 +90,9 @@ pub fn records_with(brand: &Brand, outlined: impl Fn(&Asset) -> bool) -> Vec<Ass
             form: asset.form,
             theme: RecordTheme::Any,
             path: built_path(asset, outlined),
-            generated: asset.animation.is_some() || outlined,
+            generated: asset.animation.is_some()
+                || outlined
+                || brand.made.contains_key(&asset.path),
             animated: is_animated(asset),
             base: Base::default(),
         });

@@ -184,7 +184,10 @@ fn scope_sections(html: &str, frag_id: &str) -> String {
 fn source_paths(kit: &Path, brand: &Brand) -> Vec<PathBuf> {
     let mut rels: Vec<&str> = vec![BRAND_FILE];
     for asset in &brand.assets {
-        rels.push(&asset.path);
+        // A generated mark comes from brand.yaml alone.
+        if !brand.made.contains_key(&asset.path) {
+            rels.push(&asset.path);
+        }
         if let Some(dark) = asset.dark_path.as_deref().filter(|path| !path.is_empty()) {
             rels.push(dark);
         }

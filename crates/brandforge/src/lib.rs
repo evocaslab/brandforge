@@ -27,6 +27,7 @@ mod grouped;
 mod identity;
 mod inherit;
 pub mod legal;
+pub mod light;
 pub mod load;
 pub mod lockup;
 mod mark_contrast;

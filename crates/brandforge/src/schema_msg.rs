@@ -491,6 +491,7 @@ mod tests {
         for text in [
             include_str!("../assets/brand.schema.json"),
             include_str!("../assets/brand.schema-2.json"),
+            include_str!("../assets/brand.schema-light.json"),
         ] {
             let schema: Value = serde_json::from_str(text).unwrap();
             let mut keywords = Vec::new();

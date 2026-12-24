@@ -94,5 +94,14 @@ jobs:
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo test --workspace
+      # The debug binary of the branch, to look at what it draws before a release; also when a test failed.
+      - name: Keep the binary for a look
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: brandforge-linux-debug
+          path: target/debug/brandforge
+          if-no-files-found: ignore
+          retention-days: 3
       # a dependency with an unaccepted licence fails here, not at the release tag
       - run: just q-notices

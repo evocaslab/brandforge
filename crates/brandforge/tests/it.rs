@@ -16,6 +16,7 @@ mod from_image;
 mod icon_source;
 mod identity;
 mod legal;
+mod light_kit;
 mod long_form;
 mod mark_contrast;
 mod org_profile;

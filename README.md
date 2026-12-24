@@ -70,6 +70,7 @@ PNG and ICO rendering is built in (resvg is compiled into the binary). For a pin
 | Command | What it does |
 | --- | --- |
 | `brandforge init <dir> [--from <app>] [--from-image <png> [--name <name>]]` | Creates `<dir>/brand/` with a sample `brand.yaml` and master SVGs; `--from` guesses name, colours and masters from an existing app (favicon, logo, manifest, `index.html`) and prints what it guessed; `--from-image` takes the dominant colours of a raster logo as roles (AA pairs adjusted until they pass) and writes draft masters (traced with `vtracer` or `potrace` when on `PATH`, else a placeholder). |
+| `brandforge init <dir> --light --name <name> --tagline <text> --colour <#RRGGBB> [--letters <AB>] [--profile <p>]` | Creates a [light kit](docs/configuration.md#light-kit-mark-in-brandyaml-optional) for a tool or library without a designer: one small `brand.yaml`, no drawings. `build` makes the mark, the wordmark, the favicon and the README header from it. |
 | `brandforge check <dir> [--json] [--strict]` | Validates the kit. Exit 0 ok, 1 findings, 2 no kit or bad usage. |
 | `brandforge build <dir> [--check]` | Writes `brand/generated/`. A second run changes nothing; `--check` lists stale files. |
 | `brandforge book <dir> [--out F] [--fragment F] [--folio D]` | Writes the brand book: `brand/generated/brand-book.html` (kept by `build` and ignored by `check`), or `--out F` elsewhere, or an embeddable fragment with `--fragment F`, or a [folio fragment pair](docs/usage.md#a-folio-fragment-an-overviews-brand-tab) into the page folder `D`. |
@@ -92,7 +93,8 @@ committed.
   what [`build`](docs/usage.md#what-build-writes) writes, [icons](docs/usage.md#browser-extension-icons-generatedextension),
   [banner](docs/usage.md#readme-banner-and-social-cards), [brand book](docs/usage.md#the-brand-book) and the
   [resolver](docs/usage.md#resolver).
-- [Configuration](docs/configuration.md): every optional key of `brand.yaml`, such as
+- [Configuration](docs/configuration.md): every optional key of `brand.yaml`, such as the
+  [light kit](docs/configuration.md#light-kit-mark-in-brandyaml-optional),
   [family kits](docs/configuration.md#family-kits-extends-in-brandyaml-optional),
   [export formats](docs/configuration.md#export-formats-exports-in-brandyaml-optional),
   [animation](docs/configuration.md#animation-animation-on-an-asset) and

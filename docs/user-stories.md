@@ -24,6 +24,7 @@ that exists), `partial`, `planned`, `gap`.
 | US-12 | a brand that works with colour-vision deficiency and reduced motion | user of the app | built |
 | US-13 | embed the brand book in another page | website owner | built |
 | US-14 | let an AI agent use brandforge | AI coding agent | built |
+| US-15 | brand a small tool without a drawing | author of a tool or library | built |
 
 ## US-1: start a brand kit
 
@@ -277,4 +278,24 @@ accept:
     test: the_command_prints_what_the_report_says
 proof:
   cmd: brandforge agent-help
+```
+
+## US-15: brand a small tool without a drawing
+
+```yaml
+schema: 1
+id: US-15
+actor: author of a tool or library
+goal: brand a small tool without a drawing
+why: so that a tool has a recognisable mark, favicon and README header from a name and one colour
+status: built
+accept:
+  - gwt: Given a brand.yaml with a name, a tagline and mark.colour, when build runs, then it writes a mark, a wordmark, a favicon and a README header without text elements.
+    test: a_name_a_tagline_and_a_colour_build_the_whole_kit
+  - gwt: Given a colour that is too pale, when the kit loads, then the message names a darker one that passes.
+    test: a_colour_that_fails_names_one_that_passes
+  - gwt: Given two names with the same letters, when both build, then the marks differ and each stays the same.
+    test: similar_names_get_different_marks_and_a_name_keeps_its_mark
+proof:
+  cmd: brandforge init . --light --name example-lint --tagline "Finds mistakes." --colour "#0B7285"
 ```

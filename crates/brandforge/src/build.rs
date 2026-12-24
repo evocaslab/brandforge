@@ -182,6 +182,18 @@ pub fn read_master(kit: &Path, rel: &str) -> Result<String, BuildError> {
         .map_err(|error| fail(format!("cannot read master {rel}: {}", io_text(&error))))
 }
 
+/// The text of an asset's master: a generated one (`mark:`) from the brand, any other from its file.
+///
+/// # Errors
+///
+/// As [`read_master`].
+pub fn asset_text(kit: &Path, brand: &Brand, asset: &Asset) -> Result<String, BuildError> {
+    brand
+        .made
+        .get(&asset.path)
+        .map_or_else(|| read_master(kit, &asset.path), |text| Ok(text.clone()))
+}
+
 /// The dark SVG of an asset: its own dark master when it lists one, else the light text remapped.
 ///
 /// # Errors
@@ -295,7 +307,7 @@ pub fn plan(kit: &Path, brand: &Brand) -> Result<Plan, BuildError> {
     }
     let mut masters = BTreeMap::new();
     for asset in &brand.assets {
-        let text = read_master(kit, &asset.path)?;
+        let text = asset_text(kit, brand, asset)?;
         masters.insert(asset.id.clone(), lockup::drawn(kit, brand, asset, &text));
     }
     let animated = animated_masters(brand, &masters)?;
@@ -326,7 +338,11 @@ pub fn plan(kit: &Path, brand: &Brand) -> Result<Plan, BuildError> {
         if !record.generated || record.id == "favicon" {
             continue;
         }
-        if let Some(text) = animated.get(&record.id) {
+        if let Some(text) = brand
+            .made
+            .get(&record.path)
+            .or_else(|| animated.get(&record.id))
+        {
             texts.insert(record.path.clone(), text.clone());
             continue;
         }
