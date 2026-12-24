@@ -56,6 +56,7 @@ fn embedded_assets_exist_in_the_crate() {
     for name in [
         "brand.schema.json",
         "brand.schema-2.json",
+        "brand.schema-light.json",
         "templates/preview.css",
         "templates/preview.js",
         "templates/anim.js",

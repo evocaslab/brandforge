@@ -3,6 +3,9 @@ brandforge: check and build the brand files of an app from brand/brand.yaml and 
 COMMANDS
   brandforge init DIR [--from APP]
       Create DIR/brand/ with a sample brand.yaml and master SVG slots; --from guesses them from an existing app.
+  brandforge init DIR --light --name N --tagline T --colour #RRGGBB [--letters AB] [--profile cli]
+      Create a light kit: one small brand.yaml with a `mark:` block, no drawings; build makes the mark, wordmark,
+      favicon and README header from it. A colour that is too pale is refused with one that passes.
   brandforge check DIR [--strict] [--json]
       Validate the kit: schema, contrast in light and dark, assets, SVG rules, reduced motion, colour vision, stale
       generated files. Read-only. --strict turns warnings into a failure.

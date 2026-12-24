@@ -14,11 +14,12 @@ use crate::build;
 use crate::check;
 use crate::formats::{self, Format};
 use crate::from_image::from_image;
+use crate::light::Notice;
 use crate::load::{ConfigError, find_kit, load_brand};
 use crate::migrate::{Migration, migrate};
 use crate::model::Theme;
 use crate::report;
-use crate::scaffold::init_kit;
+use crate::scaffold::{LightInit, init_kit, init_light};
 use crate::text::json_string;
 
 /// The version of every `--json` output shape, as its `schema_version` key.
@@ -125,6 +126,7 @@ struct BuildArgs {
 }
 
 #[derive(Debug, clap::Args)]
+#[command(group(clap::ArgGroup::new("named").args(["light", "from_image"])))]
 struct InitArgs {
     /// The project directory (or the brand/ directory itself).
     directory: PathBuf,
@@ -138,9 +140,62 @@ struct InitArgs {
     /// vtracer or potrace is on PATH).
     #[arg(long = "from-image", conflicts_with = "from")]
     from_image: Option<PathBuf>,
-    /// The brand name for `--from-image` (default: from the file name).
-    #[arg(long, requires = "from_image")]
+    /// The brand name for `--light`, or for `--from-image` (default: from the file name).
+    #[arg(long, requires = "named")]
     name: Option<String>,
+    /// Write a light kit: one small brand.yaml, no drawings; `build` makes the mark from the name and the colour.
+    #[arg(long, conflicts_with = "from", requires_all = ["name", "tagline", "colour"])]
+    light: bool,
+    /// What it does, in up to 8 words (`--light`).
+    #[arg(long, requires = "light")]
+    tagline: Option<String>,
+    /// The brand colour, #RRGGBB (`--light`).
+    #[arg(long, visible_alias = "color", requires = "light")]
+    colour: Option<String>,
+    /// 1 to 3 letters of the mark (`--light`; default: from the name).
+    #[arg(long, requires = "light")]
+    letters: Option<String>,
+    /// What the kit is for (`--light`).
+    #[arg(long, requires = "light", default_value = "cli", value_parser = ["web", "cli", "library", "docs"])]
+    profile: String,
+}
+
+/// What a light kit asked for and did not get, on stderr; the exit code stays.
+fn print_notices(notices: &[Notice]) -> io::Result<()> {
+    for notice in notices {
+        writeln!(
+            io::stderr(),
+            "warning: {} ({})",
+            notice.message,
+            notice.code
+        )?;
+    }
+    Ok(())
+}
+
+/// `init --light`.
+fn run_init_light(args: &InitArgs, out: &mut impl Write) -> io::Result<ExitCode> {
+    // clap requires the three with `--light`.
+    let given = |value: &Option<String>| value.clone().unwrap_or_default();
+    let (name, tagline, colour) = (given(&args.name), given(&args.tagline), given(&args.colour));
+    let values = LightInit {
+        name: &name,
+        tagline: &tagline,
+        colour: &colour,
+        letters: args.letters.as_deref(),
+        profile: &args.profile,
+    };
+    let (path, notices) = match init_light(&args.directory, args.force, &values) {
+        Ok(done) => done,
+        Err(error) => return fail(&error, EXIT_USAGE),
+    };
+    writeln!(out, "created {}", path.display())?;
+    print_notices(&notices)?;
+    writeln!(
+        out,
+        "next: `brandforge build`, then paste brand/generated/readme-header.md at the top of the README"
+    )?;
+    Ok(ExitCode::SUCCESS)
 }
 
 #[derive(Debug, clap::Args)]
@@ -255,12 +310,15 @@ fn run_build(args: &BuildArgs, out: &mut impl Write) -> io::Result<ExitCode> {
     let result = load_brand(&kit)
         .map_err(|error| error.to_string())
         .and_then(|brand| {
-            build::build(&kit, &brand, args.check, true).map_err(|error| error.to_string())
+            build::build(&kit, &brand, args.check, true)
+                .map(|report| (report, brand.notices))
+                .map_err(|error| error.to_string())
         });
-    let report = match result {
-        Ok(report) => report,
+    let (report, notices) = match result {
+        Ok(done) => done,
         Err(message) => return fail(&message, EXIT_FINDINGS),
     };
+    print_notices(&notices)?;
     if args.check {
         for rel in &report.stale {
             writeln!(out, "stale {rel}")?;
@@ -310,6 +368,9 @@ fn fail(message: &dyn std::fmt::Display, code: u8) -> io::Result<ExitCode> {
 }
 
 fn run_init(args: &InitArgs, out: &mut impl Write) -> io::Result<ExitCode> {
+    if args.light {
+        return run_init_light(args, out);
+    }
     let result = match (&args.from, &args.from_image) {
         (Some(source), _) => bootstrap(source, &args.directory, args.force)
             .map(|guess| (guess.written, Some(guess.notes))),

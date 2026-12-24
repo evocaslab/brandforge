@@ -24,12 +24,17 @@ const TILE: f64 = 64.0;
 const MAX_LETTERS: usize = 3;
 
 /// The tile behind the letters.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Shape {
     Circle,
     Square,
     Rounded,
     Hexagon,
+    /// Two opposite corners round, two almost sharp.
+    Leaf,
+    /// Flat top, pointed foot.
+    Shield,
 }
 
 /// The colours of a brief, each `#RRGGBB`.
@@ -82,7 +87,7 @@ pub fn palette(brand: &Brand, spec: &str) -> Result<Palette, String> {
 }
 
 /// The tile of `shape`, `inset` units inside the grid, with `paint` as its presentation attributes.
-fn tile(shape: Shape, inset: f64, paint: &str) -> String {
+pub(crate) fn tile(shape: Shape, inset: f64, paint: &str) -> String {
     let (low, high, side, mid) = (inset, TILE - inset, TILE - 2.0 * inset, TILE / 2.0);
     match shape {
         Shape::Circle => format!(
@@ -118,11 +123,46 @@ fn tile(shape: Shape, inset: f64, paint: &str) -> String {
                 lower = num(mid + quarter),
             )
         }
+        Shape::Leaf => {
+            let (large, small) = (26.0 - inset, (4.0 - inset).max(0.0));
+            format!(
+                "<path d=\"M{a} {l}H{c}A{r} {r} 0 0 1 {h} {d}V{b}A{s} {s} 0 0 1 {b} {h}H{d}A{r} {r} 0 0 1 {l} {c}V{a}\
+                 A{s} {s} 0 0 1 {a} {l}Z\" {paint}/>",
+                a = num(low + small),
+                b = num(high - small),
+                c = num(high - large),
+                d = num(low + large),
+                l = num(low),
+                h = num(high),
+                r = num(large),
+                s = num(small),
+            )
+        }
+        Shape::Shield => {
+            // The sides stand as far apart as a circle's chord near its middle, so it weighs as much as the others.
+            let (left, right) = (low + 4.0, high - 4.0);
+            let radius = 8.0 - inset / 2.0;
+            format!(
+                "<path d=\"M{a} {top}H{b}A{r} {r} 0 0 1 {right} {c}V34C{right} 49 {e} 58 {mid} {bottom}C{f} 58 {left} \
+                 49 {left} 34V{c}A{r} {r} 0 0 1 {a} {top}Z\" {paint}/>",
+                a = num(left + radius),
+                b = num(right - radius),
+                c = num(low + radius),
+                e = num(mid + 14.0),
+                f = num(mid - 14.0),
+                left = num(left),
+                right = num(right),
+                mid = num(mid),
+                top = num(low),
+                bottom = num(high),
+                r = num(radius),
+            )
+        }
     }
 }
 
 /// The letters as one path, centred on (32, `middle`) and fitted into `width` x `height`.
-fn monogram(
+pub(crate) fn monogram(
     face: &Glyphs,
     letters: &str,
     (width, height): (f64, f64),

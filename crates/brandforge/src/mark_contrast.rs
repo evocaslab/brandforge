@@ -8,7 +8,6 @@
 //! to the master checks.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::fs;
 use std::path::Path;
 use std::sync::LazyLock;
 
@@ -159,7 +158,7 @@ pub fn faint(kit: &Path, brand: &Brand) -> Judged {
 /// What `asset` looks like on each paper. `generated` is the `favicon.svg` cut from it, whose dark style swaps only
 /// the colours painted by a `fill` or `stroke` attribute.
 fn shown(kit: &Path, brand: &Brand, asset: &Asset, generated: bool) -> Option<Shown> {
-    let text = fs::read_to_string(kit.join(&asset.path)).ok()?;
+    let text = build::asset_text(kit, brand, asset).ok()?;
     let master = recolour(&lockup::drawn(kit, brand, asset, &text), &BTreeMap::new());
     let dark = if generated {
         swap_attributes(&master, &dark_mapping(brand, Some(asset)))

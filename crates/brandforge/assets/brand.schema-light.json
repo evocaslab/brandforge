@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/evocaslab/brandforge/raw/main/crates/brandforge/assets/brand.schema-light.json",
+  "$defs": {
+    "Text": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        }
+      ],
+      "description": "One text in the default language, or a text per language code."
+    }
+  },
+  "title": "Light kit",
+  "description": "A brand.yaml with a `mark:` block: the mark is generated, and what is left out gets a default. Any other key of brand.schema.json may be added; the filled-in file is checked against that schema.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "name": {
+      "$ref": "#/$defs/Text"
+    },
+    "tagline": {
+      "$ref": "#/$defs/Text"
+    },
+    "description": {
+      "$ref": "#/$defs/Text"
+    },
+    "mission": {
+      "$ref": "#/$defs/Text"
+    },
+    "vision": {
+      "$ref": "#/$defs/Text"
+    },
+    "mark": {
+      "additionalProperties": false,
+      "description": "The generated mark: a tile in the brand colour with one to three letters.",
+      "properties": {
+        "colour": {
+          "description": "The brand colour. It makes the default roles and pairs; leave it out when `roles.primary` is set.",
+          "pattern": "^#[0-9A-Fa-f]{6}$",
+          "type": "string"
+        },
+        "letters": {
+          "description": "Default: the first letters of the first and the last word of the name.",
+          "maxLength": 3,
+          "minLength": 1,
+          "pattern": "^\\S+$",
+          "type": "string"
+        },
+        "shape": {
+          "description": "Default: picked from the name, always the same one.",
+          "enum": [
+            "circle",
+            "square",
+            "rounded",
+            "hexagon",
+            "leaf",
+            "shield"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "name",
+    "tagline",
+    "mark"
+  ]
+}

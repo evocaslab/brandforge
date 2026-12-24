@@ -8,6 +8,10 @@ this file is the summary per version.
 
 ### Added
 
+- **Light kit:** `mark: {colour: "#0B7285"}` with a name and a tagline is a whole `brand.yaml`. `build` makes the mark
+  (letters on a tile), a wordmark, the favicon and the README header in light and dark, with no drawing and no font
+  file; `init --light` writes the file. Kits without `mark:` do not change
+  ([docs/changelog/2026-12-24-light-kit.md](docs/changelog/2026-12-24-light-kit.md)).
 - The README has an "In plain words" section: what brandforge does without jargon, a three-command example and where
   the comparison breaks ([docs/changelog/2026-12-23-readme-plain-words.md](docs/changelog/2026-12-23-readme-plain-words.md)).
 
