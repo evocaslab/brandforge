@@ -25,7 +25,7 @@ use crate::assets::{
 };
 use crate::banner::html_escape;
 use crate::booktext;
-use crate::build::{BuildError, dark_version, outlined_ids, plan, read_master};
+use crate::build::{BuildError, asset_text, dark_version, outlined_ids, plan, read_master};
 use crate::colour::{ContrastRow, CvdRow, contrast_rows, cvd_rows};
 use crate::devtab;
 use crate::fonts::{self, embedded_size, font_faces, locate, size_text};
@@ -1061,7 +1061,7 @@ fn asset_cards(
     let mut sizes = BTreeMap::new();
     let mut cards = Vec::new();
     for asset in &brand.assets {
-        let source = read_master(kit, &asset.path)?;
+        let source = asset_text(kit, brand, asset)?;
         let master = lockup::drawn(kit, brand, asset, &source);
         let light = svgtools::recolour(&master, &BTreeMap::new());
         let dark = if asset.dark && asset.form != Form::Mono {
@@ -1088,7 +1088,11 @@ fn asset_cards(
         );
     }
     for record in records_with(brand, |asset| outlined.contains(&asset.id)) {
-        if !record.generated || record.theme == RecordTheme::Dark {
+        // A mark drawn by `mark:` has its card above, as the master.
+        if !record.generated
+            || record.theme == RecordTheme::Dark
+            || brand.made.contains_key(&record.path)
+        {
             continue;
         }
         let master_id = if record.id == "favicon" {
@@ -1105,7 +1109,7 @@ fn asset_cards(
             // The generated file is the master plus CSS; its card is the master's.
             continue;
         }
-        let source = read_master(kit, &asset.path)?;
+        let source = asset_text(kit, brand, asset)?;
         let mut light =
             svgtools::recolour(&lockup::drawn(kit, brand, asset, &source), &BTreeMap::new());
         let mut dark = dark_version(kit, brand, asset, &light)?;
@@ -1417,7 +1421,7 @@ fn mark_pair(page: &Page, kit: &Path, asset_id: &str, attrs: &str) -> Result<Str
     let asset = asset_by_id(brand, asset_id)
         .or_else(|| brand.assets.first())
         .ok_or_else(|| BuildError("the brand has no assets".to_owned()))?;
-    let light = svgtools::recolour(&read_master(kit, &asset.path)?, &BTreeMap::new());
+    let light = svgtools::recolour(&asset_text(kit, brand, asset)?, &BTreeMap::new());
     let dark = if asset.dark {
         dark_version(kit, brand, asset, &light)?
     } else {
@@ -1653,7 +1657,7 @@ pub fn render_preview(kit: &Path, brand: &Brand) -> Result<String, BuildError> {
         .or_else(|| brand.assets.first())
         .ok_or_else(|| BuildError("the brand has no assets".to_owned()))?;
     let logo = svgtools::recolour(
-        &lockup::drawn(kit, brand, logo_asset, &read_master(kit, &logo_asset.path)?),
+        &lockup::drawn(kit, brand, logo_asset, &asset_text(kit, brand, logo_asset)?),
         &BTreeMap::new(),
     );
     let logo_dark = dark_version(kit, brand, logo_asset, &logo)?;

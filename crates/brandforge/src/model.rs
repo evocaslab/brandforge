@@ -879,6 +879,12 @@ pub struct Brand {
     /// Directories (relative to the kit) of the `extends:` chain; inherited files may live there.
     #[serde(skip)]
     pub family_dirs: Vec<String>,
+    /// Path to SVG text of the assets drawn by `mark:` (see [`crate::light`]): no file of theirs is a source.
+    #[serde(skip)]
+    pub made: IndexMap<String, String>,
+    /// Text without a font file of the kit is drawn with the font in the binary (set by `mark:`).
+    #[serde(skip)]
+    pub built_in_font: bool,
 }
 
 /// The JSON Schema (Draft 2020-12) of `brand.yaml`, generated from the types.

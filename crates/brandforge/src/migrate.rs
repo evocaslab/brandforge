@@ -11,6 +11,7 @@ use serde_json::{Map, Value};
 use similar::TextDiff;
 
 use crate::inherit::{Document, EXTENDS_KEY};
+use crate::light;
 use crate::load::{BRAND_FILE, document, parse_brand};
 use crate::scaffold::join;
 use crate::text::py_repr;
@@ -192,7 +193,7 @@ fn model(text: &str, path: &Path) -> Result<Value, MigrateError> {
 ///
 /// # Errors
 ///
-/// [`MigrateError`] when the file cannot be read or written, is not a valid schema-1 kit, or uses `extends:`.
+/// [`MigrateError`] when the file cannot be read or written, is not a valid schema-1 kit, or uses `extends:` or `mark:`.
 pub fn migrate(kit: &Path, dry_run: bool) -> Result<Migration, MigrateError> {
     let path = join(kit, BRAND_FILE);
     let place = path.display().to_string();
@@ -207,6 +208,11 @@ pub fn migrate(kit: &Path, dry_run: bool) -> Result<Migration, MigrateError> {
         // The kit and its family must change schema together.
         return Err(MigrateError(format!(
             "{place}: a kit with `extends:` is not migrated; convert it and its family files together by hand"
+        )));
+    }
+    if parsed.contains_key(light::KEY) {
+        return Err(MigrateError(format!(
+            "{place}: a kit with `mark:` (a generated mark) stays on schema 1; schema 2 has no such key"
         )));
     }
     let schema = parsed.get("schema");

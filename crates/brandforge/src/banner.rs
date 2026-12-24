@@ -20,6 +20,7 @@ use crate::colour::{ContrastRow, Rgb, ratio, threshold};
 use crate::fonts::locate;
 use crate::glyphs::{FontError, Glyphs, num};
 use crate::model::{Brand, Font, FontFile, PairKind, PairLevel, Theme, Weight};
+use crate::scaffold::PINNED_FONT;
 use crate::svgtools::{SvgError, inner_and_box, normalise_hex};
 
 const KIT_DIR: &str = "brand";
@@ -189,9 +190,22 @@ impl Face {
     pub fn open(path: &Path) -> Result<Self, FontError> {
         let bytes = fs::read(path)
             .map_err(|error| FontError(format!("cannot read {}: {error}", path.display())))?;
+        Self::from_bytes(&bytes)
+    }
+
+    /// Read a font from memory.
+    ///
+    /// # Errors
+    ///
+    /// As [`Face::open`], without the file.
+    pub fn from_bytes(bytes: &[u8]) -> Result<Self, FontError> {
         Ok(Self {
-            glyphs: Glyphs::from_bytes(&bytes)?,
+            glyphs: Glyphs::from_bytes(bytes)?,
         })
+    }
+
+    pub(crate) const fn glyphs(&self) -> &Glyphs {
+        &self.glyphs
     }
 
     #[must_use]
@@ -241,10 +255,21 @@ impl Face {
     }
 }
 
-/// The banner's font, or `None` when there is no usable file (missing or unreadable).
+/// The font in the binary, for a kit with `mark:` and no font file of its own.
+fn built_in(brand: &Brand) -> Option<Face> {
+    brand
+        .built_in_font
+        .then(|| Face::from_bytes(PINNED_FONT).ok())
+        .flatten()
+}
+
+/// The banner's font, or `None` when there is no usable file (missing or unreadable) and no `mark:`.
 #[must_use]
 pub fn load_face(kit: &Path, brand: &Brand) -> Option<Face> {
-    Face::open(&font_file(kit, brand)?).ok()
+    match font_file(kit, brand) {
+        Some(path) => Face::open(&path).ok(),
+        None => built_in(brand),
+    }
 }
 
 /// Every readable file of [`font_files`]: split subsets (Latin, Cyrillic) complete each other.

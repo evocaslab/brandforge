@@ -377,7 +377,8 @@ pub fn has_text(svg: &str) -> bool {
 /// `(file, result)` for each master of a lockup asset that has `<text>`; empty for other forms.
 #[must_use]
 pub fn of_asset(kit: &Path, brand: &Brand, asset: &Asset) -> Vec<(String, Outline)> {
-    if asset.form != Form::Lockup {
+    // A generated wordmark has no `<text>`.
+    if asset.form != Form::Lockup || brand.made.contains_key(&asset.path) {
         return Vec::new();
     }
     [Some(&asset.path), asset.dark_path.as_ref()]

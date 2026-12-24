@@ -25,7 +25,7 @@ use resvg::tiny_skia::Pixmap;
 use crate::animation::{self, with_style};
 use crate::assets;
 use crate::banner::{self, BANNER_DARK_FILE, BANNER_FILE, banner_svg, html_escape};
-use crate::build::{self, dark_version, read_master};
+use crate::build::{self, asset_text, dark_version};
 use crate::load::{find_kit, load_brand};
 use crate::lockup;
 use crate::model::{Animation, Asset, Brand, Form, Preset, Theme};
@@ -116,7 +116,7 @@ fn animated_asset(brand: &Brand) -> Option<&Asset> {
 
 /// The still drawing of an asset in one scheme (light master, or its dark version).
 fn drawing(kit: &Path, brand: &Brand, asset: &Asset, theme: Theme) -> Result<String, LogoError> {
-    let text = read_master(kit, &asset.path).map_err(fail)?;
+    let text = asset_text(kit, brand, asset).map_err(fail)?;
     let master = lockup::drawn(kit, brand, asset, &text);
     let own_dark_block = scheme_pieces(&master)
         .iter()

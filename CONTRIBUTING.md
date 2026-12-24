@@ -34,6 +34,10 @@ To add or change a key of `brand.yaml`, edit together:
 sample kit and on its listed mutations, and that both files list the export names of the model. It is not a full
 equivalence proof, and `brand.schema-2.json` is covered only by the kits of the loader and `migrate` tests.
 
+A key of the `mark:` block (the [light kit](docs/configuration.md#light-kit-mark-in-brandyaml-optional)) goes into
+`light::Spec` in `crates/brandforge/src/light.rs`, `brand.schema-light.json` and `crates/brandforge/tests/light_kit.rs`
+instead: the block is taken out before the other schemas see the file.
+
 ## Adding an export format
 
 Adding a format: a module in `crates/brandforge/src/exporters/` with a pure render function, an entry in
