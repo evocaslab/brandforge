@@ -8,6 +8,7 @@ use std::fmt::Write as _;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use crate::recorded::as_recorded;
 use brandforge::build::{self, MANIFEST_FILE, PREVIEW_FILE};
 use brandforge::extension;
 use brandforge::load::parse_brand;
@@ -82,7 +83,10 @@ fn plans_are_the_python_files() -> TestResult {
             let texts: Vec<Value> = planned
                 .texts
                 .iter()
-                .map(|(path, text)| serde_json::json!([path, text.len(), sha(text.as_bytes())]))
+                .map(|(path, text)| {
+                    let text = as_recorded(text.as_bytes());
+                    serde_json::json!([path, text.len(), sha(&text)])
+                })
                 .collect();
             let wanted = case["texts"].as_array().ok_or("texts")?;
             assert_eq!(texts.len(), wanted.len(), "{id}: file count");
