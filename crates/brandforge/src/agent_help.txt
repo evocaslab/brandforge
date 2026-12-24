@@ -8,6 +8,8 @@ COMMANDS
       favicon and README header from it. A colour that is too pale is refused with one that passes.
   brandforge init DIR --light --name N --tagline T --family FILE [--letters AB] [--shape S] [--profile cli]
       A light kit of a family: it extends FILE (copied into brand/family/ when FILE is outside the repository).
+  brandforge init DIR --light --preview --name N --tagline T [--colour C] [--letters AB] [--shape S]
+      No kit: one offline page, brandforge-options.html, with colour and shape options at 16, 32 and 200 px.
   brandforge family-update DIR --from FILE [--dry-run]
       Bring the copied family file, and the files it names, up to date; prints the diff. --dry-run writes nothing.
   brandforge check DIR [--strict] [--json]

@@ -11,6 +11,8 @@ this file is the summary per version.
 - **Family members of a light kit:** `init --light --family <file>` writes a kit with only its name, tagline, letters
   and shape on top of a shared family file; `family-update` brings a vendored family file up to date and shows the diff.
 - `report` lists marks of different repositories that look the same (letters, shape, near hue) and names a free choice.
+- `init --light --preview` writes one offline page with colour and shape options at 16, 32 and 200 px, light and dark;
+  `init --light --shape` picks the tile.
 - **Motion:** `mark: {motion: draw|settle|pulse|none}` writes `mark-animated.svg` and an animated README banner that
   play once; reduced motion and the favicon stay still. A light kit of `profile: cli` draws unless it says `none`.
 - **`upgrade`:** turns a light kit into a full one; the drawings become masters and the mark looks the same.

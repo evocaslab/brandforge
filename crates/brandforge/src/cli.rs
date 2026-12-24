@@ -20,6 +20,7 @@ use crate::light::Notice;
 use crate::load::{ConfigError, find_kit, load_brand};
 use crate::migrate::{Migration, migrate};
 use crate::model::Theme;
+use crate::options;
 use crate::report;
 use crate::scaffold::{LightInit, init_kit, init_light};
 use crate::sketch::Shape;
@@ -230,7 +231,7 @@ fn run_family_update(args: &FamilyUpdateArgs, out: &mut impl Write) -> io::Resul
 
 #[derive(Debug, clap::Args)]
 #[command(group(clap::ArgGroup::new("named").args(["light", "from_image"])))]
-#[command(group(clap::ArgGroup::new("paint").args(["colour", "family"])))]
+#[command(group(clap::ArgGroup::new("paint").args(["colour", "family", "preview"]).multiple(true)))]
 struct InitArgs {
     /// The project directory (or the brand/ directory itself).
     directory: PathBuf,
@@ -253,14 +254,22 @@ struct InitArgs {
     /// The family brand file to inherit colours and the rest from, instead of `--colour` (`--light`).
     #[arg(long, requires = "light")]
     family: Option<PathBuf>,
-    /// The tile of the mark (`--light --family`; default: from the name).
-    #[arg(long, requires = "family", value_enum)]
+    /// Write one page of colour and shape options instead of the kit (`--light`; `--colour` then optional).
+    #[arg(long, requires = "light", conflicts_with = "family")]
+    preview: bool,
+    /// The tile of the mark (`--light`; default: from the name).
+    #[arg(long, requires = "light", value_enum)]
     shape: Option<Shape>,
     /// What it does, in up to 8 words (`--light`).
     #[arg(long, requires = "light")]
     tagline: Option<String>,
     /// The brand colour, #RRGGBB (`--light`).
-    #[arg(long, visible_alias = "color", requires = "light")]
+    #[arg(
+        long,
+        visible_alias = "color",
+        requires = "light",
+        conflicts_with = "family"
+    )]
     colour: Option<String>,
     /// 1 to 3 letters of the mark (`--light`; default: from the name).
     #[arg(long, requires = "light")]
@@ -288,6 +297,22 @@ fn run_init_light(args: &InitArgs, out: &mut impl Write) -> io::Result<ExitCode>
     // clap requires the name, the tagline and a colour or a family with `--light`.
     let given = |value: &Option<String>| value.clone().unwrap_or_default();
     let (name, tagline, colour) = (given(&args.name), given(&args.tagline), given(&args.colour));
+    if args.preview {
+        let values = options::Options {
+            name: &name,
+            tagline: &tagline,
+            colour: args.colour.as_deref(),
+            letters: args.letters.as_deref(),
+            shape: args.shape,
+        };
+        return match options::write(&args.directory, args.force, &values) {
+            Ok(path) => {
+                writeln!(out, "created {}; no kit was written", path.display())?;
+                Ok(ExitCode::SUCCESS)
+            }
+            Err(error) => fail(&error, EXIT_USAGE),
+        };
+    }
     let done = match &args.family {
         Some(family) => family::init_family(
             &args.directory,
@@ -309,6 +334,7 @@ fn run_init_light(args: &InitArgs, out: &mut impl Write) -> io::Result<ExitCode>
                 tagline: &tagline,
                 colour: &colour,
                 letters: args.letters.as_deref(),
+                shape: args.shape,
                 profile: &args.profile,
             },
         )

@@ -301,6 +301,37 @@ fn a_tool_draws_its_mark_once_and_keeps_the_still_one() {
 }
 
 #[test]
+fn the_options_page_is_one_offline_file() {
+    let root = repo("options");
+    let args = [
+        "init",
+        text(&root),
+        "--light",
+        "--preview",
+        "--name",
+        "example-lint",
+        "--tagline",
+        "Finds mistakes in example files.",
+    ];
+    ok(&args);
+    let page = read(&root.join("brandforge-options.html"));
+    assert!(!root.join("brand").exists(), "no kit yet");
+    assert!(page.contains("default-src 'none'"));
+    assert!(
+        !page.contains("src=") && !page.contains("href="),
+        "loads nothing"
+    );
+    for size in ["200", "32", "16"] {
+        assert!(page.contains(&format!("<svg width=\"{size}\"")), "{size}");
+    }
+    assert!(page.contains("class=\"dark\"") && page.contains("shape: hexagon"));
+    ok(&args);
+    assert_eq!(read(&root.join("brandforge-options.html")), page);
+    write(&root.join("brandforge-options.html"), "mine");
+    assert_eq!(brandforge(&args).status.code(), Some(2));
+}
+
+#[test]
 fn a_family_member_upgrades_too() {
     let root = repo("upgrade-family");
     write(&root.join("family/brand.yaml"), FAMILY);
