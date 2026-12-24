@@ -6,6 +6,10 @@ this file is the summary per version.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-24
+
+The first tagged release. It also carries everything listed under 0.3.0, which was never tagged.
+
 ### Added
 
 - **Light kit:** `mark: {colour: "#0B7285"}` with a name and a tagline is a whole `brand.yaml`. `build` makes the mark
@@ -39,7 +43,7 @@ this file is the summary per version.
 
 ## [0.3.0] - 2026-12-22
 
-First tagged release: everything below landed since 0.2.0 (never tagged). `brandforge --version` prints this version.
+Never tagged: these changes ship first in 0.4.0. They landed since 0.2.0 (never tagged either).
 A banner font that lacks a glyph of the name or tagline is reported by `brandforge check` (`banner-glyph-missing`), and
 split Latin and Cyrillic subsets complete each other when the banner is drawn.
 
