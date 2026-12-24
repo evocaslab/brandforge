@@ -4,6 +4,7 @@ use std::error::Error;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use crate::recorded::as_recorded;
 use brandforge::load::parse_brand;
 use brandforge::model::{Brand, Form};
 use brandforge::preview::{self, Page};
@@ -161,6 +162,7 @@ fn sections_match() -> TestResult {
         let (kit, brand) = brand_of(&vectors, id)?;
         let page = Page::new(&brand, text(&row["idp"])?);
         let check = |name: &str, found: String| -> TestResult {
+            let found = String::from_utf8(as_recorded(found.as_bytes()))?;
             assert_eq!(found, text(&row[name])?, "{id} {name}");
             Ok(())
         };

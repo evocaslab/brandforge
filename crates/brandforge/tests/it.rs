@@ -37,6 +37,8 @@ mod parity_scaffold;
 mod parity_svgtools;
 mod parity_tokens;
 mod readme_logo;
+mod recorded;
+mod release_gate;
 mod self_contained;
 mod values;
 

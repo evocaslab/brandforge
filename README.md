@@ -9,7 +9,7 @@ brandforge is a CLI that builds and checks the brand files of an app from one `b
 - **Why.** One source file instead of hand-made copies; a second `build` changes nothing, and `check` catches drift.
 - **How.** Install a release binary or build from a clone ([Install](#install)), then `brandforge build .`.
 
-Status: v0.2, in development: the command set may still change between minor versions. The command is one static Rust binary
+Status: v0.4, in development: the command set may still change between minor versions. The command is one static Rust binary
 built from `crates/brandforge`; the Python reference package it was ported from has been removed (its recorded output
 lives on as the golden corpus in `tests/golden/` and the parity vectors in `tests/data/`). Why it is built this way: the [decision records](docs/decisions/).
 
@@ -40,15 +40,15 @@ Where the picture of a print shop breaks:
 
 ## Install
 
-No release is published yet: until the first `v*` release appears on the
-[releases page](https://github.com/evocaslab/brandforge/releases), install from a clone (below).
+Release binaries are on the [releases page](https://github.com/evocaslab/brandforge/releases); while it lists no `v*`
+release, install from a clone (below).
 
 From a release binary (one file, no Python, no resvg: PNG and ICO rendering is built in). Pick the archive for your
 platform (`x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin`, `aarch64-apple-darwin`), check
 it against `SHA256SUMS` from the same release, and put `brandforge` on your `PATH`:
 
 ```bash
-TAG=v0.3.0; TARGET=x86_64-unknown-linux-gnu   # the release tag and your platform
+TAG=v0.4.0; TARGET=x86_64-unknown-linux-gnu   # the release tag and your platform
 BASE=https://github.com/evocaslab/brandforge/releases/download/$TAG
 curl -fsSLO "$BASE/brandforge-$TAG-$TARGET.tar.gz" -O "$BASE/SHA256SUMS"
 sha256sum --ignore-missing -c SHA256SUMS      # on macOS: shasum -a 256 --ignore-missing -c SHA256SUMS
