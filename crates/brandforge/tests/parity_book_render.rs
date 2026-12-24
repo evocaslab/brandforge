@@ -37,7 +37,6 @@ fn page_fragment_and_folio_match_python() -> TestResult {
     let vectors: Value = serde_json::from_str(&fs::read_to_string(path)?)?;
     let outputs = vectors["outputs"].as_array().ok_or("outputs")?;
     assert_ne!(outputs.len(), 0);
-    let mut ok = true;
     for row in outputs {
         let name = text(&row["brand"])?;
         let spec = &vectors["brands"][name];
@@ -47,23 +46,26 @@ fn page_fragment_and_folio_match_python() -> TestResult {
             yaml = yaml.replace(text(&edit[0])?, text(&edit[1])?);
         }
         let brand = parse_brand(&yaml, Some(&kit.join("brand.yaml")))?;
-        ok &= bless(
-            &digest(render_preview(&kit, &brand)?.as_bytes()),
-            &row["page"],
+        assert_eq!(
+            digest(render_preview(&kit, &brand)?.as_bytes()),
+            row["page"],
+            "{name} page"
         );
-        ok &= bless(
-            &digest(render_fragment(&kit, &brand, "lang", "data-theme")?.as_bytes()),
-            &row["fragment"],
+        assert_eq!(
+            digest(render_fragment(&kit, &brand, "lang", "data-theme")?.as_bytes()),
+            row["fragment"],
+            "{name} fragment"
         );
-        ok &= bless(
-            &digest(render_fragment(&kit, &brand, "data-l", "class")?.as_bytes()),
-            &row["fragment_attrs"],
+        assert_eq!(
+            digest(render_fragment(&kit, &brand, "data-l", "class")?.as_bytes()),
+            row["fragment_attrs"],
+            "{name} fragment attrs"
         );
         let folio = render_folio(&kit, &brand, Path::new("/page"), "brand")?;
         let want = row["folio"].as_object().ok_or("folio")?;
         assert_eq!(folio.files.len(), want.len(), "{name} folio files");
         for (rel, data) in &folio.files {
-            ok &= bless(&digest(data), &want[rel]);
+            assert_eq!(digest(data), want[rel], "{name} {rel}");
         }
         let notes: Vec<&str> = row["notes"]
             .as_array()
@@ -73,13 +75,5 @@ fn page_fragment_and_folio_match_python() -> TestResult {
             .collect::<Result<_, _>>()?;
         assert_eq!(folio.notes, notes, "{name} notes");
     }
-    assert!(ok);
     Ok(())
-}
-
-fn bless(got: &Value, want: &Value) -> bool {
-    if got != want {
-        println!("BLESS\t{got}\t{want}");
-    }
-    got == want
 }
