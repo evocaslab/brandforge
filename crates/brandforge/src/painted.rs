@@ -30,7 +30,7 @@ pub struct Painted {
 ///
 /// Why the colours are not all known. `None` when the text is not an SVG at all (the master checks report that).
 pub fn colours(svg: &str) -> Result<Vec<Painted>, Option<String>> {
-    if let Some(reason) = unresolved(svg).ok_or(None)? {
+    if let Some(reason) = unresolved(svg).map_err(|_| None)? {
         return Err(Some(reason));
     }
     let tree = usvg::Tree::from_str(svg, &usvg::Options::default()).map_err(|_| None)?;
@@ -43,17 +43,17 @@ pub fn colours(svg: &str) -> Result<Vec<Painted>, Option<String>> {
 }
 
 /// What the renderer would drop or replace by a default without saying: an unknown colour value, `currentColor` with
-/// no `color` set, and text (there are no fonts). `None` when the text is not XML.
-fn unresolved(svg: &str) -> Option<Option<String>> {
+/// no `color` set, and text (there are no fonts). `Ok(None)` when there is nothing of the kind.
+fn unresolved(svg: &str) -> Result<Option<String>, roxmltree::Error> {
     let options = ParsingOptions {
         allow_dtd: true,
         ..ParsingOptions::default()
     };
-    let document = Document::parse_with_options(svg, options).ok()?;
+    let document = Document::parse_with_options(svg, options)?;
     let mut declared: Vec<(String, String)> = Vec::new();
     for node in document.descendants().filter(roxmltree::Node::is_element) {
         match node.tag_name().name() {
-            "text" => return Some(Some("it holds text that is not outlined".to_owned())),
+            "text" => return Ok(Some("it holds text that is not outlined".to_owned())),
             "style" => {
                 let text: String = node.children().filter_map(|child| child.text()).collect();
                 declarations(&text, &mut declared);
@@ -69,7 +69,7 @@ fn unresolved(svg: &str) -> Option<Option<String>> {
         }
     }
     let coloured = declared.iter().any(|(property, _)| property == "color");
-    Some(declared.iter().find_map(|(property, value)| {
+    Ok(declared.iter().find_map(|(property, value)| {
         let value = value.split('!').next().unwrap_or_default().trim();
         let host_sets_it = value.eq_ignore_ascii_case("currentColor") && !coloured;
         let known = matches!(
