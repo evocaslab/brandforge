@@ -56,7 +56,6 @@ fn brand_of(head: &Value, id: &str) -> Result<(PathBuf, brandforge::model::Brand
 #[test]
 fn plans_are_the_python_files() -> TestResult {
     let mut seen = 0;
-    let mut ok = true;
     for part in ["a", "b", "c"] {
         let head = vectors(&format!("build-{part}"))?;
         for case in head["builds"].as_array().ok_or("builds")? {
@@ -88,7 +87,7 @@ fn plans_are_the_python_files() -> TestResult {
             let wanted = case["texts"].as_array().ok_or("texts")?;
             assert_eq!(texts.len(), wanted.len(), "{id}: file count");
             for (got, want) in texts.iter().zip(wanted) {
-                ok &= bless(got, want);
+                assert_eq!(got, want, "{id}: {}", want[0]);
             }
             let rasters: Vec<Value> = planned
                 .rasters
@@ -97,12 +96,7 @@ fn plans_are_the_python_files() -> TestResult {
                     serde_json::json!([job.path, job.width, job.height, sha(job.svg.as_bytes())])
                 })
                 .collect();
-            for (got, want) in rasters
-                .iter()
-                .zip(case["rasters"].as_array().ok_or("rasters")?)
-            {
-                ok &= bless(got, want);
-            }
+            assert_eq!(Value::Array(rasters), case["rasters"], "{id}: rasters");
             let ico: Vec<Value> = planned
                 .ico
                 .iter()
@@ -113,7 +107,6 @@ fn plans_are_the_python_files() -> TestResult {
         }
     }
     assert!(seen > 5, "{seen}");
-    assert!(ok);
     Ok(())
 }
 
@@ -343,11 +336,4 @@ fn ico_is_a_directory_of_pngs() -> TestResult {
     assert_eq!((w, h), (16, 16));
     assert_eq!(&pixels[..4], &[0x0F, 0x76, 0x6E, 0xFF]);
     Ok(())
-}
-
-fn bless(got: &Value, want: &Value) -> bool {
-    if got != want {
-        println!("BLESS\t{got}\t{want}");
-    }
-    got == want
 }
