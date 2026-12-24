@@ -26,8 +26,12 @@ it. `build` then makes, next to its usual outputs:
 | `favicon.svg`, `favicon.ico` | From the small mark; the SVG follows the colour scheme. |
 | `banner.svg`, `banner-dark.svg`, `readme-header.md` | The README header: paste the last one at the top of the README. |
 
-All letters are outlines of the Inter semibold subset in the binary (OFL, Latin and Cyrillic), so no viewer needs a
-font. `mark:` also gives the README banner that font when the kit has no font file.
+All letters are outlines of the Inter semibold subset in the binary (OFL), so no viewer needs a font. `mark:` also
+gives the README banner that font when the kit has no font file. The subset has Western European Latin (as in ISO
+8859-1) and the Cyrillic of Ukrainian, Russian, Belarusian, Bulgarian, Serbian and Macedonian; not, for example, the
+Polish ł, the Turkish İ, Greek or arrows. For a name or tagline with such a character `init --light` and `build` print
+a warning: there is no wordmark (`wordmark-glyph-missing`, for the name), and the banner shows an empty box
+(`banner-glyph-missing`). `check` reports both.
 
 **The mark.** All three keys of `mark:` are optional.
 
@@ -53,6 +57,12 @@ with a generated mark gets no browser extension icons.
 **A mark of its own later:** add a master SVG with `form: mark` to `assets`. It replaces the generated mark; the
 colours and the font stay. The generated small mark and wordmark go too, so draw a `small-mark` or a `lockup` if you
 use them.
+
+- To start from the generated drawing, copy it to `masters/` first. `build` deletes what it did not make in
+  `generated/`, so with `mark:` an asset path in that directory is refused.
+- `letters` and `shape` do nothing beside a drawn or inherited mark; `build` and `check` say so (`mark-keys-unused`).
+- `build` then also writes the browser extension icons (`generated/extension/`) in a `cli`, `library` or `docs` kit, as
+  for any kit with a drawn mark.
 
 `mark:` needs `schema: 1`, and `migrate` refuses such a kit. The short form has its own JSON Schema for editors,
 `crates/brandforge/assets/brand.schema-light.json`; the filled-in file is checked against the schema-1 one.

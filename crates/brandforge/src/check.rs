@@ -255,6 +255,12 @@ pub fn run_check(kit: &Path) -> Result<Report, CheckError> {
     for problem in crate::identity::problems(&brand) {
         report.warning(problem.code, problem.message, &problem.place);
     }
+    for notice in &brand.notices {
+        // `check_banner` looks at the font the banner really gets.
+        if notice.code != crate::light::BANNER_GLYPHS {
+            report.warning(notice.code, notice.message.as_str(), "brand.yaml");
+        }
+    }
     check_contrast(kit, &brand, &mut report);
     check_palette(&brand, &mut report);
     check_cvd(&brand, &mut report);

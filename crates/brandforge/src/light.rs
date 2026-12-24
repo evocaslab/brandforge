@@ -5,9 +5,13 @@
 //! SVG text is in [`Brand::made`]; `build` writes them into `generated/`, and every reader of a master finds them there.
 //! The letters are outlines of the Inter semibold subset built into the binary (OFL), so no viewer needs a font.
 
+use std::path::{Component, Path};
+
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
+use unicode_normalization::UnicodeNormalization;
+use unicode_normalization::char::is_combining_mark;
 
 use crate::banner::{self, Face, html_escape};
 use crate::colour::{Rgb, ratio, threshold};
@@ -51,6 +55,18 @@ pub struct Spec {
     pub letters: Option<String>,
     #[serde(default)]
     pub shape: Option<Shape>,
+}
+
+/// The code of the notice `check` already words on its own, from the font the banner really uses.
+pub const BANNER_GLYPHS: &str = "banner-glyph-missing";
+/// The scripts of the font in the binary, for messages.
+const FONT_HAS: &str = "it has Western European Latin and Cyrillic";
+
+/// Something `mark:` cannot do for this kit; the kit still builds.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Notice {
+    pub code: &'static str,
+    pub message: String,
 }
 
 fn set(document: &Document, key: &str) -> bool {
@@ -242,7 +258,8 @@ fn from_hsl(hue: f64, saturation: f64, lightness: f64) -> Rgb {
 pub fn initials(name: &str) -> String {
     let mut words: Vec<String> = Vec::new();
     let mut before = ' ';
-    for ch in name.chars() {
+    // An accent of its own code point is part of its letter, not the end of a word.
+    for ch in name.nfc().filter(|ch| !is_combining_mark(*ch)) {
         if ch.is_alphanumeric() {
             let starts = !before.is_alphanumeric() || (before.is_lowercase() && ch.is_uppercase());
             match words.last_mut() {
@@ -338,10 +355,16 @@ fn asset(id: &str, form: Form, colours: &[&str]) -> Asset {
 ///
 /// # Errors
 ///
-/// No role to draw in, or letters the built-in font does not have.
+/// An asset below `generated/`, no role to draw in, or letters the built-in font does not have.
 pub fn draw(brand: &mut Brand, spec: &Spec) -> Result<(), String> {
+    outside_generated(brand)?;
+    // One glyph per letter, however the file spells an accent.
+    for text in brand.name.values_mut().chain(brand.tagline.values_mut()) {
+        *text = text.nfc().collect();
+    }
     brand.built_in_font = true;
-    if brand.assets.iter().any(|asset| asset.form == Form::Mark) {
+    brand.notices = notices(brand, spec)?;
+    if own_mark(brand).is_some() {
         return Ok(());
     }
     let made = drawings(brand, spec)?;
@@ -352,17 +375,107 @@ pub fn draw(brand: &mut Brand, spec: &Spec) -> Result<(), String> {
     Ok(())
 }
 
+fn own_mark(brand: &Brand) -> Option<&Asset> {
+    brand.assets.iter().find(|asset| asset.form == Form::Mark)
+}
+
+/// Whether a path of the kit points into `generated/`, also as `./generated/` or `masters/../generated/`.
+fn below_generated(path: &str) -> bool {
+    let mut parts: Vec<Component> = Vec::new();
+    for part in Path::new(path).components() {
+        match part {
+            Component::CurDir => {}
+            Component::ParentDir if matches!(parts.last(), Some(Component::Normal(_))) => {
+                parts.pop();
+            }
+            other => parts.push(other),
+        }
+    }
+    // Some file systems do not tell `Generated` from `generated`.
+    parts
+        .first()
+        .is_some_and(|first| first.as_os_str().eq_ignore_ascii_case("generated"))
+}
+
+/// The generated mark is the natural start of a drawn one, but `build` removes what it did not make in `generated/`.
+fn outside_generated(brand: &Brand) -> Result<(), String> {
+    for asset in &brand.assets {
+        for path in std::iter::once(&asset.path).chain(&asset.dark_path) {
+            if below_generated(path) {
+                return Err(format!(
+                    "assets.{}: {path} is in the output directory, where `brandforge build` would delete it; copy it \
+                     to masters/ first and name that path",
+                    asset.id
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
+fn notices(brand: &Brand, spec: &Spec) -> Result<Vec<Notice>, String> {
+    let mut found = Vec::new();
+    let own = own_mark(brand);
+    if let Some(asset) = own
+        && (spec.letters.is_some() || spec.shape.is_some())
+    {
+        found.push(Notice {
+            code: "mark-keys-unused",
+            message: format!(
+                "`letters` and `shape` of `{KEY}:` do nothing: the asset {} ({}) is the mark of this kit; remove \
+                 them, or the asset",
+                asset.id, asset.path
+            ),
+        });
+    }
+    let face = Face::from_bytes(PINNED_FONT).map_err(|error| error.0)?;
+    let text = |texts: &crate::model::Localized| {
+        texts
+            .get(&brand.default_language)
+            .cloned()
+            .unwrap_or_default()
+    };
+    let name = text(&brand.name);
+    let missing = face.missing(&name);
+    if own.is_none()
+        && !missing.is_empty()
+        && brand.assets.iter().all(|asset| asset.form != Form::Lockup)
+    {
+        found.push(Notice {
+            code: "wordmark-glyph-missing",
+            message: format!(
+                "no wordmark: the built-in font has no glyph for {missing:?} in the name ({FONT_HAS}); add a drawn \
+                 `lockup` asset"
+            ),
+        });
+    }
+    let missing = face.missing(&(name + &text(&brand.tagline)));
+    if !missing.is_empty() && brand.fonts.values().all(|font| font.files.is_empty()) {
+        found.push(Notice {
+            code: BANNER_GLYPHS,
+            message: format!(
+                "the built-in font has no glyph for {missing:?} in the name or tagline ({FONT_HAS}): the banner \
+                 draws an empty box; add a font file that covers them (`fonts:`)"
+            ),
+        });
+    }
+    Ok(found)
+}
+
 fn drawings(brand: &Brand, spec: &Spec) -> Result<Vec<(Asset, String)>, String> {
     let name = brand
         .name
         .get(&brand.default_language)
         .ok_or_else(|| format!("name: no text in {}", brand.default_language))?;
     let (primary, letter_name, letter) = mark_roles(brand)?;
-    let letters = spec.letters.clone().unwrap_or_else(|| initials(name));
+    let letters = spec
+        .letters
+        .as_ref()
+        .map_or_else(|| initials(name), |letters| letters.nfc().collect());
     let face = Face::from_bytes(PINNED_FONT).map_err(|error| error.0)?;
     if letters.trim().is_empty() || !face.missing(&letters).is_empty() {
         return Err(format!(
-            "{KEY}.letters: the built-in font (Latin and Cyrillic) cannot draw {letters:?}; set 1 to 3 letters it has"
+            "{KEY}.letters: the built-in font cannot draw {letters:?} ({FONT_HAS}); set 1 to 3 letters it has"
         ));
     }
     let shape = spec.shape.unwrap_or_else(|| shape_for(name));
@@ -446,8 +559,34 @@ mod tests {
             ("example", "EX"),
             ("x", "X"),
             ("--", ""),
+            // The accent as a code point of its own, then in one with its letter.
+            ("E\u{301}clair", "\u{c9}C"),
+            ("\u{c9}clair", "\u{c9}C"),
+            ("cafe\u{301}-e\u{301}tude", "C\u{c9}"),
+            // No code point has this pair: the letter alone.
+            ("x\u{301}ample", "XA"),
         ] {
             assert_eq!(initials(name), letters, "{name}");
+        }
+    }
+
+    #[test]
+    fn a_path_into_the_output_is_seen_through_its_dots() {
+        for path in [
+            "generated/mark.svg",
+            "./generated/mark.svg",
+            "masters/../generated/mark.svg",
+            "Generated/mark.svg",
+        ] {
+            assert!(below_generated(path), "{path}");
+        }
+        for path in [
+            "masters/mark.svg",
+            "masters/generated/mark.svg",
+            "../family/masters/mark.svg",
+            "generated-mark.svg",
+        ] {
+            assert!(!below_generated(path), "{path}");
         }
     }
 

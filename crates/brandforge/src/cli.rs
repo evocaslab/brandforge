@@ -14,6 +14,7 @@ use crate::build;
 use crate::check;
 use crate::formats::{self, Format};
 use crate::from_image::from_image;
+use crate::light::Notice;
 use crate::load::{ConfigError, find_kit, load_brand};
 use crate::migrate::{Migration, migrate};
 use crate::model::Theme;
@@ -159,6 +160,19 @@ struct InitArgs {
     profile: String,
 }
 
+/// What a light kit asked for and did not get, on stderr; the exit code stays.
+fn print_notices(notices: &[Notice]) -> io::Result<()> {
+    for notice in notices {
+        writeln!(
+            io::stderr(),
+            "warning: {} ({})",
+            notice.message,
+            notice.code
+        )?;
+    }
+    Ok(())
+}
+
 /// `init --light`.
 fn run_init_light(args: &InitArgs, out: &mut impl Write) -> io::Result<ExitCode> {
     // clap requires the three with `--light`.
@@ -171,13 +185,12 @@ fn run_init_light(args: &InitArgs, out: &mut impl Write) -> io::Result<ExitCode>
         letters: args.letters.as_deref(),
         profile: &args.profile,
     };
-    let written = match init_light(&args.directory, args.force, &values) {
-        Ok(written) => written,
+    let (path, notices) = match init_light(&args.directory, args.force, &values) {
+        Ok(done) => done,
         Err(error) => return fail(&error, EXIT_USAGE),
     };
-    for path in written {
-        writeln!(out, "created {}", path.display())?;
-    }
+    writeln!(out, "created {}", path.display())?;
+    print_notices(&notices)?;
     writeln!(
         out,
         "next: `brandforge build`, then paste brand/generated/readme-header.md at the top of the README"
@@ -297,12 +310,15 @@ fn run_build(args: &BuildArgs, out: &mut impl Write) -> io::Result<ExitCode> {
     let result = load_brand(&kit)
         .map_err(|error| error.to_string())
         .and_then(|brand| {
-            build::build(&kit, &brand, args.check, true).map_err(|error| error.to_string())
+            build::build(&kit, &brand, args.check, true)
+                .map(|report| (report, brand.notices))
+                .map_err(|error| error.to_string())
         });
-    let report = match result {
-        Ok(report) => report,
+    let (report, notices) = match result {
+        Ok(done) => done,
         Err(message) => return fail(&message, EXIT_FINDINGS),
     };
+    print_notices(&notices)?;
     if args.check {
         for rel in &report.stale {
             writeln!(out, "stale {rel}")?;

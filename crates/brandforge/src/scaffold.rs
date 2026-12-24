@@ -7,6 +7,7 @@ use std::fs;
 use std::io;
 use std::path::{Component, Path, PathBuf};
 
+use crate::light::Notice;
 use crate::load::{BRAND_FILE, KIT_DIR, parse_brand};
 
 macro_rules! sample {
@@ -103,6 +104,7 @@ pub struct LightInit<'a> {
 }
 
 /// Write the one file of a light kit, `<directory>/brand/brand.yaml`; its mark is generated ([`crate::light`]).
+/// Returns the file and what the kit will not get.
 ///
 /// # Errors
 ///
@@ -112,7 +114,7 @@ pub fn init_light(
     directory: &Path,
     force: bool,
     values: &LightInit,
-) -> Result<Vec<PathBuf>, ScaffoldError> {
+) -> Result<(PathBuf, Vec<Notice>), ScaffoldError> {
     let kit = free_kit(directory, force)?;
     // A JSON string is a YAML double-quoted one.
     let quoted = |text: &str| serde_json::Value::from(text).to_string();
@@ -127,10 +129,11 @@ pub fn init_light(
     if let Some(letters) = values.letters {
         text = text + "  letters: " + &quoted(letters) + "\n";
     }
-    parse_brand(&text, None).map_err(|error| ScaffoldError::Invalid(error.to_string()))?;
+    let brand =
+        parse_brand(&text, None).map_err(|error| ScaffoldError::Invalid(error.to_string()))?;
     let path = kit.join(BRAND_FILE);
     write_file(&path, text.as_bytes())?;
-    Ok(vec![path])
+    Ok((path, brand.notices))
 }
 
 /// Create `<directory>/brand/` from the sample and return the files written.

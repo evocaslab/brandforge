@@ -885,6 +885,9 @@ pub struct Brand {
     /// Text without a font file of the kit is drawn with the font in the binary (set by `mark:`).
     #[serde(skip)]
     pub built_in_font: bool,
+    /// What `mark:` asked for and did not get; `check`, `build` and `init` print it.
+    #[serde(skip)]
+    pub notices: Vec<crate::light::Notice>,
 }
 
 /// The JSON Schema (Draft 2020-12) of `brand.yaml`, generated from the types.

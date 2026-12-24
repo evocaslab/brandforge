@@ -239,6 +239,103 @@ fn a_drawn_mark_wins() {
 }
 
 #[test]
+fn an_asset_in_the_output_directory_is_refused_and_kept() {
+    let root = built("output", SMALL);
+    let file = root.join("brand/generated/mark.svg");
+    let before = fs::read(&file).unwrap();
+    for (path, extra) in [
+        ("generated/mark.svg", ""),
+        ("./generated/mark.svg", ""),
+        ("masters/mark.svg", ", dark_path: generated/mark-dark.svg"),
+    ] {
+        let text = format!("{SMALL}assets:\n  - {{id: mark, form: mark, path: {path}{extra}}}\n");
+        fs::write(root.join("brand/brand.yaml"), text).unwrap();
+        let output = brandforge(&["build", root.to_str().unwrap()]);
+        assert_eq!(output.status.code(), Some(1), "{path}");
+        assert!(
+            printed(&output).contains("masters/ first"),
+            "{}",
+            printed(&output)
+        );
+        assert_eq!(fs::read(&file).unwrap(), before);
+    }
+}
+
+#[test]
+fn a_letter_the_font_lacks_is_a_warning_of_init_build_and_check() {
+    for (at, (name, tagline, wordmark)) in [
+        ("Micha\u{142} Tools", "Finds mistakes.", false),
+        ("a\u{130}b tools", "Finds mistakes.", false),
+        ("Tools \u{3b1}lpha tools", "Finds mistakes.", false),
+        ("example-lint", "Files \u{2192} report.", true),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let root = scratch(&format!("glyphs{at}"));
+        let dir = root.to_str().unwrap();
+        let init = brandforge(&[
+            "init",
+            dir,
+            "--light",
+            "--name",
+            name,
+            "--tagline",
+            tagline,
+            "--colour",
+            "#0B7285",
+        ]);
+        let build = brandforge(&["build", dir]);
+        for output in [&init, &build] {
+            let text = printed(output);
+            assert!(output.status.success(), "{text}");
+            assert!(text.contains("banner-glyph-missing"), "{text}");
+            assert_eq!(text.contains("wordmark-glyph-missing"), !wordmark, "{text}");
+        }
+        assert_eq!(root.join("brand/generated/wordmark.svg").exists(), wordmark);
+        let report = run_check(&root.join("brand")).unwrap();
+        let found = codes(&report);
+        assert_eq!(found.contains(&"wordmark-glyph-missing"), !wordmark);
+        let banner = found.iter().filter(|code| **code == "banner-glyph-missing");
+        assert_eq!(banner.count(), 1, "{}", report.to_text());
+    }
+}
+
+#[test]
+fn letters_beside_a_drawn_mark_are_reported() {
+    let root = scratch("unused");
+    fs::create_dir_all(root.join("brand/masters")).unwrap();
+    let own = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path fill=\"#0B7285\" \
+               d=\"M0 0H64V64H0Z\"/></svg>\n";
+    fs::write(root.join("brand/masters/own.svg"), own).unwrap();
+    let assets = "assets:\n  - {id: own, form: mark, path: masters/own.svg}\n";
+    let with = |keys: &str| SMALL.replace("\"#0B7285\"", &format!("\"#0B7285\"{keys}")) + assets;
+    for (keys, unused) in [
+        ("", false),
+        (", letters: XY", true),
+        (", shape: leaf", true),
+    ] {
+        fs::write(root.join("brand/brand.yaml"), with(keys)).unwrap();
+        let output = brandforge(&["build", root.to_str().unwrap()]);
+        assert!(output.status.success(), "{}", printed(&output));
+        assert_eq!(printed(&output).contains("mark-keys-unused"), unused);
+        let report = run_check(&root.join("brand")).unwrap();
+        assert_eq!(codes(&report).contains(&"mark-keys-unused"), unused);
+    }
+    // A command-line kit with a drawn mark gets the extension icons, as without `mark:`.
+    assert!(root.join("brand/generated/extension").is_dir());
+}
+
+#[test]
+fn an_accent_of_its_own_code_point_draws_the_same_kit() {
+    let kit = |name: &str| parse_brand(&SMALL.replace("example-lint", name), None).unwrap();
+    let (split, whole) = (kit("E\u{301}clair"), kit("\u{c9}clair"));
+    assert_eq!(split.made, whole.made);
+    assert_eq!(split.name, whole.name);
+    assert!(split.notices.is_empty(), "{:?}", split.notices);
+}
+
+#[test]
 fn schema_2_and_migrate_say_that_the_key_is_schema_1() {
     assert!(refused(&SMALL.replace("schema: 1", "schema: 2")).contains("needs `schema: 1`"));
     let root = scratch("migrate");

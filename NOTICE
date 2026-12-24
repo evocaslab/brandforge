@@ -4,7 +4,7 @@ Copyright 2026 EvoCASLab
 Licences by kind of content (REUSE.toml says it per file):
 
 - Code: MIT OR Apache-2.0 (LICENSE-MIT, LICENSE-APACHE).
-- The JSON Schemas crates/brandforge/assets/brand.schema.json and brand.schema-2.json: CC0 1.0.
+- The JSON Schemas crates/brandforge/assets/brand.schema.json, brand.schema-2.json and brand.schema-light.json: CC0 1.0.
 - Documentation and prose (Markdown, docs/): CC BY 4.0.
 - The name and logo: all rights reserved (TRADEMARKS.md).
 
