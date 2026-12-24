@@ -122,6 +122,10 @@ the `paper` role, light and dark. WCAG exempts logos, so both limits of `mark-co
 
 `--strict` turns the warning into a failure too. A kit without a `paper` role gets the warning `mark-contrast-none`.
 
+A mark or favicon that draws nothing visible is the error `mark-contrast` ("it is blank"), with or without a `paper`
+role: empty, fully transparent, hidden, off the canvas, or a speck with less paint than 4 opaque pixels when rendered
+at 32 px. An animated drawing (SMIL or `@keyframes`) whose still frame shows nothing gets the "not judged" note instead.
+
 Only what is really painted counts, as the renderer resolves it: a shape without a `fill` is black; masks, clip
 paths, unused definitions and nearly transparent shapes do not count; in dark mode the master's own dark rules
 replace the light ones. When a colour is not all known (`var()`, `currentColor` with no `color`, a filter, a
