@@ -518,15 +518,15 @@ fn check_contrast(kit: &Path, brand: &Brand, report: &mut Report) {
 
 /// The mark and the favicon show on the kit's own paper. No `contrast` rows: those mirror the Python reference.
 fn check_mark_contrast(kit: &Path, brand: &Brand, report: &mut Report) {
-    let Some(faint) = mark_contrast::faint(kit, brand) else {
+    let judged = mark_contrast::faint(kit, brand);
+    if judged.no_paper {
         report.warning(
             "mark-contrast-none",
-            "no `paper` role: the mark and the favicon are not checked for visibility",
+            "no `paper` role: the contrast of the mark and the favicon is not checked",
             "brand.yaml",
         );
-        return;
-    };
-    for drawing in faint {
+    }
+    for drawing in judged.found {
         let code = if drawing.severity == Severity::Note {
             "mark-contrast-none"
         } else {
