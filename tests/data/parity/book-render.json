@@ -141,16 +141,16 @@
     {
       "brand": "own",
       "page": [
-        321657,
-        "567c7f30eb45526e1fc0c85b811064dda5da76d045c0961244e8d53b9fc9f677"
+        321801,
+        "980825adb44c5b87412288b6d000d8f7d723e993ca3400740bbc9a954fd9c935"
       ],
       "fragment": [
-        304462,
-        "a9cead327ccf9a26e7f531d341f51446d2cdab894ed3d9d0aa508b95d978f3d1"
+        304574,
+        "a5a2e521407f879f4d7454b055e3c8f6054b0a9ebf2e2b9c941fa4de4503ce6d"
       ],
       "fragment_attrs": [
-        304390,
-        "b394f32616db3cfa730c4694556193f592580252f22debb5983787c61fde3cdd"
+        304502,
+        "501d0c4527e558971f1e9efe65cce3e5b781ac2c44fac690308bf5db2a6dd788"
       ],
       "folio": {
         "fonts/Inter-latin-700.woff2": [
@@ -171,15 +171,15 @@
         ],
         "brand.fragment.html": [
           52190,
-          "8b8d0eea1c0c18e4bf0968101cba13e5761c3e875047280e16401ab26172428a"
+          "ecfd4aab7a454b73876ae930ada351c25202d673927356cf51ab96b4db5edd21"
         ],
         "brand.fragment.json": [
           3084,
           "8d155c5b3510cf17dd8b755ac5c0070eb3f01281a72be77177e98cc5673d7a9a"
         ],
         "brand.tokens.css": [
-          157834,
-          "8b660b396907547333bbdc22eb3352a3ac11084bf87850bfbf5d9c071828e916"
+          157946,
+          "691a8e86e70dce16adf2b014374e6618fe710e661c762c9ea21d7e1d6af6d211"
         ]
       },
       "notes": [

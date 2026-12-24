@@ -63,6 +63,8 @@ jobs:
         run: uvx prek@0.6.1 run reuse --all-files
       - name: the repo dossier
         run: uvx prek@0.6.1 run dossier --all-files
+      - name: SVG safety and class profiles
+        run: uvx prek@0.6.1 run svgward --all-files
 
   rust:
     runs-on: ubuntu-24.04
