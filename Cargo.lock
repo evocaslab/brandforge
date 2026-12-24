@@ -444,6 +444,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "similar",
+ "svgtypes",
  "woff2-patched",
 ]
 

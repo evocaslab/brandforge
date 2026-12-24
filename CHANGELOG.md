@@ -18,7 +18,9 @@ this file is the summary per version.
   under `--strict`). A kit without a `paper` role gets the warning `mark-contrast-none`. Both limits are house rules
   (WCAG exempts logos). On a finding, give the mark a dark variant (`dark: true` or `dark_path`), add a plate, or
   change its colours or `paper`
-  ([docs/changelog/2026-12-24-mark-contrast.md](docs/changelog/2026-12-24-mark-contrast.md)).
+  ([docs/changelog/2026-12-24-mark-contrast.md](docs/changelog/2026-12-24-mark-contrast.md)). Only what is really
+  painted is judged; a drawing whose colours are not all known gets a "not judged" note (severity `note`, never a
+  failure).
 
 - The README says that no release binary is published yet and points to the install from a clone.
 - The README is short: the reference moved, unchanged, to [docs/usage.md](docs/usage.md),
