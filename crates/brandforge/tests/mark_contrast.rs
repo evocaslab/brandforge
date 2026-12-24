@@ -19,18 +19,18 @@ fn copy_dir(from: &Path, to: &Path) {
     }
 }
 
-/// The findings of a sample kit whose `file` master is one circle of `colour`; no master is replaced for `None`.
-fn findings(tag: &str, master: Option<(&str, &str)>) -> Vec<Finding> {
+/// The contrast findings of a sample kit whose `file` master holds `body`; no master is replaced for `None`.
+fn contrast_findings(tag: &str, master: Option<(&str, &str)>) -> Vec<Finding> {
     let dir = std::env::temp_dir().join(format!("brandforge-mark-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     copy_dir(
         &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/golden/sample-kit"),
         &dir,
     );
-    if let Some((file, colour)) = master {
+    if let Some((file, body)) = master {
         let svg = format!(
             "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" role=\"img\" aria-label=\"X\">\
-             <title>X</title><circle cx=\"32\" cy=\"32\" r=\"24\" fill=\"{colour}\"/></svg>\n"
+             <title>X</title>{body}</svg>\n"
         );
         std::fs::write(PathBuf::from(&dir).join("masters").join(file), svg).unwrap();
     }
@@ -39,8 +39,88 @@ fn findings(tag: &str, master: Option<(&str, &str)>) -> Vec<Finding> {
     report
         .findings
         .into_iter()
-        .filter(|finding| finding.code == "mark-contrast")
+        .filter(|finding| finding.code.starts_with("mark-contrast"))
         .collect()
+}
+
+/// The `mark-contrast` findings for a master that is one circle of `colour`.
+fn findings(tag: &str, master: Option<(&str, &str)>) -> Vec<Finding> {
+    let circle = master.map(|(file, colour)| {
+        (
+            file,
+            format!("<circle cx=\"32\" cy=\"32\" r=\"24\" fill=\"{colour}\"/>"),
+        )
+    });
+    contrast_findings(
+        tag,
+        circle.as_ref().map(|(file, body)| (*file, body.as_str())),
+    )
+    .into_iter()
+    .filter(|finding| finding.code == "mark-contrast")
+    .collect()
+}
+
+/// `(severity, the paper)` of each finding for a mark made of `body`.
+fn judged(tag: &str, body: &str) -> Vec<(Severity, &'static str)> {
+    contrast_findings(tag, Some(("mark.svg", body)))
+        .iter()
+        .map(|finding| {
+            let paper = if finding.message.contains("dark paper") {
+                "dark"
+            } else {
+                "light"
+            };
+            (finding.severity, paper)
+        })
+        .collect()
+}
+
+#[test]
+fn a_shape_without_a_fill_is_black() {
+    let body = "<circle cx=\"32\" cy=\"32\" r=\"24\"/>";
+    assert_eq!(judged("black", body), [(Severity::Error, "dark")]);
+}
+
+#[test]
+fn named_rgb_and_eight_digit_colours_are_resolved() {
+    for (tag, colour) in [
+        ("named", "ivory"),
+        ("rgb", "rgb(253, 253, 248)"),
+        ("alpha", "#FDFDF8FF"),
+    ] {
+        let body = format!("<circle cx=\"32\" cy=\"32\" r=\"24\" fill=\"{colour}\"/>");
+        assert_eq!(judged(tag, &body), [(Severity::Error, "light")], "{colour}");
+    }
+}
+
+#[test]
+fn a_colour_that_cannot_be_resolved_is_a_note() {
+    for (tag, colour) in [("var", "var(--brand)"), ("current", "currentColor")] {
+        let body = format!("<circle cx=\"32\" cy=\"32\" r=\"24\" fill=\"{colour}\"/>");
+        let found = contrast_findings(tag, Some(("mark.svg", &body)));
+        assert_eq!(found.len(), 1, "{colour}: {found:?}");
+        let note = found.first().unwrap();
+        assert_eq!(note.severity, Severity::Note, "{found:?}");
+        assert!(note.message.contains("not judged"), "{found:?}");
+    }
+}
+
+#[test]
+fn what_is_never_painted_is_not_counted() {
+    let body = "<defs><rect id=\"u\" width=\"9\" height=\"9\" fill=\"#333333\"/></defs>\
+                <mask id=\"m\"><rect width=\"9\" height=\"9\" fill=\"#333333\"/></mask>\
+                <clipPath id=\"c\"><rect width=\"9\" height=\"9\" fill=\"#333333\"/></clipPath>\
+                <rect width=\"9\" height=\"9\" fill=\"#333333\" opacity=\"0.001\"/>\
+                <circle cx=\"32\" cy=\"32\" r=\"24\" fill=\"#FDFDF8\"/>";
+    assert_eq!(judged("unpainted", body), [(Severity::Error, "light")]);
+}
+
+#[test]
+fn own_dark_colours_replace_the_base_ones() {
+    // #888888 reads on both papers; the dark style turns it into the dark paper itself.
+    let body = "<style>.m{fill:#888888}@media (prefers-color-scheme: dark){.m{fill:#0B1F1E}}</style>\
+                <circle class=\"m\" cx=\"32\" cy=\"32\" r=\"24\"/>";
+    assert_eq!(judged("replaced", body), [(Severity::Error, "dark")]);
 }
 
 /// The severity of each finding for a mark in `grey` on the sample kit's white paper.

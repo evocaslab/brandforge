@@ -77,6 +77,8 @@ const fn is_square_form(form: Form) -> bool {
 pub enum Severity {
     Error,
     Warning,
+    /// What was not checked and why; `--strict` does not fail on it.
+    Note,
 }
 
 impl Severity {
@@ -86,6 +88,7 @@ impl Severity {
         match self {
             Self::Error => "ERROR",
             Self::Warning => "WARNING",
+            Self::Note => "NOTE",
         }
     }
 }
