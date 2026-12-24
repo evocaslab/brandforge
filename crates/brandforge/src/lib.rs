@@ -29,6 +29,7 @@ mod inherit;
 pub mod legal;
 pub mod load;
 pub mod lockup;
+mod mark_contrast;
 pub mod migrate;
 pub mod model;
 pub mod preview;

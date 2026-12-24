@@ -111,6 +111,17 @@ file also lists `backgrounds`, `distance`, `text_roles` and a `no_color` field.
 backgrounds; a value under 4.5:1 on both is unreadable in any terminal: the error `terminal-contrast`. The contrast
 report shows one row per role and theme (the better background) with both ratios.
 
+**Mark and favicon on paper (house rules).** `check` also looks at the best colour of the mark and of the favicon on
+the `paper` role, light and dark. WCAG exempts logos, so both limits of `mark-contrast` are our own:
+
+| Best colour against the paper | Finding | Why this limit |
+| --- | --- | --- |
+| under 1.5:1 | error: practically invisible | a mark at 1.02:1 on white passed `check` before this rule |
+| 1.5:1 to under 3:1 | warning: hard to see | marks that look good measured 2.47:1 (a red plate on near-black) and 2.49:1 (a pastel ring on cream) |
+| 3:1 and up | none | |
+
+`--strict` turns the warning into a failure too. A kit without a `paper` role gets the warning `mark-contrast-none`.
+
 **`NO_COLOR`.** A tool must print no colour when the `NO_COLOR` environment variable is set and not empty
 ([no-color.org](https://no-color.org)). A minimal consumer:
 

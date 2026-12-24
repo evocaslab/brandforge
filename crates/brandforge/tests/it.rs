@@ -17,6 +17,7 @@ mod icon_source;
 mod identity;
 mod legal;
 mod long_form;
+mod mark_contrast;
 mod org_profile;
 mod parity;
 mod parity_animation;
