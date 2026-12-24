@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
-use brandforge::check::{Finding, run_check};
+use brandforge::check::{Finding, Severity, run_check};
 
 fn copy_dir(from: &Path, to: &Path) {
     std::fs::create_dir_all(to).unwrap();
@@ -41,6 +41,38 @@ fn findings(tag: &str, master: Option<(&str, &str)>) -> Vec<Finding> {
         .into_iter()
         .filter(|finding| finding.code == "mark-contrast")
         .collect()
+}
+
+/// The severity of each finding for a mark in `grey` on the sample kit's white paper.
+fn severities(tag: &str, grey: &str) -> Vec<Severity> {
+    findings(tag, Some(("mark.svg", grey)))
+        .iter()
+        .map(|finding| finding.severity)
+        .collect()
+}
+
+#[test]
+fn a_mark_under_1_5_to_1_is_an_error() {
+    // 1.497:1 on white.
+    assert_eq!(severities("under-low", "#D3D3D3"), [Severity::Error]);
+}
+
+#[test]
+fn a_mark_just_over_1_5_to_1_is_a_warning() {
+    // 1.512:1 on white.
+    assert_eq!(severities("over-low", "#D2D2D2"), [Severity::Warning]);
+}
+
+#[test]
+fn a_mark_just_under_3_to_1_is_a_warning() {
+    // 2.995:1 on white.
+    assert_eq!(severities("under-high", "#959595"), [Severity::Warning]);
+}
+
+#[test]
+fn a_mark_just_over_3_to_1_passes() {
+    // 3.03:1 on white.
+    assert_eq!(severities("over-high", "#949494"), []);
 }
 
 #[test]

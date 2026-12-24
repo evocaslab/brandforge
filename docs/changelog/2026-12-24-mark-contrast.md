@@ -1,10 +1,12 @@
 # `check` fails a mark or favicon that does not show on the kit's paper
 
 `brandforge check` passed a mark at 1.02:1 on white and a favicon that drew a blank square. The toolbar contrast
-calculation now also covers the mark and the favicon against the `paper` role, light and dark: a drawing passes when
-at least one of its colours reaches 3:1, else the error `mark-contrast`. This is a house rule; WCAG exempts logos.
+calculation now also covers the mark and the favicon against the `paper` role, light and dark, on their best colour.
+Under 1.5:1 it is practically invisible: the error `mark-contrast`. From there to under 3:1 it is hard to see: a
+warning of the same code, a failure under `--strict`. Both limits are house rules (WCAG exempts logos), set by what
+was measured: the invisible mark was 1.02:1, while marks that look good measured 2.47:1 and 2.49:1.
 
-What to do when a kit now fails:
+What to do on a finding:
 
 - the dark paper: give the asset a dark variant (`dark: true` with a `colour_map`, or `dark_path`), or draw it on a
   plate;
