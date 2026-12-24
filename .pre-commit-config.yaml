@@ -57,6 +57,13 @@ repos:
     hooks:
       - id: dossier
 
+  - repo: https://github.com/evocaslab/svgward
+    # SVG safety allowlist, and the class profiles of svgward.toml, for our own brand kit (prek builds it with cargo).
+    rev: 6ee95dfbf77f466f2b64ef78d1275d6bebe84127 # main after v0.3.0
+    hooks:
+      - id: svgward
+        files: ^brand/.*\.svg$
+
   - repo: local
     # The same cargo and needs versions the gate uses.
     hooks:
@@ -80,13 +87,13 @@ repos:
         name: no backlog item files
         entry: tierline backlog-files
         language: python
-        additional_dependencies: ["evocaslab-tierline==0.5.0"]
+        additional_dependencies: ["evocaslab-tierline==0.6.0"]
         files: ^docs/backlog/B-[^/]*\.md$
       - id: dev-flow
         # The rules of dev-flow.toml and the "Dev flow" lines of AGENTS.md (HQ practices/dev-flow.md).
         name: dev-flow
         entry: tierline check
         language: python
-        additional_dependencies: ["evocaslab-tierline==0.5.0"]
+        additional_dependencies: ["evocaslab-tierline==0.6.0"]
         pass_filenames: false
         always_run: true

@@ -31,9 +31,10 @@ use crate::fonts::{is_ofl, locate, missing_chars, required_for};
 use crate::legal::is_license_ref;
 use crate::load::load_brand;
 use crate::lockup;
+use crate::mark_contrast;
 use crate::model::{Asset, Brand, Font, Form};
 use crate::svgtools::{
-    self, Element, SAFE_TOLERANCE, is_animated, measure_extent, normalise_hex, scan_safety,
+    self, Element, Piece, SAFE_TOLERANCE, is_animated, measure_extent, normalise_hex, scan_safety,
     tile_fill, view_box,
 };
 use crate::terminal::terminal_rows;
@@ -248,6 +249,9 @@ pub fn run_check(kit: &Path) -> Result<Report, CheckError> {
             return Ok(report);
         }
     };
+    for problem in crate::identity::problems(&brand) {
+        report.warning(problem.code, problem.message, &problem.place);
+    }
     check_contrast(kit, &brand, &mut report);
     check_palette(&brand, &mut report);
     check_cvd(&brand, &mut report);
@@ -505,7 +509,27 @@ fn check_contrast(kit: &Path, brand: &Brand, report: &mut Report) {
         }
     }
     report.contrast.extend(terminal);
+    check_mark_contrast(kit, brand, report);
     check_banner(kit, brand, report);
+}
+
+/// The mark and the favicon show on the kit's own paper. No `contrast` rows: those mirror the Python reference.
+fn check_mark_contrast(kit: &Path, brand: &Brand, report: &mut Report) {
+    let Some(faint) = mark_contrast::faint(kit, brand) else {
+        report.warning(
+            "mark-contrast-none",
+            "no `paper` role: the mark and the favicon are not checked for visibility",
+            "brand.yaml",
+        );
+        return;
+    };
+    for drawing in faint {
+        if drawing.invisible {
+            report.error("mark-contrast", drawing.message, &drawing.path);
+        } else {
+            report.warning("mark-contrast", drawing.message, &drawing.path);
+        }
+    }
 }
 
 /// The README banner text reads on GitHub's light and dark page; a banner without a font is the mark only.
@@ -831,10 +855,41 @@ fn check_colours(brand: &Brand, asset: &Asset, text: &str, report: &mut Report, 
         );
     }
     let mapping = dark_mapping(brand, Some(asset));
-    let unmapped: Vec<String> = svgtools::used_colours(text)
+    // A dark block holds dark values, the rest of the master light ones.
+    let mut light = String::new();
+    let mut dark = String::new();
+    for piece in svgtools::scheme_pieces(text) {
+        match piece {
+            Piece::Plain(plain) => light.push_str(plain),
+            Piece::Block {
+                dark: true, body, ..
+            } => dark.push_str(body),
+            Piece::Block { whole, .. } => light.push_str(whole),
+        }
+    }
+    let unmapped: Vec<String> = svgtools::used_colours(&light)
         .into_iter()
         .filter(|colour| !mapping.contains_key(colour))
         .collect();
+    let dark_values: BTreeSet<String> = brand
+        .roles
+        .values()
+        .map(|role| svgtools::normalise_hex(&role.dark))
+        .collect();
+    let stray: Vec<String> = svgtools::used_colours(&dark)
+        .into_iter()
+        .filter(|colour| !dark_values.contains(colour))
+        .collect();
+    if !stray.is_empty() {
+        report.warning(
+            "svg-colour-not-a-role",
+            format!(
+                "colours {} in the dark-scheme block match no role's dark value",
+                stray.join(", ")
+            ),
+            place,
+        );
+    }
     if !unmapped.is_empty() {
         report.warning(
             "svg-colour-not-a-role",

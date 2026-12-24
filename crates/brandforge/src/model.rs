@@ -825,6 +825,9 @@ pub struct Brand {
     pub profile: Profile,
     pub name: Localized,
     pub tagline: Localized,
+    /// The descriptor, the same text as the registry and GitHub description; the tagline must differ from it.
+    #[serde(default)]
+    pub description: Option<Localized>,
     pub mission: Localized,
     pub vision: Localized,
     #[serde(default)]

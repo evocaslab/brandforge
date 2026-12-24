@@ -5,6 +5,8 @@
 ## Docs
 
 - [Overview, install and first run](https://docs.evocaslab.com/brandforge/): install with uv, example output, commands, exit codes
-- [README](https://raw.githubusercontent.com/evocaslab/brandforge/main/README.md): every command and brand.yaml block in detail
+- [README](https://raw.githubusercontent.com/evocaslab/brandforge/main/README.md): install, commands and first steps
+- [Usage](https://raw.githubusercontent.com/evocaslab/brandforge/main/docs/usage.md): what check and build do, the brand book
+- [Configuration](https://raw.githubusercontent.com/evocaslab/brandforge/main/docs/configuration.md): every optional brand.yaml block
 - [Agent skill](https://raw.githubusercontent.com/evocaslab/brandforge/main/skills/brandforge/SKILL.md): how an assistant checks and builds a kit
 - [brand.yaml JSON Schema](https://docs.evocaslab.com/brandforge/schemas/brand.schema.json): the schema 1 file shape
