@@ -810,6 +810,18 @@ pub struct Development {
     pub items: Vec<DevItem>,
 }
 
+/// One copy of a generated file at the place that uses it.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Install {
+    /// The file, from `generated/`.
+    #[schemars(length(min = 1))]
+    pub from: String,
+    /// The copy, from the repository root.
+    #[schemars(length(min = 1))]
+    pub to: String,
+}
+
 /// The whole `brand.yaml` (schema 1).
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -876,6 +888,9 @@ pub struct Brand {
     pub exports: Vec<String>,
     #[serde(default)]
     pub development: Option<Development>,
+    /// Copies of generated files that `build --install` writes and `build --check` compares.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub install: Vec<Install>,
     /// Directories (relative to the kit) of the `extends:` chain; inherited files may live there.
     #[serde(skip)]
     pub family_dirs: Vec<String>,
@@ -888,6 +903,15 @@ pub struct Brand {
     /// What `mark:` asked for and did not get; `check`, `build` and `init` print it.
     #[serde(skip)]
     pub notices: Vec<crate::light::Notice>,
+    /// The kit (or its family) names a `profile:`; without one it counts as `web` and `check` says so.
+    #[serde(skip)]
+    pub profile_given: bool,
+    /// What the generated mark looks like; `None` for a drawn mark.
+    #[serde(skip)]
+    pub tile: Option<crate::light::Tile>,
+    /// How the generated mark comes in (`mark.motion`); `None` when the mark is not generated or stays still.
+    #[serde(skip)]
+    pub motion: Option<crate::motion::Motion>,
 }
 
 /// The JSON Schema (Draft 2020-12) of `brand.yaml`, generated from the types.

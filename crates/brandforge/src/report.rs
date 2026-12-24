@@ -16,6 +16,7 @@ use serde::Serialize;
 use serde_json::Value;
 
 use crate::build::{self, GENERATED_DIR};
+use crate::light::{Tile, near_colours, shapes};
 use crate::load::{BRAND_FILE, load_brand};
 use crate::model::{Form, Profile};
 
@@ -95,6 +96,83 @@ pub struct KitReport {
     pub missing_files: Vec<String>,
     pub stale: Vec<String>,
     pub problems: Vec<String>,
+    /// The generated mark, to compare across kits.
+    #[serde(skip)]
+    pub tile: Option<Tile>,
+}
+
+/// One kit of a group of marks that look the same.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Twin {
+    pub repo: String,
+    /// The kit directory inside the repo.
+    pub kit: String,
+}
+
+/// Generated marks with the same letters and shape and a near hue.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Collision {
+    pub letters: String,
+    pub shape: String,
+    pub marks: Vec<Twin>,
+    /// What to set in the `mark:` block of all but one, so that they differ.
+    pub suggestion: String,
+}
+
+/// The marks of the report that look the same. Drawn marks are not compared: only the generated ones say their
+/// letters and shape.
+#[must_use]
+pub fn collisions(items: &[RepoReport]) -> Vec<Collision> {
+    let tiles: Vec<(Twin, &Tile)> = items
+        .iter()
+        .flat_map(|item| {
+            item.kits.iter().filter_map(|kit| {
+                let twin = Twin {
+                    repo: item.repo.clone(),
+                    kit: kit.path.clone(),
+                };
+                kit.tile.as_ref().map(|tile| (twin, tile))
+            })
+        })
+        .collect();
+    let alike = |first: &Tile, second: &Tile| {
+        first.letters.to_uppercase() == second.letters.to_uppercase()
+            && near_colours(&first.colour, &second.colour)
+    };
+    let mut grouped = vec![false; tiles.len()];
+    let mut out = Vec::new();
+    for (at, (twin, tile)) in tiles.iter().enumerate() {
+        if grouped.get(at).copied().unwrap_or(true) {
+            continue;
+        }
+        let mut marks = vec![twin.clone()];
+        for (other_at, (other, other_tile)) in tiles.iter().enumerate().skip(at + 1) {
+            if other_tile.shape == tile.shape && alike(tile, other_tile) {
+                marks.push(other.clone());
+                if let Some(seen) = grouped.get_mut(other_at) {
+                    *seen = true;
+                }
+            }
+        }
+        if marks.len() < 2 {
+            continue;
+        }
+        let free = shapes().into_iter().find(|shape| {
+            !tiles
+                .iter()
+                .any(|(_, other)| other.shape == *shape && alike(tile, other))
+        });
+        out.push(Collision {
+            letters: tile.letters.clone(),
+            shape: tile.shape.name().to_owned(),
+            marks,
+            suggestion: free.map_or_else(
+                || "other `letters`".to_owned(),
+                |shape| format!("`shape: {}`", shape.name()),
+            ),
+        });
+    }
+    out
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -342,6 +420,7 @@ fn inspect_kit(kit: &Path, clone: &Path, counts: Counts<'_>) -> KitReport {
         missing_files: Vec::new(),
         stale: Vec::new(),
         problems: Vec::new(),
+        tile: None,
     };
     let brand = match load_brand(kit) {
         Ok(brand) => brand,
@@ -353,6 +432,7 @@ fn inspect_kit(kit: &Path, clone: &Path, counts: Counts<'_>) -> KitReport {
     };
     (result.errors, result.warnings) = counts(kit);
     result.profile = Some(profile_name(brand.profile).to_owned());
+    result.tile.clone_from(&brand.tile);
     let (forms, files) = must_haves(brand.profile);
     result.missing_forms = forms
         .iter()
@@ -460,6 +540,8 @@ struct Document<'a> {
     schema_version: u32,
     summary: Summary,
     repos: Vec<RepoJson<'a>>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    collisions: Vec<Collision>,
 }
 
 /// The `--json` text (no trailing newline).
@@ -478,6 +560,7 @@ pub fn to_json(items: &[RepoReport], schema_version: u32) -> Result<String, serd
                 status: repo.status,
             })
             .collect(),
+        collisions: collisions(items),
     })
 }
 
@@ -526,6 +609,20 @@ pub fn to_text(items: &[RepoReport]) -> String {
                 lines.push(format!("    stale: {}", kit.stale.join(", ")));
             }
         }
+    }
+    for twins in collisions(items) {
+        let marks: Vec<String> = twins
+            .marks
+            .iter()
+            .map(|mark| format!("{} (kit {})", mark.repo, mark.kit))
+            .collect();
+        lines.push(format!(
+            "marks that look the same ({}, {}): {}; free: set {} in all but one",
+            twins.letters,
+            twins.shape,
+            marks.join(", "),
+            twins.suggestion
+        ));
     }
     let s = summary(items);
     lines.push(format!(

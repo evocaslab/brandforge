@@ -2,6 +2,7 @@
 # Brand source of truth for brandforge itself (the tool's own brand kit; R-2611251011-e526).
 # The name lives in brand.config.json; texts below repeat it only where a sentence needs it.
 schema: 1
+profile: cli
 
 languages:
   - {code: uk, label: Укр, name: Українська}

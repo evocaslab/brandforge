@@ -1331,6 +1331,30 @@
       "title": "Language",
       "type": "object"
     },
+    "Install": {
+      "additionalProperties": false,
+      "description": "One copy of a generated file at the place that uses it.",
+      "properties": {
+        "from": {
+          "description": "The file, from `generated/`.",
+          "minLength": 1,
+          "title": "From",
+          "type": "string"
+        },
+        "to": {
+          "description": "The copy, from the repository root.",
+          "minLength": 1,
+          "title": "To",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "title": "Install",
+      "type": "object"
+    },
     "Legal": {
       "additionalProperties": false,
       "description": "Who owns the marks and under which terms the artwork may be reused (two layers: copyright and trademark).",
@@ -1976,6 +2000,15 @@
         "show_development": false,
         "development_label": null
       }
+    },
+    "install": {
+      "default": [],
+      "description": "Copies of generated files that `build --install` writes and `build --check` compares.",
+      "items": {
+        "$ref": "#/$defs/Install"
+      },
+      "title": "Install",
+      "type": "array"
     },
     "development": {
       "anyOf": [

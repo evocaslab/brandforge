@@ -97,6 +97,7 @@ pub fn normalise(document: &Document) -> Result<Document, Vec<String>> {
         "book",
         "development",
         "legal",
+        "install",
     ] {
         put(&mut out, key, at(&format!("/{key}")));
     }

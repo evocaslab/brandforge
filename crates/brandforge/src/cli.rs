@@ -12,15 +12,20 @@ use crate::assets::{self, Request};
 use crate::bootstrap::bootstrap;
 use crate::build;
 use crate::check;
+use crate::family::{self, FamilyInit};
 use crate::formats::{self, Format};
 use crate::from_image::from_image;
+use crate::install;
 use crate::light::Notice;
 use crate::load::{ConfigError, find_kit, load_brand};
 use crate::migrate::{Migration, migrate};
 use crate::model::Theme;
+use crate::options;
 use crate::report;
 use crate::scaffold::{LightInit, init_kit, init_light};
+use crate::sketch::Shape;
 use crate::text::json_string;
+use crate::upgrade;
 
 /// The version of every `--json` output shape, as its `schema_version` key.
 const JSON_SCHEMA_VERSION: u32 = 1;
@@ -45,6 +50,10 @@ enum Command {
     Init(InitArgs),
     /// Rewrite brand.yaml from schema 1 to the grouped schema 2 (pre-release). Exit 0 ok, 1 not migratable, 2 no kit.
     Migrate(MigrateArgs),
+    /// Bring the vendored family file of a kit up to date, showing the diff.
+    FamilyUpdate(FamilyUpdateArgs),
+    /// Turn a light kit into a full one: the generated drawings become masters. Exit 0 ok, 1 not possible, 2 no kit.
+    Upgrade(UpgradeArgs),
     /// List the export formats: spec and version, always on or opt-in (`exports:` in brand.yaml), outputs.
     Formats {
         /// Print JSON.
@@ -123,10 +132,106 @@ struct BuildArgs {
     /// Change nothing; exit 1 when files are stale.
     #[arg(long)]
     check: bool,
+    /// Also write the copies listed under `install:` in brand.yaml.
+    #[arg(long, conflicts_with = "check")]
+    install: bool,
+}
+
+#[derive(Debug, clap::Args)]
+struct UpgradeArgs {
+    /// The project directory (or the brand/ directory itself) of a light kit.
+    directory: PathBuf,
+    /// Show the diff and the new files; write nothing.
+    #[arg(long)]
+    dry_run: bool,
+}
+
+fn run_upgrade(args: &UpgradeArgs, out: &mut impl Write) -> io::Result<ExitCode> {
+    let kit = match find_kit(&args.directory) {
+        Ok(kit) => kit,
+        Err(error) => return fail(&error, EXIT_USAGE),
+    };
+    let plan = match upgrade::plan(&kit) {
+        Ok(plan) => plan,
+        Err(error) => return fail(&error, EXIT_FINDINGS),
+    };
+    if args.dry_run {
+        write!(out, "{}", plan.diff())?;
+    } else if let Err(error) = upgrade::apply(&kit, &plan) {
+        return fail(&error, EXIT_FINDINGS);
+    }
+    let verb = if args.dry_run {
+        "would create"
+    } else {
+        "created"
+    };
+    if plan.moved {
+        writeln!(
+            out,
+            "note: `mark.motion` ends here; the animated mark and banner are no longer built"
+        )?;
+    }
+    for (path, _) in &plan.files {
+        writeln!(out, "{verb} {}", path.display())?;
+    }
+    if args.dry_run {
+        writeln!(out, "dry run: nothing written")?;
+    } else {
+        writeln!(
+            out,
+            "upgraded {}; comments were not carried over, see git. next: `brandforge build`",
+            plan.brand_file.display()
+        )?;
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
+#[derive(Debug, clap::Args)]
+struct FamilyUpdateArgs {
+    /// The project directory (or the brand/ directory itself) of a kit with `extends:`.
+    directory: PathBuf,
+    /// The family brand file as it is now (in its own repo).
+    #[arg(long)]
+    from: PathBuf,
+    /// Show the diff; write nothing.
+    #[arg(long)]
+    dry_run: bool,
+}
+
+fn run_family_update(args: &FamilyUpdateArgs, out: &mut impl Write) -> io::Result<ExitCode> {
+    let kit = match find_kit(&args.directory) {
+        Ok(kit) => kit,
+        Err(error) => return fail(&error, EXIT_USAGE),
+    };
+    let changes = match family::plan_update(&kit, &args.from) {
+        Ok(changes) => changes,
+        Err(error) => return fail(&error, EXIT_USAGE),
+    };
+    let differing = changes.iter().filter(|change| !change.diff.is_empty());
+    let count = differing.clone().count();
+    for change in differing {
+        write!(out, "{}", change.diff)?;
+    }
+    if count == 0 {
+        writeln!(out, "the family files are current")?;
+    } else if args.dry_run {
+        writeln!(
+            out,
+            "dry run: {count} file(s) would change (nothing written)"
+        )?;
+    } else {
+        match family::apply_update(&kit, &changes) {
+            Ok(notices) => print_notices(&notices)?,
+            Err(error) => return fail(&error, EXIT_FINDINGS),
+        }
+        writeln!(out, "updated {count} file(s); next: `brandforge build`")?;
+    }
+    Ok(ExitCode::SUCCESS)
 }
 
 #[derive(Debug, clap::Args)]
 #[command(group(clap::ArgGroup::new("named").args(["light", "from_image"])))]
+#[command(group(clap::ArgGroup::new("paint").args(["colour", "family", "preview"]).multiple(true)))]
 struct InitArgs {
     /// The project directory (or the brand/ directory itself).
     directory: PathBuf,
@@ -144,13 +249,27 @@ struct InitArgs {
     #[arg(long, requires = "named")]
     name: Option<String>,
     /// Write a light kit: one small brand.yaml, no drawings; `build` makes the mark from the name and the colour.
-    #[arg(long, conflicts_with = "from", requires_all = ["name", "tagline", "colour"])]
+    #[arg(long, conflicts_with = "from", requires_all = ["name", "tagline", "paint"])]
     light: bool,
+    /// The family brand file to inherit colours and the rest from, instead of `--colour` (`--light`).
+    #[arg(long, requires = "light")]
+    family: Option<PathBuf>,
+    /// Write one page of colour and shape options instead of the kit (`--light`; `--colour` then optional).
+    #[arg(long, requires = "light", conflicts_with = "family")]
+    preview: bool,
+    /// The tile of the mark (`--light`; default: from the name).
+    #[arg(long, requires = "light", value_enum)]
+    shape: Option<Shape>,
     /// What it does, in up to 8 words (`--light`).
     #[arg(long, requires = "light")]
     tagline: Option<String>,
     /// The brand colour, #RRGGBB (`--light`).
-    #[arg(long, visible_alias = "color", requires = "light")]
+    #[arg(
+        long,
+        visible_alias = "color",
+        requires = "light",
+        conflicts_with = "family"
+    )]
     colour: Option<String>,
     /// 1 to 3 letters of the mark (`--light`; default: from the name).
     #[arg(long, requires = "light")]
@@ -175,21 +294,59 @@ fn print_notices(notices: &[Notice]) -> io::Result<()> {
 
 /// `init --light`.
 fn run_init_light(args: &InitArgs, out: &mut impl Write) -> io::Result<ExitCode> {
-    // clap requires the three with `--light`.
+    // clap requires the name, the tagline and a colour or a family with `--light`.
     let given = |value: &Option<String>| value.clone().unwrap_or_default();
     let (name, tagline, colour) = (given(&args.name), given(&args.tagline), given(&args.colour));
-    let values = LightInit {
-        name: &name,
-        tagline: &tagline,
-        colour: &colour,
-        letters: args.letters.as_deref(),
-        profile: &args.profile,
+    if args.preview {
+        let values = options::Options {
+            name: &name,
+            tagline: &tagline,
+            colour: args.colour.as_deref(),
+            letters: args.letters.as_deref(),
+            shape: args.shape,
+        };
+        return match options::write(&args.directory, args.force, &values) {
+            Ok(path) => {
+                writeln!(out, "created {}; no kit was written", path.display())?;
+                Ok(ExitCode::SUCCESS)
+            }
+            Err(error) => fail(&error, EXIT_USAGE),
+        };
+    }
+    let done = match &args.family {
+        Some(family) => family::init_family(
+            &args.directory,
+            args.force,
+            &FamilyInit {
+                name: &name,
+                tagline: &tagline,
+                letters: args.letters.as_deref(),
+                shape: args.shape,
+                profile: &args.profile,
+                family,
+            },
+        ),
+        None => init_light(
+            &args.directory,
+            args.force,
+            &LightInit {
+                name: &name,
+                tagline: &tagline,
+                colour: &colour,
+                letters: args.letters.as_deref(),
+                shape: args.shape,
+                profile: &args.profile,
+            },
+        )
+        .map(|(path, notices)| (vec![path], notices)),
     };
-    let (path, notices) = match init_light(&args.directory, args.force, &values) {
+    let (paths, notices) = match done {
         Ok(done) => done,
         Err(error) => return fail(&error, EXIT_USAGE),
     };
-    writeln!(out, "created {}", path.display())?;
+    for path in paths {
+        writeln!(out, "created {}", path.display())?;
+    }
     print_notices(&notices)?;
     writeln!(
         out,
@@ -257,6 +414,8 @@ pub fn run(cli: &Cli, out: &mut impl Write) -> io::Result<ExitCode> {
     match &cli.command {
         Command::Init(args) => run_init(args, out),
         Command::Migrate(args) => run_migrate(args, out),
+        Command::FamilyUpdate(args) => run_family_update(args, out),
+        Command::Upgrade(args) => run_upgrade(args, out),
         Command::Formats { json: true } => {
             let document = FormatsDocument {
                 schema_version: JSON_SCHEMA_VERSION,
@@ -310,11 +469,16 @@ fn run_build(args: &BuildArgs, out: &mut impl Write) -> io::Result<ExitCode> {
     let result = load_brand(&kit)
         .map_err(|error| error.to_string())
         .and_then(|brand| {
-            build::build(&kit, &brand, args.check, true)
-                .map(|report| (report, brand.notices))
-                .map_err(|error| error.to_string())
+            let report =
+                build::build(&kit, &brand, args.check, true).map_err(|error| error.to_string())?;
+            let copies = if args.check || args.install {
+                install::install(&kit, &brand, args.check)?
+            } else {
+                install::Installed::default()
+            };
+            Ok((report, copies, brand.notices))
         });
-    let (report, notices) = match result {
+    let (report, copies, notices) = match result {
         Ok(done) => done,
         Err(message) => return fail(&message, EXIT_FINDINGS),
     };
@@ -322,6 +486,9 @@ fn run_build(args: &BuildArgs, out: &mut impl Write) -> io::Result<ExitCode> {
     if args.check {
         for rel in &report.stale {
             writeln!(out, "stale {rel}")?;
+        }
+        for to in &copies.changed {
+            writeln!(out, "stale copy {to}")?;
         }
         writeln!(
             out,
@@ -343,6 +510,9 @@ fn run_build(args: &BuildArgs, out: &mut impl Write) -> io::Result<ExitCode> {
             report.unchanged.len(),
             report.removed.len()
         )?;
+        for to in &copies.changed {
+            writeln!(out, "installed {to}")?;
+        }
     }
     if let Some(before) = &report.upgraded_from {
         writeln!(
@@ -358,7 +528,7 @@ fn run_build(args: &BuildArgs, out: &mut impl Write) -> io::Result<ExitCode> {
     if let Some(note) = &report.png_skipped {
         writeln!(io::stderr(), "note: {note}")?;
     }
-    let stale = args.check && !report.stale.is_empty();
+    let stale = args.check && !(report.stale.is_empty() && copies.changed.is_empty());
     Ok(ExitCode::from(if stale { EXIT_FINDINGS } else { 0 }))
 }
 

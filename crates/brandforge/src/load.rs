@@ -107,7 +107,7 @@ fn schema_problems(document: &Value, which: Schema) -> Vec<String> {
 }
 
 /// The nearest parent of `directory` with `.git`; without one, the parent of `directory`.
-fn repo_root(directory: &Path) -> PathBuf {
+pub(crate) fn repo_root(directory: &Path) -> PathBuf {
     directory
         .ancestors()
         .find(|dir| dir.join(".git").exists())
@@ -116,7 +116,10 @@ fn repo_root(directory: &Path) -> PathBuf {
         .to_path_buf()
 }
 
-fn extend(document: Document, source: Option<&Path>) -> Result<inherit::Resolved, ConfigError> {
+pub(crate) fn extend(
+    document: Document,
+    source: Option<&Path>,
+) -> Result<inherit::Resolved, ConfigError> {
     if document
         .get(inherit::EXTENDS_KEY)
         .is_none_or(Value::is_null)
@@ -185,6 +188,7 @@ pub fn parse_brand(text: &str, source: Option<&Path>) -> Result<Brand, ConfigErr
             "brand.yaml: must be a mapping at the top level",
         ));
     };
+    let profile_given = document.contains_key("profile");
     let grouped = version == 2;
     if grouped {
         document = normalise(&document).map_err(|problems| ConfigError { problems })?;
@@ -192,6 +196,7 @@ pub fn parse_brand(text: &str, source: Option<&Path>) -> Result<Brand, ConfigErr
     let mut brand: Brand = serde_json::from_value(Value::Object(document))
         .map_err(|error| ConfigError::one(format!("brand.yaml: {error}")))?;
     brand.family_dirs = resolved.family_dirs;
+    brand.profile_given = profile_given;
 
     let fields = field_problems(&brand);
     if !fields.is_empty() {
