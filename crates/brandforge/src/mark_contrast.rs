@@ -3,39 +3,48 @@
 //! WCAG exempts logos from its contrast minimums, so this is our own rule, with two limits of our own. It reuses the
 //! toolbar calculation on the drawing's best colour: under [`INVISIBLE`] it is practically invisible (an error: a
 //! mark at 1.02:1 on white once passed), under 3:1 it is hard to see (a warning: good-looking marks measured 2.47:1
-//! and 2.49:1). A master with no hex colour (`currentColor`, the implicit black) is not judged, and an unreadable one
-//! is left to the master checks.
+//! and 2.49:1). Only what is really painted counts ([`painted`]); a drawing whose colours are not all known is a note,
+//! never an error, and an unreadable one is left to the master checks.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
+use std::sync::LazyLock;
+
+use regex::{Captures, Regex};
 
 use crate::assets::favicon_source;
 use crate::build::{self, dark_mapping};
+use crate::check::Severity;
 use crate::colour::{Rgb, threshold};
 use crate::extension::best_colour;
 use crate::lockup;
 use crate::model::{Asset, Brand, Form, PairKind, PairLevel};
-use crate::svgtools::{Piece, normalise_hex, recolour, scheme_pieces, used_colours};
+use crate::painted::{self, Painted};
+use crate::svgtools::{Piece, normalise_hex, recolour, scheme_pieces};
 
 /// The house limit under which a drawing is practically invisible on its paper.
 const INVISIBLE: f64 = 1.5;
 
-/// One drawing that no colour makes stand out on one paper.
+static ATTRIBUTE: LazyLock<Option<Regex>> = LazyLock::new(|| {
+    Regex::new(r#"\b(fill|stroke)=(["'])(#[0-9A-Fa-f]{3}(?:[0-9A-Fa-f]{3})?)(["'])"#).ok()
+});
+
+/// One finding: a drawing that no colour makes stand out on one paper, or one that cannot be judged.
 #[derive(Debug)]
 pub struct Faint {
-    /// Under [`INVISIBLE`]: an error rather than a warning.
-    pub invisible: bool,
+    /// An error under [`INVISIBLE`], a warning under 3:1, a note when not judged.
+    pub severity: Severity,
     /// The master's path, relative to the kit.
     pub path: String,
     /// What is wrong, ready to print.
     pub message: String,
 }
 
-/// The colours a drawing shows on the light and on the dark paper.
+/// The SVG a drawing is on the light and on the dark paper.
 struct Shown {
-    light: BTreeSet<String>,
-    dark: BTreeSet<String>,
+    light: String,
+    dark: String,
 }
 
 /// The mark and the favicon that fail on a paper; `None` when the kit has no `paper` role to judge them on.
@@ -68,25 +77,46 @@ pub fn faint(kit: &Path, brand: &Brand) -> Option<Vec<Faint>> {
         let Some(shown) = shown(kit, brand, asset, generated) else {
             continue;
         };
-        for (theme, hex, colours) in [
+        for (theme, hex, svg) in [
             ("light", &paper.light, &shown.light),
             ("dark", &paper.dark, &shown.dark),
         ] {
             let Some(background) = Rgb::parse(hex) else {
                 continue;
             };
-            let Some((colour, value)) = best_colour(colours, background) else {
+            let colours = match painted::colours(svg) {
+                Ok(colours) => over(&colours, background),
+                Err(reason) => {
+                    if let Some(reason) = reason {
+                        let message = format!("{name}: not judged, {reason} ({})", asset.path);
+                        if found.iter().all(|f: &Faint| f.message != message) {
+                            found.push(Faint {
+                                severity: Severity::Note,
+                                path: asset.path.clone(),
+                                message,
+                            });
+                        }
+                    }
+                    continue;
+                }
+            };
+            let Some((colour, value)) = best_colour(&colours, background) else {
                 continue;
             };
             if value < required {
-                let invisible = value < INVISIBLE;
-                let verdict = if invisible {
-                    format!("under {INVISIBLE}:1, practically invisible")
+                let (severity, verdict) = if value < INVISIBLE {
+                    (
+                        Severity::Error,
+                        format!("under {INVISIBLE}:1, practically invisible"),
+                    )
                 } else {
-                    format!("under {required}:1, hard to see")
+                    (
+                        Severity::Warning,
+                        format!("under {required}:1, hard to see"),
+                    )
                 };
                 found.push(Faint {
-                    invisible,
+                    severity,
                     path: asset.path.clone(),
                     message: format!(
                         "{name} on the {theme} paper {}: its best colour {} is {value:.2}:1, {verdict} \
@@ -102,43 +132,70 @@ pub fn faint(kit: &Path, brand: &Brand) -> Option<Vec<Faint>> {
     Some(found)
 }
 
-/// The colours of `asset` on each paper. `generated` is the `favicon.svg` cut from it, whose dark style swaps only
+/// What `asset` looks like on each paper. `generated` is the `favicon.svg` cut from it, whose dark style swaps only
 /// the colours painted by a `fill` or `stroke` attribute.
 fn shown(kit: &Path, brand: &Brand, asset: &Asset, generated: bool) -> Option<Shown> {
     let text = fs::read_to_string(kit.join(&asset.path)).ok()?;
     let master = recolour(&lockup::drawn(kit, brand, asset, &text), &BTreeMap::new());
-    let (mut base, mut own_dark) = (String::new(), String::new());
-    for piece in scheme_pieces(&master) {
-        match piece {
-            Piece::Plain(plain) => base.push_str(plain),
-            Piece::Block {
-                dark: true, body, ..
-            } => own_dark.push_str(body),
-            Piece::Block { body, .. } => base.push_str(body),
-        }
-    }
-    let light = used_colours(&base);
-    let mut dark = if generated {
-        let mapping = dark_mapping(brand, Some(asset));
-        light
-            .iter()
-            .map(|colour| {
-                let painted = ["fill", "stroke"].iter().any(|prop| {
-                    master.contains(&format!("{prop}=\"{colour}\""))
-                        || master.contains(&format!("{prop}='{colour}'"))
-                });
-                mapping
-                    .get(&normalise_hex(colour))
-                    .filter(|_| painted)
-                    .unwrap_or(colour)
-                    .clone()
-            })
-            .collect()
+    let dark = if generated {
+        swap_attributes(&master, &dark_mapping(brand, Some(asset)))
     } else if asset.dark {
-        used_colours(&build::dark_version(kit, brand, asset, &master).ok()?)
+        build::dark_version(kit, brand, asset, &master).ok()?
     } else {
-        light.clone()
+        master.clone()
     };
-    dark.extend(used_colours(&own_dark));
-    Some(Shown { light, dark })
+    Some(Shown {
+        light: under_scheme(&master, false),
+        dark: under_scheme(&dark, true),
+    })
+}
+
+/// The SVG as one colour scheme applies it: its own blocks unwrapped in place, the other scheme's dropped. A later
+/// rule for the same class then replaces the earlier one, as in a browser.
+fn under_scheme(svg: &str, dark: bool) -> String {
+    scheme_pieces(svg)
+        .into_iter()
+        .map(|piece| match piece {
+            Piece::Plain(plain) => plain,
+            Piece::Block {
+                dark: block, body, ..
+            } if block == dark => body,
+            Piece::Block { .. } => "",
+        })
+        .collect()
+}
+
+fn swap_attributes(svg: &str, mapping: &BTreeMap<String, String>) -> String {
+    ATTRIBUTE.as_ref().map_or_else(
+        || svg.to_owned(),
+        |attribute| {
+            attribute
+                .replace_all(svg, |found: &Captures<'_>| {
+                    let colour = mapping
+                        .get(&normalise_hex(&found[3]))
+                        .map_or(&found[3], String::as_str);
+                    format!("{}={}{colour}{}", &found[1], &found[2], &found[4])
+                })
+                .into_owned()
+        },
+    )
+}
+
+/// The hex colours seen when `colours` are laid over `background`.
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "a blend of two channels stays within 0 to 255"
+)]
+fn over(colours: &[Painted], background: Rgb) -> BTreeSet<String> {
+    colours
+        .iter()
+        .map(|painted| {
+            let [r, g, b] = std::array::from_fn(|at| {
+                let (top, under) = (f64::from(painted.rgb[at]), f64::from(background.0[at]));
+                (top - under).mul_add(painted.alpha, under).round() as u8
+            });
+            format!("#{r:02X}{g:02X}{b:02X}")
+        })
+        .collect()
 }
