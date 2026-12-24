@@ -67,6 +67,8 @@ fn a_name_a_tagline_and_a_colour_build_the_whole_kit() {
     for name in [
         "mark.svg",
         "mark-dark.svg",
+        "small-mark.svg",
+        "small-mark-dark.svg",
         "wordmark.svg",
         "wordmark-dark.svg",
         "favicon.svg",

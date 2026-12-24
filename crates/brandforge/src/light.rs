@@ -1,7 +1,7 @@
 //! The light kit: `mark:` in a schema-1 `brand.yaml` asks for a generated mark, so a kit needs no master SVG.
 //!
 //! Two steps, both while the brand loads. [`expand`] turns the short file (plain texts, one colour) into a full
-//! schema-1 document, which is then checked like any other kit. [`draw`] adds the mark and the wordmark as assets whose
+//! schema-1 document, which is then checked like any other kit. [`draw`] adds the mark, a small mark and a wordmark as assets whose
 //! SVG text is in [`Brand::made`]; `build` writes them into `generated/`, and every reader of a master finds them there.
 //! The letters are outlines of the Inter semibold subset built into the binary (OFL), so no viewer needs a font.
 
@@ -20,8 +20,12 @@ use crate::svgtools::{inner_and_box, normalise_hex};
 
 /// The key of `brand.yaml` that asks for a generated mark.
 pub const KEY: &str = "mark";
+const NO_COLOUR: &str = "mark: give `colour`, or a `primary` role to draw the mark in";
 const MARK_ID: &str = "mark";
+const SMALL_MARK_ID: &str = "small-mark";
 const WORDMARK_ID: &str = "wordmark";
+/// Width and cap height of the one letter of the small mark: ten whole pixels high at 16 px.
+const SMALL_ROOM: (f64, f64) = (44.0, 40.0);
 const WHITE: Rgb = Rgb([255, 255, 255]);
 /// The dark brand colour is lightened to this ratio on the dark paper.
 const DARK_RATIO: f64 = 7.0;
@@ -67,6 +71,8 @@ pub fn expand(document: &mut Document) -> Result<Spec, String> {
     }
     if let Some(colour) = &spec.colour {
         colour_roles(document, colour)?;
+    } else if !set(document, "roles") {
+        return Err(NO_COLOUR.to_owned());
     }
     Ok(spec)
 }
@@ -283,7 +289,7 @@ fn mark_roles(brand: &Brand) -> Result<(&Role, &'static str, &Role), String> {
     let primary = brand
         .roles
         .get("primary")
-        .ok_or_else(|| format!("{KEY}: give `colour`, or a `primary` role to draw the mark in"))?;
+        .ok_or_else(|| NO_COLOUR.to_owned())?;
     let required = threshold(PairKind::Text, PairLevel::Aa);
     let reads = |fg: &str, bg: &str| {
         Rgb::parse(fg)
@@ -328,7 +334,7 @@ fn asset(id: &str, form: Form, colours: &[&str]) -> Asset {
     }
 }
 
-/// Add the generated mark and wordmark to a brand; a kit with a `mark` master of its own keeps that one.
+/// Add the generated mark, small mark and wordmark to a brand; a kit with a `mark` master of its own keeps that one.
 ///
 /// # Errors
 ///
@@ -363,15 +369,27 @@ fn drawings(brand: &Brand, spec: &Spec) -> Result<Vec<(Asset, String)>, String> 
     let (room, middle) = letter_box(shape);
     let fill = format!("fill=\"{}\"", normalise_hex(&primary.light));
     let ink = normalise_hex(&letter.light);
-    let drawing = tile(shape, 0.0, &fill) + &monogram(face.glyphs(), &letters, room, middle, &ink)?;
     let label = html_escape(name);
-    let mark = format!(
-        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" role=\"img\" aria-label=\"{label}\">\
-         <title>{label}</title>{drawing}</svg>\n"
-    );
+    let on_tile = |letters: &str, room: (f64, f64)| -> Result<String, String> {
+        let drawing =
+            tile(shape, 0.0, &fill) + &monogram(face.glyphs(), letters, room, middle, &ink)?;
+        Ok(format!(
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" role=\"img\" aria-label=\"{label}\">\
+             <title>{label}</title>{drawing}</svg>\n"
+        ))
+    };
+    let mark = on_tile(&letters, room)?;
+    let lacks = |form: Form| brand.assets.iter().all(|asset| asset.form != form);
     let mut made = Vec::new();
-    if face.missing(name).is_empty() && brand.assets.iter().all(|asset| asset.form != Form::Lockup)
-    {
+    if lacks(Form::SmallMark) {
+        // Two letters blur in a 16 px browser tab.
+        let first: String = letters.chars().take(1).collect();
+        made.push((
+            asset(SMALL_MARK_ID, Form::SmallMark, &["primary", letter_name]),
+            on_tile(&first, SMALL_ROOM)?,
+        ));
+    }
+    if face.missing(name).is_empty() && lacks(Form::Lockup) {
         let text_role = banner::text_role(brand).unwrap_or("primary");
         let colour = brand.roles.get(text_role).unwrap_or(primary);
         made.push((

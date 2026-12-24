@@ -21,8 +21,9 @@ it. `build` then makes, next to its usual outputs:
 | File in `generated/` | What it is |
 | --- | --- |
 | `mark.svg`, `mark-dark.svg` | One to three letters on a tile in the brand colour. |
+| `small-mark.svg`, `small-mark-dark.svg` | The first letter alone, larger: two letters blur in a 16 px browser tab. |
 | `wordmark.svg`, `wordmark-dark.svg` | The mark and the name on one line. |
-| `favicon.svg`, `favicon.ico` | From the mark; the SVG follows the colour scheme. |
+| `favicon.svg`, `favicon.ico` | From the small mark; the SVG follows the colour scheme. |
 | `banner.svg`, `banner-dark.svg`, `readme-header.md` | The README header: paste the last one at the top of the README. |
 
 All letters are outlines of the Inter semibold subset in the binary (OFL, Latin and Cyrillic), so no viewer needs a
@@ -50,7 +51,8 @@ default ones. `check` still warns `licence-missing` until the kit has a `legal:`
 with a generated mark gets no browser extension icons.
 
 **A mark of its own later:** add a master SVG with `form: mark` to `assets`. It replaces the generated mark; the
-colours and the font stay. The generated wordmark goes too, so draw a `lockup` if you use it.
+colours and the font stay. The generated small mark and wordmark go too, so draw a `small-mark` or a `lockup` if you
+use them.
 
 `mark:` needs `schema: 1`, and `migrate` refuses such a kit. The short form has its own JSON Schema for editors,
 `crates/brandforge/assets/brand.schema-light.json`; the filled-in file is checked against the schema-1 one.
