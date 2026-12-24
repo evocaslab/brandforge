@@ -77,6 +77,8 @@ const fn is_square_form(form: Form) -> bool {
 pub enum Severity {
     Error,
     Warning,
+    /// What was not checked and why; `--strict` does not fail on it.
+    Note,
 }
 
 impl Severity {
@@ -86,6 +88,7 @@ impl Severity {
         match self {
             Self::Error => "ERROR",
             Self::Warning => "WARNING",
+            Self::Note => "NOTE",
         }
     }
 }
@@ -524,11 +527,12 @@ fn check_mark_contrast(kit: &Path, brand: &Brand, report: &mut Report) {
         return;
     };
     for drawing in faint {
-        if drawing.invisible {
-            report.error("mark-contrast", drawing.message, &drawing.path);
+        let code = if drawing.severity == Severity::Note {
+            "mark-contrast-none"
         } else {
-            report.warning("mark-contrast", drawing.message, &drawing.path);
-        }
+            "mark-contrast"
+        };
+        report.add(code, drawing.severity, drawing.message, &drawing.path);
     }
 }
 
