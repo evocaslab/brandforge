@@ -4,6 +4,7 @@
 #   brandforge book .  write generated/brand-book.html
 # Everything below is a synthetic sample ("Example Co"); replace it with your own brand.
 schema: 1
+profile: web
 
 # Texts are written per language, not translated: every key below must exist for every language in `languages`.
 languages:

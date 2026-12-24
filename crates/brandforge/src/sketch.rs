@@ -37,6 +37,21 @@ pub enum Shape {
     Shield,
 }
 
+impl Shape {
+    /// The word `brand.yaml` and the command line use.
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Circle => "circle",
+            Self::Square => "square",
+            Self::Rounded => "rounded",
+            Self::Hexagon => "hexagon",
+            Self::Leaf => "leaf",
+            Self::Shield => "shield",
+        }
+    }
+}
+
 /// The colours of a brief, each `#RRGGBB`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Palette {

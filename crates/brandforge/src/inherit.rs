@@ -105,12 +105,6 @@ fn rebase_value(value: &mut Value, prefix: &str) {
     *text = join_posix(prefix, &rel);
 }
 
-fn rebase_key(node: &mut Value, key: &str, prefix: &str) {
-    if let Some(value) = node.get_mut(key) {
-        rebase_value(value, prefix);
-    }
-}
-
 fn items(node: Option<&mut Value>) -> impl Iterator<Item = &mut Value> {
     node.and_then(Value::as_array_mut).into_iter().flatten()
 }
@@ -126,44 +120,55 @@ fn values(node: Option<&mut Value>) -> impl Iterator<Item = &mut Value> {
 pub fn rebase(document: &Document, version: i64, prefix: &str) -> Document {
     let mut out = Value::Object(document.clone());
     if !prefix.is_empty() && prefix != "." {
-        for asset in items(out.get_mut("assets")) {
-            rebase_key(asset, "path", prefix);
-            rebase_key(asset, "dark_path", prefix);
-        }
-        let families = if version == 2 {
-            "/tokens/type/families"
-        } else {
-            "/fonts"
-        };
-        for font in values(out.pointer_mut(families)) {
-            rebase_key(font, "license_file", prefix);
-            for file in items(font.get_mut("files")) {
-                rebase_key(file, "path", prefix);
-            }
-        }
-        if let Some(legal) = out.get_mut("legal") {
-            rebase_key(legal, "license_file", prefix);
-            for asset in values(legal.get_mut("assets")) {
-                rebase_key(asset, "license_file", prefix);
-            }
-        }
-        for download in items(out.pointer_mut("/book/downloads")) {
-            rebase_key(download, "path", prefix);
-        }
-        for section in items(out.pointer_mut("/book/sections")) {
-            for file in values(section.get_mut("files")) {
-                rebase_value(file, prefix);
-            }
-        }
-        for item in items(out.pointer_mut("/development/items")) {
-            for variant in items(item.get_mut("variants")) {
-                rebase_key(variant, "path", prefix);
-            }
-        }
+        each_path(&mut out, version, &mut |value| rebase_value(value, prefix));
     }
     match out {
         Value::Object(map) => map,
         _ => Map::new(),
+    }
+}
+
+fn key_path(node: &mut Value, key: &str, visit: &mut dyn FnMut(&mut Value)) {
+    if let Some(value) = node.get_mut(key) {
+        visit(value);
+    }
+}
+
+/// Call `visit` on every value of a brand document that names a file.
+pub(crate) fn each_path(document: &mut Value, version: i64, visit: &mut dyn FnMut(&mut Value)) {
+    for asset in items(document.get_mut("assets")) {
+        key_path(asset, "path", visit);
+        key_path(asset, "dark_path", visit);
+    }
+    let families = if version == 2 {
+        "/tokens/type/families"
+    } else {
+        "/fonts"
+    };
+    for font in values(document.pointer_mut(families)) {
+        key_path(font, "license_file", visit);
+        for file in items(font.get_mut("files")) {
+            key_path(file, "path", visit);
+        }
+    }
+    if let Some(legal) = document.get_mut("legal") {
+        key_path(legal, "license_file", visit);
+        for asset in values(legal.get_mut("assets")) {
+            key_path(asset, "license_file", visit);
+        }
+    }
+    for download in items(document.pointer_mut("/book/downloads")) {
+        key_path(download, "path", visit);
+    }
+    for section in items(document.pointer_mut("/book/sections")) {
+        for file in values(section.get_mut("files")) {
+            visit(file);
+        }
+    }
+    for item in items(document.pointer_mut("/development/items")) {
+        for variant in items(item.get_mut("variants")) {
+            key_path(variant, "path", visit);
+        }
     }
 }
 

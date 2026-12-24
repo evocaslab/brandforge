@@ -6,12 +6,21 @@ COMMANDS
   brandforge init DIR --light --name N --tagline T --colour #RRGGBB [--letters AB] [--profile cli]
       Create a light kit: one small brand.yaml with a `mark:` block, no drawings; build makes the mark, wordmark,
       favicon and README header from it. A colour that is too pale is refused with one that passes.
+  brandforge init DIR --light --name N --tagline T --family FILE [--letters AB] [--shape S] [--profile cli]
+      A light kit of a family: it extends FILE (copied into brand/family/ when FILE is outside the repository).
+  brandforge init DIR --light --preview --name N --tagline T [--colour C] [--letters AB] [--shape S]
+      No kit: one offline page, brandforge-options.html, with colour and shape options at 16, 32 and 200 px.
+  brandforge family-update DIR --from FILE [--dry-run]
+      Bring the copied family file, and the files it names, up to date; prints the diff. --dry-run writes nothing.
   brandforge check DIR [--strict] [--json]
       Validate the kit: schema, contrast in light and dark, assets, SVG rules, reduced motion, colour vision, stale
       generated files. Read-only. --strict turns warnings into a failure.
-  brandforge build DIR [--check]
+  brandforge build DIR [--check | --install]
       Write brand/generated/ (tokens, SVG variants, favicon, PNG/ICO when resvg is installed). Only changed bytes
-      are written. --check writes nothing and lists stale files.
+      are written. --install also writes the copies listed under install: (from: a file of generated/, to: a path
+      from the repository root). --check writes nothing and lists stale files and stale copies.
+  brandforge upgrade DIR [--dry-run]
+      Turn a light kit into a full one: the generated drawings become masters and brand.yaml is written out in full.
   brandforge frames DIR [--out D] [--count N]
       Write one frame sheet per animation (D/<asset id>.html, default brandforge-frames/): frames at even times and
       the still frame, to review motion in a browser. An animation's still: end|SECONDS picks that frame.

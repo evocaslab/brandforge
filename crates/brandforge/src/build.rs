@@ -27,6 +27,7 @@ use crate::extension;
 use crate::legal::{REUSE_FILE, reuse_snippet};
 use crate::lockup;
 use crate::model::{Asset, Brand, Form, Profile, Replay, Theme};
+use crate::motion;
 use crate::raster;
 use crate::svgtools::{
     compose_on_background, dark_recolour, normalise_hex, recolour, to_mono, with_dark_style,
@@ -39,6 +40,9 @@ pub const GENERATED_DIR: &str = "generated";
 pub const PREVIEW_FILE: &str = "brand-book.html";
 /// The `<picture>` for an organisation's profile README (`profile: org` kits only).
 pub const PROFILE_HEADER_FILE: &str = "generated/github/profile-header.md";
+pub const ANIMATED_MARK_FILE: &str = "generated/mark-animated.svg";
+const ANIMATED_BANNER_FILE: &str = "generated/banner-animated.svg";
+const ANIMATED_BANNER_DARK_FILE: &str = "generated/banner-animated-dark.svg";
 pub const CSS_FILE: &str = "generated/tokens.css";
 pub const MANIFEST_FILE: &str = "generated/manifest.json";
 /// The mark fills about 70 % of an opaque app icon (branding practice).
@@ -455,7 +459,8 @@ fn extension_and_banners(
     if let Some(fragment) = extension::fragment(brand) {
         texts.insert(extension::FRAGMENT_FILE.to_owned(), fragment);
     }
-    if let Some(banners) = banners(kit, brand, masters)? {
+    if let Some(mut banners) = banners(kit, brand, masters)? {
+        add_motion(kit, brand, masters, &mut banners, texts)?;
         if brand.profile == Profile::Org
             && let Some((_, header)) = banners
                 .texts
@@ -475,6 +480,48 @@ fn extension_and_banners(
         }));
     }
     Ok(rasters)
+}
+
+/// `mark.motion`: the animated mark, the animated banners, and a README header that shows them. The still files stay.
+fn add_motion(
+    kit: &Path,
+    brand: &Brand,
+    masters: &BTreeMap<String, String>,
+    stills: &mut Banners,
+    texts: &mut IndexMap<String, String>,
+) -> Result<(), BuildError> {
+    let Some(motion) = brand.motion else {
+        return Ok(());
+    };
+    let Some(mark) = first_of_form(brand, Form::Mark) else {
+        return Ok(());
+    };
+    let master = masters.get(&mark.id).ok_or_else(|| fail("no master"))?;
+    let animate = |svg: &str| motion::animate(svg, motion).map_err(fail);
+    let light = animate(&recolour(master, &BTreeMap::new()))?;
+    let dark = animate(&dark_version(kit, brand, mark, master)?)?;
+    let (Some(light), Some(dark)) = (light, dark) else {
+        return Ok(());
+    };
+    let moving = banner::render(kit, brand, Some(&light), Some(&dark)).map_err(fail)?;
+    let renamed = [
+        (banner::BANNER_FILE, ANIMATED_BANNER_FILE),
+        (banner::BANNER_DARK_FILE, ANIMATED_BANNER_DARK_FILE),
+    ];
+    for (path, text) in moving.into_iter().flat_map(|moving| moving.texts) {
+        if let Some((_, to)) = renamed.iter().find(|(from, _)| *from == path) {
+            texts.insert((*to).to_owned(), text);
+        }
+    }
+    for (path, text) in &mut stills.texts {
+        if path == banner::HEADER_FILE {
+            for (from, to) in renamed {
+                *text = text.replace(from, to);
+            }
+        }
+    }
+    texts.insert(ANIMATED_MARK_FILE.to_owned(), light);
+    Ok(())
 }
 
 /// The README banners and social cards from the first `mark` master (dark colours for the dark banner).

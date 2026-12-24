@@ -107,6 +107,31 @@ fn generated_schema_is_stable() {
     );
 }
 
+type Mutation = (&'static str, Box<dyn Fn(&mut Value)>);
+
+fn install_mutations() -> [Mutation; 3] {
+    let install = |name, entry: Value| -> Mutation {
+        (
+            name,
+            Box::new(move |d| d["install"] = json!([entry.clone()])),
+        )
+    };
+    [
+        install(
+            "installed copy",
+            json!({"from": "favicon.svg", "to": "docs/favicon.svg"}),
+        ),
+        install(
+            "installed copy without a destination",
+            json!({"from": "favicon.svg"}),
+        ),
+        install(
+            "installed copy with an unknown key",
+            json!({"from": "a", "to": "b", "at": "c"}),
+        ),
+    ]
+}
+
 #[test]
 fn schemas_agree_on_sample_and_mutations() {
     let rust = brandforge::model::json_schema();
@@ -198,7 +223,7 @@ fn schemas_agree_on_sample_and_mutations() {
             Box::new(|d| d["budgets"] = json!({"svg_bytes": 100})),
         ),
     ];
-    for (name, mutate) in mutations {
+    for (name, mutate) in mutations.into_iter().chain(install_mutations()) {
         let mut doc = base.clone();
         mutate(&mut doc);
         assert_eq!(

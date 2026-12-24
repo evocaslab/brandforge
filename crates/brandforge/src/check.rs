@@ -261,6 +261,13 @@ pub fn run_check(kit: &Path) -> Result<Report, CheckError> {
             report.warning(notice.code, notice.message.as_str(), "brand.yaml");
         }
     }
+    if !brand.profile_given {
+        report.warning(
+            "profile-missing",
+            "no `profile:`, so the kit counts as `web`; name one: web, cli, library, docs or org",
+            "brand.yaml",
+        );
+    }
     check_contrast(kit, &brand, &mut report);
     check_palette(&brand, &mut report);
     check_cvd(&brand, &mut report);

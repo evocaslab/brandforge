@@ -321,7 +321,7 @@ fn brand_yaml(name: &str, palette: &Palette, traced: bool) -> String {
     let mut text = format!(
         "# Started by `brandforge init --from-image`. The colours come from the PNG; the masters are a DRAFT:\n\
          # redraw them as clean vectors (smooth strokes, a 16-unit grid), then drop \"draft\" from the labels.\n\
-         schema: 1\n\n\
+         schema: 1\nprofile: web\n\n\
          languages:\n  - {{code: en, label: EN, name: English}}\ndefault_language: en\n\n\
          name:\n  en: {name_q}\n\
          tagline:\n  en: \"Replace with the tagline.\"\n\

@@ -18,6 +18,7 @@ use crate::colour::{Rgb, ratio, threshold};
 use crate::glyphs::num;
 use crate::inherit::{Document, merge};
 use crate::model::{Asset, Brand, Form, PairKind, PairLevel, Role};
+use crate::motion::Motion;
 use crate::scaffold::PINNED_FONT;
 use crate::sketch::{Shape, monogram, tile};
 use crate::svgtools::{inner_and_box, normalise_hex};
@@ -55,6 +56,8 @@ pub struct Spec {
     pub letters: Option<String>,
     #[serde(default)]
     pub shape: Option<Shape>,
+    #[serde(default)]
+    pub motion: Option<Motion>,
 }
 
 /// The code of the notice `check` already words on its own, from the font the banner really uses.
@@ -118,12 +121,27 @@ fn fill_texts(document: &mut Document) {
         .and_then(Value::as_str)
         .unwrap_or("en")
         .to_owned();
+    // A family may list several languages; a plain text stands for each of them.
+    let mut languages: Vec<String> = document
+        .get("languages")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|entry| entry.get("code").and_then(Value::as_str))
+        .map(str::to_owned)
+        .collect();
+    if languages.is_empty() {
+        languages.push(language);
+    }
     for key in ["name", "tagline", "description", "mission", "vision"] {
         if let Some(value) = document.get_mut(key)
             && value.is_string()
         {
-            let mut texts = Map::new();
-            texts.insert(language.clone(), value.take());
+            let text = value.take();
+            let texts: Map<String, Value> = languages
+                .iter()
+                .map(|code| (code.clone(), text.clone()))
+                .collect();
             *value = Value::Object(texts);
         }
     }
@@ -367,7 +385,12 @@ pub fn draw(brand: &mut Brand, spec: &Spec) -> Result<(), String> {
     if own_mark(brand).is_some() {
         return Ok(());
     }
-    let made = drawings(brand, spec)?;
+    let (drawn, made) = drawings(brand, spec)?;
+    brand.tile = Some(drawn);
+    let motion = spec
+        .motion
+        .unwrap_or_else(|| Motion::default_for(brand.profile));
+    brand.motion = (motion != Motion::Still).then_some(motion);
     for (asset, text) in made {
         brand.made.insert(asset.path.clone(), text);
         brand.assets.push(asset);
@@ -417,13 +440,13 @@ fn notices(brand: &Brand, spec: &Spec) -> Result<Vec<Notice>, String> {
     let mut found = Vec::new();
     let own = own_mark(brand);
     if let Some(asset) = own
-        && (spec.letters.is_some() || spec.shape.is_some())
+        && (spec.letters.is_some() || spec.shape.is_some() || spec.motion.is_some())
     {
         found.push(Notice {
             code: "mark-keys-unused",
             message: format!(
-                "`letters` and `shape` of `{KEY}:` do nothing: the asset {} ({}) is the mark of this kit; remove \
-                 them, or the asset",
+                "`letters`, `shape` and `motion` of `{KEY}:` do nothing: the asset {} ({}) is the mark of this kit; \
+                 remove them, or the asset",
                 asset.id, asset.path
             ),
         });
@@ -462,7 +485,45 @@ fn notices(brand: &Brand, spec: &Spec) -> Result<Vec<Notice>, String> {
     Ok(found)
 }
 
-fn drawings(brand: &Brand, spec: &Spec) -> Result<Vec<(Asset, String)>, String> {
+/// What a generated mark looks like, for comparing marks across kits (`report`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Tile {
+    pub letters: String,
+    pub shape: Shape,
+    /// The light brand colour, `#RRGGBB`.
+    pub colour: String,
+}
+
+/// Marks of one hue within this many degrees look like the same colour.
+const NEAR_HUE: f64 = 30.0;
+/// Below this saturation a colour reads as grey.
+const GREY: f64 = 0.15;
+
+/// Whether two tiles with equal letters and shape would be taken for one another: their colours are near.
+#[must_use]
+pub fn near_colours(first: &str, second: &str) -> bool {
+    let Some((first, second)) = Rgb::parse(first).zip(Rgb::parse(second)) else {
+        return false;
+    };
+    let ([hue, saturation, _], [other_hue, other_saturation, _]) = (hsl(first), hsl(second));
+    match (saturation < GREY, other_saturation < GREY) {
+        (true, true) => true,
+        (false, false) => {
+            let apart = (hue - other_hue).abs();
+            apart.min(6.0 - apart) * 60.0 < NEAR_HUE
+        }
+        _ => false,
+    }
+}
+
+/// The shapes a mark can take, the ones picked from a name first.
+#[must_use]
+pub fn shapes() -> [Shape; 6] {
+    let [rounded, circle, hexagon, leaf, shield] = SHAPES;
+    [rounded, circle, hexagon, leaf, shield, Shape::Square]
+}
+
+fn drawings(brand: &Brand, spec: &Spec) -> Result<(Tile, Vec<(Asset, String)>), String> {
     let name = brand
         .name
         .get(&brand.default_language)
@@ -518,7 +579,12 @@ fn drawings(brand: &Brand, spec: &Spec) -> Result<Vec<(Asset, String)>, String> 
         0,
         (asset(MARK_ID, Form::Mark, &["primary", letter_name]), mark),
     );
-    Ok(made)
+    let drawn = Tile {
+        letters,
+        shape,
+        colour: normalise_hex(&primary.light),
+    };
+    Ok((drawn, made))
 }
 
 /// The mark and the name on one line, 64 units high.

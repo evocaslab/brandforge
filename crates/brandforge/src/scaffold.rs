@@ -9,6 +9,7 @@ use std::path::{Component, Path, PathBuf};
 
 use crate::light::Notice;
 use crate::load::{BRAND_FILE, KIT_DIR, parse_brand};
+use crate::sketch::Shape;
 
 macro_rules! sample {
     ($($name:literal),* $(,)?) => {
@@ -100,6 +101,7 @@ pub struct LightInit<'a> {
     pub tagline: &'a str,
     pub colour: &'a str,
     pub letters: Option<&'a str>,
+    pub shape: Option<Shape>,
     pub profile: &'a str,
 }
 
@@ -128,6 +130,9 @@ pub fn init_light(
     );
     if let Some(letters) = values.letters {
         text = text + "  letters: " + &quoted(letters) + "\n";
+    }
+    if let Some(shape) = values.shape {
+        text = text + "  shape: " + shape.name() + "\n";
     }
     let brand =
         parse_brand(&text, None).map_err(|error| ScaffoldError::Invalid(error.to_string()))?;
