@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=../crates/brandforge/assets/brand.schema.json
 # Brand source of truth for brandforge itself (the tool's own brand kit; R-2611251011-e526).
 # The name lives in brand.config.json; texts below repeat it only where a sentence needs it.
 schema: 1
@@ -82,8 +83,8 @@ assets:
   - {id: lockup-en, form: lockup, path: logo-full-en.svg, dark: false, mono: false, label: {uk: Лого з написом (лат), en: Lockup (Latin)}}
 
 legal:
-  owner: Aleksandr Sizov
-  artwork_license: LicenseRef-All-Rights-Reserved
+  owner: EvoCASLab
+  artwork_license: LicenseRef-Brand
   license_file: legal/all-rights-reserved.txt
 
 # The SVG masters carry their own dark-scheme style block: these are the dark values, kept as they are.

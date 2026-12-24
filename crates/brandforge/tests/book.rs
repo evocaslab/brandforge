@@ -276,6 +276,157 @@ fn folio_writes_the_pair_and_then_reports_unchanged() {
     std::fs::remove_dir_all(&root).unwrap();
 }
 
+/// The fonts of the folio manifest and what was printed, for the sample kit with `edits` in its `brand.yaml`.
+fn folio_fonts(tag: &str, edits: &[(&str, &str)]) -> (Vec<serde_json::Value>, String) {
+    let root = sample(tag);
+    let yaml = root.join("brand/brand.yaml");
+    let mut text = std::fs::read_to_string(&yaml).unwrap();
+    for (from, to) in edits {
+        assert!(text.contains(from), "{from}");
+        text = text.replace(from, to);
+    }
+    std::fs::write(&yaml, text).unwrap();
+    let page = root.join("page");
+    let output = brandforge(&[
+        "book",
+        root.to_str().unwrap(),
+        "--folio",
+        page.to_str().unwrap(),
+    ]);
+    assert!(output.status.success(), "{output:?}");
+    // Notes go to stderr.
+    let said = String::from_utf8(output.stderr).unwrap();
+    let manifest = std::fs::read_to_string(page.join("brand.fragment.json")).unwrap();
+    let manifest: serde_json::Value = serde_json::from_str(&manifest).unwrap();
+    std::fs::remove_dir_all(&root).unwrap();
+    (manifest["fonts"].as_array().unwrap().clone(), said)
+}
+
+#[test]
+fn folio_lists_the_unicode_range_of_a_subset_file_only() {
+    let (fonts, said) = folio_fonts(
+        "folio-range",
+        &[
+            (
+                "inter-regular-subset.woff2, weight: 400}",
+                "inter-regular-subset.woff2, weight: 400, unicode_range: \"U+0000-00FF, U+0131\"}",
+            ),
+            (
+                "inter-semibold-subset.woff2, weight: 600}",
+                "inter-semibold-subset.woff2, weight: 600, unicode_range: null}",
+            ),
+        ],
+    );
+    assert_eq!(fonts[0]["unicode_range"], "U+0000-00FF, U+0131");
+    assert_eq!(fonts[1].get("unicode_range"), None);
+    assert!(!said.contains("unicode-range"), "{said}");
+}
+
+#[test]
+fn folio_lists_a_variable_weight_range_as_a_string() {
+    let (fonts, said) = folio_fonts(
+        "folio-variable",
+        &[
+            (
+                "inter-regular-subset.woff2, weight: 400}",
+                "inter-regular-subset.woff2, weight: \"100 900\"}",
+            ),
+            (
+                "inter-semibold-subset.woff2, weight: 600}",
+                "inter-semibold-subset.woff2, weight: \"900 100\"}",
+            ),
+        ],
+    );
+    assert_eq!(fonts.len(), 1, "{fonts:?}");
+    assert_eq!(fonts[0]["weight"], "100 900");
+    assert!(
+        said.contains("inter-semibold-subset.woff2 not listed"),
+        "{said}"
+    );
+}
+
+/// The overview document has no "Files" section (R-2611242022-878b); the book itself keeps it.
+#[test]
+fn folio_leaves_out_the_files_section_and_the_book_keeps_it() {
+    let root = sample("folio-files");
+    let dir = root.to_str().unwrap();
+    let page = root.join("page");
+    let fragment = root.join("f.html");
+    run_ok(&["book", dir, "--folio", page.to_str().unwrap()]);
+    run_ok(&["book", dir, "--fragment", fragment.to_str().unwrap()]);
+    run_ok(&["book", dir]);
+
+    let folio = std::fs::read_to_string(page.join("brand.fragment.html")).unwrap();
+    assert!(!folio.contains("id=\"brand-files\""));
+    let manifest = std::fs::read_to_string(page.join("brand.fragment.json")).unwrap();
+    let manifest: serde_json::Value = serde_json::from_str(&manifest).unwrap();
+    let ids: Vec<&str> = manifest["sections"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|section| section["id"].as_str().unwrap())
+        .collect();
+    assert!(ids.contains(&"brand-assets"), "{ids:?}");
+    assert!(!ids.contains(&"brand-files"), "{ids:?}");
+
+    let book = std::fs::read_to_string(root.join("brand/generated/brand-book.html")).unwrap();
+    assert!(book.contains("id=\"files\""));
+    let fragment = std::fs::read_to_string(&fragment).unwrap();
+    assert!(fragment.contains("id=\"bk-files\""));
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+/// The element with `id`, cut out as folio's `section_html` does for `sections:` (nested sections stay inside).
+fn cut_section<'a>(html: &'a str, id: &str) -> &'a str {
+    let at = html.find(&format!("id=\"{id}\"")).unwrap();
+    let start = html[..at].rfind("<section").unwrap();
+    let mut depth = 0_usize;
+    for (index, _) in html[start..].match_indices('<') {
+        let rest = &html[start + index..];
+        if rest.starts_with("<section") {
+            depth += 1;
+        } else if rest.starts_with("</section>") {
+            depth -= 1;
+            if depth == 0 {
+                return &html[start..start + index + "</section>".len()];
+            }
+        }
+    }
+    panic!("section {id} is not closed");
+}
+
+#[test]
+fn a_single_folio_section_keeps_the_scoped_css() {
+    let root = sample("folio-section");
+    let page = root.join("page");
+    run_ok(&[
+        "book",
+        root.to_str().unwrap(),
+        "--folio",
+        page.to_str().unwrap(),
+    ]);
+    let html = std::fs::read_to_string(page.join("brand.fragment.html")).unwrap();
+    let css = std::fs::read_to_string(page.join("brand.tokens.css")).unwrap();
+    let manifest = std::fs::read_to_string(page.join("brand.fragment.json")).unwrap();
+    let manifest: serde_json::Value = serde_json::from_str(&manifest).unwrap();
+    // The rules are scoped under `.bk-book`, so the cut-out element itself has to carry the class.
+    let selectors = selectors(&css);
+    assert!(selectors.iter().all(|s| s.contains(".bk-book")));
+    assert!(
+        selectors.iter().any(|s| s == ".bk-book"),
+        "no variables rule"
+    );
+    let sections = manifest["sections"].as_array().unwrap();
+    assert_ne!(sections.len(), 0);
+    for section in sections {
+        let id = section["id"].as_str().unwrap();
+        let cut = cut_section(&html, id);
+        let open = cut.split_once('>').unwrap().0;
+        assert!(open.contains("class=\"bk-book\""), "{id}: {open}");
+    }
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
 const SVG_A: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#0F766E"/></svg>"##;
 const SVG_B: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="10" y="10" width="44" height="44" fill="#B45309"/></svg>"##;
 const DEVELOPMENT: &str = r##"
@@ -321,5 +472,75 @@ fn development_panel_matches_the_python_golden() {
     )
     .unwrap();
     assert_eq!(format!("{panel}\n"), want);
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+fn rule_body<'a>(css: &'a str, selector: &str) -> &'a str {
+    let start = css
+        .find(&format!("{selector}{{"))
+        .map(|i| i + selector.len() + 1)
+        .or_else(|| {
+            css.find(&format!("{selector} {{"))
+                .map(|i| i + selector.len() + 2)
+        })
+        .unwrap_or_else(|| panic!("missing rule for {selector}"));
+    let end = css[start..].find('}').unwrap();
+    &css[start..start + end]
+}
+
+fn assert_chip_rules(css: &str, prefix: &str) {
+    assert!(
+        !css.contains("radius: 999px"),
+        "unexpected pill radius in CSS"
+    );
+    for class in [".badge", ".chip"] {
+        let selector = format!("{prefix}{class}");
+        let body = rule_body(css, &selector);
+        for decl in [
+            "display: inline-flex",
+            "max-width: 100%",
+            "min-width: 0",
+            "overflow-wrap: anywhere",
+            "border-radius: .5rem",
+        ] {
+            assert!(body.contains(decl), "{selector} missing {decl}: {body}");
+        }
+    }
+}
+
+/// Badges and tab filter chips follow the overview chip rules so long labels wrap at 320 px.
+#[test]
+fn badges_and_chips_follow_chip_rules() {
+    let root = sample("chip-rules");
+    let dir = root.to_str().unwrap();
+    let fragment = root.join("fragment.html");
+    let folio = root.join("folio");
+    run_ok(&["book", dir]);
+    run_ok(&["book", dir, "--fragment", fragment.to_str().unwrap()]);
+    run_ok(&["book", dir, "--folio", folio.to_str().unwrap()]);
+
+    let book = std::fs::read_to_string(root.join("brand/generated/brand-book.html")).unwrap();
+    let book_css = book
+        .split_once("<style>")
+        .unwrap()
+        .1
+        .split_once("</style>")
+        .unwrap()
+        .0;
+    assert_chip_rules(book_css, "");
+
+    let frag = std::fs::read_to_string(&fragment).unwrap();
+    let frag_css = frag
+        .split_once("<style>")
+        .unwrap()
+        .1
+        .split_once("</style>")
+        .unwrap()
+        .0;
+    assert_chip_rules(frag_css, ".bk-book ");
+
+    let folio_css = std::fs::read_to_string(folio.join("brand.tokens.css")).unwrap();
+    assert_chip_rules(&folio_css, ".bk-book ");
+
     std::fs::remove_dir_all(&root).unwrap();
 }

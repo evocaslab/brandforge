@@ -1,7 +1,8 @@
 id: t2
 kind: container
-name: "T2 landing: pull request check, jobs gate and rust"
+name: "T2 landing: pull request check, jobs gate and rust (rust also checks dependency licences)"
 parent: brandforge
 tech: "GitHub Actions"
 sources:
   - {kind: file, ref: .github/workflows/check.yml}
+description: "The gate job also checks licences (reuse), the repo dossier and the SVGs of brand/ (svgward, profiles from svgward.toml). Both jobs restore a build cache that only a run on main writes. On a pull request autofix.yml commits what the fixer hooks, lint fixes and regeneration change, runs the gate on that commit and reports it as the required check."

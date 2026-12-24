@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::model::{
     AnimPart, Animation, Asset, Brand, CommentBody, DevItem, DevStatus, Localized, Preset, Still,
-    VOICE_EXPORTS,
+    TokenValue, VOICE_EXPORTS,
 };
 use crate::text::{casefold, py_list, py_repr, short_number};
 
@@ -237,6 +237,21 @@ pub fn field_problems(brand: &Brand) -> Vec<FieldProblem> {
             }
         }
     }
+    for (group, items) in &brand.tokens {
+        for (name, value) in &items.0 {
+            if let TokenValue::Text(text) = value
+                && !crate::tokens::is_safe_css_value(text)
+            {
+                out.push(FieldProblem {
+                    place: format!("tokens.{group}.{name}"),
+                    message: format!(
+                        "token value {} contains characters that cannot sit in a CSS property",
+                        py_repr(text)
+                    ),
+                });
+            }
+        }
+    }
     for (index, asset) in brand.assets.iter().enumerate() {
         animation_problems(index, asset, &mut out);
     }
@@ -329,6 +344,9 @@ fn text_problems(brand: &Brand, codes: &BTreeSet<&str>, out: &mut Vec<String>) {
         ("mission".into(), &brand.mission),
         ("vision".into(), &brand.vision),
     ];
+    if let Some(text) = &brand.description {
+        texts.push(("description".into(), text));
+    }
     for (key, role) in &brand.roles {
         if let Some(text) = &role.meaning {
             texts.push((format!("roles.{key}.meaning"), text));
@@ -624,6 +642,11 @@ fn reference_problems(brand: &Brand, out: &mut Vec<String>) {
     let ids: BTreeSet<&str> = brand.assets.iter().map(|a| a.id.as_str()).collect();
     if ids.len() != brand.assets.len() {
         out.push("assets: duplicate id".to_owned());
+    }
+    if let Some(source) = brand.icons.source.as_deref() {
+        if !ids.contains(source) {
+            out.push(format!("icons.source: unknown asset {}", py_repr(source)));
+        }
     }
 }
 

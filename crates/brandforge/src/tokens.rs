@@ -41,8 +41,24 @@ fn quote(family: &str) -> String {
     if is_generic(family) || bare {
         family.to_owned()
     } else {
-        format!("\"{}\"", family.replace('"', ""))
+        format!(
+            "\"{}\"",
+            family
+                .replace('\\', "\\\\")
+                .replace('"', "")
+                .replace(['\n', '\r'], " ")
+        )
     }
+}
+
+/// Whether a custom token value can sit in a CSS property declaration without breaking out of it.
+#[must_use]
+pub fn is_safe_css_value(text: &str) -> bool {
+    !text.is_empty()
+        && !text.contains([';', '{', '}', '\\', '\n', '\r', '\0'])
+        && !text.contains("/*")
+        && !text.contains("*/")
+        && !text.to_ascii_lowercase().contains("url(")
 }
 
 fn families(font: &Font) -> impl Iterator<Item = &str> {
@@ -261,6 +277,10 @@ pub fn tokens_css(brand: &Brand) -> String {
             items
                 .0
                 .iter()
+                .filter(|(_, value)| match value {
+                    TokenValue::Text(text) => is_safe_css_value(text),
+                    TokenValue::Int(_) | TokenValue::Float(_) => true,
+                })
                 .map(|(name, value)| format!("  --{group}-{name}: {};", css_value(value))),
         );
     }

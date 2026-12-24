@@ -10,7 +10,7 @@
   },
   "own": {
    "kit": "own",
-   "edits": []
+   "edits": [["  owner: EvoCASLab\n", "  owner: Aleksandr Sizov\n"], ["  artwork_license: LicenseRef-Brand\n", "  artwork_license: LicenseRef-All-Rights-Reserved\n"]]
   },
   "sample-uk": {
    "kit": "sample",
@@ -211,7 +211,7 @@
      ],
      [
       "generated/readme-header.md",
-      "<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"brand/generated/banner-dark.svg\">\n  <img alt=\"Example Co\" src=\"brand/generated/banner.svg\" width=\"96\">\n</picture>\n"
+      "<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"tests/data/own-kit/generated/banner-dark.svg\">\n  <img alt=\"Example Co\" src=\"tests/data/own-kit/generated/banner.svg\" width=\"96\">\n</picture>\n"
      ]
     ],
     "cards": [
@@ -245,7 +245,7 @@
      ],
      [
       "generated/readme-header.md",
-      "<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"brand/generated/banner-dark.svg\">\n  <img alt=\"Example Co\" src=\"brand/generated/banner.svg\" width=\"394\">\n</picture>\n"
+      "<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"tests/data/own-kit/generated/banner-dark.svg\">\n  <img alt=\"Example Co\" src=\"tests/data/own-kit/generated/banner.svg\" width=\"394\">\n</picture>\n"
      ]
     ],
     "cards": [
@@ -279,7 +279,7 @@
      ],
      [
       "generated/readme-header.md",
-      "<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"brand/generated/banner-dark.svg\">\n  <img alt=\"Example Co\" src=\"brand/generated/banner.svg\" width=\"399\">\n</picture>\n"
+      "<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"tests/data/own-kit/generated/banner-dark.svg\">\n  <img alt=\"Example Co\" src=\"tests/data/own-kit/generated/banner.svg\" width=\"399\">\n</picture>\n"
      ]
     ],
     "cards": [
@@ -313,7 +313,7 @@
      ],
      [
       "generated/readme-header.md",
-      "<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"brand/generated/banner-dark.svg\">\n  <img alt=\"Example Co\" src=\"brand/generated/banner.svg\" width=\"399\">\n</picture>\n"
+      "<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"tests/data/own-kit/generated/banner-dark.svg\">\n  <img alt=\"Example Co\" src=\"tests/data/own-kit/generated/banner.svg\" width=\"399\">\n</picture>\n"
      ]
     ],
     "cards": [
@@ -347,7 +347,7 @@
      ],
      [
       "generated/readme-header.md",
-      "<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"brand/generated/banner-dark.svg\">\n  <img alt=\"Example Company of Plain Tools and Services for Plain Work International\" src=\"brand/generated/banner.svg\" width=\"1835\">\n</picture>\n"
+      "<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"tests/data/own-kit/generated/banner-dark.svg\">\n  <img alt=\"Example Company of Plain Tools and Services for Plain Work International\" src=\"tests/data/own-kit/generated/banner.svg\" width=\"1835\">\n</picture>\n"
      ]
     ],
     "cards": [
@@ -381,7 +381,7 @@
      ],
      [
       "generated/readme-header.md",
-      "<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"brand/generated/banner-dark.svg\">\n  <img alt=\"Example &amp; &quot;Co&quot; &lt;1&gt; it&#x27;s\" src=\"brand/generated/banner.svg\" width=\"672\">\n</picture>\n"
+      "<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"tests/data/own-kit/generated/banner-dark.svg\">\n  <img alt=\"Example &amp; &quot;Co&quot; &lt;1&gt; it&#x27;s\" src=\"tests/data/own-kit/generated/banner.svg\" width=\"672\">\n</picture>\n"
      ]
     ],
     "cards": [

@@ -4,8 +4,8 @@
   "files": [
     {
       "path": "generated/REUSE.snippet.toml",
-      "bytes": 631,
-      "sha256": "7ce78c0728113e58cbb5ceb085a667f8fe945eb8a39cd9a7afe5eee633d7be93"
+      "bytes": 611,
+      "sha256": "8bbc4d99191d608b6b4f66bcb41d822bff7653c46b544ab136d2e64b34e74e1c"
     },
     {
       "path": "generated/animated-mark-dark.svg",
@@ -29,8 +29,8 @@
     },
     {
       "path": "generated/favicon.svg",
-      "bytes": 764,
-      "sha256": "08a16dce5e7ecd2de143c5e10c771d592880065297f9b036affaf088c1dd4046"
+      "bytes": 775,
+      "sha256": "8554ec4492c612926cc18a327bdb132fc2ac93acc0ec8cc0807372881f31cc94"
     },
     {
       "path": "generated/lockup-en.svg",
@@ -44,8 +44,8 @@
     },
     {
       "path": "generated/mark-dark.svg",
-      "bytes": 579,
-      "sha256": "e4fc8e553140045368b9bd0cf2e09b603106e918c16348e3fdcfd5a451f80237"
+      "bytes": 590,
+      "sha256": "aefa7c0c76194f575ac57dd64c6c9f49c4946b546c5af692509b79f20d0cc413"
     },
     {
       "path": "generated/readme-header.md",
@@ -54,8 +54,8 @@
     },
     {
       "path": "generated/small-mark-dark.svg",
-      "bytes": 580,
-      "sha256": "99af638cf826d6bd0c331b8f67c6621a5e7c883b2de82f4d56f5f6678c25f1e8"
+      "bytes": 591,
+      "sha256": "a0647d6bb0a4a6e5be1b58c0405c88d4b007b0d382bf30c14f59615f3f2d9b15"
     },
     {
       "path": "generated/terminal.json",

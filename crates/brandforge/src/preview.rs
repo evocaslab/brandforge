@@ -180,6 +180,8 @@ pub struct Page<'a> {
     pub scripted: bool,
     /// False: no `@font-face` rules; the host inlines the font files.
     pub embed_fonts: bool,
+    /// False: no "Files" section (the list of kit files), for a host that must not carry one.
+    pub files_section: bool,
 }
 
 impl<'a> Page<'a> {
@@ -191,6 +193,7 @@ impl<'a> Page<'a> {
             idp: idp.to_owned(),
             scripted: true,
             embed_fonts: true,
+            files_section: true,
         }
     }
 
@@ -855,7 +858,12 @@ pub fn custom_sections(page: &Page, kit: &Path) -> io::Result<String> {
                 .filter(|f| !f.is_empty())
                 .or_else(|| section.files.get(&page.brand.default_language))
                 .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "section file"))?;
-            let path = kit.join(rel);
+            let path = locate(kit, rel, &page.brand.family_dirs).ok_or_else(|| {
+                io::Error::new(
+                    io::ErrorKind::PermissionDenied,
+                    format!("section file {rel:?} leaves the kit"),
+                )
+            })?;
             let suffix = path
                 .extension()
                 .map(|e| format!(".{}", e.to_string_lossy()))
@@ -1529,8 +1537,8 @@ fn mime_of(rel: &str) -> &'static str {
     }
 }
 
-fn download_href(kit: &Path, rel: &str, inline: bool) -> Option<String> {
-    let target = kit.join(rel);
+fn download_href(kit: &Path, rel: &str, family_dirs: &[String], inline: bool) -> Option<String> {
+    let target = locate(kit, rel, family_dirs)?;
     if !target.is_file() {
         return None;
     }
@@ -1554,7 +1562,7 @@ fn download_href(kit: &Path, rel: &str, inline: bool) -> Option<String> {
 fn downloads(page: &Page, kit: &Path, inline: bool) -> String {
     let mut items = String::new();
     for download in &page.brand.book.downloads {
-        let Some(href) = download_href(kit, &download.path, inline) else {
+        let Some(href) = download_href(kit, &download.path, &page.brand.family_dirs, inline) else {
             continue;
         };
         let name = html_escape(
@@ -1611,7 +1619,9 @@ fn sections_html(
     out.push_str(&legal(page));
     if brand.book.audience != Audience::Client {
         out.push_str(&resolver(page, &outlined));
-        out.push_str(&files(page, &sizes, &outlined));
+        if page.files_section {
+            out.push_str(&files(page, &sizes, &outlined));
+        }
     }
     Ok(out)
 }

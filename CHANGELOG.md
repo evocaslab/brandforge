@@ -6,8 +6,66 @@ this file is the summary per version.
 
 ## [Unreleased]
 
+### Added
+
+- The README has an "In plain words" section: what brandforge does without jargon, a three-command example and where
+  the comparison breaks ([docs/changelog/2026-12-23-readme-plain-words.md](docs/changelog/2026-12-23-readme-plain-words.md)).
+
 ### Changed
 
+- **Stricter `check`:** the mark and the favicon must show on the kit's `paper`, light and dark. When no colour of one
+  reaches 1.5:1 it is the error `mark-contrast`; from there to under 3:1 it is a warning of the same code (a failure
+  under `--strict`). A kit without a `paper` role gets the warning `mark-contrast-none`. Both limits are house rules
+  (WCAG exempts logos). On a finding, give the mark a dark variant (`dark: true` or `dark_path`), add a plate, or
+  change its colours or `paper`
+  ([docs/changelog/2026-12-24-mark-contrast.md](docs/changelog/2026-12-24-mark-contrast.md)).
+
+- The README says that no release binary is published yet and points to the install from a clone.
+- The README is short: the reference moved, unchanged, to [docs/usage.md](docs/usage.md),
+  [docs/configuration.md](docs/configuration.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
+- A master may carry its own `@media (prefers-color-scheme: dark)` block: `brandforge check` accepts a role's `dark`
+  value there (and reports any other colour in the block), and the dark variant keeps the block as written instead
+  of remapping its colours.
+
+## [0.3.0] - 2026-12-22
+
+First tagged release: everything below landed since 0.2.0 (never tagged). `brandforge --version` prints this version.
+A banner font that lacks a glyph of the name or tagline is reported by `brandforge check` (`banner-glyph-missing`), and
+split Latin and Cyrillic subsets complete each other when the banner is drawn.
+
+### Added
+
+- `brandforge check` warns, per language, on a tagline over 8 words, a tagline that repeats `description` (a new
+  optional identity field), a mission or vision of more than one sentence and a mission over 35 words (`--strict`
+  fails on them).
+- `brandforge readme-logo`: animated light and dark logo SVGs, a 2x PNG fallback, a GIF for fade and colour
+  animations, `<picture>` snippets, tag-pinned URLs for package registries, and checks on the set
+  ([docs/readme-logo.md](docs/readme-logo.md)).
+- `brandforge dev sketch`: three monogram mark candidates from letters, a shape and a palette, written as
+  `development:` variants with a contact sheet
+  ([docs/changelog/2026-12-22-dev-sketch.md](docs/changelog/2026-12-22-dev-sketch.md)).
+- `report` also lists the profile banners and the 1280 x 640 social preview as must-have files of a `profile: org` kit
+  ([docs/changelog/2026-12-22-dev-sketch.md](docs/changelog/2026-12-22-dev-sketch.md)).
+- `icons.source` (schema 2: `outputs.app_icons.source`): the asset the touch icon and icon-192/512 are rendered from,
+  used as drawn ([docs/changelog/2026-12-21-icons-source.md](docs/changelog/2026-12-21-icons-source.md)).
+- `profile: org` for a GitHub organisation: the avatar must-have and `generated/github/profile-header.md`
+  ([docs/changelog/2026-12-21-org-profile.md](docs/changelog/2026-12-21-org-profile.md)).
+- `brandforge init --from-image logo.png`: colours from a raster logo mapped to roles with AA pairs, and a draft
+  master traced with vtracer or potrace when installed
+  ([docs/changelog/2026-12-21-init-from-image.md](docs/changelog/2026-12-21-init-from-image.md)).
+- A kit with no mark of its own may declare `assets: []` and pass `brandforge check`
+  ([docs/changelog/2026-12-21-mark-less-kit.md](docs/changelog/2026-12-21-mark-less-kit.md)).
+- An Explorations variant `path` may be a PNG or JPG: the brand book embeds the picture on light and dark instead of
+  needing an SVG ([docs/changelog/2026-12-19-explorations-raster-variants.md](docs/changelog/2026-12-19-explorations-raster-variants.md)).
+- Release archives carry `THIRD-PARTY-LICENSES.txt`, the licence texts of the Rust crates linked into the binary.
+
+### Changed
+
+- The brand book's `.badge` and `.chip` styles now follow the chip rules (`inline-flex`, `max-width: 100%`,
+  `min-width: 0`, `overflow-wrap: anywhere`, `.5rem` border radius) instead of `999px` pills so long labels wrap at
+  320 px.
+- The folio fragment (`book --folio`) no longer has the "Files" section; the brand book and `--fragment` keep it
+  ([docs/changelog/2026-12-19-folio-unicode-range.md](docs/changelog/2026-12-19-folio-unicode-range.md)).
 - Licence: the code is now `MIT OR Apache-2.0` (was MIT), copyright EvoCASLab; the name and logo are reserved
   (`TRADEMARKS.md`); release archives carry both licence texts
   ([docs/changelog/2026-12-19-licence-option-b.md](docs/changelog/2026-12-19-licence-option-b.md)).
@@ -17,6 +75,21 @@ this file is the summary per version.
 
 ### Fixed
 
+- A folio `sections:` include of single brand sections keeps the fragment's styles: each section of the
+  `book --folio` fragment carries the scope class
+  ([docs/changelog/2026-12-22-folio-section-scope.md](docs/changelog/2026-12-22-folio-section-scope.md)).
+- SVG masters no longer fail `check` or `build` on a number after `Z`, compact arc flags (`a1 1 0 011 1`), a
+  self-closing or prefixed root `<svg/>`, or `<svg` inside a comment; an entity declaration is an `svg-invalid` finding
+  ([docs/changelog/2026-12-21-svgtools-crashes.md](docs/changelog/2026-12-21-svgtools-crashes.md)).
+- `extends:` resolves symlinks before checking that the family file stays inside the repository.
+- `book` checks that `book.downloads[].path` and `book.sections[].files` stay inside the kit (or its `extends:` family
+  directories), refusing `../` and escaping symlinks.
+- `with_dark_style` matches single-quoted `fill='...'` and `stroke='...'` attributes in addition to double-quoted ones.
+- CSS `font-family` quoting escapes backslashes, and custom token values are checked so they cannot break out of a CSS
+  property declaration.
+- `book --folio` lists a font's `unicode_range`, so subset files of one weight no longer overlap, and lists a variable
+  font's weight range instead of dropping the font
+  ([docs/changelog/2026-12-19-folio-unicode-range.md](docs/changelog/2026-12-19-folio-unicode-range.md)).
 - The `$id` of both brand.yaml JSON Schemas points at their place in `crates/brandforge/assets/` (the old URL returned
   404), and the README says how the schemas are maintained
   ([docs/changelog/2026-12-17-after-python-removal.md](docs/changelog/2026-12-17-after-python-removal.md)).

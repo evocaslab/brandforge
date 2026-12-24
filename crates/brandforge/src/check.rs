@@ -25,14 +25,16 @@ use crate::banner;
 use crate::booktext;
 use crate::build::{self, GENERATED_DIR, dark_mapping, outlined_ids};
 use crate::colour::{ContrastRow, Rgb, contrast_rows, cvd_rows, ratio};
+use crate::devtab;
 use crate::extension::toolbar_rows;
 use crate::fonts::{is_ofl, locate, missing_chars, required_for};
 use crate::legal::is_license_ref;
 use crate::load::load_brand;
 use crate::lockup;
+use crate::mark_contrast;
 use crate::model::{Asset, Brand, Font, Form};
 use crate::svgtools::{
-    self, Element, SAFE_TOLERANCE, is_animated, measure_extent, normalise_hex, scan_safety,
+    self, Element, Piece, SAFE_TOLERANCE, is_animated, measure_extent, normalise_hex, scan_safety,
     tile_fill, view_box,
 };
 use crate::terminal::terminal_rows;
@@ -247,6 +249,9 @@ pub fn run_check(kit: &Path) -> Result<Report, CheckError> {
             return Ok(report);
         }
     };
+    for problem in crate::identity::problems(&brand) {
+        report.warning(problem.code, problem.message, &problem.place);
+    }
     check_contrast(kit, &brand, &mut report);
     check_palette(&brand, &mut report);
     check_cvd(&brand, &mut report);
@@ -324,16 +329,36 @@ fn check_development(kit: &Path, brand: &Brand, report: &mut Report) -> Checked 
                     format!("variant file {} does not exist", py_repr(path)),
                     &place,
                 ),
-                Some(target) if suffix(&target) != ".svg" => report.error(
-                    "dev-variant-not-svg",
-                    format!("variant file {} must be .svg", py_repr(path)),
-                    &place,
-                ),
-                Some(target) => check_variant_svg(&read_text(&target)?, &place, report),
+                Some(target) if suffix(&target) == ".svg" => {
+                    check_variant_svg(&read_text(&target)?, &place, report);
+                }
+                Some(target) => check_variant_raster(&target, path, &place, report),
             }
         }
     }
     Ok(())
+}
+
+/// A variant that is not an SVG must be a readable PNG or JPG, as its name says.
+fn check_variant_raster(target: &Path, path: &str, place: &str, report: &mut Report) {
+    let Some(mime) = devtab::raster_mime(path) else {
+        report.error(
+            "dev-variant-not-svg",
+            format!(
+                "variant file {} must be .svg, .png, .jpg or .jpeg",
+                py_repr(path)
+            ),
+            place,
+        );
+        return;
+    };
+    if !fs::read(target).is_ok_and(|bytes| devtab::is_raster(mime, &bytes)) {
+        report.error(
+            "dev-variant-not-raster",
+            format!("variant file {} is not an {mime} file", py_repr(path)),
+            place,
+        );
+    }
 }
 
 fn check_variant_svg(text: &str, place: &str, report: &mut Report) {
@@ -484,7 +509,27 @@ fn check_contrast(kit: &Path, brand: &Brand, report: &mut Report) {
         }
     }
     report.contrast.extend(terminal);
+    check_mark_contrast(kit, brand, report);
     check_banner(kit, brand, report);
+}
+
+/// The mark and the favicon show on the kit's own paper. No `contrast` rows: those mirror the Python reference.
+fn check_mark_contrast(kit: &Path, brand: &Brand, report: &mut Report) {
+    let Some(faint) = mark_contrast::faint(kit, brand) else {
+        report.warning(
+            "mark-contrast-none",
+            "no `paper` role: the mark and the favicon are not checked for visibility",
+            "brand.yaml",
+        );
+        return;
+    };
+    for drawing in faint {
+        if drawing.invisible {
+            report.error("mark-contrast", drawing.message, &drawing.path);
+        } else {
+            report.warning("mark-contrast", drawing.message, &drawing.path);
+        }
+    }
 }
 
 /// The README banner text reads on GitHub's light and dark page; a banner without a font is the mark only.
@@ -792,9 +837,10 @@ fn check_asset(kit: &Path, brand: &Brand, asset: &Asset, report: &mut Report) ->
     check_colours(brand, asset, &text, report, place);
     check_dark_master(kit, brand, asset, report)?;
     check_lockup(kit, brand, asset, report);
-    check_dark_look(brand, asset, &root, report, place)?;
+    check_dark_look(brand, asset, &root, report, place);
     check_motion(asset, &text, report, place);
-    check_safe_zone(asset, &root, report, place)
+    check_safe_zone(asset, &root, report, place);
+    Ok(())
 }
 
 fn check_colours(brand: &Brand, asset: &Asset, text: &str, report: &mut Report, place: &str) {
@@ -809,10 +855,41 @@ fn check_colours(brand: &Brand, asset: &Asset, text: &str, report: &mut Report, 
         );
     }
     let mapping = dark_mapping(brand, Some(asset));
-    let unmapped: Vec<String> = svgtools::used_colours(text)
+    // A dark block holds dark values, the rest of the master light ones.
+    let mut light = String::new();
+    let mut dark = String::new();
+    for piece in svgtools::scheme_pieces(text) {
+        match piece {
+            Piece::Plain(plain) => light.push_str(plain),
+            Piece::Block {
+                dark: true, body, ..
+            } => dark.push_str(body),
+            Piece::Block { whole, .. } => light.push_str(whole),
+        }
+    }
+    let unmapped: Vec<String> = svgtools::used_colours(&light)
         .into_iter()
         .filter(|colour| !mapping.contains_key(colour))
         .collect();
+    let dark_values: BTreeSet<String> = brand
+        .roles
+        .values()
+        .map(|role| svgtools::normalise_hex(&role.dark))
+        .collect();
+    let stray: Vec<String> = svgtools::used_colours(&dark)
+        .into_iter()
+        .filter(|colour| !dark_values.contains(colour))
+        .collect();
+    if !stray.is_empty() {
+        report.warning(
+            "svg-colour-not-a-role",
+            format!(
+                "colours {} in the dark-scheme block match no role's dark value",
+                stray.join(", ")
+            ),
+            place,
+        );
+    }
     if !unmapped.is_empty() {
         report.warning(
             "svg-colour-not-a-role",
@@ -828,13 +905,7 @@ fn check_colours(brand: &Brand, asset: &Asset, text: &str, report: &mut Report, 
 /// A background tile that turns from dark to light (or back) under the colour mapping changes the look.
 ///
 /// A hand-made `dark_path` master is the author's choice; a maskable icon has no dark use.
-fn check_dark_look(
-    brand: &Brand,
-    asset: &Asset,
-    root: &Element,
-    report: &mut Report,
-    place: &str,
-) -> Checked {
+fn check_dark_look(brand: &Brand, asset: &Asset, root: &Element, report: &mut Report, place: &str) {
     if !asset.dark
         || asset
             .dark_path
@@ -843,16 +914,15 @@ fn check_dark_look(
         || asset.accept_dark_look
         || matches!(asset.form, Form::Maskable | Form::Mono)
     {
-        return Ok(());
+        return;
     }
-    let tile = tile_fill(root).map_err(|error| CheckError(format!("{error:?}")))?;
-    let Some(light) = tile else {
-        return Ok(());
+    let Some(light) = tile_fill(root) else {
+        return;
     };
     let mapping = dark_mapping(brand, Some(asset));
     let dark = mapping.get(&light).unwrap_or(&light);
     let (Some(light_rgb), Some(dark_rgb)) = (Rgb::parse(&light), Rgb::parse(dark)) else {
-        return Ok(());
+        return;
     };
     let flipped = (light_rgb.luminance() < MID_LUMINANCE) != (dark_rgb.luminance() < MID_LUMINANCE);
     if flipped && ratio(light_rgb, dark_rgb) >= LOOK_RATIO {
@@ -867,7 +937,6 @@ fn check_dark_look(
             place,
         );
     }
-    Ok(())
 }
 
 fn check_dark_master(kit: &Path, brand: &Brand, asset: &Asset, report: &mut Report) -> Checked {
@@ -969,18 +1038,18 @@ fn check_motion(asset: &Asset, text: &str, report: &mut Report, place: &str) {
     }
 }
 
-fn check_safe_zone(asset: &Asset, root: &Element, report: &mut Report, place: &str) -> Checked {
+fn check_safe_zone(asset: &Asset, root: &Element, report: &mut Report, place: &str) {
     let Some(radius) = asset
         .safe_radius
         .filter(|radius| *radius != 0.0)
         .or_else(|| safe_radius_of(asset.form))
     else {
-        return Ok(());
+        return;
     };
     let view = view_box(root);
-    let extent = measure_extent(root).map_err(|error| CheckError(format!("{error:?}")))?;
+    let extent = measure_extent(root);
     let (Some(view), Some(extent)) = (view, extent) else {
-        return Ok(());
+        return;
     };
     let limit = radius * view[2].min(view[3]);
     if extent.reach > limit + SAFE_TOLERANCE * view[2] {
@@ -1008,7 +1077,6 @@ fn check_safe_zone(asset: &Asset, root: &Element, report: &mut Report, place: &s
             place,
         );
     }
-    Ok(())
 }
 
 fn check_generated(kit: &Path, brand: &Brand, report: &mut Report) {
@@ -1049,5 +1117,26 @@ fn check_generated(kit: &Path, brand: &Brand, report: &mut Report) {
                 );
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// An SVG that declares an entity is a finding, not a failure of the run.
+    #[test]
+    fn entity_declaration_is_a_finding() {
+        let text = "<!DOCTYPE svg [<!ENTITY a \"b\">]><svg viewBox=\"0 0 1 1\">&a;</svg>";
+        let mut report = Report {
+            findings: Vec::new(),
+            contrast: Vec::new(),
+        };
+        check_variant_svg(text, "mark.svg", &mut report);
+        assert!(
+            report.findings.iter().any(|f| f.code == "svg-invalid"),
+            "{:?}",
+            report.findings
+        );
     }
 }

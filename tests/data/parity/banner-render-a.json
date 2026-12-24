@@ -10,7 +10,7 @@
   },
   "own": {
    "kit": "own",
-   "edits": []
+   "edits": [["  owner: EvoCASLab\n", "  owner: Aleksandr Sizov\n"], ["  artwork_license: LicenseRef-Brand\n", "  artwork_license: LicenseRef-All-Rights-Reserved\n"]]
   },
   "sample-uk": {
    "kit": "sample",
@@ -211,7 +211,7 @@
      ],
      [
       "generated/readme-header.md",
-      "<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"brand/generated/banner-dark.svg\">\n  <img alt=\"Example Co\" src=\"brand/generated/banner.svg\" width=\"399\">\n</picture>\n"
+      "<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"tests/data/own-kit/generated/banner-dark.svg\">\n  <img alt=\"Example Co\" src=\"tests/data/own-kit/generated/banner.svg\" width=\"399\">\n</picture>\n"
      ]
     ],
     "cards": [
@@ -245,7 +245,7 @@
      ],
      [
       "generated/readme-header.md",
-      "<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"brand/generated/banner-dark.svg\">\n  <img alt=\"Example Co\" src=\"brand/generated/banner.svg\" width=\"279\">\n</picture>\n"
+      "<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"tests/data/own-kit/generated/banner-dark.svg\">\n  <img alt=\"Example Co\" src=\"tests/data/own-kit/generated/banner.svg\" width=\"279\">\n</picture>\n"
      ]
     ],
     "cards": [
@@ -279,7 +279,7 @@
      ],
      [
       "generated/readme-header.md",
-      "<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"brand/generated/banner-dark.svg\">\n  <img alt=\"Example Co\" src=\"brand/generated/banner.svg\" width=\"399\">\n</picture>\n"
+      "<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"tests/data/own-kit/generated/banner-dark.svg\">\n  <img alt=\"Example Co\" src=\"tests/data/own-kit/generated/banner.svg\" width=\"399\">\n</picture>\n"
      ]
     ],
     "cards": [
@@ -313,7 +313,7 @@
      ],
      [
       "generated/readme-header.md",
-      "<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"brand/generated/banner-dark.svg\">\n  <img alt=\"brandforge\" src=\"brand/generated/banner.svg\" width=\"401\">\n</picture>\n"
+      "<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"tests/data/own-kit/generated/banner-dark.svg\">\n  <img alt=\"brandforge\" src=\"tests/data/own-kit/generated/banner.svg\" width=\"401\">\n</picture>\n"
      ]
     ],
     "cards": [
@@ -347,7 +347,7 @@
      ],
      [
       "generated/readme-header.md",
-      "<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"brand/generated/banner-dark.svg\">\n  <img alt=\"brandforge\" src=\"brand/generated/banner.svg\" width=\"281\">\n</picture>\n"
+      "<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"tests/data/own-kit/generated/banner-dark.svg\">\n  <img alt=\"brandforge\" src=\"tests/data/own-kit/generated/banner.svg\" width=\"281\">\n</picture>\n"
      ]
     ],
     "cards": [
@@ -381,7 +381,7 @@
      ],
      [
       "generated/readme-header.md",
-      "<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"brand/generated/banner-dark.svg\">\n  <img alt=\"Приклад Ко\" src=\"brand/generated/banner.svg\" width=\"565\">\n</picture>\n"
+      "<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"tests/data/own-kit/generated/banner-dark.svg\">\n  <img alt=\"Приклад Ко\" src=\"tests/data/own-kit/generated/banner.svg\" width=\"565\">\n</picture>\n"
      ]
     ],
     "cards": [

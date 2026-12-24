@@ -10,7 +10,7 @@
   },
   "own": {
    "kit": "own",
-   "edits": []
+   "edits": [["  owner: EvoCASLab\n", "  owner: Aleksandr Sizov\n"], ["  artwork_license: LicenseRef-Brand\n", "  artwork_license: LicenseRef-All-Rights-Reserved\n"]]
   },
   "sample-uk": {
    "kit": "sample",
@@ -1591,7 +1591,7 @@
    "face": false
   },
   {
-   "file": "brand/fonts/OFL-Inter.txt",
+   "file": "tests/data/own-kit/fonts/OFL-Inter.txt",
    "face": false
   },
   {

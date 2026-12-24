@@ -104,12 +104,16 @@ fn background_for_on(node: &Value) -> Value {
 /// The schema-2 `outputs` block: `icons.background_role` and `exports`.
 fn outputs(old: &Document) -> Document {
     let mut out = Map::new();
-    if let Some(role) = old
-        .get("icons")
-        .and_then(|icons| icons.get("background_role"))
-    {
+    let icon = |key: &str| old.get("icons").and_then(|icons| icons.get(key));
+    let (role, source) = (icon("background_role"), icon("source"));
+    if role.is_some() || source.is_some() {
         let mut icons = Map::new();
-        icons.insert("background_role".to_owned(), role.clone());
+        if let Some(role) = role {
+            icons.insert("background_role".to_owned(), role.clone());
+        }
+        if let Some(source) = source {
+            icons.insert("source".to_owned(), source.clone());
+        }
         out.insert("app_icons".to_owned(), Value::Object(icons));
     }
     carry(old, "exports", &mut out, "exports", truthy);
