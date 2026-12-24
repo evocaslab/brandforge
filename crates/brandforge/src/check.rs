@@ -31,6 +31,7 @@ use crate::fonts::{is_ofl, locate, missing_chars, required_for};
 use crate::legal::is_license_ref;
 use crate::load::load_brand;
 use crate::lockup;
+use crate::mark_contrast;
 use crate::model::{Asset, Brand, Font, Form};
 use crate::svgtools::{
     self, Element, Piece, SAFE_TOLERANCE, is_animated, measure_extent, normalise_hex, scan_safety,
@@ -508,7 +509,23 @@ fn check_contrast(kit: &Path, brand: &Brand, report: &mut Report) {
         }
     }
     report.contrast.extend(terminal);
+    check_mark_contrast(kit, brand, report);
     check_banner(kit, brand, report);
+}
+
+/// The mark and the favicon show on the kit's own paper. No `contrast` rows: those mirror the Python reference.
+fn check_mark_contrast(kit: &Path, brand: &Brand, report: &mut Report) {
+    let Some(faint) = mark_contrast::faint(kit, brand) else {
+        report.warning(
+            "mark-contrast-none",
+            "no `paper` role: the mark and the favicon are not checked for visibility",
+            "brand.yaml",
+        );
+        return;
+    };
+    for drawing in faint {
+        report.error("mark-contrast", drawing.message, &drawing.path);
+    }
 }
 
 /// The README banner text reads on GitHub's light and dark page; a banner without a font is the mark only.
