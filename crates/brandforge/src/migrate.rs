@@ -173,7 +173,7 @@ fn to_schema_2(old: &Document) -> Document {
     if let Some(book) = old.get("book").filter(|book| truthy(book)) {
         out.insert("book".to_owned(), background_for_on(book));
     }
-    for key in ["development", "legal"] {
+    for key in ["development", "legal", "install"] {
         carry(old, key, &mut out, key, truthy);
     }
     out

@@ -1148,6 +1148,30 @@
       "pattern": "^#[0-9A-Fa-f]{6}$",
       "type": "string"
     },
+    "Install": {
+      "additionalProperties": false,
+      "description": "One copy of a generated file at the place that uses it.",
+      "properties": {
+        "from": {
+          "description": "The file, from `generated/`.",
+          "minLength": 1,
+          "title": "From",
+          "type": "string"
+        },
+        "to": {
+          "description": "The copy, from the repository root.",
+          "minLength": 1,
+          "title": "To",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "title": "Install",
+      "type": "object"
+    },
     "Icons": {
       "additionalProperties": false,
       "properties": {
@@ -1800,6 +1824,15 @@
         "show_development": false,
         "development_label": null
       }
+    },
+    "install": {
+      "default": [],
+      "description": "Copies of generated files that `build --install` writes and `build --check` compares.",
+      "items": {
+        "$ref": "#/$defs/Install"
+      },
+      "title": "Install",
+      "type": "array"
     },
     "development": {
       "anyOf": [

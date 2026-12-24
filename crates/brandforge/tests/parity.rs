@@ -194,6 +194,18 @@ fn schemas_agree_on_sample_and_mutations() {
         ),
         ("empty export list", Box::new(|d| d["exports"] = json!([]))),
         (
+            "installed copy",
+            Box::new(|d| d["install"] = json!([{"from": "favicon.svg", "to": "docs/favicon.svg"}])),
+        ),
+        (
+            "installed copy without a destination",
+            Box::new(|d| d["install"] = json!([{"from": "favicon.svg"}])),
+        ),
+        (
+            "installed copy with an unknown key",
+            Box::new(|d| d["install"] = json!([{"from": "a", "to": "b", "at": "c"}])),
+        ),
+        (
             "budget ok",
             Box::new(|d| d["budgets"] = json!({"svg_bytes": 100})),
         ),

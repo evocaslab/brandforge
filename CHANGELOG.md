@@ -6,6 +6,20 @@ this file is the summary per version.
 
 ## [Unreleased]
 
+### Added
+
+- **Family members of a light kit:** `init --light --family <file>` writes a kit with only its name, tagline, letters
+  and shape on top of a shared family file; `family-update` brings a vendored family file up to date and shows the diff.
+- `report` lists marks of different repositories that look the same (letters, shape, near hue) and names a free choice.
+- **`upgrade`:** turns a light kit into a full one; the drawings become masters and the mark looks the same.
+- **`install:`** in brand.yaml and `build --install`: copies of generated files (a docs favicon, the README header);
+  `build --check` fails when a copy differs ([docs/changelog/2026-12-24-kit-modes.md](docs/changelog/2026-12-24-kit-modes.md)).
+
+### Changed
+
+- `check` warns (`profile-missing`) on a kit that names no `profile:`, so `check --strict` fails on it; `init` always
+  writes one.
+
 ## [0.4.0] - 2026-12-24
 
 The first tagged release. It also carries everything listed under 0.3.0, which was never tagged.

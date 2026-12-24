@@ -15,6 +15,7 @@ mod export_validators;
 mod from_image;
 mod icon_source;
 mod identity;
+mod kit_modes;
 mod legal;
 mod light_kit;
 mod long_form;

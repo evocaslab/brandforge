@@ -1,6 +1,7 @@
 # brand.yaml, schema 2 (pre-release). Migrated by `brandforge migrate`; comments of the schema-1 file are
 # not carried over (see git history).
 schema: 2
+profile: web
 languages:
 - code: uk
   label: UA
