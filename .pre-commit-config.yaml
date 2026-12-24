@@ -57,6 +57,13 @@ repos:
     hooks:
       - id: dossier
 
+  - repo: https://github.com/evocaslab/svgward
+    # SVG safety allowlist, and the class profiles of svgward.toml, for our own brand kit (prek builds it with cargo).
+    rev: 6ee95dfbf77f466f2b64ef78d1275d6bebe84127 # main after v0.3.0
+    hooks:
+      - id: svgward
+        files: ^brand/.*\.svg$
+
   - repo: local
     # The same cargo and needs versions the gate uses.
     hooks:

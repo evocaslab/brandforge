@@ -1,0 +1,14 @@
+# svgward class profiles by path (the `svgward` hook): files no rule matches get the safety allowlist only.
+# Not under `logo` yet: the full logos (they hold <text>), the lockups and banners (size, fixed width) and the
+# animated marks (an endless loop that animates `fill`).
+
+[[rules]]
+paths = [
+  "brand/favicon.svg",
+  "brand/logo-mark.svg",
+  "brand/logo-mark-mono.svg",
+  "brand/generated/favicon.svg",
+  "brand/generated/mark-dark.svg",
+  "brand/generated/small-mark-dark.svg",
+]
+profile = "logo"
