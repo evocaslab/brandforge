@@ -19,6 +19,22 @@ this file is the summary per version.
 - **`install:`** in brand.yaml and `build --install`: copies of generated files (a docs favicon, the README header);
   `build --check` fails when a copy differs ([docs/changelog/2026-12-24-kit-modes.md](docs/changelog/2026-12-24-kit-modes.md)).
 
+### Fixed
+
+- `build`, `book` and `frames` refuse a master whose path leaves the kit and its family folders, as `check` does.
+- `family-update` no longer writes through a link that leads out of the vendored family folder.
+- Files inherited from a family are found when a command runs from inside the kit (`check .`).
+- `init --from-image` uses a `potrace` trace (it was always replaced by the placeholder disc), and a name with `&`, `<`
+  or quotes gives valid SVG masters.
+- `init --from` quotes a name that YAML would read as something else.
+- `migrate` keeps `description`.
+- A declared asset with `id: favicon` and an `animation` is written to `generated/favicon.svg`.
+- `readme-logo` takes an animated lockup master that has a `viewBox` and no `width` or `height`.
+- `resolve` names the generated file of a lockup whose text is drawn as paths.
+- `check` judges the contrast of the favicon on a kit whose only mark is a `small-mark`, so such a kit may now get
+  `mark-contrast`.
+- `report` shows `errors`, not `ok`, for a kit that cannot be checked or built.
+
 ### Changed
 
 - `check` warns (`profile-missing`) on a kit that names no `profile:`, so `check --strict` fails on it; `init` always

@@ -24,6 +24,7 @@ use crate::assets::{RecordTheme, favicon_source, records_with};
 use crate::banner::{self, Banners};
 use crate::exporters;
 use crate::extension;
+use crate::fonts::locate;
 use crate::legal::{REUSE_FILE, reuse_snippet};
 use crate::lockup;
 use crate::model::{Asset, Brand, Form, Profile, Replay, Theme};
@@ -180,9 +181,11 @@ pub fn dark_mapping(brand: &Brand, asset: Option<&Asset>) -> BTreeMap<String, St
 ///
 /// # Errors
 ///
-/// The file is missing or not UTF-8 text.
-pub fn read_master(kit: &Path, rel: &str) -> Result<String, BuildError> {
-    fs::read_to_string(kit.join(rel))
+/// The path leaves the kit and its family directories, or the file is missing or not UTF-8 text.
+pub fn read_master(kit: &Path, brand: &Brand, rel: &str) -> Result<String, BuildError> {
+    let path = locate(kit, rel, &brand.family_dirs)
+        .ok_or_else(|| fail(format!("master {rel} leaves the kit directory")))?;
+    fs::read_to_string(path)
         .map_err(|error| fail(format!("cannot read master {rel}: {}", io_text(&error))))
 }
 
@@ -192,10 +195,10 @@ pub fn read_master(kit: &Path, rel: &str) -> Result<String, BuildError> {
 ///
 /// As [`read_master`].
 pub fn asset_text(kit: &Path, brand: &Brand, asset: &Asset) -> Result<String, BuildError> {
-    brand
-        .made
-        .get(&asset.path)
-        .map_or_else(|| read_master(kit, &asset.path), |text| Ok(text.clone()))
+    brand.made.get(&asset.path).map_or_else(
+        || read_master(kit, brand, &asset.path),
+        |text| Ok(text.clone()),
+    )
 }
 
 /// The dark SVG of an asset: its own dark master when it lists one, else the light text remapped.
@@ -210,7 +213,7 @@ pub fn dark_version(
     light_text: &str,
 ) -> Result<String, BuildError> {
     if let Some(dark_path) = &asset.dark_path {
-        let master = read_master(kit, dark_path)?;
+        let master = read_master(kit, brand, dark_path)?;
         return Ok(recolour(
             &lockup::drawn(kit, brand, asset, &master),
             &BTreeMap::new(),
@@ -339,7 +342,11 @@ pub fn plan(kit: &Path, brand: &Brand) -> Result<Plan, BuildError> {
     let outlined = outlined_ids(kit, brand);
     let asset_by_id = |id: &str| brand.assets.iter().find(|asset| asset.id == id);
     for record in records_with(brand, |asset| outlined.contains(&asset.id)) {
-        if !record.generated || record.id == "favicon" {
+        // The favicon no asset declares is cut further down; a declared one, whatever its id, is written here.
+        let cut_later = record.id == "favicon"
+            && record.form == Form::Favicon
+            && first_of_form(brand, Form::Favicon).is_none();
+        if !record.generated || cut_later {
             continue;
         }
         if let Some(text) = brand
@@ -367,7 +374,7 @@ pub fn plan(kit: &Path, brand: &Brand) -> Result<Plan, BuildError> {
                 Some(owner) => {
                     let dark_path = owner.dark_path.as_deref().unwrap_or_default();
                     let dark_source =
-                        lockup::drawn(kit, brand, owner, &read_master(kit, dark_path)?);
+                        lockup::drawn(kit, brand, owner, &read_master(kit, brand, dark_path)?);
                     let dark_source = match &owner.animation {
                         Some(spec) => {
                             animation::render(&dark_source, spec).map_err(|error| fail(error.0))?
@@ -384,12 +391,14 @@ pub fn plan(kit: &Path, brand: &Brand) -> Result<Plan, BuildError> {
         texts.insert(record.path.clone(), text);
     }
     let favicon_id = favicon_source(brand);
+    let favicon_file = format!("{GENERATED_DIR}/favicon.svg");
     if let Some(id) = favicon_id
         && first_of_form(brand, Form::Favicon).is_none()
+        && !texts.contains_key(&favicon_file)
     {
         let master = masters.get(id).ok_or_else(|| fail("no master"))?;
         texts.insert(
-            format!("{GENERATED_DIR}/favicon.svg"),
+            favicon_file,
             with_dark_style(master, &dark_mapping(brand, asset_by_id(id))),
         );
     }

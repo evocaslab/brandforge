@@ -84,7 +84,7 @@ pub fn faint(kit: &Path, brand: &Brand) -> Judged {
         .flatten()
         .and_then(|id| brand.assets.iter().find(|asset| asset.id == id));
     let mut judged = Judged::default();
-    if mark.is_none() && own_favicon.is_none() {
+    if mark.is_none() && own_favicon.is_none() && source.is_none() {
         return judged;
     }
     let paper = brand.roles.get("paper");
