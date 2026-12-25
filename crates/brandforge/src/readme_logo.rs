@@ -32,7 +32,9 @@ use crate::model::{Animation, Asset, Brand, Form, Preset, Theme};
 use crate::raster;
 use crate::sheet;
 use crate::still;
-use crate::svgtools::{Piece, inner_and_box, normalise_hex, scan_safety, scheme_pieces};
+use crate::svgtools::{
+    Piece, inner_and_box, normalise_hex, parse, scan_safety, scheme_pieces, view_box,
+};
 
 pub const DIR: &str = "readme-logo";
 pub const ANIMATED_FILE: &str = "readme-logo/logo-animated.svg";
@@ -182,16 +184,19 @@ fn plate(svg: &str, background: &str, radius: u32) -> Result<(String, u32, u32),
     ))
 }
 
-/// The whole-pixel `width` and `height` of a banner's root element.
+/// The size in whole pixels: the root's `width` and `height` (a composed banner has both), else its `viewBox`'s (a
+/// lockup master needs no size).
 fn size_of(svg: &str) -> Result<(u32, u32), LogoError> {
-    let root = svg.split_once('>').map_or(svg, |(open, _)| open);
-    let read = |name: &str| {
-        root.split_once(&format!(" {name}=\""))
-            .and_then(|(_, rest)| rest.split_once('"'))
-            .and_then(|(value, _)| value.parse::<u32>().ok())
-            .ok_or_else(|| fail(format!("the logo has no whole-pixel {name}")))
-    };
-    Ok((read("width")?, read("height")?))
+    let root = parse(svg).map_err(fail)?;
+    let whole = |name: &str| root.get(name).and_then(|value| value.parse::<u32>().ok());
+    if let (Some(width), Some(height)) = (whole("width"), whole("height")) {
+        return Ok((width, height));
+    }
+    let pixels = |length: f64| format!("{:.0}", length.ceil()).parse::<u32>().ok();
+    view_box(&root)
+        .and_then(|view| Some((pixels(view[2])?, pixels(view[3])?)))
+        .filter(|&(width, height)| width > 0 && height > 0)
+        .ok_or_else(|| fail("the logo has no size: no whole-pixel width and height, no viewBox"))
 }
 
 /// Only opacity and paint: `resvg` 0.45.1 ignores `pathLength` (so `draw-in` frames come out dashed), the CSS

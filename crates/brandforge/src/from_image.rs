@@ -16,6 +16,7 @@ use std::process::{Command, Stdio};
 use regex::Regex;
 use resvg::tiny_skia::Pixmap;
 
+use crate::banner::html_escape;
 use crate::bootstrap::Guess;
 use crate::colour::{Rgb, delta_e, ratio};
 use crate::load::{BRAND_FILE, KIT_DIR};
@@ -352,10 +353,9 @@ fn brand_yaml(name: &str, palette: &Palette, traced: bool) -> String {
 /// A plain disc in the primary colour: the placeholder when nothing can trace the PNG.
 fn placeholder(primary: Rgb, name: &str) -> String {
     format!(
-        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" role=\"img\" aria-label={label}><title>{title}</title><circle cx=\"32\" cy=\"32\" r=\"22\" fill=\"{}\"/></svg>",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" role=\"img\" aria-label=\"{label}\"><title>{label}</title><circle cx=\"32\" cy=\"32\" r=\"22\" fill=\"{}\"/></svg>",
         primary.hex(),
-        label = quoted(name),
-        title = name.replace('&', "&amp;").replace('<', "&lt;"),
+        label = html_escape(name),
     )
 }
 
@@ -447,11 +447,15 @@ fn trace(png: &Path, pixmap: &Pixmap, palette: &Palette) -> Option<(&'static str
 
 /// The traced SVG with a `viewBox` (tracers often write only `width` and `height`); `None` when it is not usable.
 fn fit(svg: &str, width: u32, height: u32, name: &str) -> Option<String> {
-    roxmltree::Document::parse(svg).ok()?;
+    // Not `roxmltree`'s default parser: it refuses the DOCTYPE `potrace` writes.
+    crate::svgtools::parse(svg).ok()?;
     if svg.contains("<script") {
         return None;
     }
-    let open = Regex::new(r"<svg\b[^>]*>").ok()?.find(svg)?;
+    let pattern = Regex::new(r"<svg\b[^>]*>").ok()?;
+    // Only the root element is kept: `check` reads the DOCTYPE's address as an external reference.
+    let svg = svg.get(pattern.find(svg)?.start()..)?;
+    let open = pattern.find(svg)?;
     let mut tag = open.as_str().to_owned();
     if !tag.contains("viewBox") {
         tag = tag.replacen("<svg", &format!("<svg viewBox=\"0 0 {width} {height}\""), 1);
@@ -459,14 +463,11 @@ fn fit(svg: &str, width: u32, height: u32, name: &str) -> Option<String> {
     if !tag.contains("role=") {
         tag = tag.replacen(
             "<svg",
-            &format!("<svg role=\"img\" aria-label={}", quoted(name)),
+            &format!("<svg role=\"img\" aria-label=\"{}\"", html_escape(name)),
             1,
         );
     }
-    let title = format!(
-        "<title>{}</title>",
-        name.replace('&', "&amp;").replace('<', "&lt;")
-    );
+    let title = format!("<title>{}</title>", html_escape(name));
     Some(svg.replacen(open.as_str(), &format!("{tag}{title}"), 1))
 }
 
@@ -495,8 +496,8 @@ fn circle_safe(mark: &str, name: &str) -> Option<String> {
     let shift_x = scale.mul_add(-(min_x + width / 2.0), 32.0);
     let shift_y = scale.mul_add(-(min_y + height / 2.0), 32.0);
     Some(format!(
-        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" role=\"img\" aria-label={}><g transform=\"translate({shift_x:.4} {shift_y:.4}) scale({scale:.6})\">{inner}</g></svg>",
-        quoted(name),
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" role=\"img\" aria-label=\"{}\"><g transform=\"translate({shift_x:.4} {shift_y:.4}) scale({scale:.6})\">{inner}</g></svg>",
+        html_escape(name),
     ))
 }
 

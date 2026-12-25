@@ -262,6 +262,43 @@ fn slots(files: &[PathBuf]) -> Vec<(&'static str, &PathBuf)> {
     found
 }
 
+/// Whether `name` reads as itself wherever the template writes the sample name without quotes.
+fn is_plain(name: &str) -> bool {
+    name.starts_with(char::is_alphabetic)
+        && !name.ends_with(' ')
+        && name
+            .chars()
+            .all(|c| c.is_alphanumeric() || " .-_&'()+!".contains(c))
+        && !["true", "false", "null", "yes", "no", "on", "off"]
+            .iter()
+            .any(|word| name.eq_ignore_ascii_case(word))
+}
+
+/// `text` (the sample brand.yaml) with `sample` replaced by `name`. A name YAML would read otherwise is quoted, or
+/// only escaped where the template already has it inside double quotes (an odd number of them before it).
+fn put_name(text: &str, sample: &str, name: &str) -> String {
+    if is_plain(name) {
+        return text.replace(sample, name);
+    }
+    // A JSON string is a YAML double-quoted one.
+    let quoted = serde_json::Value::from(name).to_string();
+    let escaped = quoted.get(1..quoted.len() - 1).unwrap_or_default();
+    text.split('\n')
+        .map(|line| {
+            let mut parts = line.split(sample);
+            let mut out = parts.next().unwrap_or_default().to_owned();
+            let mut marks = out.matches('"').count();
+            for part in parts {
+                out.push_str(if marks % 2 == 1 { escaped } else { &quoted });
+                out.push_str(part);
+                marks += part.matches('"').count();
+            }
+            out
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
 /// The kit being filled and the SVGs chosen for its slots.
 struct Draft<'a> {
     kit: PathBuf,
@@ -312,7 +349,9 @@ impl Draft<'_> {
             "name: {} (replace the uk text if it differs)",
             py_repr(&name)
         ));
-        text.replace("Example Co", &name).replace(
+        let text = put_name(&text, "Example Co", &name);
+        put_name(
+            &text,
             "\u{41f}\u{440}\u{438}\u{43a}\u{43b}\u{430}\u{434} \u{41a}\u{43e}",
             &name,
         )
