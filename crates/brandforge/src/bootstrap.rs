@@ -287,11 +287,11 @@ fn put_name(text: &str, sample: &str, name: &str) -> String {
         .map(|line| {
             let mut parts = line.split(sample);
             let mut out = parts.next().unwrap_or_default().to_owned();
-            let mut quotes = out.matches('"').count();
+            let mut marks = out.matches('"').count();
             for part in parts {
-                out.push_str(if quotes % 2 == 1 { escaped } else { &quoted });
+                out.push_str(if marks % 2 == 1 { escaped } else { &quoted });
                 out.push_str(part);
-                quotes += part.matches('"').count();
+                marks += part.matches('"').count();
             }
             out
         })

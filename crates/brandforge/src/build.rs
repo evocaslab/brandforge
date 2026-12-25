@@ -183,10 +183,13 @@ pub fn dark_mapping(brand: &Brand, asset: Option<&Asset>) -> BTreeMap<String, St
 ///
 /// The path leaves the kit and its family directories, or the file is missing or not UTF-8 text.
 pub fn read_master(kit: &Path, brand: &Brand, rel: &str) -> Result<String, BuildError> {
-    let path = locate(kit, rel, &brand.family_dirs)
-        .ok_or_else(|| fail(format!("master {rel} leaves the kit directory")))?;
-    fs::read_to_string(path)
-        .map_err(|error| fail(format!("cannot read master {rel}: {}", io_text(&error))))
+    let unread = |error: io::Error| fail(format!("cannot read master {rel}: {}", io_text(&error)));
+    let Some(path) = locate(kit, rel, &brand.family_dirs) else {
+        // A file that is not there is reported as missing, inside the kit or not.
+        fs::metadata(kit.join(rel)).map_err(unread)?;
+        return Err(fail(format!("master {rel} leaves the kit directory")));
+    };
+    fs::read_to_string(path).map_err(unread)
 }
 
 /// The text of an asset's master: a generated one (`mark:`) from the brand, any other from its file.
@@ -301,6 +304,27 @@ fn first_of_form(brand: &Brand, form: Form) -> Option<&Asset> {
     brand.assets.iter().find(|asset| asset.form == form)
 }
 
+/// `favicon.svg` cut from the master `favicon_id`, for a kit that declares no favicon of its own and writes nothing
+/// else there.
+fn cut_favicon(
+    brand: &Brand,
+    masters: &BTreeMap<String, String>,
+    favicon_id: Option<&str>,
+    texts: &mut IndexMap<String, String>,
+) -> Result<(), BuildError> {
+    let file = format!("{GENERATED_DIR}/favicon.svg");
+    let Some(id) = favicon_id else {
+        return Ok(());
+    };
+    if first_of_form(brand, Form::Favicon).is_some() || texts.contains_key(&file) {
+        return Ok(());
+    }
+    let master = masters.get(id).ok_or_else(|| fail("no master"))?;
+    let asset = brand.assets.iter().find(|asset| asset.id == id);
+    texts.insert(file, with_dark_style(master, &dark_mapping(brand, asset)));
+    Ok(())
+}
+
 /// Every file `build` writes, as text or as a PNG job.
 ///
 /// # Errors
@@ -391,17 +415,7 @@ pub fn plan(kit: &Path, brand: &Brand) -> Result<Plan, BuildError> {
         texts.insert(record.path.clone(), text);
     }
     let favicon_id = favicon_source(brand);
-    let favicon_file = format!("{GENERATED_DIR}/favicon.svg");
-    if let Some(id) = favicon_id
-        && first_of_form(brand, Form::Favicon).is_none()
-        && !texts.contains_key(&favicon_file)
-    {
-        let master = masters.get(id).ok_or_else(|| fail("no master"))?;
-        texts.insert(
-            favicon_file,
-            with_dark_style(master, &dark_mapping(brand, asset_by_id(id))),
-        );
-    }
+    cut_favicon(brand, &masters, favicon_id, &mut texts)?;
 
     let (mut rasters, ico) = raster_plan(brand, &masters, favicon_id)?;
     rasters.extend(extension_and_banners(kit, brand, &masters, &mut texts)?);
