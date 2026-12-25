@@ -392,11 +392,11 @@ fn form_name(form: Form) -> &'static str {
 /// `(errors, warnings)` of a kit: what `check` found.
 pub type Counts<'a> = &'a dyn Fn(&Path) -> (usize, usize);
 
-/// `(errors, warnings)` of `check` on a kit; `(0, 0)` when the check cannot run (the kit is reported invalid before).
+/// `(errors, warnings)` of `check` on a kit; one error when the check cannot run.
 #[must_use]
 pub fn check_counts(kit: &Path) -> (usize, usize) {
     crate::check::run_check(kit)
-        .map_or((0, 0), |found| (found.error_count(), found.warning_count()))
+        .map_or((1, 0), |found| (found.error_count(), found.warning_count()))
 }
 
 fn inspect_kit(kit: &Path, clone: &Path, counts: Counts<'_>) -> KitReport {
@@ -453,7 +453,8 @@ fn inspect_kit(kit: &Path, clone: &Path, counts: Counts<'_>) -> KitReport {
         }
         Err(error) => result.problems.push(error.to_string()),
     }
-    if result.errors > 0 {
+    // A problem here is a build that could not be planned.
+    if result.errors > 0 || !result.problems.is_empty() {
         result.status = Status::Errors;
     } else if result.warnings > 0
         || !result.missing_forms.is_empty()

@@ -25,6 +25,7 @@ use indexmap::IndexMap;
 use regex::Regex;
 
 use crate::banner::{Face, html_escape, is_space, load_faces};
+use crate::fonts::locate;
 use crate::model::{Asset, Brand, Form};
 
 static TEXT: LazyLock<Option<Regex>> = LazyLock::new(|| {
@@ -386,7 +387,9 @@ pub fn of_asset(kit: &Path, brand: &Brand, asset: &Asset) -> Vec<(String, Outlin
         .flatten()
         .filter_map(|rel| {
             // `check` and `build` report an unreadable master themselves.
-            let svg = fs::read_to_string(kit.join(rel)).unwrap_or_default();
+            let svg = locate(kit, rel, &brand.family_dirs)
+                .and_then(|path| fs::read_to_string(path).ok())
+                .unwrap_or_default();
             has_text(&svg).then(|| (rel.clone(), outline(kit, brand, &svg)))
         })
         .collect()

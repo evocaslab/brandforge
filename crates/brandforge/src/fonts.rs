@@ -40,7 +40,8 @@ pub(crate) fn resolve(path: &Path) -> PathBuf {
         return found;
     }
     let mut tail = Vec::new();
-    let mut head = path.to_path_buf();
+    // A relative path is anchored first: popping it down to nothing would leave the answer relative.
+    let mut head = std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf());
     while fs::canonicalize(&head).is_err() {
         let Some(name) = head.file_name().map(std::ffi::OsStr::to_os_string) else {
             break;
@@ -64,12 +65,14 @@ pub(crate) fn resolve(path: &Path) -> PathBuf {
 /// The file inside the kit or one of its family directories (`extends:`), or `None` when the path leaves them.
 #[must_use]
 pub fn locate(kit: &Path, rel: &str, family_dirs: &[String]) -> Option<PathBuf> {
+    // The kit is resolved first: `..` steps out of `.` only from its real path.
+    let real_kit = resolve(kit);
     let joined = if rel.starts_with('/') {
         PathBuf::from(rel)
     } else {
-        kit.join(rel)
+        real_kit.join(rel)
     };
-    // `..` of a relative `rel` is folded before resolving, as `Path.resolve` does for a missing tail.
+    // `..` of `rel` is folded before resolving, as `Path.resolve` does for a missing tail.
     let mut folded = PathBuf::new();
     for part in joined.components() {
         match part {
@@ -81,8 +84,8 @@ pub fn locate(kit: &Path, rel: &str, family_dirs: &[String]) -> Option<PathBuf> 
         }
     }
     let target = resolve(&folded);
-    std::iter::once(kit.to_path_buf())
-        .chain(family_dirs.iter().map(|dir| kit.join(dir)))
+    std::iter::once(real_kit.clone())
+        .chain(family_dirs.iter().map(|dir| real_kit.join(dir)))
         .any(|base| target.starts_with(resolve(&base)))
         .then_some(target)
 }

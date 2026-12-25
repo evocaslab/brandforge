@@ -273,8 +273,14 @@ pub fn plan_update(kit: &Path, from: &Path) -> Result<Vec<Change>, ScaffoldError
         } else {
             folder.join(&rel)
         };
-        if let Ok(existing) = fs::canonicalize(&path)
-            && !existing.starts_with(real_folder)
+        // A new file has no real path yet: the nearest part that is there (a link counts, even one to nothing)
+        // decides where a write would land.
+        let there = path
+            .ancestors()
+            .find(|part| fs::symlink_metadata(part).is_ok());
+        if !there
+            .and_then(|part| fs::canonicalize(part).ok())
+            .is_some_and(|real| real.starts_with(real_folder))
         {
             return Err(invalid(format!(
                 "{}: a link out of the family's folder",

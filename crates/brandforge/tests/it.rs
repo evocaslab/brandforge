@@ -40,6 +40,7 @@ mod parity_tokens;
 mod readme_logo;
 mod recorded;
 mod release_gate;
+mod review_bugs;
 mod self_contained;
 mod values;
 

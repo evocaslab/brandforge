@@ -1220,7 +1220,7 @@ fn anim_cell(
     let dark = if !asset.dark {
         light.clone()
     } else if let Some(dark_path) = asset.dark_path.as_deref().filter(|path| !path.is_empty()) {
-        let source = read_master(kit, dark_path)?;
+        let source = read_master(kit, brand, dark_path)?;
         let source = match &asset.animation {
             Some(spec) => crate::animation::render(&source, spec).map_err(|e| svg_error(&e))?,
             None => source,
@@ -1306,7 +1306,7 @@ fn animation_section(
         let built = built_path(asset, outlined.contains(&asset.id));
         let text = match texts.get(&built).filter(|text| !text.is_empty()) {
             Some(text) => text.clone(),
-            None => read_master(kit, &asset.path)?,
+            None => read_master(kit, page.brand, &asset.path)?,
         };
         cells.push_str(&anim_cell(page, kit, asset, &text, outlined)?);
     }

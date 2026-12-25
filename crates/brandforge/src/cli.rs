@@ -665,7 +665,9 @@ fn find(args: &ResolveArgs) -> Result<Option<Found>, ConfigError> {
         "dark" => Some(Theme::Dark),
         _ => None,
     };
-    let items = assets::records(&brand);
+    // As `build` sees it: an outlined lockup is the file in `generated/`.
+    let outlined = build::outlined_ids(&kit, &brand);
+    let items = assets::records_with(&brand, |asset| outlined.contains(&asset.id));
     let request = Request {
         form,
         size: args.size,

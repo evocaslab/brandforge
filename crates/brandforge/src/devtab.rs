@@ -212,7 +212,7 @@ fn variant_html(
         light = raster_uri(page, kit, path, mime)?;
         dark.clone_from(&light);
     } else if let Some(path) = path {
-        let master = read_master(kit, path)?;
+        let master = read_master(kit, page.brand, path)?;
         let svg = recolour(&master, &BTreeMap::new());
         moves = is_animated(&svg);
         let asset = Asset {

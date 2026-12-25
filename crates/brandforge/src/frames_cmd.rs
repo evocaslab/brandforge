@@ -94,7 +94,7 @@ pub fn write_sheets(kit: &Path, brand: &Brand, out: &Path, count: u32) -> Result
         let Some(declared) = &asset.animation else {
             continue;
         };
-        let text = read_master(kit, &asset.path).map_err(|error| error.to_string())?;
+        let text = read_master(kit, brand, &asset.path).map_err(|error| error.to_string())?;
         let master = lockup::drawn(kit, brand, asset, &text);
         let data = sheet::page(&asset.id, &master, declared, count)
             .map_err(|error| error.to_string())?
