@@ -325,6 +325,16 @@ fn cut_favicon(
     Ok(())
 }
 
+/// A declared asset may carry the name of a derived variant only while one of the two is not written.
+fn claim(written: &mut BTreeSet<String>, id: &str) -> Result<(), BuildError> {
+    if written.insert(id.to_owned()) {
+        return Ok(());
+    }
+    Err(fail(format!(
+        "two assets write `{id}`: rename the one that takes a variant's name"
+    )))
+}
+
 /// Every file `build` writes, as text or as a PNG job.
 ///
 /// # Errors
@@ -365,6 +375,7 @@ pub fn plan(kit: &Path, brand: &Brand) -> Result<Plan, BuildError> {
     }
     let outlined = outlined_ids(kit, brand);
     let asset_by_id = |id: &str| brand.assets.iter().find(|asset| asset.id == id);
+    let mut written = BTreeSet::new();
     for record in records_with(brand, |asset| outlined.contains(&asset.id)) {
         // The favicon no asset declares is cut further down; a declared one, whatever its id, is written here.
         let cut_later = record.id == "favicon"
@@ -373,6 +384,7 @@ pub fn plan(kit: &Path, brand: &Brand) -> Result<Plan, BuildError> {
         if !record.generated || cut_later {
             continue;
         }
+        claim(&mut written, &record.id)?;
         if let Some(text) = brand
             .made
             .get(&record.path)
