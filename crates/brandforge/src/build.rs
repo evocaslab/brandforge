@@ -325,6 +325,16 @@ fn cut_favicon(
     Ok(())
 }
 
+/// A declared asset may carry the name of a derived variant only while one of the two is not written.
+fn claim(written: &mut BTreeSet<String>, id: &str) -> Result<(), BuildError> {
+    if written.insert(id.to_owned()) {
+        return Ok(());
+    }
+    Err(fail(format!(
+        "two assets write `{id}`: rename the one that takes a variant's name"
+    )))
+}
+
 /// Every file `build` writes, as text or as a PNG job.
 ///
 /// # Errors
@@ -374,13 +384,7 @@ pub fn plan(kit: &Path, brand: &Brand) -> Result<Plan, BuildError> {
         if !record.generated || cut_later {
             continue;
         }
-        // A declared asset may carry the name of a derived variant only while one of the two is not written.
-        if !written.insert(record.id.clone()) {
-            return Err(fail(format!(
-                "two assets write `{}`: rename the one that takes a variant's name",
-                record.id
-            )));
-        }
+        claim(&mut written, &record.id)?;
         if let Some(text) = brand
             .made
             .get(&record.path)

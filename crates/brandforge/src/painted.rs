@@ -246,3 +246,26 @@ fn add(paint: &Paint, opacity: f64, out: &mut Vec<Painted>) -> Result<(), String
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{Unjudged, colours};
+
+    fn svg(body: &str) -> String {
+        format!("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\">{body}</svg>")
+    }
+
+    #[test]
+    fn a_colour_set_elsewhere_does_not_resolve_current_colour() {
+        for body in [
+            r##"<g color="#FFFFFF"/><rect width="64" height="64" fill="currentColor"/>"##,
+            r##"<g color="currentColor"><rect width="64" height="64" fill="currentColor"/></g>"##,
+        ] {
+            let found = colours(&svg(body));
+            assert!(matches!(found, Err(Unjudged::Unknown(_))), "{body}");
+        }
+        let inherited =
+            r##"<g color="#10231F"><rect width="64" height="64" fill="currentColor"/></g>"##;
+        assert!(colours(&svg(inherited)).is_ok());
+    }
+}

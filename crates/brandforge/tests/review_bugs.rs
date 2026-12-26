@@ -457,23 +457,3 @@ fn migrate_keeps_empty_voice_and_cvd_blocks() {
     assert!(done.new.contains("cvd:"), "{}", done.new);
     let _ = fs::remove_dir_all(kit);
 }
-
-#[test]
-fn a_colour_set_elsewhere_does_not_resolve_current_colour() {
-    for body in [
-        r##"<g color="#FFFFFF"/><rect width="64" height="64" fill="currentColor"/>"##,
-        r##"<g color="currentColor"><rect width="64" height="64" fill="currentColor"/></g>"##,
-    ] {
-        let svg =
-            format!("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\">{body}</svg>");
-        assert!(
-            matches!(
-                brandforge::painted::colours(&svg),
-                Err(brandforge::painted::Unjudged::Unknown(_))
-            ),
-            "{body}"
-        );
-    }
-    let inherited = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g color="#10231F"><rect width="64" height="64" fill="currentColor"/></g></svg>"##;
-    assert!(brandforge::painted::colours(inherited).is_ok());
-}
