@@ -365,6 +365,7 @@ pub fn plan(kit: &Path, brand: &Brand) -> Result<Plan, BuildError> {
     }
     let outlined = outlined_ids(kit, brand);
     let asset_by_id = |id: &str| brand.assets.iter().find(|asset| asset.id == id);
+    let mut written = BTreeSet::new();
     for record in records_with(brand, |asset| outlined.contains(&asset.id)) {
         // The favicon no asset declares is cut further down; a declared one, whatever its id, is written here.
         let cut_later = record.id == "favicon"
@@ -372,6 +373,13 @@ pub fn plan(kit: &Path, brand: &Brand) -> Result<Plan, BuildError> {
             && first_of_form(brand, Form::Favicon).is_none();
         if !record.generated || cut_later {
             continue;
+        }
+        // A declared asset may carry the name of a derived variant only while one of the two is not written.
+        if !written.insert(record.id.clone()) {
+            return Err(fail(format!(
+                "two assets write `{}`: rename the one that takes a variant's name",
+                record.id
+            )));
         }
         if let Some(text) = brand
             .made

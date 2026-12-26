@@ -579,6 +579,25 @@ fn timeline_css(animation: &Animation, master: &str) -> String {
     )
 }
 
+/// The keyframes and the one `rule` of the presets on `target`.
+fn presets_css(target: &str, animation: &Animation, suffix: &str, rule: &str) -> String {
+    let (keyframes, items): (Vec<String>, Vec<String>) = animation
+        .parts
+        .iter()
+        .enumerate()
+        .filter(|(_, part)| part.target == target)
+        .filter_map(|(index, part)| part_css(index, part, animation.duration, suffix))
+        .unzip();
+    if items.is_empty() {
+        return String::new();
+    }
+    format!(
+        "{}{rule}{{animation:{}}}",
+        keyframes.concat(),
+        items.join(",")
+    )
+}
+
 /// The whole stylesheet: origins, keyframes, rules, and the replay copies for hover and focus.
 ///
 /// `master` gives `colour` parts the element's own paint.
@@ -589,18 +608,12 @@ pub fn css(animation: &Animation, master: &str) -> String {
     }
     let mut base = String::new();
     let mut replay = String::new();
-    for (index, part) in animation.parts.iter().enumerate() {
-        if let Some((keyframes, item)) = part_css(index, part, animation.duration, "") {
-            let _ = write!(base, "{keyframes}{}{{animation:{item}}}", part.target);
-        }
-        if !animation.replay.is_empty()
-            && let Some((keyframes, item)) = part_css(index, part, animation.duration, "r")
-        {
-            let _ = write!(
-                replay,
-                "{keyframes}{}{{animation:{item}}}",
-                replay_selectors(animation, &part.target)
-            );
+    // One rule per target: a second `animation:` rule for a selector would replace the first.
+    for target in unique_targets(animation, |_| true) {
+        base.push_str(&presets_css(target, animation, "", target));
+        if !animation.replay.is_empty() {
+            let selectors = replay_selectors(animation, target);
+            replay.push_str(&presets_css(target, animation, "r", &selectors));
         }
     }
     format!(
