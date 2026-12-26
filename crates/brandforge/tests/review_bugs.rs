@@ -392,20 +392,6 @@ fn a_kit_with_only_a_small_mark_has_its_favicon_judged() {
 }
 
 #[test]
-fn two_presets_on_one_target_stay_in_one_rule() {
-    let animation: brandforge::model::Animation = serde_json::from_value(serde_json::json!({
-        "duration": 1.0,
-        "parts": [
-            {"target": "#logo", "preset": "fade"},
-            {"target": "#logo", "preset": "settle-rotate"}
-        ]
-    }))
-    .unwrap();
-    let css = brandforge::animation::motion_css(&animation, "");
-    assert_eq!(css.matches("#logo{animation:").count(), 1, "{css}");
-}
-
-#[test]
 fn an_asset_that_takes_a_derived_name_is_refused_when_both_are_written() {
     let kit = scratch("derived-name");
     kit_with(

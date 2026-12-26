@@ -818,7 +818,7 @@
   },
   {
    "text": "[link](https://x.test/a?b=1&c=2)",
-   "result": "<p><a href=\"https://x.test/a?b=1&amp;amp;c=2\">link</a></p>"
+   "result": "<p><a href=\"https://x.test/a?b=1&amp;c=2\">link</a></p>"
   },
   {
    "text": "[mail](mailto:a@b.test) [anchor](#top) [rel](./a/b) [up](../c) [root](/d) [bare](file.html) [dir](a/b.html)",

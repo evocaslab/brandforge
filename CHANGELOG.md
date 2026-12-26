@@ -34,7 +34,6 @@ this file is the summary per version.
 - `check` judges the contrast of the favicon on a kit whose only mark is a `small-mark`, so such a kit may now get
   `mark-contrast`.
 - `report` shows `errors`, not `ok`, for a kit that cannot be checked or built.
-- Two presets without a timeline on one target both play; the second rule used to replace the first.
 - `build` refuses an asset that takes the name of a written `-dark` or `-mono` variant, instead of writing one over the
   other.
 - A link with `&` in its address works in the brand book (it was escaped twice).
