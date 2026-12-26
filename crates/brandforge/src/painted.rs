@@ -259,7 +259,7 @@ mod tests {
     fn a_colour_set_elsewhere_does_not_resolve_current_colour() {
         for body in [
             r##"<g color="#FFFFFF"/><rect width="64" height="64" fill="currentColor"/>"##,
-            r##"<g color="currentColor"><rect width="64" height="64" fill="currentColor"/></g>"##,
+            r#"<g color="currentColor"><rect width="64" height="64" fill="currentColor"/></g>"#,
         ] {
             let found = colours(&svg(body));
             assert!(matches!(found, Err(Unjudged::Unknown(_))), "{body}");
