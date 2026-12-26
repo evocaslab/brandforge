@@ -390,3 +390,90 @@ fn a_kit_with_only_a_small_mark_has_its_favicon_judged() {
     );
     let _ = fs::remove_dir_all(root);
 }
+
+#[test]
+fn two_presets_on_one_target_stay_in_one_rule() {
+    let animation: brandforge::model::Animation = serde_json::from_value(serde_json::json!({
+        "duration": 1.0,
+        "parts": [
+            {"target": "#logo", "preset": "fade"},
+            {"target": "#logo", "preset": "settle-rotate"}
+        ]
+    }))
+    .unwrap();
+    let css = brandforge::animation::motion_css(&animation, "");
+    assert_eq!(css.matches("#logo{animation:").count(), 1, "{css}");
+}
+
+#[test]
+fn an_asset_that_takes_a_derived_name_is_refused_when_both_are_written() {
+    let kit = scratch("derived-name");
+    kit_with(
+        &kit,
+        &format!(
+            "  - {{id: mark, form: mark, path: masters/mark.svg}}\n  \
+             - {{id: mark-dark, form: still, path: masters/mark.svg, dark: false, animation: {FADE}}}\n"
+        ),
+    );
+    let brand = load_brand(&kit).unwrap();
+    let error = plan(&kit, &brand).err().map(|error| error.to_string());
+    assert!(
+        error
+            .as_deref()
+            .is_some_and(|text| text.contains("mark-dark")),
+        "{error:?}"
+    );
+    let _ = fs::remove_dir_all(kit);
+}
+
+#[test]
+fn a_link_with_a_query_is_escaped_once() {
+    assert_eq!(
+        brandforge::booktext::markdown("[Search](https://example.com/q?a=1&b=2)"),
+        r#"<p><a href="https://example.com/q?a=1&amp;b=2">Search</a></p>"#,
+    );
+}
+
+#[test]
+fn migrate_keeps_empty_voice_and_cvd_blocks() {
+    let kit = scratch("empty-blocks");
+    let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/data/migrate");
+    let old = fs::read_to_string(data.join("schema-1.brand.yaml")).unwrap();
+    // drop the blocks of the sample, so that the empty ones are the only ones
+    let mut inside = false;
+    let kept: Vec<&str> = old
+        .lines()
+        .filter(|line| {
+            if !line.starts_with([' ', '-']) {
+                inside = line.starts_with("voice:") || line.starts_with("cvd:");
+            }
+            !inside
+        })
+        .collect();
+    let old = format!("{}\nvoice: {{}}\ncvd: {{}}\n", kept.join("\n"));
+    put(&kit.join("brand.yaml"), &old);
+    let done = migrate(&kit, true).map_err(|error| error.0).unwrap();
+    assert!(done.new.contains("voice:"), "{}", done.new);
+    assert!(done.new.contains("cvd:"), "{}", done.new);
+    let _ = fs::remove_dir_all(kit);
+}
+
+#[test]
+fn a_colour_set_elsewhere_does_not_resolve_current_colour() {
+    for body in [
+        r##"<g color="#FFFFFF"/><rect width="64" height="64" fill="currentColor"/>"##,
+        r##"<g color="currentColor"><rect width="64" height="64" fill="currentColor"/></g>"##,
+    ] {
+        let svg =
+            format!("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\">{body}</svg>");
+        assert!(
+            matches!(
+                brandforge::painted::colours(&svg),
+                Err(brandforge::painted::Unjudged::Unknown(_))
+            ),
+            "{body}"
+        );
+    }
+    let inherited = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g color="#10231F"><rect width="64" height="64" fill="currentColor"/></g></svg>"##;
+    assert!(brandforge::painted::colours(inherited).is_ok());
+}
