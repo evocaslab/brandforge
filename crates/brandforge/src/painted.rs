@@ -109,38 +109,77 @@ fn animated(document: &Document<'_>) -> bool {
 /// What the renderer would drop or replace by a default without saying: an unknown colour value, `currentColor` with
 /// no `color` set, and text (there are no fonts). `None` when there is nothing of the kind.
 fn unresolved(document: &Document<'_>) -> Option<String> {
-    let mut declared: Vec<(String, String)> = Vec::new();
+    let mut sheet: Vec<(String, String)> = Vec::new();
     for node in document.descendants().filter(roxmltree::Node::is_element) {
         match node.tag_name().name() {
             "text" => return Some("it holds text that is not outlined".to_owned()),
             "style" => {
                 let text: String = node.children().filter_map(|child| child.text()).collect();
-                declarations(&text, &mut declared);
+                declarations(&text, &mut sheet);
             }
             _ => {}
         }
-        for attribute in node.attributes().filter(|a| a.namespace().is_none()) {
-            if attribute.name() == "style" {
-                declarations(attribute.value(), &mut declared);
-            } else if PROPERTIES.contains(&attribute.name()) {
-                declared.push((attribute.name().to_owned(), attribute.value().to_owned()));
-            }
+    }
+    let elements = || document.descendants().filter(roxmltree::Node::is_element);
+    // Which elements a sheet's `color` reaches is not worked out: it counts for all of them.
+    let sheet_colour = sets_colour(&sheet);
+    let anywhere = sheet_colour || elements().any(|node| sets_colour(&declared_on(node)));
+    sheet
+        .iter()
+        .find_map(|(property, value)| outside(property, value, anywhere))
+        .or_else(|| {
+            elements().find_map(|node| {
+                // `color` is inherited: only the element itself and its ancestors count.
+                let coloured = sheet_colour
+                    || node
+                        .ancestors()
+                        .any(|above| sets_colour(&declared_on(above)));
+                declared_on(node)
+                    .iter()
+                    .find_map(|(property, value)| outside(property, value, coloured))
+            })
+        })
+}
+
+/// The colour declarations of the element's own attributes.
+fn declared_on(node: roxmltree::Node<'_, '_>) -> Vec<(String, String)> {
+    let mut declared = Vec::new();
+    for attribute in node.attributes().filter(|a| a.namespace().is_none()) {
+        if attribute.name() == "style" {
+            declarations(attribute.value(), &mut declared);
+        } else if PROPERTIES.contains(&attribute.name()) {
+            declared.push((attribute.name().to_owned(), attribute.value().to_owned()));
         }
     }
-    let coloured = declared.iter().any(|(property, _)| property == "color");
-    declared.iter().find_map(|(property, value)| {
-        let value = value.split('!').next().unwrap_or_default().trim();
-        let host_sets_it = value.eq_ignore_ascii_case("currentColor") && !coloured;
-        let known = matches!(
-            svgtypes::Paint::from_str(value),
-            Ok(paint) if !matches!(
-                paint,
-                svgtypes::Paint::ContextFill | svgtypes::Paint::ContextStroke
-            )
-        );
-        (host_sets_it || !known)
-            .then(|| format!("the colour `{property}: {value}` is set outside it"))
+    declared
+}
+
+/// A declared value without `!important`.
+fn plain(value: &str) -> &str {
+    value.split('!').next().unwrap_or_default().trim()
+}
+
+/// True when the declarations give `color` a value of their own.
+fn sets_colour(declared: &[(String, String)]) -> bool {
+    declared.iter().any(|(property, value)| {
+        property == "color"
+            && !plain(value).eq_ignore_ascii_case("currentColor")
+            && !plain(value).eq_ignore_ascii_case("inherit")
     })
+}
+
+/// Why the renderer cannot know the colour of a declaration; `coloured` says whether `color` is set for it.
+fn outside(property: &str, value: &str, coloured: bool) -> Option<String> {
+    let value = plain(value);
+    let host_sets_it = value.eq_ignore_ascii_case("currentColor") && !coloured;
+    let known = matches!(
+        svgtypes::Paint::from_str(value),
+        Ok(paint) if !matches!(
+            paint,
+            svgtypes::Paint::ContextFill | svgtypes::Paint::ContextStroke
+        )
+    );
+    (host_sets_it || !known).then(|| format!("the colour `{property}: {value}` is set outside it"))
 }
 
 /// The colour declarations of a style sheet or a `style` attribute.
@@ -206,4 +245,27 @@ fn add(paint: &Paint, opacity: f64, out: &mut Vec<Painted>) -> Result<(), String
         one(stop.color(), opacity * f64::from(stop.opacity().get()));
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Unjudged, colours};
+
+    fn svg(body: &str) -> String {
+        format!("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\">{body}</svg>")
+    }
+
+    #[test]
+    fn a_colour_set_elsewhere_does_not_resolve_current_colour() {
+        for body in [
+            r##"<g color="#FFFFFF"/><rect width="64" height="64" fill="currentColor"/>"##,
+            r#"<g color="currentColor"><rect width="64" height="64" fill="currentColor"/></g>"#,
+        ] {
+            let found = colours(&svg(body));
+            assert!(matches!(found, Err(Unjudged::Unknown(_))), "{body}");
+        }
+        let inherited =
+            r##"<g color="#10231F"><rect width="64" height="64" fill="currentColor"/></g>"##;
+        assert!(colours(&svg(inherited)).is_ok());
+    }
 }

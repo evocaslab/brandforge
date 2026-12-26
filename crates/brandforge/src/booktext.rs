@@ -138,7 +138,9 @@ fn link(captures: &Captures<'_>) -> String {
     let url = &captures[2];
     let safe = SAFE_URL.as_ref().is_some_and(|re| re.is_match(url));
     if safe {
-        format!("<a href=\"{}\">{}</a>", html_escape(url), &captures[1])
+        // `escape_plain` has already escaped `&`, `<` and `>`: only the quotes are left.
+        let url = url.replace('"', "&quot;").replace('\'', "&#x27;");
+        format!("<a href=\"{url}\">{}</a>", &captures[1])
     } else {
         captures[1].to_owned()
     }

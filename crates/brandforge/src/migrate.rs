@@ -146,7 +146,10 @@ fn to_schema_2(old: &Document) -> Document {
     }
     carry(old, "description", &mut identity, "description", truthy);
     carry(old, "values", &mut identity, "values", truthy);
-    carry(old, "voice", &mut identity, "voice", truthy);
+    // an empty `voice:` or `cvd:` block still says the kit has one
+    carry(old, "voice", &mut identity, "voice", |value| {
+        !value.is_null()
+    });
 
     let mut out = Map::new();
     out.insert("schema".to_owned(), Value::from(2));
@@ -161,7 +164,8 @@ fn to_schema_2(old: &Document) -> Document {
         out.insert("outputs".to_owned(), Value::Object(outputs));
     }
     let mut checks = Map::new();
-    for key in ["pairs", "cvd", "budgets"] {
+    carry(old, "cvd", &mut checks, "cvd", |value| !value.is_null());
+    for key in ["pairs", "budgets"] {
         carry(old, key, &mut checks, key, |value| {
             !value.is_null()
                 && value.as_array().is_none_or(|items| !items.is_empty())
