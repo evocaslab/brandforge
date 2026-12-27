@@ -1,14 +1,14 @@
 # Rust spikes: results
 
 Backlog item `B-261124-brandforge-rust-spikes` (HQ). Design note with the open unknowns:
-`docs/design/brandforge-model-schema-rust.md` in HQ. Spikes 1 and 3 are settled; spike 2 (WOFF2) was run on
-2026-12-21 and is the new evidence here.
+`docs/design/brandforge-model-schema-rust.md` in HQ. All three spikes are settled, and the port uses the choices.
+Spike 2 (WOFF2) was run on 2026-12-21; its second write-up, with the eight-font run, is [woff2-spike.md](woff2-spike.md).
 
 | # | Spike | Chosen | Rejected | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | YAML reader | `serde-saphyr` | (settled earlier) | Settled before this note; not re-run. |
+| 1 | YAML reader | `serde-saphyr` | `serde_yaml` (archived, last release `0.9.34+deprecated`, 2024-03-25) | The loader vectors in `tests/data/parity/loader.json`, recorded from the PyYAML reference and including an unquoted `on:` key, pass in CI (`parity_loader`). |
 | 2 | WOFF2 decode, so `read-fonts` can read the cmap | `woff2-patched` 0.4.0 (Apache-2.0) | `woofwoof` 1.0.2 (works, but see below); `oxifont-webfont` 0.2.2 not tried | Both tried crates decode all 4 `brand/fonts/*.woff2` and give a cmap equal to fontTools' (numbers below). |
-| 3 | `migrate` | diff shown, comments not kept | (settled earlier) | Settled before this note; not re-run. |
+| 3 | Comments in `migrate` | Fallback: rewrite from the model, `--dry-run` prints the diff, comments are not kept | A rewrite that keeps comments (line-based or `yaml-edit` style): not tried | `crates/brandforge/src/migrate.rs` reads the new file back and requires the same model as the old one before it writes; its header says the comments stay in git history. |
 
 ## Spike 2: WOFF2
 
