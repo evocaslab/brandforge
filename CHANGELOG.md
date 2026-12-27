@@ -45,6 +45,8 @@ this file is the summary per version.
 
 - `check` warns (`profile-missing`) on a kit that names no `profile:`, so `check --strict` fails on it; `init` always
   writes one.
+- A release archive holds one binary: `evocaslab-brandforge` is a link to `brandforge`, so the download is half the size
+  ([docs/changelog/2026-12-27-one-binary-in-the-archive.md](docs/changelog/2026-12-27-one-binary-in-the-archive.md)).
 
 ## [0.4.0] - 2026-12-24
 
