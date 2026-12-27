@@ -83,7 +83,7 @@ pub(crate) fn write_file(path: &Path, bytes: &[u8]) -> Result<(), ScaffoldError>
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(failed)?;
     }
-    fs::write(path, bytes).map_err(failed)
+    crate::safe_write::write(path, bytes).map_err(failed)
 }
 
 fn free_kit(directory: &Path, force: bool) -> Result<PathBuf, ScaffoldError> {

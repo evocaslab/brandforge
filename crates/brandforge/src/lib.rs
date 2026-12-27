@@ -45,6 +45,7 @@ pub mod raster;
 pub mod readme_logo;
 pub mod report;
 mod rules;
+mod safe_write;
 pub mod scaffold;
 pub mod schema_msg;
 pub mod scope;

@@ -690,7 +690,7 @@ fn write_if_changed(
         fs::create_dir_all(parent)
             .map_err(|error| fail(format!("cannot write {rel}: {}", io_text(&error))))?;
     }
-    fs::write(path, data)
+    crate::safe_write::write(path, data)
         .map_err(|error| fail(format!("cannot write {rel}: {}", io_text(&error))))?;
     report.written.push(rel.to_owned());
     Ok(())

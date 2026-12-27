@@ -21,6 +21,8 @@ this file is the summary per version.
 
 ### Fixed
 
+- `brand.yaml`, the generated files and the `install:` copies are replaced in one step (temporary file, then rename),
+  so a crash or a full disk no longer leaves half a file.
 - `build`, `book` and `frames` refuse a master whose path leaves the kit and its family folders, as `check` does.
 - `family-update` no longer writes through a link that leads out of the vendored family folder.
 - Files inherited from a family are found when a command runs from inside the kit (`check .`).

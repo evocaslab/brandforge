@@ -128,7 +128,8 @@ pub fn install(kit: &Path, brand: &Brand, dry: bool) -> Result<Installed, String
                 fs::create_dir_all(parent)
                     .map_err(|error| format!("install: {}: {error}", entry.to))?;
             }
-            fs::write(&path, new).map_err(|error| format!("install: {}: {error}", entry.to))?;
+            crate::safe_write::write(&path, new)
+                .map_err(|error| format!("install: {}: {error}", entry.to))?;
         }
         done.changed.push(entry.to.clone());
     }

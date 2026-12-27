@@ -213,7 +213,7 @@ fn edit(
     }
     parse_brand(&new_text, Some(&path)).map_err(|error| DevEditError(error.problems.join("; ")))?;
     if new_text != original {
-        fs::write(&path, new_text)
+        crate::safe_write::write(&path, new_text)
             .map_err(|error| DevEditError(format!("{}: {error}", path.display())))?;
     }
     Ok(())

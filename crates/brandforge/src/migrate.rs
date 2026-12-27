@@ -248,7 +248,7 @@ pub fn migrate(kit: &Path, dry_run: bool) -> Result<Migration, MigrateError> {
         )));
     }
     if !dry_run {
-        fs::write(&path, &new).map_err(failed)?;
+        crate::safe_write::write(&path, &new).map_err(failed)?;
     }
     Ok(Migration {
         path,

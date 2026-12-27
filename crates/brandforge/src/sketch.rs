@@ -309,5 +309,5 @@ pub fn write_file(kit: &Path, rel: &str, text: &str) -> Result<(), String> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(failed)?;
     }
-    fs::write(path, text).map_err(failed)
+    crate::safe_write::write(path, text).map_err(failed)
 }
