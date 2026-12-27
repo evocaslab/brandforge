@@ -53,9 +53,11 @@ repos:
 
   - repo: https://github.com/evocaslab/dossier
     # The repo dossier: the documents that explain this repo exist and match it.
-    rev: 6cff083cd1c38e8095ca2726ac36bb9dbaad9325 # frozen: v0.4.0
+    rev: 862b649525e87a2fe2a96c5c68a995b31f461c16 # frozen: v0.7.0
     hooks:
       - id: dossier
+        # The hook's default skips `boundaries`; ours is a bash script (dossier.yaml), so it runs here too.
+        args: []
 
   - repo: https://github.com/evocaslab/svgward
     # SVG safety allowlist, and the class profiles of svgward.toml, for our own brand kit (prek builds it with cargo).
