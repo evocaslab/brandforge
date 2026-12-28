@@ -4,6 +4,12 @@ brandforge is a CLI that builds and checks the brand files of an app from one `b
 
 <img src="brand/logo-full-en.svg" alt="brandforge: the brandforge logo" height="64">
 
+<!-- dossier:readme-badges:start -->
+
+[![CI](https://github.com/evocaslab/brandforge/actions/workflows/check.yml/badge.svg)](https://github.com/evocaslab/brandforge/actions/workflows/check.yml) [![Release](https://img.shields.io/github/v/tag/evocaslab/brandforge?sort=semver&label=release)](https://github.com/evocaslab/brandforge/tags) [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](https://github.com/evocaslab/brandforge/blob/HEAD/LICENSE) ![MSRV 1.85](https://img.shields.io/badge/MSRV-1.85-blue)
+
+<!-- dossier:readme-badges:end -->
+
 - **What.** Colour tokens for light and dark, SVG variants, a favicon, PNG/ICO icons, a contrast report and a one-file
   brand book page, from the command `brandforge`.
 - **Why.** One source file instead of hand-made copies; a second `build` changes nothing, and `check` catches drift.
