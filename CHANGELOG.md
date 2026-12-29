@@ -49,6 +49,8 @@ this file is the summary per version.
   writes one.
 - A release archive holds one binary: `evocaslab-brandforge` is a link to `brandforge`, so the download is half the size
   ([docs/changelog/2026-12-27-one-binary-in-the-archive.md](docs/changelog/2026-12-27-one-binary-in-the-archive.md)).
+- The macOS release binaries are cross-built on Linux with cargo-zigbuild; no macOS runner is needed
+  ([docs/changelog/2026-12-29-macos-cross-build.md](docs/changelog/2026-12-29-macos-cross-build.md)).
 
 ## [0.4.0] - 2026-12-24
 

@@ -1,0 +1,19 @@
+# Version updates wait 7 days after a release; security updates bypass the cooldown.
+# https://hq.evocaslab.com/id/P-bsa8a/supply-chain-security
+version: 2
+updates:
+  # The release workflow's cross-build tools (cargo-zigbuild, ziglang), pinned by hash.
+  - package-ecosystem: pip
+    directory: /.github/zigbuild
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
