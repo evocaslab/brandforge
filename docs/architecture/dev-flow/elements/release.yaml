@@ -4,5 +4,6 @@ name: "Release: just release tags vX.Y.Z; binaries with third-party licences, ch
 parent: brandforge
 tech: "GitHub Actions"
 sources:
+  - {kind: file, ref: scripts/release/release.sh}
   - {kind: file, ref: .github/workflows/release.yml}
   - {kind: file, ref: just/release.just}
