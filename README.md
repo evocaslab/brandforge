@@ -110,6 +110,7 @@ committed.
   [animation](docs/configuration.md#animation-animation-on-an-asset) and
   [fonts](docs/configuration.md#self-hosted-fonts-fonts-in-brandyaml).
 - [Contributing](CONTRIBUTING.md): the gate, the tests and how to change a key of `brand.yaml`.
+- [Why brandforge](WHY.md): other tools and when to pick one instead.
 - [Architecture](ARCHITECTURE.md), [user stories](docs/user-stories.md), [design notes](docs/design/) and the
   [changelog](CHANGELOG.md). The [schema 1 file](crates/brandforge/assets/brand.schema.json), and this repo's own
   [brand](brand/BRAND.md) ([brand.yaml](brand/brand.yaml)).
