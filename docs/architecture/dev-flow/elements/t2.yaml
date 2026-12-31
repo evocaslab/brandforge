@@ -1,6 +1,6 @@
 id: t2
 kind: container
-name: "T2 landing: pull request check, jobs gate and rust (rust also checks dependency licences)"
+name: "T2 landing: pull request check, jobs gate and rust (rust also checks dependency licences and fails on a test temporary folder left behind)"
 parent: brandforge
 tech: "GitHub Actions"
 sources:
