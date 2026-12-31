@@ -198,6 +198,7 @@ folio (the overview page builder) includes with `- include: {id: brand}` (manife
 
 ## Resolver
 
-`resolve` is a pure function (`brandforge.assets.resolve`). Forms fall back as animated, still, mark; avatar (circle-safe),
-mark; favicon, small-mark, mark; maskable has no fallback. At 24 px or less a mark prefers the small mark. Under reduced
-motion animated files are skipped. Test vectors for other implementations: `tests/data/resolve-vectors.json`.
+`resolve` is a pure function (`brandforge::assets::resolve` in `crates/brandforge/src/assets.rs`). Forms fall back as
+animated, still, mark; avatar (circle-safe), mark; favicon, small-mark, mark; maskable has no fallback. At 24 px or less
+a mark prefers the small mark. Under reduced motion animated files are skipped. Test vectors for other implementations:
+`tests/data/resolve-vectors.json`.

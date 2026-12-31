@@ -16,7 +16,8 @@ mark: {colour: "#0B7285"}
 ```
 
 `brandforge init . --light --name example-lint --tagline "Finds mistakes in example files." --colour "#0B7285"` writes
-it. `build` then makes, next to its usual outputs:
+it (`--profile` defaults to `cli` and accepts `web`, `cli`, `library` or `docs`, not `org`). `build` then makes, next
+to its usual outputs:
 
 | File in `generated/` | What it is |
 | --- | --- |
@@ -189,7 +190,8 @@ Generated files always go to the kit's own `generated/`; the family's directory 
 
 `profile: web | cli | library | docs | org` says what the kit is for (top level in schema 1 and schema 2; default `web`, so a
 kit without the key behaves as before). Name it: `check` warns (`profile-missing`, so `--strict` fails) on a kit that
-does not, and `init` always writes it. It picks the must-haves that `report` lists as missing (one table,
+does not, and `init` always writes it (`init --light --profile` defaults to `cli` and accepts `web`, `cli`, `library`
+and `docs`; passing `org` exits with a usage error). It picks the must-haves that `report` lists as missing (one table,
 `must_haves` in `crates/brandforge/src/report.rs`):
 
 | Profile | Must-have master forms | Must-have files in `generated/` |
