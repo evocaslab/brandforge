@@ -16,7 +16,7 @@ COMMANDS
       Validate the kit: schema, contrast in light and dark, assets, SVG rules, reduced motion, colour vision, stale
       generated files. Read-only. --strict turns warnings into a failure.
   brandforge build DIR [--check | --install]
-      Write brand/generated/ (tokens, SVG variants, favicon, PNG/ICO when resvg is installed). Only changed bytes
+      Write brand/generated/ (tokens, SVG variants, favicon, PNG/ICO). Only changed bytes
       are written. --install also writes the copies listed under install: (from: a file of generated/, to: a path
       from the repository root). --check writes nothing and lists stale files and stale copies.
   brandforge upgrade DIR [--dry-run]
@@ -51,11 +51,11 @@ EXIT CODES
   0  ok
   1  findings or failure (check found a problem, build --check found stale files, resolve found no file,
      migrate or build could not finish, a dev edit was refused)
-  2  usage error: no kit in DIR, a brand.yaml that does not load (resolve, book), init refused, a bad argument
+  2  usage error: no kit in DIR, a brand.yaml that does not load (resolve), init refused, a bad argument
 
 JSON (schema_version {json_schema_version}; a key removed, renamed or retyped bumps it, a new key does not)
   check --json:   {"schema_version", "ok", "errors", "warnings",
-                   "findings": [{"code", "severity" (error | warning), "message", "where"}],
+                   "findings": [{"code", "severity" (error | warning | note), "message", "where"}],
                    "contrast": [{"theme", "fg", "bg", "fg_hex", "bg_hex", "kind", "level", "ratio", "required",
                                  "passes_declared", "passes_aa", "passes_aaa"}]}
   resolve --json: {"schema_version", "path", "form", "id"}; {"schema_version", "path": null} when nothing fits
