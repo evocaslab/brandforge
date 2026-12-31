@@ -53,6 +53,8 @@ pub mod sheet;
 pub mod sketch;
 pub mod still;
 pub mod svgtools;
+#[cfg(test)]
+mod temp_folder;
 pub mod terminal;
 mod text;
 pub mod timeline;

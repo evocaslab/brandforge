@@ -2,6 +2,7 @@
 
 #![allow(clippy::unwrap_used, reason = "test file")]
 
+use crate::temp_folder::TempFolder;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -11,29 +12,29 @@ use serde_json::Value;
 
 const VECTORS: &str = include_str!("../../../tests/data/parity/loader.json");
 
-/// A scratch repository holding the files of one case; removed on drop.
-struct Repo(PathBuf);
+/// A scratch repository holding the files of one case; removed on drop. The path is the canonical one.
+struct Repo {
+    path: PathBuf,
+    _folder: TempFolder,
+}
 
 impl Repo {
     fn new(name: &str, files: &Value) -> Self {
-        let root = std::env::temp_dir().join(format!("brandforge-{}-{name}", std::process::id()));
+        let root = TempFolder::new(name).unwrap();
         fs::create_dir_all(root.join(".git")).unwrap();
         for (file, text) in files.as_object().unwrap() {
             let path = root.join(file);
             fs::create_dir_all(path.parent().unwrap()).unwrap();
             fs::write(path, text.as_str().unwrap()).unwrap();
         }
-        Self(fs::canonicalize(root).unwrap())
+        Self {
+            path: fs::canonicalize(&root).unwrap(),
+            _folder: root,
+        }
     }
 
     fn kit(&self) -> PathBuf {
-        self.0.join("app/brand")
-    }
-}
-
-impl Drop for Repo {
-    fn drop(&mut self) {
-        let _ = fs::remove_dir_all(&self.0);
+        self.path.join("app/brand")
     }
 }
 
@@ -65,7 +66,7 @@ fn kits_load_as_in_python() {
     for case in vectors["cases"].as_array().unwrap() {
         let name = case["name"].as_str().unwrap();
         let repo = Repo::new(name, &case["files"]);
-        let root = repo.0.display().to_string();
+        let root = repo.path.display().to_string();
         match (load_brand(&repo.kit()), case.get("brand")) {
             (Ok(brand), Some(expected)) => {
                 let got = comparable(&serde_json::to_value(&brand).unwrap());
@@ -141,5 +142,5 @@ fn resolve_command_reports_the_asset() {
         )
     );
     assert_eq!(resolve(&kit, &["mark", "0", "dark"]).0, Some(2));
-    assert_eq!(resolve(&repo.0, &["mark", "64", "dark"]).0, Some(2));
+    assert_eq!(resolve(&repo.path, &["mark", "64", "dark"]).0, Some(2));
 }

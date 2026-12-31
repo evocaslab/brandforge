@@ -1,9 +1,10 @@
 //! Regression tests for the four findings of the 2026-12-13 agy review.
 
+use crate::temp_folder::TempFolder;
 use std::collections::BTreeMap;
 use std::error::Error;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use brandforge::load::{load_brand, parse_brand};
 use brandforge::model::TokenValue;
@@ -39,10 +40,8 @@ assets:
 
 const MARK_SVG: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" fill="#0F766E"/></svg>"##;
 
-fn temp_dir(tag: &str) -> Result<PathBuf, Box<dyn Error>> {
-    let dir = std::env::temp_dir().join(format!("brandforge-agy-{tag}-{}", std::process::id()));
-    let _ = fs::remove_dir_all(&dir);
-    fs::create_dir_all(&dir)?;
+fn temp_dir(tag: &str) -> Result<TempFolder, Box<dyn Error>> {
+    let dir = TempFolder::new(&format!("agy-{tag}"))?;
     Ok(dir)
 }
 

@@ -2,7 +2,8 @@
 
 #![allow(clippy::unwrap_used, reason = "test file")]
 
-use std::path::{Path, PathBuf};
+use crate::temp_folder::TempFolder;
+use std::path::Path;
 use std::process::Command;
 
 fn copy_dir(from: &Path, to: &Path) {
@@ -19,9 +20,8 @@ fn copy_dir(from: &Path, to: &Path) {
 }
 
 /// A copy of the sample kit whose mark turns `colour` in a dark block.
-fn kit(tag: &str, colour: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("brandforge-dark-{tag}-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
+fn kit(tag: &str, colour: &str) -> TempFolder {
+    let dir = TempFolder::new(&format!("dark-{tag}")).unwrap();
     copy_dir(
         &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/golden/sample-kit"),
         &dir,

@@ -2,7 +2,8 @@
 
 #![allow(clippy::unwrap_used, reason = "test file")]
 
-use std::path::{Path, PathBuf};
+use crate::temp_folder::TempFolder;
+use std::path::Path;
 use std::process::{Command, Output};
 
 const BLOCK: &str = r##"development:
@@ -38,11 +39,9 @@ fn copy_dir(from: &Path, to: &Path) {
 }
 
 /// A copy of the sample kit (`<root>/brand`) with `block` appended and `book_keys` added under `book:`.
-fn sample(tag: &str, book_keys: &str, block: &str) -> PathBuf {
+fn sample(tag: &str, book_keys: &str, block: &str) -> TempFolder {
     let golden = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/golden/sample-kit");
-    let root =
-        std::env::temp_dir().join(format!("brandforge-explore-{tag}-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&root);
+    let root = TempFolder::new(&format!("explore-{tag}")).unwrap();
     let kit = root.join("brand");
     for name in ["book", "fonts", "legal", "masters"] {
         copy_dir(&golden.join(name), &kit.join(name));
@@ -124,7 +123,7 @@ const PNG: &[u8] = b"\x89PNG\r\n\x1a\nsynthetic";
 const JPG: &[u8] = b"\xff\xd8\xff\xe0synthetic";
 
 /// The sample kit with one variant whose `path` is `dev/<name>`, holding `bytes`.
-fn raster_kit(tag: &str, name: &str, bytes: &[u8]) -> PathBuf {
+fn raster_kit(tag: &str, name: &str, bytes: &[u8]) -> TempFolder {
     let block = BLOCK.replace(
         r##"colours: {teal: "#0F766E"}"##,
         &format!("path: dev/{name}"),

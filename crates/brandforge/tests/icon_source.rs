@@ -3,8 +3,9 @@
 
 #![allow(clippy::unwrap_used, reason = "test file")]
 
+use crate::temp_folder::TempFolder;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::{Command, Output};
 
 use resvg::tiny_skia::Pixmap;
@@ -42,9 +43,8 @@ fn copy_dir(from: &Path, to: &Path) {
 }
 
 /// A copy of the org fixture with the opaque `app-icon` asset added; `icons_yaml` replaces its `icons:` block.
-fn kit(name: &str, icons_yaml: &str) -> PathBuf {
-    let root = std::env::temp_dir().join(format!("brandforge-{name}-{}", std::process::id()));
-    let _ = fs::remove_dir_all(&root);
+fn kit(name: &str, icons_yaml: &str) -> TempFolder {
+    let root = TempFolder::new(name).unwrap();
     copy_dir(
         &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/org-kit"),
         &root,

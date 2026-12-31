@@ -2,6 +2,7 @@
 
 #![allow(clippy::unwrap_used, reason = "test file")]
 
+use crate::temp_folder::TempFolder;
 use std::process::{Command, Output};
 
 fn brandforge(args: &[&str]) -> Output {
@@ -71,7 +72,7 @@ fn format_names_match_the_model() {
 fn build_reproduces_the_golden_kit_and_is_idempotent() {
     let golden =
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/golden/sample-kit");
-    let kit = std::env::temp_dir().join(format!("brandforge-build-cli-{}", std::process::id()));
+    let kit = TempFolder::new("build-cli").unwrap();
     for name in ["book", "fonts", "legal", "masters"] {
         copy_dir(&golden.join(name), &kit.join(name));
     }

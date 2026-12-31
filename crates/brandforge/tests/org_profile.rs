@@ -4,6 +4,7 @@
 
 #![allow(clippy::unwrap_used, reason = "test file")]
 
+use crate::temp_folder::TempFolder;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -50,9 +51,8 @@ fn copy_dir(from: &Path, to: &Path) {
     }
 }
 
-fn scratch(name: &str) -> PathBuf {
-    let root = std::env::temp_dir().join(format!("brandforge-{name}-{}", std::process::id()));
-    let _ = fs::remove_dir_all(&root);
+fn scratch(name: &str) -> TempFolder {
+    let root = TempFolder::new(name).unwrap();
     copy_dir(&fixture(), &root);
     root
 }

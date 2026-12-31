@@ -2,6 +2,7 @@
 
 #![allow(clippy::unwrap_used, reason = "test file")]
 
+use crate::temp_folder::TempFolder;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
@@ -30,9 +31,8 @@ fn copy_dir(from: &Path, to: &Path) {
 }
 
 /// A copy of the sample kit without its generated files, in its own folder (`<root>/brand`).
-fn sample(tag: &str) -> PathBuf {
-    let root = std::env::temp_dir().join(format!("brandforge-book-{tag}-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&root);
+fn sample(tag: &str) -> TempFolder {
+    let root = TempFolder::new(&format!("book-{tag}")).unwrap();
     let kit = root.join("brand");
     for name in ["book", "fonts", "legal", "masters"] {
         copy_dir(&golden().join(name), &kit.join(name));
@@ -449,8 +449,7 @@ development:
 /// The Python golden `tests/data/golden-dev-panel.html` (`tests/test_development.py`), byte for byte.
 #[test]
 fn development_panel_matches_the_python_golden() {
-    let root = std::env::temp_dir().join(format!("brandforge-book-dev-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&root);
+    let root = TempFolder::new("book-dev").unwrap();
     run_ok(&["init", root.to_str().unwrap()]);
     let kit = root.join("brand");
     std::fs::create_dir_all(kit.join("dev")).unwrap();

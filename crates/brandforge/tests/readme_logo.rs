@@ -1,9 +1,10 @@
 //! `brandforge readme-logo` on a copy of the synthetic sample kit: the files, the checks, the registry rewrite.
 #![allow(clippy::unwrap_used, reason = "test file")]
 
+use crate::temp_folder::TempFolder;
 use std::error::Error;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::Command;
 
 use brandforge::model::Theme;
@@ -26,12 +27,9 @@ fn copy_dir(from: &Path, to: &Path) -> TestResult {
     Ok(())
 }
 
-/// `<temp>/<test>/brand`, a copy of the sample kit.
-fn sample(test: &str) -> Result<PathBuf, Box<dyn Error>> {
-    let root = std::env::temp_dir().join(format!("brandforge-logo-{test}-{}", std::process::id()));
-    if root.exists() {
-        fs::remove_dir_all(&root)?;
-    }
+/// `<folder>/brand`, a copy of the sample kit.
+fn sample(test: &str) -> Result<TempFolder, Box<dyn Error>> {
+    let root = TempFolder::new(&format!("logo-{test}"))?;
     let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/golden/sample-kit");
     copy_dir(&source, &root.join("brand"))?;
     Ok(root)

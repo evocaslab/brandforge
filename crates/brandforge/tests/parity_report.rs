@@ -4,6 +4,7 @@
 
 #![allow(clippy::unwrap_used, reason = "test file")]
 
+use crate::temp_folder::TempFolder;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -54,7 +55,7 @@ fn tree(root: &Path) {
 
 #[test]
 fn report_matches_python() {
-    let root = std::env::temp_dir().join(format!("brandforge-report-{}", std::process::id()));
+    let root = TempFolder::new("report").unwrap();
     tree(&root);
     let root_text = root.to_str().unwrap();
     let items = make_report(&root.join("reg"), Some(&root.join("repos")), &check_counts).unwrap();
@@ -67,8 +68,7 @@ fn report_matches_python() {
 
 #[test]
 fn a_registry_directory_without_files_is_refused() {
-    let root = std::env::temp_dir().join(format!("brandforge-report-none-{}", std::process::id()));
-    fs::create_dir_all(&root).unwrap();
+    let root = TempFolder::new("report-none").unwrap();
     let error = make_report(&root, None, &|_| (0, 0)).unwrap_err();
     fs::remove_dir_all(&root).unwrap();
     assert!(

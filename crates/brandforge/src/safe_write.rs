@@ -51,15 +51,10 @@ pub(crate) fn write(path: impl AsRef<Path>, data: impl AsRef<[u8]>) -> io::Resul
 mod tests {
     use std::fs;
     use std::io;
-    use std::path::{Path, PathBuf};
+    use std::path::Path;
 
     use super::write;
-
-    fn folder(name: &str) -> io::Result<PathBuf> {
-        let folder = std::env::temp_dir().join(format!("brandforge-{name}-{}", std::process::id()));
-        fs::create_dir_all(&folder)?;
-        Ok(folder)
-    }
+    use crate::temp_folder::TempFolder;
 
     fn names(folder: &Path) -> io::Result<Vec<String>> {
         let mut names = fs::read_dir(folder)?
@@ -71,7 +66,7 @@ mod tests {
 
     #[test]
     fn replaces_the_file_and_leaves_no_temporary() -> io::Result<()> {
-        let folder = folder("replace")?;
+        let folder = TempFolder::new("replace")?;
         let file = folder.join("brand.yaml");
         write(&file, "old")?;
         write(&file, "new")?;
@@ -85,7 +80,7 @@ mod tests {
     fn follows_a_link_and_keeps_the_mode() -> io::Result<()> {
         use std::os::unix::fs::{PermissionsExt as _, symlink};
 
-        let folder = folder("link")?;
+        let folder = TempFolder::new("link")?;
         let (file, link) = (folder.join("real"), folder.join("link"));
         fs::write(&file, "old")?;
         fs::set_permissions(&file, fs::Permissions::from_mode(0o750))?;
@@ -102,7 +97,7 @@ mod tests {
     fn a_read_only_file_is_refused_and_kept() -> io::Result<()> {
         use std::os::unix::fs::PermissionsExt as _;
 
-        let folder = folder("readonly")?;
+        let folder = TempFolder::new("readonly")?;
         let file = folder.join("kept");
         fs::write(&file, "old")?;
         fs::set_permissions(&file, fs::Permissions::from_mode(0o444))?;

@@ -3,6 +3,7 @@
 //! at most 0.1 % of the pixels), and `build --check` semantics on a temporary copy of the sample kit.
 #![allow(clippy::unwrap_used, reason = "test file")]
 
+use crate::temp_folder::TempFolder;
 use std::error::Error;
 use std::fmt::Write as _;
 use std::fs;
@@ -191,12 +192,8 @@ fn without_version(manifest: &str) -> String {
         .join("\n")
 }
 
-fn scratch(name: &str) -> Result<PathBuf, Box<dyn Error>> {
-    let dir = std::env::temp_dir().join(format!("brandforge-{name}-{}", std::process::id()));
-    if dir.exists() {
-        fs::remove_dir_all(&dir)?;
-    }
-    fs::create_dir_all(&dir)?;
+fn scratch(name: &str) -> Result<TempFolder, Box<dyn Error>> {
+    let dir = TempFolder::new(name)?;
     Ok(dir)
 }
 

@@ -3,9 +3,10 @@
 
 #![allow(clippy::unwrap_used, reason = "test file")]
 
+use crate::temp_folder::TempFolder;
 use std::collections::BTreeSet;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::{Command, Output};
 
 use brandforge::check::{Report, run_check};
@@ -29,15 +30,14 @@ fn printed(output: &Output) -> String {
     )
 }
 
-fn scratch(name: &str) -> PathBuf {
-    let root = std::env::temp_dir().join(format!("brandforge-light-{name}-{}", std::process::id()));
-    let _ = fs::remove_dir_all(&root);
+fn scratch(name: &str) -> TempFolder {
+    let root = TempFolder::new(&format!("light-{name}")).unwrap();
     fs::create_dir_all(root.join("brand")).unwrap();
     root
 }
 
 /// A kit directory with `text` as its `brand.yaml`, built once.
-fn built(name: &str, text: &str) -> PathBuf {
+fn built(name: &str, text: &str) -> TempFolder {
     let root = scratch(name);
     fs::write(root.join("brand/brand.yaml"), text).unwrap();
     let output = brandforge(&["build", root.to_str().unwrap()]);

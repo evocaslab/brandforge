@@ -2,7 +2,8 @@
 
 #![allow(clippy::unwrap_used, reason = "test file")]
 
-use std::path::{Path, PathBuf};
+use crate::temp_folder::TempFolder;
+use std::path::Path;
 
 use brandforge::check::{Finding, Severity, run_check};
 
@@ -20,9 +21,8 @@ fn copy_dir(from: &Path, to: &Path) {
 }
 
 /// A scratch copy of the sample kit.
-fn sample_kit(tag: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("brandforge-mark-{tag}-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
+fn sample_kit(tag: &str) -> TempFolder {
+    let dir = TempFolder::new(&format!("mark-{tag}")).unwrap();
     copy_dir(
         &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/golden/sample-kit"),
         &dir,

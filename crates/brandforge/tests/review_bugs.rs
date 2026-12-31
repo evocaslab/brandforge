@@ -3,8 +3,9 @@
 
 #![allow(clippy::unwrap_used, reason = "test file")]
 
+use crate::temp_folder::TempFolder;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::{Command, Output};
 
 use brandforge::bootstrap::bootstrap;
@@ -42,11 +43,8 @@ const MARK: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 1
 const FADE: &str =
     "{duration: 1.0, parts: [{target: \"#ring\", preset: fade, start: 0, duration: 1.0}]}";
 
-fn scratch(name: &str) -> PathBuf {
-    let root = std::env::temp_dir().join(format!("brandforge-bugs-{name}-{}", std::process::id()));
-    let _ = fs::remove_dir_all(&root);
-    fs::create_dir_all(&root).unwrap();
-    root
+fn scratch(name: &str) -> TempFolder {
+    TempFolder::new(&format!("bugs-{name}")).unwrap()
 }
 
 fn put(path: &Path, text: &str) {
@@ -75,7 +73,7 @@ fn copy_dir(from: &Path, to: &Path) {
 }
 
 /// A scratch copy of the sample kit, as `<root>/brand`.
-fn sample(name: &str) -> PathBuf {
+fn sample(name: &str) -> TempFolder {
     let root = scratch(name);
     let golden = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/golden/sample-kit");
     copy_dir(&golden, &root.join("brand"));

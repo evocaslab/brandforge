@@ -2,6 +2,7 @@
 
 #![allow(clippy::unwrap_used, reason = "test file")]
 
+use crate::temp_folder::TempFolder;
 use std::fs;
 use std::path::Path;
 use std::process::{Command, Output};
@@ -43,7 +44,7 @@ fn agent_help_matches_python() {
 #[test]
 fn frames_match_python_and_are_idempotent() {
     let golden = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/golden/sample-kit");
-    let root = std::env::temp_dir().join(format!("brandforge-frames-cli-{}", std::process::id()));
+    let root = TempFolder::new("frames-cli").unwrap();
     let kit = root.join("kit");
     for name in ["book", "fonts", "legal", "masters"] {
         copy_dir(&golden.join(name), &kit.join(name));
@@ -89,8 +90,7 @@ fn frames_match_python_and_are_idempotent() {
 
 #[test]
 fn frames_exit_codes() {
-    let empty = std::env::temp_dir().join(format!("brandforge-frames-none-{}", std::process::id()));
-    fs::create_dir_all(&empty).unwrap();
+    let empty = TempFolder::new("frames-none").unwrap();
     let dir = empty.to_str().unwrap();
     // No kit: usage error, as in Python. A count outside 2..=60: usage error too.
     assert_eq!(brandforge(&["frames", dir]).status.code(), Some(2));

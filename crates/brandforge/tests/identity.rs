@@ -3,6 +3,7 @@
 
 #![allow(clippy::unwrap_used, reason = "test file")]
 
+use crate::temp_folder::TempFolder;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -25,9 +26,7 @@ fn copy_dir(from: &Path, to: &Path) {
 
 /// The `check --json` output of a sample kit whose top-level `field` is replaced by `en` (and a short `uk`).
 fn check_with(tag: &str, fields: &[(&str, &str)]) -> String {
-    let dir =
-        std::env::temp_dir().join(format!("brandforge-identity-{tag}-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
+    let dir = TempFolder::new(&format!("identity-{tag}")).unwrap();
     copy_dir(&golden(), &dir);
     let yaml = std::fs::read_to_string(dir.join("brand.yaml")).unwrap();
     let mut kept = Vec::new();

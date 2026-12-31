@@ -2,6 +2,7 @@
 
 #![allow(clippy::unwrap_used, reason = "test file")]
 
+use crate::temp_folder::TempFolder;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
@@ -30,9 +31,8 @@ fn copy_dir(from: &Path, to: &Path) {
 }
 
 /// A scratch repo whose `brand/` is the sample kit, with `edit` applied to its `brand.yaml`.
-fn repo(tag: &str, edit: impl Fn(&str) -> String) -> PathBuf {
-    let root = std::env::temp_dir().join(format!("brandforge-legal-{tag}-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&root);
+fn repo(tag: &str, edit: impl Fn(&str) -> String) -> TempFolder {
+    let root = TempFolder::new(&format!("legal-{tag}")).unwrap();
     let kit = root.join("brand");
     for name in ["book", "fonts", "legal", "masters"] {
         copy_dir(&golden().join(name), &kit.join(name));
@@ -162,7 +162,7 @@ fn the_snippet_makes_reuse_lint_pass_on_a_scratch_repo() {
     std::fs::write(root.join("LICENSES/MIT.txt"), "MIT License\n").unwrap();
     let Ok(lint) = Command::new("reuse")
         .arg("--root")
-        .arg(&root)
+        .arg(&*root)
         .arg("lint")
         .output()
     else {

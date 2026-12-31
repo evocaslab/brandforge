@@ -3,6 +3,7 @@
 //! The stand-ins in `tests/release_gate/` are committed executables, linked rather than written at run time, so
 //! parallel tests cannot hit "text file busy".
 
+use crate::temp_folder::TempFolder;
 use std::error::Error;
 use std::fs;
 use std::os::unix::fs::symlink;
@@ -14,7 +15,7 @@ type TestResult = Result<(), Box<dyn Error>>;
 const URL: &str = "https://example.invalid/run/1";
 
 struct Repo {
-    base: PathBuf,
+    base: TempFolder,
     root: PathBuf,
     head: String,
 }
@@ -39,10 +40,7 @@ fn git(root: &Path, args: &[&str]) -> Result<String, Box<dyn Error>> {
 
 /// A one-commit repository holding the script, without a local pass record.
 fn repo(test: &str) -> Result<Repo, Box<dyn Error>> {
-    let base = std::env::temp_dir().join(format!("brandforge-gate-{test}-{}", std::process::id()));
-    if base.exists() {
-        fs::remove_dir_all(&base)?;
-    }
+    let base = TempFolder::new(&format!("gate-{test}"))?;
     let root = base.join("repo");
     fs::create_dir_all(root.join("scripts/release"))?;
     fs::create_dir_all(root.join("scripts/quality"))?;

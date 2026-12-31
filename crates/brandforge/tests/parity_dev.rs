@@ -7,6 +7,7 @@
 
 #![allow(clippy::unwrap_used, reason = "test file")]
 
+use crate::temp_folder::TempFolder;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -53,11 +54,7 @@ fn dev_commands_match_python() {
     let scenarios: Vec<Scenario> = serde_json::from_str(VECTORS).unwrap();
     assert!(!scenarios.is_empty());
     for scenario in scenarios {
-        let root = std::env::temp_dir().join(format!(
-            "brandforge-dev-{}-{}",
-            scenario.name,
-            std::process::id()
-        ));
+        let root = TempFolder::new(&format!("dev-{}", scenario.name)).unwrap();
         let kit = root.join("kit");
         copy_dir(&golden(), &kit);
         fs::write(kit.join("brand.yaml"), &scenario.start).unwrap();
@@ -98,7 +95,7 @@ fn today_is_an_iso_date() {
 
 #[test]
 fn no_date_means_today() {
-    let root = std::env::temp_dir().join(format!("brandforge-dev-today-{}", std::process::id()));
+    let root = TempFolder::new("dev-today").unwrap();
     let kit = root.join("kit");
     copy_dir(&golden(), &kit);
     let kit_text = kit.to_str().unwrap();

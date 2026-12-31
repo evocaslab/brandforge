@@ -2,6 +2,7 @@
 
 #![allow(clippy::unwrap_used, reason = "test file")]
 
+use crate::temp_folder::TempFolder;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -10,11 +11,8 @@ use brandforge::raster::render_png;
 
 const LOGO: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#FFFFFF"/><circle cx="32" cy="32" r="25" fill="none" stroke="#02859A" stroke-width="8"/><circle cx="32" cy="32" r="9" fill="#E07B00"/></svg>"##;
 
-fn scratch(name: &str) -> PathBuf {
-    let root = std::env::temp_dir().join(format!("brandforge-img-{name}-{}", std::process::id()));
-    let _ = fs::remove_dir_all(&root);
-    fs::create_dir_all(&root).unwrap();
-    root
+fn scratch(name: &str) -> TempFolder {
+    TempFolder::new(&format!("img-{name}")).unwrap()
 }
 
 fn logo_png(dir: &Path) -> PathBuf {

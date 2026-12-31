@@ -3,6 +3,7 @@
 
 #![allow(clippy::unwrap_used, reason = "test file")]
 
+use crate::temp_folder::TempFolder;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -51,9 +52,8 @@ fn values_yaml(n: usize, prefix: &str) -> String {
 }
 
 /// A copy of the sample kit in `<root>/<folder>/` with `extra` appended to its `brand.yaml`.
-fn kit(tag: &str, folder: &str, extra: &str) -> PathBuf {
-    let root = std::env::temp_dir().join(format!("brandforge-values-{tag}-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&root);
+fn kit(tag: &str, folder: &str, extra: &str) -> TempFolder {
+    let root = TempFolder::new(&format!("values-{tag}")).unwrap();
     let dir = root.join(folder);
     for name in ["book", "fonts", "legal", "masters"] {
         copy_dir(&golden().join(name), &dir.join(name));

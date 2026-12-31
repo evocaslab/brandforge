@@ -12,6 +12,7 @@
 //! The `svg-invalid` messages are compared as they are: `svgtools::parse` words each XML mistake of the scenarios
 //! the way Python's expat does, positions included.
 
+use crate::temp_folder::TempFolder;
 use std::collections::BTreeSet;
 use std::error::Error;
 use std::fs;
@@ -112,13 +113,10 @@ fn copy_tree(from: &Path, to: &Path) -> TestResult {
 }
 
 /// The scenario's kit: a copy of the golden sample with its edits, writes and deletes applied.
-fn make_kit(case: &Value, name: &str) -> Result<PathBuf, Box<dyn Error>> {
+fn make_kit(case: &Value, name: &str) -> Result<(TempFolder, PathBuf), Box<dyn Error>> {
     let id = case["id"].as_str().ok_or("id")?;
-    let tmp = std::env::temp_dir().join(format!("brandforge-check-{name}-{}", std::process::id()));
-    let kit = tmp.join(id).join("brand");
-    if kit.exists() {
-        fs::remove_dir_all(&kit)?;
-    }
+    let folder = TempFolder::new(&format!("check-{name}-{id}"))?;
+    let kit = folder.join("brand");
     copy_tree(&root().join("tests/golden/sample-kit"), &kit)?;
     let mut text = fs::read_to_string(kit.join("brand.yaml"))?;
     for edit in case["edits"].as_array().ok_or("edits")? {
@@ -137,7 +135,7 @@ fn make_kit(case: &Value, name: &str) -> Result<PathBuf, Box<dyn Error>> {
     for rel in case["deletes"].as_array().ok_or("deletes")? {
         fs::remove_file(kit.join(rel.as_str().ok_or("delete")?))?;
     }
-    Ok(kit)
+    Ok((folder, kit))
 }
 
 const UNREADABLE: &str = "cannot be read (";
@@ -205,7 +203,7 @@ fn reports_are_the_python_reports() -> TestResult {
             continue;
         }
         let id = case["id"].as_str().ok_or("id")?;
-        let kit = make_kit(&case, "report")?;
+        let (_folder, kit) = make_kit(&case, "report")?;
         let mut report = run_check(&kit)?;
         // The house rule the Python reference never had: `mark_contrast.rs` tests it.
         report
@@ -277,7 +275,7 @@ fn the_command_prints_what_the_report_says() -> TestResult {
         {
             continue;
         }
-        let kit = make_kit(&case, "cli")?;
+        let (_folder, kit) = make_kit(&case, "cli")?;
         let path = kit.to_string_lossy().into_owned();
         for (flags, strict, json) in [
             (vec![], false, false),
@@ -328,7 +326,7 @@ fn where_python_crashes_rust_warns_that_it_could_not_compare() -> TestResult {
         }
         let id = case["id"].as_str().ok_or("id")?;
         assert!(case["crash"].is_string(), "{id}: Python no longer crashes");
-        let kit = make_kit(&case, "crash")?;
+        let (_folder, kit) = make_kit(&case, "crash")?;
         let report = run_check(&kit)?;
         let found: Vec<&str> = report.findings.iter().map(|f| f.code.as_str()).collect();
         assert!(found.contains(&"generated-unchecked"), "{id}: {found:?}");

@@ -3,8 +3,9 @@
 
 #![allow(clippy::unwrap_used, reason = "test file")]
 
+use crate::temp_folder::TempFolder;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::{Command, Output};
 
 use brandforge::check::run_check;
@@ -37,9 +38,8 @@ fn ok(args: &[&str]) -> String {
 }
 
 /// An empty repository of this test.
-fn repo(name: &str) -> PathBuf {
-    let root = std::env::temp_dir().join(format!("brandforge-modes-{name}-{}", std::process::id()));
-    let _ = fs::remove_dir_all(&root);
+fn repo(name: &str) -> TempFolder {
+    let root = TempFolder::new(&format!("modes-{name}")).unwrap();
     fs::create_dir_all(root.join(".git")).unwrap();
     root
 }
