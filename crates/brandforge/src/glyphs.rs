@@ -499,7 +499,7 @@ impl Glyphs {
                     xy: 0.0,
                     yx: 0.0,
                     yy: 1.0,
-                    dx: 0.0,
+                    dx: side_offset(composite.x_min())?,
                     dy: 0.0,
                 });
                 for component in composite.components() {

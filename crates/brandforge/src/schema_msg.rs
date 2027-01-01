@@ -378,7 +378,12 @@ pub fn problem_line(
 ) -> String {
     let error = shown(error, schema);
     let place = error.instance_path().to_string();
-    let place = place.trim_start_matches('/').replace('/', ".");
+    let place = place
+        .split('/')
+        .skip(1)
+        .map(unescape)
+        .collect::<Vec<_>>()
+        .join(".");
     let place = if place.is_empty() { fallback } else { &place };
     format!(
         "{place}: {} (schema {file} #{})",
