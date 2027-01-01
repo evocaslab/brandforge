@@ -572,3 +572,35 @@ fn migrate_keeps_empty_voice_and_cvd_blocks() {
     assert!(done.new.contains("cvd:"), "{}", done.new);
     let _ = fs::remove_dir_all(kit);
 }
+
+#[test]
+fn family_update_refuses_kit_without_extends() {
+    use brandforge::family::plan_update;
+
+    let root = scratch("family-no-extends");
+    let source = root.join("source/family.yaml");
+    put(&source, "schema: 1\n");
+    let kit = root.join("repo/brand");
+    put(&kit.join("brand.yaml"), "schema: 1\n");
+
+    let error = plan_update(&kit, &source).unwrap_err().to_string();
+    assert!(error.contains("the kit has no `extends:`"), "{error:?}");
+}
+
+#[test]
+fn family_update_refuses_direct_extends_target() {
+    use brandforge::family::plan_update;
+
+    let root = scratch("family-direct");
+    let source = root.join("repo/family/family.yaml");
+    put(&source, "schema: 1\n");
+    let kit = root.join("repo/brand");
+    fs::create_dir_all(root.join("repo/.git")).unwrap();
+    put(
+        &kit.join("brand.yaml"),
+        "schema: 1\nextends: ../family/family.yaml\n",
+    );
+
+    let error = plan_update(&kit, &source).unwrap_err().to_string();
+    assert!(error.contains("reads this file directly"), "{error:?}");
+}

@@ -205,3 +205,48 @@ fn only_relative_images_are_pinned() -> TestResult {
     assert!(raw_base("example", "v1").is_err());
     Ok(())
 }
+
+#[test]
+fn unguarded_animated_master_fails_reduced_motion_check() -> TestResult {
+    let root = sample("unguarded")?;
+    let dir = root.to_str().ok_or("path")?;
+    // Without its `animation:` block the animated asset gets no generated reduced-motion rule.
+    let file = root.join("brand/brand.yaml");
+    let text = fs::read_to_string(&file)?;
+    let from = text.find("    animation:\n").ok_or("animation")?;
+    let to = text.find("  - {id: maskable").ok_or("maskable")?;
+    fs::write(&file, format!("{}{}", &text[..from], &text[to..]))?;
+    assert_eq!(run(&["build", dir])?.0, 0);
+    let (code, out, err) = run(&["readme-logo", dir])?;
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(
+        err.contains("logo-animated.svg: no reduced-motion rule"),
+        "{err}"
+    );
+    fs::remove_dir_all(root)?;
+    Ok(())
+}
+
+#[test]
+fn rewrite_refuses_file_outside_kit_repository() -> TestResult {
+    let root = sample("outside")?;
+    fs::create_dir_all(root.join(".git"))?;
+    let other = TempFolder::new("logo-outside-file")?;
+    let readme = other.join("README.md");
+    fs::write(&readme, "![logo](logo.svg)\n")?;
+    let (code, out, err) = run(&[
+        "readme-logo",
+        root.to_str().ok_or("path")?,
+        "--repo",
+        "example/app",
+        "--tag",
+        "v1.2.3",
+        "--rewrite",
+        readme.to_str().ok_or("path")?,
+    ])?;
+    assert_eq!(code, 2, "{out}{err}");
+    assert!(err.contains("is not in the kit's repository"), "{err}");
+    fs::remove_dir_all(root)?;
+    fs::remove_dir_all(other)?;
+    Ok(())
+}

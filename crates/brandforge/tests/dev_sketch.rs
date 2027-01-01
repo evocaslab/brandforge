@@ -148,3 +148,31 @@ fn a_bad_brief_writes_nothing() {
     assert!(!kit.join("dev").exists());
     fs::remove_dir_all(&kit).unwrap();
 }
+
+#[test]
+fn sketch_refuses_a_conflicting_variant() {
+    let kit = scratch("sketch-conflict");
+    let dir = kit.to_str().unwrap();
+    let args = sketch(dir, "monogram", &["--letters", "EO"]);
+    ok(&args);
+    // The id `solid` now names another file.
+    fs::copy(
+        kit.join("dev/monogram/solid.svg"),
+        kit.join("dev/monogram/mine.svg"),
+    )
+    .unwrap();
+    let file = kit.join("brand.yaml");
+    let text = fs::read_to_string(&file).unwrap();
+    let changed = text.replace("dev/monogram/solid.svg", "dev/monogram/mine.svg");
+    assert_ne!(changed, text);
+    fs::write(&file, &changed).unwrap();
+
+    let output = brandforge(&args);
+    assert!(!output.status.success(), "{output:?}");
+    assert!(
+        String::from_utf8_lossy(&output.stderr).contains("already exists"),
+        "{output:?}"
+    );
+    assert_eq!(fs::read_to_string(&file).unwrap(), changed);
+    fs::remove_dir_all(&kit).unwrap();
+}
