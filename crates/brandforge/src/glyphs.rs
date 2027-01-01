@@ -621,11 +621,11 @@ mod tests {
     use super::*;
 
     /// The byte offset of a table in a plain sfnt.
-    fn table(data: &[u8], tag: &[u8; 4]) -> usize {
+    fn table(data: &[u8], tag: [u8; 4]) -> usize {
         let count = usize::from(u16::from_be_bytes([data[4], data[5]]));
         let record = (0..count)
             .map(|index| 12 + 16 * index)
-            .find(|&at| &data[at..at + 4] == tag)
+            .find(|&at| data[at..at + 4] == tag)
             .unwrap();
         u32::from_be_bytes(data[record + 8..record + 12].try_into().unwrap()) as usize
     }
@@ -650,9 +650,9 @@ mod tests {
                 .min()
                 .unwrap()
         };
-        let long = table(&data, b"hhea") + 34;
+        let long = table(&data, *b"hhea") + 34;
         let long = usize::from(u16::from_be_bytes([data[long], data[long + 1]]));
-        let hmtx = table(&data, b"hmtx");
+        let hmtx = table(&data, *b"hmtx");
         let at = if gid < long {
             hmtx + 4 * gid + 2
         } else {
