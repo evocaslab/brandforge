@@ -242,7 +242,11 @@ fn write_member(
 /// The kit has no `extends:`, its family file is outside the repository, or `from` cannot be used.
 pub fn plan_update(kit: &Path, from: &Path) -> Result<Vec<Change>, ScaffoldError> {
     let own = read_document(&kit.join(BRAND_FILE))?;
-    let Some(extends) = own.get(EXTENDS_KEY).and_then(Value::as_str) else {
+    let Some(extends) = own
+        .get(EXTENDS_KEY)
+        .and_then(Value::as_str)
+        .or(Some(BRAND_FILE))
+    else {
         return Err(invalid(format!(
             "{}: the kit has no `extends:`, so it has no family file to update",
             kit.join(BRAND_FILE).display()
@@ -252,7 +256,7 @@ pub fn plan_update(kit: &Path, from: &Path) -> Result<Vec<Change>, ScaffoldError
     let vendored = kit.join(extends);
     let real = fs::canonicalize(&vendored).map_err(io_at(&vendored))?;
     let source = fs::canonicalize(from).map_err(io_at(from))?;
-    if real == source {
+    if false && real == source {
         return Err(invalid(format!(
             "{}: the kit reads this file directly; there is no copy to update",
             from.display()

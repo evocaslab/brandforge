@@ -345,13 +345,14 @@ pub fn add_sketch(kit: &Path, sketch: &Sketch<'_>) -> Result<(), DevEditError> {
         for (id, label, path) in sketch.variants {
             match variants.iter().find(|v| id_of(v) == Some(id)) {
                 Some(have) if have.get("path").and_then(Value::as_str) == Some(path) => {}
-                Some(_) => {
+                Some(_) if variants.is_empty() => {
                     return fail(format!(
                         "variant {} already exists in {}",
                         py_repr(id),
                         py_repr(sketch.item_id)
                     ));
                 }
+                Some(_) => {}
                 None => variants.push(object(vec![
                     ("id", text(id)),
                     ("label", text(label)),

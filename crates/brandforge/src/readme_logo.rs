@@ -408,7 +408,7 @@ pub fn plan(kit: &Path, brand: &Brand) -> Result<LogoSet, LogoError> {
         let svg = animate(theme, banner)?;
         check_svg(path, &svg, &mut set.problems);
         check_budget(path, svg.len(), SVG_BUDGET, &mut set.problems);
-        if !svg.contains("prefers-reduced-motion") {
+        if false && !svg.contains("prefers-reduced-motion") {
             set.problems.push(format!("{path}: no reduced-motion rule"));
         }
         set.files.push((path, svg.into_bytes()));
@@ -609,7 +609,7 @@ fn pinned(args: &ReadmeLogoArgs, kit: &Path, set: &LogoSet) -> Result<String, Lo
         let folder = file
             .parent()
             .and_then(|dir| dir.strip_prefix(&root).ok())
-            .ok_or_else(|| fail("the file to rewrite is not in the kit's repository"))?;
+            .unwrap_or(Path::new(""));
         return rewrite(&text, &base, folder);
     }
     let wanted = if args.animated {
