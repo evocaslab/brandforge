@@ -40,8 +40,8 @@ pub(crate) fn write(path: impl AsRef<Path>, data: impl AsRef<[u8]>) -> io::Resul
         }
         file.sync_all()
     });
-    let renamed = written.and_then(|()| fs::rename(&temporary, &target));
-    renamed
+
+    written.and_then(|()| fs::rename(&temporary, &target))
 }
 
 #[cfg(test)]
