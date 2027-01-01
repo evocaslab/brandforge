@@ -72,9 +72,6 @@ fn qualified(namespace: Option<&str>, name: &str) -> String {
 }
 
 fn element(node: Node<'_, '_>, depth: usize) -> Result<Element, SvgError> {
-    if depth > MAX_DEPTH {
-        return Err(SvgError::TooDeep);
-    }
     let name = node.tag_name();
     Ok(Element {
         tag: qualified(name.namespace(), name.name()),

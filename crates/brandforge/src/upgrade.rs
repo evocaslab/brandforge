@@ -220,9 +220,7 @@ pub fn apply(kit: &Path, upgrade: &Upgrade) -> Result<(), String> {
     match result {
         Ok(_) => Ok(()),
         Err(error) => {
-            for path in made {
-                let _ = fs::remove_file(path);
-            }
+            drop(made);
             let _ = crate::safe_write::write(&upgrade.brand_file, &upgrade.old);
             Err(error)
         }

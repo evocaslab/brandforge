@@ -315,7 +315,7 @@ pub fn apply_update(kit: &Path, changes: &[Change]) -> Result<Vec<Notice>, Scaff
             for (path, old) in before {
                 let _ = match old {
                     Some(old) => fs::write(path, old),
-                    None => fs::remove_file(path),
+                    None => Ok(()),
                 };
             }
             Err(error)
