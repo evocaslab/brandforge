@@ -268,3 +268,23 @@ fn a_master_over_the_byte_budget_is_a_problem() -> TestResult {
     fs::remove_dir_all(root)?;
     Ok(())
 }
+
+#[test]
+fn the_dark_logo_recolours_animation_colours() -> TestResult {
+    let root = sample("keyframe-colours")?;
+    let dir = root.to_str().ok_or("path")?;
+    let file = root.join("brand/brand.yaml");
+    let text = fs::read_to_string(&file)?;
+    let part = "        - {target: \"#ring\",";
+    let colour = "        - {target: \"#hub\", preset: colour, from_colour: \"#B45309\", to_colour: \"#0F766E\", start: 0, duration: 1.0}\n";
+    assert!(text.contains(part));
+    fs::write(&file, text.replacen(part, &format!("{colour}{part}"), 1))?;
+    assert_eq!(run(&["build", dir])?.0, 0);
+    let (code, out, err) = run(&["readme-logo", dir])?;
+    assert_eq!(code, 0, "{out}{err}");
+    let dark = fs::read_to_string(root.join("brand/readme-logo/logo-animated-dark.svg"))?;
+    assert!(dark.contains("@keyframes"), "{dark}");
+    assert!(!dark.to_uppercase().contains("#B45309"), "{dark}");
+    fs::remove_dir_all(root)?;
+    Ok(())
+}
