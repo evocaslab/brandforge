@@ -223,6 +223,7 @@ pub fn apply(kit: &Path, upgrade: &Upgrade) -> Result<(), String> {
             for path in made {
                 let _ = fs::remove_file(path);
             }
+            let _ = crate::safe_write::write(&upgrade.brand_file, &upgrade.old);
             Err(error)
         }
     }
