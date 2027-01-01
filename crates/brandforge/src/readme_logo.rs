@@ -114,19 +114,34 @@ fn animated_asset(brand: &Brand) -> Option<&Asset> {
         .or_else(|| animated().next())
 }
 
-/// The still drawing of an asset in one scheme (light master, or its dark version).
-fn drawing(kit: &Path, brand: &Brand, asset: &Asset, theme: Theme) -> Result<String, LogoError> {
+/// An asset in one scheme (light master, or its dark version), moving when `spec` is given.
+fn drawing(
+    kit: &Path,
+    brand: &Brand,
+    asset: &Asset,
+    theme: Theme,
+    spec: Option<&Animation>,
+) -> Result<String, LogoError> {
     let text = asset_text(kit, brand, asset).map_err(fail)?;
     let master = lockup::drawn(kit, brand, asset, &text);
     let own_dark_block = scheme_pieces(&master)
         .iter()
         .any(|piece| matches!(piece, Piece::Block { dark: true, .. }));
+    let animate = |svg: String| match spec {
+        Some(spec) => animation::render(&svg, spec).map_err(|e| fail(e.0)),
+        None => Ok(svg),
+    };
     // As `build` draws it: the colours outside the master's own dark block still go through the roles.
     if theme == Theme::Dark && (asset.dark_path.is_some() || !own_dark_block || asset.dark) {
-        let dark = dark_version(kit, brand, asset, &master).map_err(fail)?;
+        // The animation's own colours are recoloured with the rest, so it is added first, as `build` does.
+        let dark = if asset.dark_path.is_some() {
+            animate(dark_version(kit, brand, asset, &master).map_err(fail)?)?
+        } else {
+            dark_version(kit, brand, asset, &animate(master)?).map_err(fail)?
+        };
         return Ok(fixed_scheme(&dark, Theme::Dark));
     }
-    Ok(fixed_scheme(&master, theme))
+    Ok(fixed_scheme(&animate(master)?, theme))
 }
 
 /// The text the logo shows next to the mark.
@@ -380,10 +395,7 @@ pub fn plan(kit: &Path, brand: &Brand) -> Result<LogoSet, LogoError> {
         let Some(asset) = moving else {
             return Ok(with_style(&fixed_scheme(banner, theme), FADE));
         };
-        let mut mark = drawing(kit, brand, asset, theme)?;
-        if let Some(spec) = &asset.animation {
-            mark = animation::render(&mark, spec).map_err(|e| fail(e.0))?;
-        }
+        let mark = drawing(kit, brand, asset, theme, asset.animation.as_ref())?;
         if asset.form == Form::Lockup {
             Ok(mark)
         } else {
@@ -411,7 +423,7 @@ pub fn plan(kit: &Path, brand: &Brand) -> Result<LogoSet, LogoError> {
 
     let gif = match moving {
         Some(asset) => {
-            let master = drawing(kit, brand, asset, Theme::Light)?;
+            let master = drawing(kit, brand, asset, Theme::Light, None)?;
             gif_bytes(brand, &words, asset, &master, &background)?
         }
         None => None,

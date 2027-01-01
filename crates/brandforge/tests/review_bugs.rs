@@ -673,49 +673,22 @@ fn book_draws_a_kit_without_assets() {
     let _ = fs::remove_dir_all(root);
 }
 
-/// The picture the book's card of the file `rel` shows in its first tile.
-fn card_art(book: &str, rel: &str) -> String {
-    let card = book.split_once(&format!("<code>{rel}</code>")).unwrap().1;
-    let head = card.split_once(r#"" aria-hidden="true">"#).unwrap().0;
-    let class = head.rsplit_once(' ').unwrap().1;
-    let rule = format!(r#".{class}{{background-image:url(""#);
-    let url = book.split_once(&rule).unwrap().1;
-    url.split_once('"').unwrap().0.to_owned()
-}
-
 #[test]
-fn a_declared_favicon_keeps_its_own_art_in_the_book() {
+fn a_declared_animated_favicon_has_no_card_with_the_mark_art() {
     let root = scratch("own-favicon");
     let kit = root.join("brand");
-    let fonts = "  sans:\n    family: Inter\n    fallback: [system-ui, sans-serif]\n";
-    let files = "    files:\n      - {path: fonts/inter.woff2, weight: 400}\n";
-    let yaml = KIT_YAML.replace(fonts, &format!("{fonts}{files}")).replace(
-        "  - {id: mark, form: mark, path: masters/mark.svg}\n",
-        "  - {id: mark, form: mark, path: masters/mark.svg}\n  - {id: favicon, form: favicon, path: masters/fav.svg}\n",
-    );
-    put(&kit.join("brand.yaml"), &yaml);
-    put(&kit.join("masters/mark.svg"), MARK);
-    put(
-        &kit.join("masters/fav.svg"),
-        &MARK.replace(
-            r##"<rect id="ring" width="16" height="16" fill="#0F766E"/>"##,
-            r##"<text x="4" y="12" font-size="10" fill="#0F766E">e</text>"##,
+    kit_with(
+        &kit,
+        &format!(
+            "  - {{id: mark, form: mark, path: masters/mark.svg}}\n  - {{id: favicon, form: favicon, path: masters/fav.svg, animation: {FADE}}}\n"
         ),
     );
-    fs::create_dir_all(kit.join("fonts")).unwrap();
-    fs::copy(
-        Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../tests/golden/sample-kit/fonts/inter-regular-subset.woff2"),
-        kit.join("fonts/inter.woff2"),
-    )
-    .unwrap();
+    put(&kit.join("masters/fav.svg"), MARK);
     let output = brandforge(&["book", "."], &kit);
     assert!(output.status.success(), "{}", printed(&output));
     let book = fs::read_to_string(kit.join("generated/brand-book.html")).unwrap();
-    assert_eq!(
-        card_art(&book, "generated/favicon.svg"),
-        card_art(&book, "masters/fav.svg")
-    );
+    assert!(book.contains("<code>masters/fav.svg</code>"));
+    assert!(!book.contains("<code>generated/favicon.svg</code>"));
     let _ = fs::remove_dir_all(root);
 }
 

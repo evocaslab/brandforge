@@ -14,6 +14,8 @@ this file is the summary per version.
 - `check` refuses an `on*=` event handler attribute in any SVG of the kit, not only `readme-logo`.
 - The README banner and the social cards draw with every font subset, so split Latin and Cyrillic files give no empty
   boxes. Animated colours stay in range when an easing overshoots. `book` works for a kit with no assets.
+- The dark animated README logo recolours the animation's colours. `book` shows one card per animated asset and
+  a declared favicon's own art. `check` asks for the default licence's text even when every asset overrides it.
 
 ### Added
 
