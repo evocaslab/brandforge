@@ -6,6 +6,12 @@ this file is the summary per version.
 
 ## [Unreleased]
 
+### Fixed
+
+- The `next:` line of `init`, `upgrade` and `family-update` prints commands with the directory, so they run as
+  printed. The agent help and the skill list every command that writes files, and the README install line creates
+  `~/.local/bin`.
+
 ### Added
 
 - **Family members of a light kit:** `init --light --family <file>` writes a kit with only its name, tagline, letters

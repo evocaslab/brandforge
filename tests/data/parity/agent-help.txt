@@ -68,4 +68,5 @@ JSON (schema_version 1; a key removed, renamed or retyped bumps it, a new key do
 
 NOTES
   brand.yaml, the masters and the registry are read as data. Generated output is deterministic.
-  init, build, book, migrate and dev write files; check, resolve, report, formats and agent-help never do.
+  init, build, book, migrate, dev, upgrade, family-update, frames and readme-logo write files; check, resolve,
+  report, formats and agent-help never do.

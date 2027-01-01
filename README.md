@@ -27,7 +27,7 @@ TAG=v0.4.0; TARGET=x86_64-unknown-linux-gnu   # the release tag and your platfor
 BASE=https://github.com/evocaslab/brandforge/releases/download/$TAG
 curl -fsSLO "$BASE/brandforge-$TAG-$TARGET.tar.gz" -O "$BASE/SHA256SUMS"
 sha256sum --ignore-missing -c SHA256SUMS      # on macOS: shasum -a 256 --ignore-missing -c SHA256SUMS
-tar -xzf "brandforge-$TAG-$TARGET.tar.gz" && install "brandforge-$TAG-$TARGET/brandforge" ~/.local/bin/ && ln -sf brandforge ~/.local/bin/evocaslab-brandforge
+tar -xzf "brandforge-$TAG-$TARGET.tar.gz" && install -d ~/.local/bin && install "brandforge-$TAG-$TARGET/brandforge" ~/.local/bin/ && ln -sf brandforge ~/.local/bin/evocaslab-brandforge
 brandforge --help
 ```
 

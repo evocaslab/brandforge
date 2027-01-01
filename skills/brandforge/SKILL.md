@@ -33,8 +33,9 @@ contract; this skill only says how to use it.
   An animated SVG keeps its `prefers-reduced-motion` block.
 - To choose which file to show, use `brandforge resolve <form> <size> <theme> [--reduced-motion] --json` instead of
   guessing a path.
-- `init`, `build`, `book`, `migrate` and `dev` write files; `check`, `resolve`, `report` and `agent-help` never do.
-  Ask before running `migrate` (it rewrites `brand.yaml` and drops its comments).
+- `init`, `build`, `book`, `migrate`, `dev`, `upgrade`, `family-update`, `frames` and `readme-logo` write files;
+  `check`, `resolve`, `report`, `formats` and `agent-help` never do. Ask before running `migrate` or `upgrade` (they
+  rewrite `brand.yaml` and drop its comments).
 
 ## Checking your work
 
