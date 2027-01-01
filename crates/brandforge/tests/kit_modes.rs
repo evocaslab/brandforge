@@ -227,6 +227,86 @@ fn installed_copies_are_written_and_compared() {
     assert_eq!(outside.status.code(), Some(1), "{}", printed(&outside));
 }
 
+#[cfg(unix)]
+#[test]
+fn install_refuses_symlink_destination() {
+    let parent = TempFolder::new("modes-install-symlink").unwrap();
+    let root = parent.join("repo");
+    fs::create_dir_all(root.join(".git")).unwrap();
+    let target = parent.join("outside.svg");
+    write(&target, "untouched");
+    write(
+        &root.join("brand/brand.yaml"),
+        &format!("{LIGHT}install:\n  - {{from: favicon.svg, to: docs/favicon.svg}}\n"),
+    );
+    fs::create_dir_all(root.join("docs")).unwrap();
+    std::os::unix::fs::symlink(&target, root.join("docs/favicon.svg")).unwrap();
+
+    let output = brandforge(&["build", text(&root), "--install"]);
+    assert_eq!(output.status.code(), Some(1), "{}", printed(&output));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("is a link; name the file itself"),
+        "stderr: {stderr}"
+    );
+    assert_eq!(read(&target), "untouched");
+}
+
+#[cfg(unix)]
+#[test]
+fn install_refuses_directory_symlink_escaping_repo() {
+    let parent = TempFolder::new("modes-install-dir-symlink").unwrap();
+    let root = parent.join("repo");
+    let outside = parent.join("outside");
+    fs::create_dir_all(root.join(".git")).unwrap();
+    fs::create_dir_all(&outside).unwrap();
+    write(
+        &root.join("brand/brand.yaml"),
+        &format!("{LIGHT}install:\n  - {{from: favicon.svg, to: docs/favicon.svg}}\n"),
+    );
+    std::os::unix::fs::symlink(&outside, root.join("docs")).unwrap();
+
+    let output = brandforge(&["build", text(&root), "--install"]);
+    assert_eq!(output.status.code(), Some(1), "{}", printed(&output));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("leads out of the repository"),
+        "stderr: {stderr}"
+    );
+    assert!(!outside.join("favicon.svg").exists());
+}
+
+#[test]
+fn install_refuses_parent_traversal_in_from() {
+    let root = repo("install-from-parent");
+    write(
+        &root.join("brand/brand.yaml"),
+        &format!("{LIGHT}install:\n  - {{from: ../brand.yaml, to: docs/copy.yaml}}\n"),
+    );
+    let output = brandforge(&["build", text(&root), "--install"]);
+    assert_eq!(output.status.code(), Some(1), "{}", printed(&output));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("without `..`"), "stderr: {stderr}");
+    assert!(!root.join("docs/copy.yaml").exists());
+}
+
+#[test]
+fn install_refuses_destination_in_generated_dir() {
+    let root = repo("install-in-generated");
+    write(
+        &root.join("brand/brand.yaml"),
+        &format!("{LIGHT}install:\n  - {{from: favicon.svg, to: brand/generated/copy.svg}}\n"),
+    );
+    let output = brandforge(&["build", text(&root), "--install"]);
+    assert_eq!(output.status.code(), Some(1), "{}", printed(&output));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("is in the output directory"),
+        "stderr: {stderr}"
+    );
+    assert!(!root.join("brand/generated/copy.svg").exists());
+}
+
 #[test]
 fn an_upgraded_light_kit_looks_the_same() {
     let root = repo("upgrade");
