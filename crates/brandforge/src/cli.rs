@@ -2,7 +2,7 @@
 //! (0 ok, 1 findings, 2 usage). Only the commands whose output matches it are listed here.
 
 use std::io::{self, Write};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use clap::{ArgAction, Parser, Subcommand};
@@ -179,8 +179,9 @@ fn run_upgrade(args: &UpgradeArgs, out: &mut impl Write) -> io::Result<ExitCode>
     } else {
         writeln!(
             out,
-            "upgraded {}; comments were not carried over, see git. next: `brandforge build`",
-            plan.brand_file.display()
+            "upgraded {}; comments were not carried over, see git. next: `brandforge build {}`",
+            plan.brand_file.display(),
+            shell_word(&args.directory)
         )?;
     }
     Ok(ExitCode::SUCCESS)
@@ -224,7 +225,11 @@ fn run_family_update(args: &FamilyUpdateArgs, out: &mut impl Write) -> io::Resul
             Ok(notices) => print_notices(&notices)?,
             Err(error) => return fail(&error, EXIT_FINDINGS),
         }
-        writeln!(out, "updated {count} file(s); next: `brandforge build`")?;
+        writeln!(
+            out,
+            "updated {count} file(s); next: `brandforge build {}`",
+            shell_word(&args.directory)
+        )?;
     }
     Ok(ExitCode::SUCCESS)
 }
@@ -350,7 +355,8 @@ fn run_init_light(args: &InitArgs, out: &mut impl Write) -> io::Result<ExitCode>
     print_notices(&notices)?;
     writeln!(
         out,
-        "next: `brandforge build`, then paste brand/generated/readme-header.md at the top of the README"
+        "next: `brandforge build {}`, then paste brand/generated/readme-header.md at the top of the README",
+        shell_word(&args.directory)
     )?;
     Ok(ExitCode::SUCCESS)
 }
@@ -537,6 +543,17 @@ fn fail(message: &dyn std::fmt::Display, code: u8) -> io::Result<ExitCode> {
     Ok(ExitCode::from(code))
 }
 
+/// A path as one shell word, so that a printed command can be pasted.
+fn shell_word(path: &Path) -> String {
+    let text = path.display().to_string();
+    let plain = |c: char| c.is_alphanumeric() || "._-/".contains(c);
+    if text.chars().all(plain) {
+        text
+    } else {
+        format!("'{}'", text.replace('\'', r"'\''"))
+    }
+}
+
 fn run_init(args: &InitArgs, out: &mut impl Write) -> io::Result<ExitCode> {
     if args.light {
         return run_init_light(args, out);
@@ -561,9 +578,10 @@ fn run_init(args: &InitArgs, out: &mut impl Write) -> io::Result<ExitCode> {
             writeln!(out, "  {note}")?;
         }
     }
+    let dir = shell_word(&args.directory);
     writeln!(
         out,
-        "next: edit brand/brand.yaml and the SVGs in brand/masters, then `brandforge check` and `brandforge build`"
+        "next: edit brand/brand.yaml and the SVGs in brand/masters, then `brandforge check {dir}` and `brandforge build {dir}`"
     )?;
     Ok(ExitCode::SUCCESS)
 }
