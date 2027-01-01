@@ -554,12 +554,30 @@ fn drawings(brand: &Brand, spec: &Spec) -> Result<(Tile, Vec<(Asset, String)>), 
     };
     let mark = on_tile(&letters, room)?;
     let lacks = |form: Form| brand.assets.iter().all(|asset| asset.form != form);
+    // The kit may use `mark`, `small-mark` or `wordmark` for a file of another form.
+    let free = |id: &str| {
+        let taken = |id: &str| brand.assets.iter().any(|asset| asset.id == id);
+        let mut found = id.to_owned();
+        let mut count = 1;
+        while taken(&found) {
+            found = match count {
+                1 => format!("drawn-{id}"),
+                _ => format!("drawn-{id}-{count}"),
+            };
+            count += 1;
+        }
+        found
+    };
     let mut made = Vec::new();
     if lacks(Form::SmallMark) {
         // Two letters blur in a 16 px browser tab.
         let first: String = letters.chars().take(1).collect();
         made.push((
-            asset(SMALL_MARK_ID, Form::SmallMark, &["primary", letter_name]),
+            asset(
+                &free(SMALL_MARK_ID),
+                Form::SmallMark,
+                &["primary", letter_name],
+            ),
             on_tile(&first, SMALL_ROOM)?,
         ));
     }
@@ -568,7 +586,7 @@ fn drawings(brand: &Brand, spec: &Spec) -> Result<(Tile, Vec<(Asset, String)>), 
         let colour = brand.roles.get(text_role).unwrap_or(primary);
         made.push((
             asset(
-                WORDMARK_ID,
+                &free(WORDMARK_ID),
                 Form::Lockup,
                 &["primary", letter_name, text_role],
             ),
@@ -577,7 +595,10 @@ fn drawings(brand: &Brand, spec: &Spec) -> Result<(Tile, Vec<(Asset, String)>), 
     }
     made.insert(
         0,
-        (asset(MARK_ID, Form::Mark, &["primary", letter_name]), mark),
+        (
+            asset(&free(MARK_ID), Form::Mark, &["primary", letter_name]),
+            mark,
+        ),
     );
     let drawn = Tile {
         letters,

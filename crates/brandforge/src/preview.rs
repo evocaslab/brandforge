@@ -1660,7 +1660,11 @@ pub fn render_preview(kit: &Path, brand: &Brand) -> Result<String, BuildError> {
         &lockup::drawn(kit, brand, logo_asset, &asset_text(kit, brand, logo_asset)?),
         &BTreeMap::new(),
     );
-    let logo_dark = dark_version(kit, brand, logo_asset, &logo)?;
+    let logo_dark = if logo_asset.dark && logo_asset.form != Form::Mono {
+        dark_version(kit, brand, logo_asset, &logo)?
+    } else {
+        logo.clone()
+    };
     let name_default = of(&brand.name, &brand.default_language);
     let controls = format!(
         "{}{}{}",

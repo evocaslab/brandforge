@@ -287,7 +287,9 @@ pub fn recolour(text: &str, mapping: &BTreeMap<String, String>) -> String {
 pub fn to_mono(text: &str) -> String {
     let found = colour_matches(&ANY_VALUE, text, ends_a_value);
     substitute(text, &found, |captures| {
-        if is_kept(group(captures, "val")) {
+        let value = group(captures, "val");
+        // `currentcolor` in any case is rewritten to the one spelling that callers substitute.
+        if is_kept(value) && !value.eq_ignore_ascii_case("currentColor") {
             captures
                 .get(0)
                 .map_or("", |whole| whole.as_str())

@@ -468,18 +468,20 @@ impl Glyphs {
         let LocaGlyph::Glyph(glyph) = located else {
             return Ok(());
         };
+        // `offset = lsb - xMin`, at the top level only; of a composite, for all its components together.
+        let side_offset = |x_min: i16| -> Result<f64, FontError> {
+            if depth != 0 {
+                return Ok(0.0);
+            }
+            let lsb = font
+                .hmtx()?
+                .side_bearing(GlyphId::new(gid))
+                .map_or(0, i32::from);
+            Ok(f64::from(lsb - i32::from(x_min)))
+        };
         match glyph {
             Glyph::Simple(simple) => {
-                // `offset = lsb - xMin`, at the top level only.
-                let offset = if depth == 0 {
-                    let lsb = font
-                        .hmtx()?
-                        .side_bearing(GlyphId::new(gid))
-                        .map_or(0, i32::from);
-                    f64::from(lsb - i32::from(simple.x_min()))
-                } else {
-                    0.0
-                };
+                let offset = side_offset(simple.x_min())?;
                 let points: Vec<CurvePoint> = simple.points().collect();
                 let mut start = 0;
                 for end in simple.end_pts_of_contours() {
@@ -492,6 +494,14 @@ impl Glyphs {
                 }
             }
             Glyph::Composite(composite) => {
+                let shifted = tr.transform(&Affine {
+                    xx: 1.0,
+                    xy: 0.0,
+                    yx: 0.0,
+                    yy: 1.0,
+                    dx: 0.0,
+                    dy: 0.0,
+                });
                 for component in composite.components() {
                     let Anchor::Offset { x, y } = component.anchor else {
                         return Err(unsupported("a component placed by matching points"));
@@ -505,7 +515,7 @@ impl Glyphs {
                         dx: f64::from(x),
                         dy: f64::from(y),
                     };
-                    let composed = tr.transform(&own);
+                    let composed = shifted.transform(&own);
                     Self::draw(font, component.glyph.to_u32(), &composed, depth + 1, pen)?;
                 }
             }
@@ -602,5 +612,63 @@ fn pair_adjustment(
             Ok(Some(i64::from(value)))
         }
         PairPos::Format3(_) | PairPos::Format4(_) => Ok(None),
+    }
+}
+
+#[cfg(test)]
+#[expect(clippy::unwrap_used, reason = "test code")]
+mod tests {
+    use super::*;
+
+    /// The byte offset of a table in a plain sfnt.
+    fn table(data: &[u8], tag: &[u8; 4]) -> usize {
+        let count = usize::from(u16::from_be_bytes([data[4], data[5]]));
+        let record = (0..count)
+            .map(|index| 12 + 16 * index)
+            .find(|&at| &data[at..at + 4] == tag)
+            .unwrap();
+        u32::from_be_bytes(data[record + 8..record + 12].try_into().unwrap()) as usize
+    }
+
+    #[test]
+    fn a_composite_glyph_is_shifted_by_its_side_bearing() {
+        let mut data = sfnt(crate::scaffold::PINNED_FONT).unwrap();
+        let plain = Glyphs::from_bytes(&data).unwrap();
+        let (ch, gid) = {
+            let font = plain.font().unwrap();
+            let (glyf, loca) = (font.glyf().unwrap(), font.loca(None).unwrap());
+            plain
+                .cmap
+                .iter()
+                .filter(|&(_, &gid)| {
+                    matches!(
+                        loca.get(GlyphId::new(gid), &glyf),
+                        Some(LocaGlyph::Glyph(Glyph::Composite(_)))
+                    )
+                })
+                .map(|(&code, &gid)| (char::from_u32(code).unwrap(), gid as usize))
+                .min()
+                .unwrap()
+        };
+        let long = table(&data, b"hhea") + 34;
+        let long = usize::from(u16::from_be_bytes([data[long], data[long + 1]]));
+        let hmtx = table(&data, b"hmtx");
+        let at = if gid < long {
+            hmtx + 4 * gid + 2
+        } else {
+            hmtx + 4 * long + 2 * (gid - long)
+        };
+        let lsb = i16::from_be_bytes([data[at], data[at + 1]]) + 100;
+        data[at..at + 2].copy_from_slice(&lsb.to_be_bytes());
+        let moved = Glyphs::from_bytes(&data).unwrap();
+
+        // At one px per font unit the raised bearing moves the outline 100 px right.
+        let size = f64::from(plain.upm());
+        let text = ch.to_string();
+        assert_eq!(
+            moved.path(&text, size, 0.0, 0.0).unwrap(),
+            plain.path(&text, size, 100.0, 0.0).unwrap(),
+            "{ch}"
+        );
     }
 }

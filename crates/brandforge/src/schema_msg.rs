@@ -398,10 +398,15 @@ fn schema_path(error: &ValidationError<'_>) -> String {
         .collect();
     let joined = kept
         .iter()
-        .map(|segment| segment.replace("~1", "/").replace("~0", "~"))
+        .map(|segment| unescape(segment))
         .collect::<Vec<_>>()
         .join("/");
     format!("/{joined}")
+}
+
+/// One JSON pointer segment as the key it stands for.
+fn unescape(segment: &str) -> String {
+    segment.replace("~1", "/").replace("~0", "~")
 }
 
 #[cfg(test)]
@@ -505,6 +510,19 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn a_key_with_a_slash_or_tilde_is_named_as_written() {
+        let schema = json!({"properties": {"a/b~c": {"type": "string"}}});
+        let validator = jsonschema::validator_for(&schema).unwrap();
+        let document = json!({"a/b~c": 1});
+        let line = validator
+            .iter_errors(&document)
+            .map(|error| problem_line(&error.to_owned(), &schema, "s.json", "x"))
+            .next()
+            .unwrap();
+        assert!(line.starts_with("a/b~c: "), "{line}");
     }
 
     #[test]

@@ -26,7 +26,7 @@ use crate::animation::{self, with_style};
 use crate::assets;
 use crate::banner::{self, BANNER_DARK_FILE, BANNER_FILE, banner_svg, html_escape};
 use crate::build::{self, asset_text, dark_version};
-use crate::load::{find_kit, load_brand};
+use crate::load::{find_kit, load_brand, repo_root};
 use crate::lockup;
 use crate::model::{Animation, Asset, Brand, Form, Preset, Theme};
 use crate::raster;
@@ -123,7 +123,8 @@ fn drawing(kit: &Path, brand: &Brand, asset: &Asset, theme: Theme) -> Result<Str
     let own_dark_block = scheme_pieces(&master)
         .iter()
         .any(|piece| matches!(piece, Piece::Block { dark: true, .. }));
-    if theme == Theme::Dark && (asset.dark_path.is_some() || !own_dark_block) {
+    // As `build` draws it: the colours outside the master's own dark block still go through the roles.
+    if theme == Theme::Dark && (asset.dark_path.is_some() || !own_dark_block || asset.dark) {
         let dark = dark_version(kit, brand, asset, &master).map_err(fail)?;
         return Ok(fixed_scheme(&dark, Theme::Dark));
     }
@@ -298,6 +299,10 @@ fn check_budget(path: &str, bytes: usize, budget: usize, problems: &mut Vec<Stri
 
 /// Text contrast on GitHub's two page colours and on the fallback's plate.
 fn check_contrast(kit: &Path, brand: &Brand, plate_colour: &str, problems: &mut Vec<String>) {
+    // Without a font the banner draws no text.
+    if banner::load_face(kit, brand).is_none() {
+        return;
+    }
     for row in banner::contrast_rows(kit, brand) {
         if !row.passes_aa {
             problems.push(format!(
@@ -356,12 +361,14 @@ fn check_built(
     Ok((banners.pop().unwrap_or_default(), dark))
 }
 
-/// The kit directory's name, which snippet paths start with.
+/// The kit directory as a path from the repository root, which snippet paths start with.
 fn kit_prefix(kit: &Path) -> String {
     let full = kit.canonicalize().unwrap_or_else(|_| kit.to_path_buf());
-    full.file_name()
-        .and_then(|name| name.to_str())
-        .map_or_else(String::new, |name| format!("{name}/"))
+    full.strip_prefix(repo_root(&full))
+        .ok()
+        .and_then(Path::to_str)
+        .filter(|path| !path.is_empty())
+        .map_or_else(String::new, |path| format!("{path}/"))
 }
 
 /// Make the whole set in memory and check it.
@@ -594,14 +601,14 @@ fn pinned(args: &ReadmeLogoArgs, kit: &Path, set: &LogoSet) -> Result<String, Lo
     };
     let base = raw_base(repo, tag)?;
     let full = kit.canonicalize().map_err(fail)?;
-    let root = full.parent().ok_or_else(|| fail("the kit has no parent"))?;
+    let root = repo_root(&full);
     if let Some(file) = &args.rewrite {
         let text =
             fs::read_to_string(file).map_err(|e| fail(format!("{}: {e}", file.display())))?;
         let file = file.canonicalize().map_err(fail)?;
         let folder = file
             .parent()
-            .and_then(|dir| dir.strip_prefix(root).ok())
+            .and_then(|dir| dir.strip_prefix(&root).ok())
             .ok_or_else(|| fail("the file to rewrite is not in the kit's repository"))?;
         return rewrite(&text, &base, folder);
     }

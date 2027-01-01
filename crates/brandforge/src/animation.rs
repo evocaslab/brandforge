@@ -579,6 +579,25 @@ fn timeline_css(animation: &Animation, master: &str) -> String {
     )
 }
 
+/// [`target_css`] without a timeline: one `animation:` list, as a second rule would replace the first.
+fn plain_target_css(target: &str, animation: &Animation, suffix: &str, rule: &str) -> String {
+    let (keyframes, uses): (Vec<String>, Vec<String>) = animation
+        .parts
+        .iter()
+        .enumerate()
+        .filter(|(_, part)| part.target == target)
+        .filter_map(|(index, part)| part_css(index, part, animation.duration, suffix))
+        .unzip();
+    if uses.is_empty() {
+        return String::new();
+    }
+    format!(
+        "{}{rule}{{animation:{}}}",
+        keyframes.concat(),
+        uses.join(",")
+    )
+}
+
 /// The whole stylesheet: origins, keyframes, rules, and the replay copies for hover and focus.
 ///
 /// `master` gives `colour` parts the element's own paint.
@@ -589,18 +608,11 @@ pub fn css(animation: &Animation, master: &str) -> String {
     }
     let mut base = String::new();
     let mut replay = String::new();
-    for (index, part) in animation.parts.iter().enumerate() {
-        if let Some((keyframes, item)) = part_css(index, part, animation.duration, "") {
-            let _ = write!(base, "{keyframes}{}{{animation:{item}}}", part.target);
-        }
-        if !animation.replay.is_empty()
-            && let Some((keyframes, item)) = part_css(index, part, animation.duration, "r")
-        {
-            let _ = write!(
-                replay,
-                "{keyframes}{}{{animation:{item}}}",
-                replay_selectors(animation, &part.target)
-            );
+    for target in unique_targets(animation, |_| true) {
+        base.push_str(&plain_target_css(target, animation, "", target));
+        if !animation.replay.is_empty() {
+            let selectors = replay_selectors(animation, target);
+            replay.push_str(&plain_target_css(target, animation, "r", &selectors));
         }
     }
     format!(

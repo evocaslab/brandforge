@@ -426,9 +426,11 @@ pub fn bootstrap(source: &Path, target: &Path, force: bool) -> Result<Guess, Sca
         .cloned()
         .or(title)
         .filter(|name| !name.is_empty());
-    let (primary, from) = if let Some(colour) = manifest.get("theme_color") {
+    // A value that is no hex colour (a name, `rgb(..)`) leaves the next source its turn.
+    let stated = manifest.get("theme_color").filter(|colour| is_hex(colour));
+    let (primary, from) = if let Some(colour) = stated {
         (Some(colour.clone()), "manifest theme_color")
-    } else if let Some(colour) = theme {
+    } else if let Some(colour) = theme.filter(|colour| is_hex(colour)) {
         (Some(colour), "index.html theme-color")
     } else {
         (dominant(&mark), "dominant colour of the logo SVG")
