@@ -5,3 +5,4 @@ parent: brandforge
 tech: "GitHub Actions"
 sources:
   - {kind: file, ref: .github/workflows/nightly.yml}
+description: "Installs prek, reuse (6.2.0) and the exporter tools so every required-tool test runs under BRANDFORGE_REQUIRE_TOOLS=1."
