@@ -56,7 +56,10 @@ fn a_family_update_that_breaks_the_kit_is_undone() {
 fn an_upgrade_that_breaks_the_kit_is_undone() {
     let kit = light_kit("upgrade");
     let mut plan = upgrade::plan(&kit).unwrap();
-    assert!(!plan.files.is_empty());
+    assert_ne!(
+        plan.files,
+        [] as [(std::path::PathBuf, std::vec::Vec<u8>); 0]
+    );
     assert!(plan.files.iter().all(|(path, _)| !path.exists()));
     BROKEN.clone_into(&mut plan.new);
 
