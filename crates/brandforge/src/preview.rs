@@ -1647,7 +1647,7 @@ fn sections(
 /// The mark in the page's header, light and dark; the name when the kit has no asset.
 fn header_logo(brand: &Brand, kit: &Path, name: &str) -> Result<String, BuildError> {
     let Some(asset) = asset_by_id(brand, "mark").or_else(|| brand.assets.first()) else {
-        return Err(BuildError("the brand has no assets".to_owned()));
+        return Ok(format!("<strong>{}</strong>", html_escape(name)));
     };
     let logo = svgtools::recolour(
         &lockup::drawn(kit, brand, asset, &asset_text(kit, brand, asset)?),

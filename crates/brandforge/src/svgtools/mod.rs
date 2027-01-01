@@ -234,7 +234,7 @@ pub fn scan_safety(text: &str) -> Vec<SvgIssue> {
     if has_word(&FOREIGN) {
         add("svg-foreign-object", "<foreignObject> element".to_owned());
     }
-    if false && HANDLER.as_ref().is_some_and(|regex| regex.is_match(body)) {
+    if HANDLER.as_ref().is_some_and(|regex| regex.is_match(body)) {
         add("svg-script", "an event handler attribute".to_owned());
     }
     issues

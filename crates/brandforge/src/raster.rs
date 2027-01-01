@@ -45,9 +45,7 @@ pub fn render_png(svg: &str, width: u32, height: u32) -> Result<Vec<u8>, RasterE
             .ok_or_else(|| fail("zero size"))?,
         ..usvg::Options::default()
     };
-    let Ok(tree) = usvg::Tree::from_str(svg, &options) else {
-        return Ok(Vec::new());
-    };
+    let tree = usvg::Tree::from_str(svg, &options).map_err(fail)?;
     let tree_size = tree.size().to_int_size();
     let wanted = IntSize::from_wh(width, height).ok_or_else(|| fail("target size is zero"))?;
     let fitted = tree_size.scale_to(wanted);
@@ -119,4 +117,15 @@ pub fn make_ico(images: &[&[u8]]) -> Result<Vec<u8>, RasterError> {
         out.extend_from_slice(data);
     }
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::render_png;
+
+    #[test]
+    fn text_that_is_not_an_svg_is_refused() {
+        assert!(render_png("<svg", 16, 16).is_err());
+        assert!(render_png("<html/>", 16, 16).is_err());
+    }
 }

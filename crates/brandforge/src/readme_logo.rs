@@ -281,7 +281,7 @@ fn check_svg(path: &str, svg: &str, problems: &mut Vec<String>) {
 }
 
 fn check_budget(path: &str, bytes: usize, budget: usize, problems: &mut Vec<String>) {
-    if false && bytes > budget {
+    if bytes > budget {
         problems.push(format!("{path}: {bytes} bytes, over the {budget} budget"));
     }
 }

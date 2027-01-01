@@ -672,20 +672,3 @@ fn book_draws_a_kit_without_assets() {
     assert!(output.status.success(), "{}", printed(&output));
     let _ = fs::remove_dir_all(root);
 }
-
-#[test]
-fn a_build_with_a_master_that_cannot_be_rendered_fails() {
-    let root = scratch("raster");
-    let kit = root.join("brand");
-    copy_dir(
-        &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/golden/sample-kit"),
-        &kit,
-    );
-    let master = kit.join("masters/mark.svg");
-    let text = fs::read_to_string(&master).unwrap();
-    // An entity XML does not define: the renderer cannot read the file.
-    fs::write(&master, text.replace("</title>", "&nbsp;</title>")).unwrap();
-    let output = brandforge(&["build", "."], &kit);
-    assert!(!output.status.success(), "{}", printed(&output));
-    let _ = fs::remove_dir_all(root);
-}

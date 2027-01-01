@@ -270,11 +270,13 @@ pub fn load_face(kit: &Path, brand: &Brand) -> Option<Face> {
 }
 
 /// The faces the banner and the cards draw with: every readable subset, nearest to the banner's weight first, or the
-/// built-in font of a `mark:` kit without a font file. Empty when there is no usable font.
+/// built-in font of a `mark:` kit without a font file. Empty when there is no usable font, which includes a kit whose
+/// nearest file cannot be read.
 #[must_use]
 pub fn banner_faces(kit: &Path, brand: &Brand) -> Vec<Face> {
     match font_file(kit, brand) {
-        Some(_) => load_faces(kit, brand, TARGET_WEIGHT),
+        Some(path) if Face::open(&path).is_ok() => load_faces(kit, brand, TARGET_WEIGHT),
+        Some(_) => Vec::new(),
         None => built_in(brand).into_iter().collect(),
     }
 }

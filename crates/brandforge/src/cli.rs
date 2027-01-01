@@ -254,7 +254,7 @@ struct InitArgs {
     #[arg(long, requires = "named")]
     name: Option<String>,
     /// Write a light kit: one small brand.yaml, no drawings; `build` makes the mark from the name and the colour.
-    #[arg(long, conflicts_with = "from", requires_all = ["name"])]
+    #[arg(long, conflicts_with = "from", requires_all = ["name", "tagline", "paint"])]
     light: bool,
     /// The family brand file to inherit colours and the rest from, instead of `--colour` (`--light`).
     #[arg(long, requires = "light")]
