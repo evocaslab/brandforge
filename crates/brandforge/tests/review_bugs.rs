@@ -164,6 +164,59 @@ fn family_update_refuses_symlink_out_of_source_folder() {
 }
 
 #[test]
+fn family_update_refuses_a_family_file_outside_the_repository() {
+    use brandforge::family::plan_update;
+
+    let root = scratch("family-extends-outside");
+    let outside = root.join("outside/family.yaml");
+    put(&outside, "schema: 1\n");
+    let source = root.join("source/family.yaml");
+    put(&source, "schema: 1\nname: {en: Example Co}\n");
+    let kit = root.join("repo/brand");
+    fs::create_dir_all(root.join("repo/.git")).unwrap();
+    put(
+        &kit.join("brand.yaml"),
+        "schema: 1\nextends: ../../outside/family.yaml\n",
+    );
+
+    let error = plan_update(&kit, &source).unwrap_err().to_string();
+    assert!(
+        error.contains("the family file is outside the repository"),
+        "{error:?}"
+    );
+}
+
+#[test]
+fn a_family_path_that_leaves_and_returns_is_not_copied() {
+    use brandforge::family::{FamilyInit, init_family};
+
+    let root = scratch("family-parent-path");
+    let source = root.join("source/family.yaml");
+    // It resolves inside the source folder, but from `brand/family/` it would be written outside it.
+    put(
+        &source,
+        "schema: 1\nassets:\n  - {id: mark, form: mark, path: ../source/escape.svg}\n",
+    );
+    put(&root.join("source/escape.svg"), MARK);
+    let member = root.join("repo");
+    fs::create_dir_all(member.join(".git")).unwrap();
+
+    let values = FamilyInit {
+        name: "Example App",
+        tagline: "Plain tools.",
+        letters: None,
+        shape: None,
+        profile: "project",
+        family: &source,
+    };
+    let error = init_family(&member, false, &values)
+        .unwrap_err()
+        .to_string();
+    assert!(error.contains("cannot be copied with it"), "{error:?}");
+    assert!(!member.join("brand/source").exists());
+}
+
+#[test]
 fn build_reads_no_master_outside_the_kit() {
     let root = scratch("outside");
     let kit = root.join("brand");
