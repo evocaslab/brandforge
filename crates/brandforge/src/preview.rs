@@ -1644,6 +1644,28 @@ fn sections(
     ))
 }
 
+/// The mark in the page's header, light and dark; the name when the kit has no asset.
+fn header_logo(brand: &Brand, kit: &Path, name: &str) -> Result<String, BuildError> {
+    let Some(asset) = asset_by_id(brand, "mark").or_else(|| brand.assets.first()) else {
+        return Ok(format!("<strong>{}</strong>", html_escape(name)));
+    };
+    let logo = svgtools::recolour(
+        &lockup::drawn(kit, brand, asset, &asset_text(kit, brand, asset)?),
+        &BTreeMap::new(),
+    );
+    let logo_dark = if asset.dark && asset.form != Form::Mono {
+        dark_version(kit, brand, asset, &logo)?
+    } else {
+        logo.clone()
+    };
+    Ok(format!(
+        r#"<img class="on-light" src="{}" alt="{alt}"><img class="on-dark" src="{}" alt="{alt}">"#,
+        data_uri(&logo),
+        data_uri(&logo_dark),
+        alt = html_escape(name),
+    ))
+}
+
 /// The whole page as a string. Reads the masters, writes nothing.
 ///
 /// # Errors
@@ -1653,19 +1675,8 @@ pub fn render_preview(kit: &Path, brand: &Brand) -> Result<String, BuildError> {
     let page = Page::new(brand, "");
     let codes = &page.codes;
     let mut css: Vec<String> = Vec::new();
-    let logo_asset = asset_by_id(brand, "mark")
-        .or_else(|| brand.assets.first())
-        .ok_or_else(|| BuildError("the brand has no assets".to_owned()))?;
-    let logo = svgtools::recolour(
-        &lockup::drawn(kit, brand, logo_asset, &asset_text(kit, brand, logo_asset)?),
-        &BTreeMap::new(),
-    );
-    let logo_dark = if logo_asset.dark && logo_asset.form != Form::Mono {
-        dark_version(kit, brand, logo_asset, &logo)?
-    } else {
-        logo.clone()
-    };
     let name_default = of(&brand.name, &brand.default_language);
+    let header_logo = header_logo(brand, kit, name_default)?;
     let controls = format!(
         "{}{}{}",
         language_menu(&page),
@@ -1688,12 +1699,8 @@ pub fn render_preview(kit: &Path, brand: &Brand) -> Result<String, BuildError> {
         );
     }
     let mut body = format!(
-        r##"<a class="skip" href="#main">{}</a><header class="bar"><div class="bar-inner"><div class="brand"><img class="on-light" src="{}" alt="{}"><img class="on-dark" src="{}" alt="{}"><span>{}</span></div><div class="controls">{controls}</div></div></header><main id="main">{body_sections}</main>{footer}"##,
+        r##"<a class="skip" href="#main">{}</a><header class="bar"><div class="bar-inner"><div class="brand">{header_logo}<span>{}</span></div><div class="controls">{controls}</div></div></header><main id="main">{body_sections}</main>{footer}"##,
         page.ui("skip"),
-        data_uri(&logo),
-        html_escape(name_default),
-        data_uri(&logo_dark),
-        html_escape(name_default),
         page.ui("page_title")
     );
     let script = anim_script(&body);

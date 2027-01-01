@@ -266,10 +266,65 @@ fn built_in(brand: &Brand) -> Option<Face> {
 /// The banner's font, or `None` when there is no usable file (missing or unreadable) and no `mark:`.
 #[must_use]
 pub fn load_face(kit: &Path, brand: &Brand) -> Option<Face> {
+    banner_faces(kit, brand).into_iter().next()
+}
+
+/// The faces the banner and the cards draw with: every readable subset, nearest to the banner's weight first, or the
+/// built-in font of a `mark:` kit without a font file. Empty when there is no usable font.
+#[must_use]
+pub fn banner_faces(kit: &Path, brand: &Brand) -> Vec<Face> {
     match font_file(kit, brand) {
-        Some(path) => Face::open(&path).ok(),
-        None => built_in(brand),
+        Some(_) => load_faces(kit, brand, TARGET_WEIGHT),
+        None => built_in(brand).into_iter().collect(),
     }
+}
+
+/// `text` cut into runs, each with the first face that has its characters.
+fn runs<'a>(faces: &'a [Face], text: &str) -> Vec<(&'a Face, String)> {
+    // One face draws the whole text, so that kerning is not lost at a character it lacks.
+    if let [face] = faces {
+        return vec![(face, text.to_owned())];
+    }
+    let mut out: Vec<(&Face, String)> = Vec::new();
+    for ch in text.chars() {
+        if let Some((face, run)) = out.last_mut()
+            && face.has(ch)
+        {
+            run.push(ch);
+        } else {
+            let face = faces.iter().find(|face| face.has(ch)).or(faces.first());
+            if let Some(face) = face {
+                out.push((face, ch.to_string()));
+            }
+        }
+    }
+    out
+}
+
+/// The width of `text` at `size` px, drawn with `faces`.
+pub(crate) fn faces_width(faces: &[Face], text: &str, size: f64) -> Result<f64, FontError> {
+    let mut total = 0.0;
+    for (face, run) in runs(faces, text) {
+        total += face.width(&run, size)?;
+    }
+    Ok(total)
+}
+
+/// The path data of `text` from `x`, drawn with `faces`.
+pub(crate) fn faces_path(
+    faces: &[Face],
+    text: &str,
+    size: f64,
+    x: f64,
+    baseline: f64,
+) -> Result<String, FontError> {
+    let mut cursor = x;
+    let mut data = String::new();
+    for (face, run) in runs(faces, text) {
+        data.push_str(&face.path(&run, size, cursor, baseline)?);
+        cursor += face.width(&run, size)?;
+    }
+    Ok(data)
 }
 
 /// Every readable file of [`font_files`]: split subsets (Latin, Cyrillic) complete each other.
@@ -351,7 +406,7 @@ fn open(width: f64, height: f64, name: &str) -> String {
 }
 
 fn text_path(
-    face: &Face,
+    faces: &[Face],
     text: &str,
     size: f64,
     x: f64,
@@ -363,7 +418,7 @@ fn text_path(
     }
     Ok(format!(
         "<path fill=\"{colour}\" d=\"{}\"/>",
-        face.path(text, size, x, baseline)?
+        faces_path(faces, text, size, x, baseline)?
     ))
 }
 
@@ -374,7 +429,7 @@ fn text_path(
 /// The mark is not a usable SVG, or the font cannot draw the text.
 pub fn banner_svg(
     mark: Option<&str>,
-    face: Option<&Face>,
+    faces: &[Face],
     name: &str,
     tagline: &str,
     colour: &str,
@@ -386,10 +441,17 @@ pub fn banner_svg(
         x = MARK + GAP;
     }
     let mut width = if mark.is_some() { MARK } else { 0.0 };
-    if let Some(face) = face {
-        parts.push_str(&text_path(face, name, NAME_SIZE, x, NAME_BASELINE, colour)?);
+    if !faces.is_empty() {
         parts.push_str(&text_path(
-            face,
+            faces,
+            name,
+            NAME_SIZE,
+            x,
+            NAME_BASELINE,
+            colour,
+        )?);
+        parts.push_str(&text_path(
+            faces,
             tagline,
             TAG_SIZE,
             x,
@@ -397,9 +459,7 @@ pub fn banner_svg(
             colour,
         )?);
         width = x
-            + face
-                .width(name, NAME_SIZE)?
-                .max(face.width(tagline, TAG_SIZE)?)
+            + faces_width(faces, name, NAME_SIZE)?.max(faces_width(faces, tagline, TAG_SIZE)?)
             + PAD_RIGHT;
     }
     let pixels = whole(width.round_ties_even()).max(1);
@@ -416,7 +476,7 @@ pub fn banner_svg(
 /// As [`banner_svg`].
 pub fn card_svg(
     mark: Option<&str>,
-    face: Option<&Face>,
+    faces: &[Face],
     name: &str,
     tagline: &str,
     size: (u32, u32),
@@ -426,7 +486,7 @@ pub fn card_svg(
     let (width, height) = size;
     let mut parts = format!("<rect width=\"{width}\" height=\"{height}\" fill=\"{background}\"/>");
     let (card_width, card_height) = (f64::from(width), f64::from(height));
-    let Some(face) = face else {
+    let Some(face) = faces.first() else {
         let square = card_height * NO_FONT_MARK;
         if let Some(mark) = mark {
             parts.push_str(&nested(
@@ -444,8 +504,8 @@ pub fn card_svg(
     let room = f64::from(width.saturating_sub(2 * CARD_SIDE));
     let mut name_size = card_height * CARD_NAME;
     let mut tag_size = card_height * CARD_TAG;
-    name_size *= (room / face.width(name, name_size)?.max(1.0)).min(1.0);
-    tag_size *= (room / face.width(tagline, tag_size)?.max(1.0)).min(1.0);
+    name_size *= (room / faces_width(faces, name, name_size)?.max(1.0)).min(1.0);
+    tag_size *= (room / faces_width(faces, tagline, tag_size)?.max(1.0)).min(1.0);
     let cap = face.cap_height() / f64::from(face.upm());
     let mark_side = if mark.is_some() {
         card_height * CARD_MARK
@@ -474,13 +534,13 @@ pub fn card_svg(
         )?);
     }
     let name_base = top + mark_side + gap_mark + name_size * cap;
-    let name_x = (card_width - face.width(name, name_size)?) / 2.0;
+    let name_x = (card_width - faces_width(faces, name, name_size)?) / 2.0;
     parts.push_str(&text_path(
-        face, name, name_size, name_x, name_base, colour,
+        faces, name, name_size, name_x, name_base, colour,
     )?);
-    let tag_x = (card_width - face.width(tagline, tag_size)?) / 2.0;
+    let tag_x = (card_width - faces_width(faces, tagline, tag_size)?) / 2.0;
     parts.push_str(&text_path(
-        face,
+        faces,
         tagline,
         tag_size,
         tag_x,
@@ -516,8 +576,8 @@ pub fn render(
     light_mark: Option<&str>,
     dark_mark: Option<&str>,
 ) -> Result<Option<Banners>, BannerError> {
-    let face = load_face(kit, brand);
-    if light_mark.is_none() && face.is_none() {
+    let faces = banner_faces(kit, brand);
+    if light_mark.is_none() && faces.is_empty() {
         return Ok(None);
     }
     let language = &brand.default_language;
@@ -530,20 +590,8 @@ pub fn render(
         .get(language)
         .ok_or_else(|| BannerError::NoText(language.clone()))?;
     let colour = |theme| text_colour(brand, theme).ok_or(BannerError::NoRoles);
-    let (light, width) = banner_svg(
-        light_mark,
-        face.as_ref(),
-        name,
-        tagline,
-        &colour(Theme::Light)?,
-    )?;
-    let (dark, _) = banner_svg(
-        dark_mark,
-        face.as_ref(),
-        name,
-        tagline,
-        &colour(Theme::Dark)?,
-    )?;
+    let (light, width) = banner_svg(light_mark, &faces, name, tagline, &colour(Theme::Light)?)?;
+    let (dark, _) = banner_svg(dark_mark, &faces, name, tagline, &colour(Theme::Dark)?)?;
     let background_role = brand
         .roles
         .get(&brand.icons.background_role)
@@ -555,7 +603,7 @@ pub fn render(
             path: format!("{GENERATED_DIR}/png/social-{w}x{h}.png"),
             svg: card_svg(
                 light_mark,
-                face.as_ref(),
+                &faces,
                 name,
                 tagline,
                 (w, h),
@@ -617,3 +665,18 @@ pub fn contrast_rows(kit: &Path, brand: &Brand) -> Vec<ContrastRow> {
 }
 
 // endregion
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_character_of_another_subset_is_drawn_from_it() {
+        let full = [Face::from_bytes(PINNED_FONT).unwrap()];
+        let mut latin = Face::from_bytes(PINNED_FONT).unwrap();
+        latin.glyphs.forget('b');
+        let split = [latin, Face::from_bytes(PINNED_FONT).unwrap()];
+        let draw = |faces: &[Face]| banner_svg(None, faces, "b", "", "#000000").unwrap();
+        assert_eq!(draw(&split), draw(&full));
+    }
+}

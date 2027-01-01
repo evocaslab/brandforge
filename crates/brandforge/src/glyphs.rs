@@ -359,6 +359,12 @@ impl Glyphs {
         self.cmap.contains_key(&u32::from(ch))
     }
 
+    /// A subset without `ch`, for tests.
+    #[cfg(test)]
+    pub(crate) fn forget(&mut self, ch: char) {
+        self.cmap.remove(&u32::from(ch));
+    }
+
     /// The glyph of a character; `.notdef` (0) when the map lacks it.
     fn glyph_id(&self, ch: char) -> u32 {
         self.cmap.get(&u32::from(ch)).copied().unwrap_or(0)
@@ -628,6 +634,44 @@ mod tests {
             .find(|&at| data[at..at + 4] == tag)
             .unwrap();
         u32::from_be_bytes(data[record + 8..record + 12].try_into().unwrap()) as usize
+    }
+
+    #[test]
+    fn a_glyph_made_of_itself_is_refused() {
+        let mut data = sfnt(crate::scaffold::PINNED_FONT).unwrap();
+        let plain = Glyphs::from_bytes(&data).unwrap();
+        let (ch, gid) = {
+            let font = plain.font().unwrap();
+            let (glyf, loca) = (font.glyf().unwrap(), font.loca(None).unwrap());
+            plain
+                .cmap
+                .iter()
+                .filter(|&(_, &gid)| {
+                    matches!(
+                        loca.get(GlyphId::new(gid), &glyf),
+                        Some(LocaGlyph::Glyph(Glyph::Composite(_)))
+                    )
+                })
+                .map(|(&code, &gid)| (char::from_u32(code).unwrap(), gid as usize))
+                .min()
+                .unwrap()
+        };
+        let head = table(&data, *b"head");
+        let loca = table(&data, *b"loca");
+        let start = if data[head + 51] == 0 {
+            let at = loca + 2 * gid;
+            2 * usize::from(u16::from_be_bytes([data[at], data[at + 1]]))
+        } else {
+            let at = loca + 4 * gid;
+            u32::from_be_bytes(data[at..at + 4].try_into().unwrap()) as usize
+        };
+        // After the glyph header (10 bytes) and the first component's flags comes its glyph index.
+        let at = table(&data, *b"glyf") + start + 12;
+        data[at..at + 2].copy_from_slice(&u16::try_from(gid).unwrap().to_be_bytes());
+        let looped = Glyphs::from_bytes(&data).unwrap();
+
+        let error = looped.path(&ch.to_string(), 16.0, 0.0, 0.0).unwrap_err();
+        assert!(error.to_string().contains("nested too deep"), "{error}");
     }
 
     #[test]

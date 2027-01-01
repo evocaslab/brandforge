@@ -250,3 +250,21 @@ fn rewrite_refuses_file_outside_kit_repository() -> TestResult {
     fs::remove_dir_all(other)?;
     Ok(())
 }
+
+#[test]
+fn a_master_over_the_byte_budget_is_a_problem() -> TestResult {
+    let root = sample("budget")?;
+    let dir = root.to_str().ok_or("path")?;
+    for name in ["mark.svg", "small-mark.svg", "animated.svg"] {
+        let file = root.join("brand/masters").join(name);
+        let text = fs::read_to_string(&file)?;
+        let long = format!("<path d=\"M0 0{}\"/></svg>", "L1 1".repeat(40_000));
+        fs::write(&file, text.replace("</svg>", &long))?;
+    }
+    assert_eq!(run(&["build", dir])?.0, 0);
+    let (code, out, err) = run(&["readme-logo", dir])?;
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(err.contains("over the 100000 budget"), "{err}");
+    fs::remove_dir_all(root)?;
+    Ok(())
+}

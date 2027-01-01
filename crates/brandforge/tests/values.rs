@@ -150,7 +150,11 @@ fn product_kit_lists_only_its_own_values_and_links_the_family() {
     assert!(html.contains("family-values"), "family link");
     // Six own values are refused.
     std::fs::write(dir.join("brand.yaml"), kit_yaml(6)).unwrap();
-    assert!(!strict(&root).status.success(), "6 own values");
+    let refused = format!("{:?}", strict(&root));
+    assert!(
+        refused.contains("config-invalid"),
+        "6 own values: {refused}"
+    );
     std::fs::remove_dir_all(&root).unwrap();
 }
 
@@ -161,6 +165,8 @@ fn an_inherit_form_for_values_is_refused() {
         "brand",
         "values:\n  inherit: ../family/brand.yaml\n",
     );
-    assert!(!strict(&root).status.success(), "inherit form accepted");
+    let refused = format!("{:?}", strict(&root));
+    assert!(refused.contains("config-invalid"), "{refused}");
+    assert!(refused.contains("inherit"), "{refused}");
     std::fs::remove_dir_all(&root).unwrap();
 }

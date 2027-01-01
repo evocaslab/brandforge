@@ -65,7 +65,7 @@ values:
 | --- | --- |
 | tagline, mission and vision are present, in every language of the kit | `brandforge check` |
 | values, when given, are 3 to 5, each with word, line and behaviour in every language | `brandforge check` |
-| word count, one sentence, tagline differs from the descriptor | advice only: a person reads it |
+| word count, one sentence, tagline differs from the descriptor | `brandforge check` warns, `--strict` fails |
 | the vision is worth wanting, a value is really followed | advice only: no check can say this |
 
 ## How to review them

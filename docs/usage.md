@@ -207,7 +207,7 @@ printing; the print layout is light, shows the end frame of every animation and 
 `<section class="bk-book">` and nothing else:
 
 - All CSS is inside the section and scoped under `.bk-book` (host-state selectors such as `:root[data-theme=dark]`
-  stay in front of it); there is no `html`, `head`, `body` or global selector, no script and no switcher.
+  stay in front of it); there is no `html`, `head`, `body` or global selector and no switcher. A kit with animations adds one small `<script>` that\n  replays them; there is no other script.
 - Images are inline SVG or `data:` URIs; nothing loads from the network. Section ids are prefixed `bk-`.
 - The host picks the theme with `data-theme="light|dark"` on `:root` (without it the system colour scheme applies) and
   the language with `lang` on any ancestor, for example `<html lang="uk">`. Text is rendered for every language and

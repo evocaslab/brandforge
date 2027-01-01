@@ -551,7 +551,8 @@ fn check_mark_contrast(kit: &Path, brand: &Brand, report: &mut Report) {
 
 /// The README banner text reads on GitHub's light and dark page; a banner without a font is the mark only.
 fn check_banner(kit: &Path, brand: &Brand, report: &mut Report) {
-    let Some(face) = banner::load_face(kit, brand) else {
+    let faces = banner::banner_faces(kit, brand);
+    if faces.is_empty() {
         if brand.assets.iter().any(|asset| asset.form == Form::Mark) {
             report.warning(
                 "banner-no-font",
@@ -568,7 +569,7 @@ fn check_banner(kit: &Path, brand: &Brand, report: &mut Report) {
         brand.name.get(language).map_or("", String::as_str),
         brand.tagline.get(language).map_or("", String::as_str)
     );
-    let missing = face.missing(&named);
+    let missing = faces.iter().fold(named, |rest, face| face.missing(&rest));
     if !missing.is_empty() {
         report.warning(
             "banner-glyph-missing",
