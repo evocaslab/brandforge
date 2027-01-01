@@ -110,7 +110,15 @@ fn frames_exit_codes() {
 fn the_next_step_of_init_runs_as_printed() {
     let root = TempFolder::new("init-next").unwrap();
     let full: &[&str] = &[];
-    let light: &[&str] = &["--light", "--name", "Example Co"];
+    let light: &[&str] = &[
+        "--light",
+        "--name",
+        "Example Co",
+        "--tagline",
+        "Finds mistakes",
+        "--colour",
+        "#0B7285",
+    ];
     for (name, flags) in [("full", full), ("light", light)] {
         let dir = root.join(name);
         let mut args = vec!["init", dir.to_str().unwrap()];
