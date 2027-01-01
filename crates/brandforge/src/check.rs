@@ -562,7 +562,7 @@ fn check_banner(kit: &Path, brand: &Brand, report: &mut Report) {
             );
         }
         return;
-    };
+    }
     let language = &brand.default_language;
     let named = format!(
         "{}{}",

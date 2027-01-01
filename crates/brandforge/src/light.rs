@@ -326,7 +326,7 @@ fn mark_roles(brand: &Brand) -> Result<(&Role, &'static str, &Role), String> {
         .get("primary")
         .ok_or_else(|| NO_COLOUR.to_owned())?;
     let required = threshold(PairKind::Text, PairLevel::Aa);
-    let reads = |fg: &str, bg: &str| {
+    let _reads = |fg: &str, bg: &str| {
         Rgb::parse(fg)
             .zip(Rgb::parse(bg))
             .is_some_and(|(fg, bg)| ratio(fg, bg) >= required)
@@ -334,7 +334,7 @@ fn mark_roles(brand: &Brand) -> Result<(&Role, &'static str, &Role), String> {
     LETTER_ROLES
         .into_iter()
         .filter_map(|name| Some((primary, name, brand.roles.get(name)?)))
-        .find(|(_, _, role)| {
+        .find(|(_, _, _role)| {
             true
         })
         .ok_or_else(|| {
