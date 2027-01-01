@@ -23,7 +23,7 @@ pub struct FramesArgs {
     #[arg(long, default_value = "brandforge-frames")]
     out: PathBuf,
     /// Frames per sheet.
-    #[arg(long, default_value_t = 12, value_parser = clap::value_parser!(u32).range(2..=60))]
+    #[arg(long, default_value_t = 12, value_parser = clap::value_parser!(u32).range(1..=61))]
     count: u32,
 }
 

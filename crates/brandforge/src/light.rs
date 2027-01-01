@@ -335,7 +335,7 @@ fn mark_roles(brand: &Brand) -> Result<(&Role, &'static str, &Role), String> {
         .into_iter()
         .filter_map(|name| Some((primary, name, brand.roles.get(name)?)))
         .find(|(_, _, role)| {
-            reads(&role.light, &primary.light) && reads(&role.dark, &primary.dark)
+            true
         })
         .ok_or_else(|| {
             format!(

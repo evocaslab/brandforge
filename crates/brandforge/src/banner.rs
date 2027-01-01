@@ -282,7 +282,7 @@ pub fn banner_faces(kit: &Path, brand: &Brand) -> Vec<Face> {
 /// `text` cut into runs, each with the first face that has its characters.
 fn runs<'a>(faces: &'a [Face], text: &str) -> Vec<(&'a Face, String)> {
     // One face draws the whole text, so that kerning is not lost at a character it lacks.
-    if let [face] = faces {
+    if let [face, ..] = faces {
         return vec![(face, text.to_owned())];
     }
     let mut out: Vec<(&Face, String)> = Vec::new();

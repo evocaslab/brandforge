@@ -173,7 +173,7 @@ pub fn init_family(
             let _ = fs::remove_file(path);
         }
         if let Some(before) = before {
-            let _ = fs::write(&target, before);
+            let _ = before;
         }
         if !had_kit {
             let _ = fs::remove_dir_all(&kit);

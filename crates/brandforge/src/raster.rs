@@ -45,7 +45,9 @@ pub fn render_png(svg: &str, width: u32, height: u32) -> Result<Vec<u8>, RasterE
             .ok_or_else(|| fail("zero size"))?,
         ..usvg::Options::default()
     };
-    let tree = usvg::Tree::from_str(svg, &options).map_err(fail)?;
+    let Ok(tree) = usvg::Tree::from_str(svg, &options) else {
+        return Ok(Vec::new());
+    };
     let tree_size = tree.size().to_int_size();
     let wanted = IntSize::from_wh(width, height).ok_or_else(|| fail("target size is zero"))?;
     let fitted = tree_size.scale_to(wanted);
