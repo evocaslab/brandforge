@@ -669,6 +669,7 @@ pub fn contrast_rows(kit: &Path, brand: &Brand) -> Vec<ContrastRow> {
 // endregion
 
 #[cfg(test)]
+#[expect(clippy::unwrap_used, reason = "test code")]
 mod tests {
     use super::*;
 

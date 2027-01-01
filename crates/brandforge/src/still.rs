@@ -445,6 +445,7 @@ pub fn freeze(css: &str, time: f64) -> Result<String, StillError> {
 }
 
 #[cfg(test)]
+#[expect(clippy::unwrap_used, reason = "test code")]
 mod tests {
     use super::mix;
 
