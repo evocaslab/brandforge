@@ -142,6 +142,35 @@ fn a_missing_build_and_low_contrast_fail() -> TestResult {
 }
 
 #[test]
+fn an_event_handler_in_the_mark_fails() -> TestResult {
+    let root = sample("handler")?;
+    let dir = root.to_str().ok_or("path")?;
+    let mark = root.join("brand/masters/mark.svg");
+    let text = fs::read_to_string(&mark)?;
+    fs::write(
+        &mark,
+        text.replacen("<circle ", "<circle onload=\"alert(1)\" ", 1),
+    )?;
+    // `build` takes it: `readme-logo` is the check that stops it.
+    assert_eq!(run(&["build", dir])?.0, 0);
+    let (code, _, err) = run(&["readme-logo", dir])?;
+    assert_eq!(code, 1, "{err}");
+    assert!(err.contains("an event handler attribute"), "{err}");
+    let pinned = [
+        "readme-logo",
+        dir,
+        "--repo",
+        "example/app",
+        "--tag",
+        "v1.0.0",
+    ];
+    let (code, out, err) = run(&pinned)?;
+    assert_eq!((code, out.as_str()), (1, ""), "{err}");
+    fs::remove_dir_all(root)?;
+    Ok(())
+}
+
+#[test]
 fn a_scheme_is_fixed() {
     let svg = "<style>a{x:1}@media (prefers-color-scheme: dark){.t{fill:#fff}.a{fill:#000}}b{y:2}</style>";
     assert_eq!(
