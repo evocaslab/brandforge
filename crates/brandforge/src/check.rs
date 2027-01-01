@@ -293,25 +293,30 @@ fn check_legal(kit: &Path, brand: &Brand, report: &mut Report) {
         return;
     };
     let mut seen: HashSet<(&str, Option<&str>)> = HashSet::new();
-    for asset in &brand.assets {
-        let (licence, text_file) = match legal.assets.get(&asset.id) {
-            Some(own) => (own.artwork_license.as_str(), own.license_file.as_deref()),
-            None => (
-                legal.artwork_license.as_str(),
-                legal.license_file.as_deref(),
+    let default = (
+        "legal".to_owned(),
+        legal.artwork_license.as_str(),
+        legal.license_file.as_deref(),
+    );
+    let assets = brand
+        .assets
+        .iter()
+        .map(|asset| match legal.assets.get(&asset.id) {
+            Some(own) => (
+                format!("legal.assets.{}", asset.id),
+                own.artwork_license.as_str(),
+                own.license_file.as_deref(),
             ),
-        };
+            None => default.clone(),
+        });
+    // `generated/` is under the default licence, whatever the assets override.
+    for (place, licence, text_file) in assets.chain([default.clone()]) {
         if !is_license_ref(licence) || !seen.insert((licence, text_file)) {
             continue;
         }
         let text_file = text_file.filter(|file| !file.is_empty());
         let target = text_file.and_then(|file| inside(kit, file, brand));
         if target.is_none_or(|path| !path.is_file()) {
-            let place = if legal.assets.contains_key(&asset.id) {
-                format!("legal.assets.{}", asset.id)
-            } else {
-                "legal".to_owned()
-            };
             let note = text_file.map_or_else(String::new, |file| format!(" ({file} not found)"));
             report.error(
                 "licence-text-missing",

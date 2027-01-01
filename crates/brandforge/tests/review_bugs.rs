@@ -672,3 +672,62 @@ fn book_draws_a_kit_without_assets() {
     assert!(output.status.success(), "{}", printed(&output));
     let _ = fs::remove_dir_all(root);
 }
+
+/// Whether the book has a card for the file `rel`; the size table lists files too, so the path alone is not enough.
+fn has_card(book: &str, rel: &str) -> bool {
+    book.contains(&format!(r#"<p class="meta"><code>{rel}</code>"#))
+}
+
+#[test]
+fn a_declared_animated_favicon_has_no_card_with_the_mark_art() {
+    let root = scratch("own-favicon");
+    let kit = root.join("brand");
+    kit_with(
+        &kit,
+        &format!(
+            "  - {{id: mark, form: mark, path: masters/mark.svg}}\n  - {{id: favicon, form: favicon, path: masters/fav.svg, animation: {FADE}}}\n"
+        ),
+    );
+    put(&kit.join("masters/fav.svg"), MARK);
+    let output = brandforge(&["book", "."], &kit);
+    assert!(output.status.success(), "{}", printed(&output));
+    let book = fs::read_to_string(kit.join("generated/brand-book.html")).unwrap();
+    assert!(has_card(&book, "masters/fav.svg"));
+    assert!(!has_card(&book, "generated/favicon.svg"));
+    let _ = fs::remove_dir_all(root);
+}
+
+#[test]
+fn an_animated_asset_has_one_card() {
+    let root = scratch("one-card");
+    let kit = root.join("brand");
+    kit_with(
+        &kit,
+        &format!("  - {{id: mark, form: mark, path: masters/mark.svg, animation: {FADE}}}\n"),
+    );
+    let output = brandforge(&["book", "."], &kit);
+    assert!(output.status.success(), "{}", printed(&output));
+    let book = fs::read_to_string(kit.join("generated/brand-book.html")).unwrap();
+    assert!(has_card(&book, "masters/mark.svg"));
+    assert!(!has_card(&book, "generated/mark.svg"));
+    let _ = fs::remove_dir_all(root);
+}
+
+#[test]
+fn the_default_licence_is_checked_when_every_asset_overrides_it() {
+    let root = scratch("default-licence");
+    let kit = root.join("brand");
+    kit_with(&kit, "  - {id: mark, form: mark, path: masters/mark.svg}\n");
+    let file = kit.join("brand.yaml");
+    let yaml = fs::read_to_string(&file).unwrap();
+    put(
+        &file,
+        &format!(
+            "{yaml}legal:\n  owner: Example Co\n  artwork_license: LicenseRef-Example\n  assets:\n    mark: {{artwork_license: CC-BY-4.0}}\n"
+        ),
+    );
+    let output = brandforge(&["check", "."], &kit);
+    let out = printed(&output);
+    assert!(out.contains("licence-text-missing"), "{out}");
+    let _ = fs::remove_dir_all(root);
+}

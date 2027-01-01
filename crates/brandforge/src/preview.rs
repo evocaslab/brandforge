@@ -1105,7 +1105,7 @@ fn asset_cards(
         };
         let size = texts.get(&record.path).map_or(0, String::len);
         sizes.insert(record.path.clone(), size);
-        if record.form == Form::Animated {
+        if record.animated || record.form == Form::Animated {
             // The generated file is the master plus CSS; its card is the master's.
             continue;
         }
