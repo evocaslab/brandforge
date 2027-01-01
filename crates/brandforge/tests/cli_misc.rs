@@ -104,3 +104,37 @@ fn frames_exit_codes() {
     );
     fs::remove_dir_all(&empty).unwrap();
 }
+
+/// Every command the `next:` line of `init` prints runs as printed.
+#[test]
+fn the_next_step_of_init_runs_as_printed() {
+    let root = TempFolder::new("init-next").unwrap();
+    let full: &[&str] = &[];
+    let light: &[&str] = &[
+        "--light",
+        "--name",
+        "Example Co",
+        "--tagline",
+        "Finds mistakes",
+        "--colour",
+        "#0B7285",
+    ];
+    for (name, flags) in [("full", full), ("light", light)] {
+        let dir = root.join(name);
+        let mut args = vec!["init", dir.to_str().unwrap()];
+        args.extend_from_slice(flags);
+        let printed = stdout(&args);
+        let next = printed
+            .lines()
+            .find(|line| line.starts_with("next:"))
+            .unwrap();
+        let commands: Vec<&str> = next.split('`').skip(1).step_by(2).collect();
+        assert!(!commands.is_empty(), "{next}");
+        for command in commands {
+            let words: Vec<&str> = command.split_whitespace().collect();
+            assert_eq!(words.first(), Some(&"brandforge"), "{command}");
+            stdout(&words[1..]);
+        }
+    }
+    fs::remove_dir_all(&root).unwrap();
+}

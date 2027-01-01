@@ -180,7 +180,9 @@ fn the_commands_report_like_python() -> Outcome {
     assert_eq!(run(&init, &mut out)?, ExitCode::SUCCESS);
     let text = String::from_utf8(out)?;
     assert!(text.starts_with(&format!("created {dir}/brand/book/voice.en.md\n")));
-    assert!(text.ends_with("`brandforge check` and `brandforge build`\n"));
+    assert!(text.ends_with(&format!(
+        "`brandforge check {dir}` and `brandforge build {dir}`\n"
+    )));
 
     let mut out = Vec::new();
     let migrate = ["brandforge", "migrate", &dir, "--dry-run", "--json"];
