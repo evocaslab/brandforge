@@ -237,7 +237,7 @@ fn mix(first: &str, last: &str, share: f64) -> Result<String, StillError> {
             out.push('#');
             for (x, y) in rgb(a)?.into_iter().zip(rgb(b)?) {
                 // An overshooting easing goes past both ends; a colour cannot.
-                let channel = (x + (y - x) * share).round_ties_even().abs();
+                let channel = (x + (y - x) * share).round_ties_even().clamp(0.0, 255.0);
                 let channel = format!("{channel:.0}").parse::<u8>().unwrap_or(0);
                 // Writing to a String cannot fail.
                 let _ = write!(out, "{channel:02X}");

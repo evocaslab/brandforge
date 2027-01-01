@@ -464,9 +464,6 @@ impl Glyphs {
         pen: &mut SvgPen,
     ) -> Result<(), FontError> {
         if depth > MAX_DEPTH {
-            return Ok(());
-        }
-        if false {
             return Err(unsupported("components nested too deep"));
         }
         let glyf = font.glyf()?;
