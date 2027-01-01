@@ -16,9 +16,21 @@ on every pull request (the `gate` and `rust` jobs), and a daily `nightly` workfl
 Once per clone, `prek install` adds the commit hooks. See [AGENTS.md](AGENTS.md) and
 [ARCHITECTURE.md](ARCHITECTURE.md).
 
+The command is one static Rust binary built from `crates/brandforge`; the Python reference package it was ported from
+has been removed (its recorded output lives on as the golden corpus in `tests/golden/` and the parity vectors in
+`tests/data/`).
+
 `tests/golden/` freezes the outputs of the sample kit: text files byte-exact, PNG as a committed file plus a hash of
 its decoded RGBA pixels, ICO as directory entries plus a hash per embedded image (`sample-kit.meta.json`). The corpus
 is the recorded output of the former Python reference; change it only with a reviewed diff.
+
+## How this is built
+
+Most of this code and documentation is written by AI coding agents (Claude Code and others) under the maintainer's
+direction. Before a change lands, CI checks formatting, lints (clippy) and runs the tests; commit hooks scan for
+secrets (gitleaks) and audit the workflows (zizmor), and a nightly run repeats the gate and scans the whole history.
+Not every line is reviewed by a person, so read the code with that in mind, and report a problem as described under
+[the security policy](SECURITY.md).
 
 ## The JSON Schemas
 

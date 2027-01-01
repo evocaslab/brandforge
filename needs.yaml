@@ -1,7 +1,7 @@
 # What this repo needs, by context. Schema and rules: HQ practices/needs-by-context.md.
 # Replace this docs-only starter with the repo's real needs (a Rust GUI, a Python/uv service, ...).
 # Check:  needs lint && needs check --context develop
-# Render: needs render   (README table and the setup-check tool list; add the markers first)
+# Render: needs render   (writes docs/needs.md)
 version: 1
 needs:
   - kind: tool
