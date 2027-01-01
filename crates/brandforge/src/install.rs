@@ -107,6 +107,7 @@ pub fn install(kit: &Path, brand: &Brand, dry: bool) -> Result<Installed, String
                 "install: {from}: name a file of {GENERATED_DIR}/, without `..`"
             ));
         }
+        // omma:ignore[rust-fs-dynamic-path] `plain` above refuses `..` and absolute paths in `from`
         let source = match fs::read(real_kit.join(GENERATED_DIR).join(from)) {
             Ok(source) => source,
             // A check before the first build: `build --check` already lists the source as stale.

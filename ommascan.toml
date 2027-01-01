@@ -1,0 +1,6 @@
+# Ommascan settings (`just q-ommascan`); every entry is recorded in docs/security.md.
+[[ignore]]
+paths = ["Cargo.lock"]
+rules = ["RUSTSEC-2024-0436"]
+reason = "paste is unmaintained, with no fixed version; a build-time macro under the WOFF2 decoder (woff2-patched, safer-bytes)"
+expires = "2027-03-31"

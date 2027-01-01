@@ -69,7 +69,7 @@ pub fn png_size(data: &[u8]) -> Result<(u32, u32), RasterError> {
             .and_then(|bytes| <[u8; 4]>::try_from(bytes).ok())
             .map(u32::from_be_bytes)
     };
-    if data.get(..8) != Some(PNG_SIGNATURE.as_slice()) {
+    if !data.starts_with(&PNG_SIGNATURE) {
         return Err(fail("not a PNG"));
     }
     match (number(16), number(20)) {

@@ -332,6 +332,7 @@ fn check_built(
             .texts
             .get(rel)
             .ok_or_else(|| fail("no logo to draw: the kit has no mark and no usable font file"))?;
+        // omma:ignore[rust-fs-dynamic-path] `rel` is one of the two constants of the loop
         if fs::read_to_string(kit.join(rel)).ok().as_deref() != Some(text) {
             set.problems.push(format!(
                 "{rel}: missing or stale, run `brandforge build` first"
