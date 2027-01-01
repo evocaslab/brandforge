@@ -38,6 +38,16 @@ this file is the summary per version.
 - `report` shows `errors`, not `ok`, for a kit that cannot be checked or built.
 - `build` refuses an asset that takes the name of a written `-dark` or `-mono` variant, instead of writing one over the
   other.
+- Two animation parts on one selector both play (the later one replaced the earlier).
+- Composite glyphs are placed by their side bearing, like other glyphs.
+- A light kit that uses `mark`, `small-mark` or `wordmark` for a file of another form no longer fails with "duplicate
+  id": the drawn asset is named `drawn-mark` and so on.
+- `init --from` goes on to the next colour source when `theme_color` is no hex colour.
+- `readme-logo`: snippet paths start at the repository root for a kit in a subfolder; the dark logo of a master with its
+  own dark block recolours the rest too; no contrast failure for text that is not drawn (no font).
+- The preview header no longer recolours a mono or `dark: false` logo for dark.
+- A key with `/` or `~` is named as written in a schema problem.
+- `currentcolor` in any case is painted in the extension action icons and mono variants.
 - A link with `&` in its address works in the brand book (it was escaped twice).
 - `migrate` accepts a kit with an empty `voice:` or `cvd:` block.
 - The contrast rule no longer takes a `color` set on an unrelated element as the value of `currentColor`

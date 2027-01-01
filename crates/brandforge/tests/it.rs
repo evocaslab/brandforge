@@ -8,6 +8,7 @@ mod book;
 mod cli;
 mod cli_misc;
 mod dark_block;
+mod desk_bugs;
 mod dev_sketch;
 mod explorations;
 mod export_vale_dtcg;
