@@ -236,15 +236,11 @@ fn mix(first: &str, last: &str, share: f64) -> Result<String, StillError> {
         if a.starts_with('#') {
             out.push('#');
             for (x, y) in rgb(a)?.into_iter().zip(rgb(b)?) {
-                let channel = (x + (y - x) * share).round_ties_even();
-                // Python's `{c:02X}`: a negative number keeps its sign.
-                let channel = format!("{channel:.0}").parse::<i64>().unwrap_or(0);
-                if channel < 0 {
-                    // Writing to a String cannot fail.
-                    let _ = write!(out, "-{:02X}", -channel);
-                } else {
-                    let _ = write!(out, "{channel:02X}");
-                }
+                // An overshooting easing goes past both ends; a colour cannot.
+                let channel = (x + (y - x) * share).round_ties_even().clamp(0.0, 255.0);
+                let channel = format!("{channel:.0}").parse::<u8>().unwrap_or(0);
+                // Writing to a String cannot fail.
+                let _ = write!(out, "{channel:02X}");
             }
         } else {
             let (a, b) = (number(a)?, number(b)?);
@@ -446,4 +442,16 @@ pub fn freeze(css: &str, time: f64) -> Result<String, StillError> {
     }
     out.push_str(css.get(done..).unwrap_or(""));
     Ok(out)
+}
+
+#[cfg(test)]
+#[expect(clippy::unwrap_used, reason = "test code")]
+mod tests {
+    use super::mix;
+
+    #[test]
+    fn an_overshoot_stays_inside_the_colour_range() {
+        assert_eq!(mix("#FF0000", "#00FF00", 1.5).unwrap(), "#00FF00");
+        assert_eq!(mix("#FF0000", "#00FF00", -0.5).unwrap(), "#FF0000");
+    }
 }

@@ -301,7 +301,16 @@ fn check_from_inside_a_family_kit_finds_the_inherited_files() {
         &kit.join("brand.yaml"),
         "schema: 1\nextends: ../../family/brand.yaml\nname: {en: Example App}\n",
     );
-    let out = printed(&brandforge(&["check", "."], &kit));
+    let output = brandforge(&["check", "--json", "."], &kit);
+    let out = printed(&output);
+    // Contrast rows exist only when the kit loaded, so the assets were looked at.
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert!(
+        report["contrast"]
+            .as_array()
+            .is_some_and(|rows| !rows.is_empty()),
+        "{out}"
+    );
     for code in [
         "asset-missing",
         "asset-path",
@@ -603,4 +612,63 @@ fn family_update_refuses_direct_extends_target() {
 
     let error = plan_update(&kit, &source).unwrap_err().to_string();
     assert!(error.contains("reads this file directly"), "{error:?}");
+}
+
+#[test]
+fn check_refuses_an_event_handler_in_a_master() {
+    let root = scratch("handler");
+    let kit = root.join("brand");
+    kit_with(&kit, "  - {id: mark, form: mark, path: masters/mark.svg}\n");
+    for handler in [r#" onload="run()""#, r#" data-a=">" onClick='run()'"#] {
+        put(
+            &kit.join("masters/mark.svg"),
+            &MARK.replace(" role=", &format!("{handler} role=")),
+        );
+        let output = brandforge(&["check", "."], &kit);
+        let out = printed(&output);
+        assert_eq!(output.status.code(), Some(1), "{handler}: {out}");
+        assert!(out.contains("event handler"), "{handler}: {out}");
+    }
+    let _ = fs::remove_dir_all(root);
+}
+
+#[test]
+fn a_failed_forced_family_init_restores_the_brand_file() {
+    use brandforge::family::{FamilyInit, init_family};
+
+    let root = scratch("family-restore");
+    let source = root.join("source/family.yaml");
+    put(
+        &source,
+        "schema: 1\nroles: {primary: {light: nope, dark: nope}}\n",
+    );
+    let member = root.join("repo");
+    fs::create_dir_all(member.join(".git")).unwrap();
+    put(&member.join("brand/brand.yaml"), "old\n");
+
+    let values = FamilyInit {
+        name: "Example App",
+        tagline: "Plain tools.",
+        letters: None,
+        shape: None,
+        profile: "project",
+        family: &source,
+    };
+    assert!(init_family(&member, true, &values).is_err());
+    assert_eq!(
+        fs::read_to_string(member.join("brand/brand.yaml")).unwrap(),
+        "old\n"
+    );
+    let _ = fs::remove_dir_all(root);
+}
+
+#[test]
+fn book_draws_a_kit_without_assets() {
+    let root = scratch("no-assets");
+    let kit = root.join("brand");
+    let head = KIT_YAML.split_once("assets:\n").unwrap().0;
+    put(&kit.join("brand.yaml"), &format!("{head}assets: []\n"));
+    let output = brandforge(&["book", "."], &kit);
+    assert!(output.status.success(), "{}", printed(&output));
+    let _ = fs::remove_dir_all(root);
 }

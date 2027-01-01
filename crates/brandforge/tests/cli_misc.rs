@@ -94,14 +94,12 @@ fn frames_exit_codes() {
     let dir = empty.to_str().unwrap();
     // No kit: usage error, as in Python. A count outside 2..=60: usage error too.
     assert_eq!(brandforge(&["frames", dir]).status.code(), Some(2));
-    assert_eq!(
-        brandforge(&["frames", dir, "--count", "1"]).status.code(),
-        Some(2)
-    );
-    assert_eq!(
-        brandforge(&["frames", dir, "--count", "61"]).status.code(),
-        Some(2)
-    );
+    for count in ["1", "61"] {
+        let output = brandforge(&["frames", dir, "--count", count]);
+        assert_eq!(output.status.code(), Some(2));
+        let err = String::from_utf8_lossy(&output.stderr);
+        assert!(err.contains("--count"), "{count}: {err}");
+    }
     fs::remove_dir_all(&empty).unwrap();
 }
 

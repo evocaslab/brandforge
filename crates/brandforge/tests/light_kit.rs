@@ -382,8 +382,10 @@ fn init_light_writes_one_small_file_that_builds() {
     assert_eq!(load_brand(&root.join("brand")).unwrap().name["en"], name);
     assert!(brandforge(&["build", dir]).status.success());
     assert_eq!(init("#0B7285").status.code(), Some(2), "needs --force");
-    let alone = brandforge(&["init", dir, "--light", "--name", name]);
+    let fresh = scratch("init-alone");
+    let alone = brandforge(&["init", fresh.to_str().unwrap(), "--light", "--name", name]);
     assert_eq!(alone.status.code(), Some(2));
+    assert!(printed(&alone).contains("--tagline"), "{}", printed(&alone));
 }
 
 #[test]
@@ -398,4 +400,13 @@ fn the_book_and_the_readme_logo_take_a_generated_mark() {
         root.join("brand/readme-logo/logo-fallback-2x.png")
             .is_file()
     );
+}
+
+#[test]
+fn a_mark_without_a_readable_letter_role_is_refused() {
+    let message = refused(
+        "schema: 1\nprofile: cli\nname: example-lint\ntagline: Finds mistakes.\nmark: {}\n\
+         roles:\n  primary: {light: \"#777777\", dark: \"#777777\"}\n  paper: {light: \"#888888\", dark: \"#888888\"}\n",
+    );
+    assert!(message.contains("no role reads"), "{message}");
 }

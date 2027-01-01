@@ -56,8 +56,6 @@ const PLATE_RADIUS: u32 = 12;
 const FADE: &str = "@media (prefers-reduced-motion:no-preference){:root{animation:bf-in .8s ease-out both}\
                     @keyframes bf-in{from{opacity:0}}}";
 
-static HANDLER: LazyLock<Option<Regex>> =
-    LazyLock::new(|| Regex::new(r#"<[^>]*\son[a-z]+\s*=\s*["']"#).ok());
 /// `src=` / `srcset=` attributes and Markdown images.
 static IMAGE_REF: LazyLock<Option<Regex>> = LazyLock::new(|| {
     Regex::new(
@@ -133,7 +131,7 @@ fn drawing(kit: &Path, brand: &Brand, asset: &Asset, theme: Theme) -> Result<Str
 
 /// The text the logo shows next to the mark.
 struct Words<'a> {
-    face: Option<banner::Face>,
+    faces: Vec<banner::Face>,
     name: &'a str,
     tagline: &'a str,
 }
@@ -147,7 +145,7 @@ impl<'a> Words<'a> {
                 .ok_or_else(|| fail(format!("no name or tagline in {language}")))
         };
         Ok(Self {
-            face: banner::load_face(kit, brand),
+            faces: banner::banner_faces(kit, brand),
             name: text(&brand.name)?,
             tagline: text(&brand.tagline)?,
         })
@@ -156,15 +154,9 @@ impl<'a> Words<'a> {
     /// The banner composition around `mark`.
     fn compose(&self, brand: &Brand, mark: &str, theme: Theme) -> Result<String, LogoError> {
         let colour = banner::text_colour(brand, theme).ok_or_else(|| fail("no roles"))?;
-        banner_svg(
-            Some(mark),
-            self.face.as_ref(),
-            self.name,
-            self.tagline,
-            &colour,
-        )
-        .map(|(svg, _)| svg)
-        .map_err(fail)
+        banner_svg(Some(mark), &self.faces, self.name, self.tagline, &colour)
+            .map(|(svg, _)| svg)
+            .map_err(fail)
     }
 }
 
@@ -285,9 +277,6 @@ pub fn picture(
 fn check_svg(path: &str, svg: &str, problems: &mut Vec<String>) {
     for issue in scan_safety(svg) {
         problems.push(format!("{path}: {}", issue.message));
-    }
-    if HANDLER.as_ref().is_some_and(|re| re.is_match(svg)) {
-        problems.push(format!("{path}: an event handler attribute"));
     }
 }
 

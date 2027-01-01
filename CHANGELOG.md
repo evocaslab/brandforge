@@ -11,6 +11,9 @@ this file is the summary per version.
 - The `next:` line of `init`, `upgrade` and `family-update` prints commands with the directory, so they run as
   printed. The agent help and the skill list every command that writes files, and the README install line creates
   `~/.local/bin`.
+- `check` refuses an `on*=` event handler attribute in any SVG of the kit, not only `readme-logo`.
+- The README banner and the social cards draw with every font subset, so split Latin and Cyrillic files give no empty
+  boxes. Animated colours stay in range when an easing overshoots. `book` works for a kit with no assets.
 
 ### Added
 

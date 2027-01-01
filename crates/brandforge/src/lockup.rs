@@ -24,7 +24,7 @@ use std::sync::LazyLock;
 use indexmap::IndexMap;
 use regex::Regex;
 
-use crate::banner::{Face, html_escape, is_space, load_faces};
+use crate::banner::{faces_path, faces_width, html_escape, is_space, load_faces};
 use crate::fonts::locate;
 use crate::model::{Asset, Brand, Form};
 
@@ -122,23 +122,6 @@ fn number(
 }
 
 /// `text` cut into runs per font file: a character stays in the current file while that file has it.
-fn runs<'a>(faces: &'a [Face], text: &str) -> Vec<(&'a Face, String)> {
-    let mut out: Vec<(&Face, String)> = Vec::new();
-    for ch in text.chars() {
-        if let Some((face, run)) = out.last_mut()
-            && face.has(ch)
-        {
-            run.push(ch);
-        } else {
-            let face = faces.iter().find(|face| face.has(ch)).or(faces.first());
-            if let Some(face) = face {
-                out.push((face, ch.to_string()));
-            }
-        }
-    }
-    out
-}
-
 /// The `<path>` for one `<text>` element, and its text.
 fn path(
     kit: &Path,
@@ -210,7 +193,8 @@ fn path(
             ..Keep::default()
         });
     }
-    let drawn = draw(&faces, &text, size, x, y, anchor)
+    let drawn = faces_width(&faces, &text, size)
+        .and_then(|width| faces_path(&faces, &text, size, x - anchor * width, y))
         .map_err(|error| Keep::unsupported(error.to_string()))?;
     let mut kept = String::new();
     for (name, value) in &attrs {
@@ -220,28 +204,6 @@ fn path(
         }
     }
     Ok((format!("<path{kept} d=\"{drawn}\"/>"), text))
-}
-
-fn draw(
-    faces: &[Face],
-    text: &str,
-    size: f64,
-    x: f64,
-    y: f64,
-    anchor: f64,
-) -> Result<String, crate::glyphs::FontError> {
-    let runs = runs(faces, text);
-    let mut total = 0.0;
-    for (face, run) in &runs {
-        total += face.width(run, size)?;
-    }
-    let mut cursor = x - anchor * total;
-    let mut data = String::new();
-    for (face, run) in &runs {
-        data.push_str(&face.path(run, size, cursor, y)?);
-        cursor += face.width(run, size)?;
-    }
-    Ok(data)
 }
 
 /// `svg` with `role="img"` on the root, and a label and title when it has none.

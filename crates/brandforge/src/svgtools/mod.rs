@@ -181,6 +181,14 @@ pub fn normalise_hex(value: &str) -> String {
 
 // region safety scans
 
+/// An `on*=` attribute in a start tag. The attributes before it are walked, so a `>` inside a value hides nothing.
+static HANDLER: LazyLock<Option<Regex>> = LazyLock::new(|| {
+    Regex::new(
+        r#"<[A-Za-z_][^\s/>]*(?:[\s/]+[^\s=/>"']+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>"']+))?)*?[\s/"']+[Oo][Nn][A-Za-z]+\s*="#,
+    )
+    .ok()
+});
+
 /// External URLs, scripts, foreign content: an SVG asset must be self-contained.
 #[must_use]
 pub fn scan_safety(text: &str) -> Vec<SvgIssue> {
@@ -225,6 +233,9 @@ pub fn scan_safety(text: &str) -> Vec<SvgIssue> {
     }
     if has_word(&FOREIGN) {
         add("svg-foreign-object", "<foreignObject> element".to_owned());
+    }
+    if HANDLER.as_ref().is_some_and(|regex| regex.is_match(body)) {
+        add("svg-script", "an event handler attribute".to_owned());
     }
     issues
 }

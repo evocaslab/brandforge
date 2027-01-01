@@ -118,3 +118,14 @@ pub fn make_ico(images: &[&[u8]]) -> Result<Vec<u8>, RasterError> {
     }
     Ok(out)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::render_png;
+
+    #[test]
+    fn text_that_is_not_an_svg_is_refused() {
+        assert!(render_png("<svg", 16, 16).is_err());
+        assert!(render_png("<html/>", 16, 16).is_err());
+    }
+}
