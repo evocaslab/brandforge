@@ -1,7 +1,44 @@
 # Usage
 
-What the commands do with a kit. The command table and the first steps are in the [README](../README.md);
-the keys of `brand.yaml` are in [configuration](configuration.md).
+What the commands do with a kit. Installing is in the [README](../README.md); the keys of `brand.yaml` are
+in [configuration](configuration.md).
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `brandforge init <dir> [--from <app>] [--from-image <png> [--name <name>]]` | Creates `<dir>/brand/` with a sample `brand.yaml` and master SVGs; `--from` guesses name, colours and masters from an existing app (favicon, logo, manifest, `index.html`) and prints what it guessed; `--from-image` takes the dominant colours of a raster logo as roles (AA pairs adjusted until they pass) and writes draft masters (traced with `vtracer` or `potrace` when on `PATH`, else a placeholder). |
+| `brandforge init <dir> --light --name <name> --tagline <text> --colour <#RRGGBB> [--letters <AB>] [--shape <s>] [--profile <p>]` | Creates a [light kit](configuration.md#light-kit-mark-in-brandyaml-optional) for a tool or library without a designer: one small `brand.yaml`, no drawings. `build` makes the mark, the wordmark, the favicon and the README header from it. |
+| `brandforge init <dir> --light --family <file> …` | A light kit of a [family](configuration.md#family-kits-extends-in-brandyaml-optional): only its name, tagline, letters and shape. |
+| `brandforge init <dir> --light --preview …` | One offline page with colour and shape options; writes no kit. |
+| `brandforge family-update <dir> --from <file> [--dry-run]` | Brings the copied family file up to date and prints the diff. |
+| `brandforge upgrade <dir> [--dry-run]` | Turns a light kit into a [full one](configuration.md#from-light-to-full); the mark looks the same. |
+| `brandforge check <dir> [--json] [--strict]` | Validates the kit. Exit 0 ok, 1 findings, 2 no kit or bad usage. |
+| `brandforge build <dir> [--check \| --install]` | Writes `brand/generated/`; `--install` also writes the [installed copies](configuration.md#installed-copies-install-in-brandyaml-optional). A second run changes nothing; `--check` lists stale files and copies. |
+| `brandforge book <dir> [--out F] [--fragment F] [--folio D]` | Writes the brand book: `brand/generated/brand-book.html` (kept by `build` and ignored by `check`), or `--out F` elsewhere, or an embeddable fragment with `--fragment F`, or a [folio fragment pair](usage.md#a-folio-fragment-an-overviews-brand-tab) into the page folder `D`. |
+| `brandforge migrate <dir> [--dry-run] [--json]` | Rewrites `brand.yaml` from schema 1 to the grouped [schema 2](configuration.md#schema-2-pre-release) (pre-release). `--dry-run` prints the diff and writes nothing; the result is proven to read back as the same brand before it is written; YAML comments are not carried over (the old file is in git). A schema-2 file is left alone. Exit 0 ok, 1 not migratable, 2 no kit. |
+| `brandforge dev add-item\|add-variant\|comment\|set-status\|sketch <dir> ...` | Edits the `development:` block of `brand.yaml` ([Explorations](configuration.md#explorations-development-in-brandyaml-optional)). |
+| `brandforge report <registry> [--repos-root D] [--json]` | Read-only. Lists the repos of a registry (a directory with `work.yaml` / `personal.yaml`, or one YAML file) with each kit's [profile](configuration.md#kit-profile-profile-in-brandyaml), status, missing must-have forms and files for that profile, stale files, marks that look the same, and a summary line. |
+| `brandforge frames <dir> [--out D] [--count N]` | Writes one [frame sheet](configuration.md#reviewing-motion-brandforge-frames) per animation, to review motion. |
+| `brandforge readme-logo <dir> [--check]` | Writes the [README logo set](readme-logo.md) into `brand/readme-logo/` and checks it; `--repo`/`--tag` print tag-pinned URLs for package registries. |
+| `brandforge resolve <form> <size> <theme> [--reduced-motion] [--dir D] [--json]` | Prints the file to show. |
+| `brandforge formats [--json]` | Read-only, needs no kit. Lists every [export format](configuration.md#export-formats-exports-in-brandyaml-optional): name, spec and version, always on or opt-in, output files, a note. |
+| `brandforge agent-help` | Prints a plain-text page for AI agents: commands, flags, exit codes, the `--json` shapes ([Use with AI agents](#use-with-ai-agents)). |
+
+`generated/manifest.json` records the brandforge version that built it. A `build` over the output of another version
+says so and lists the generated files the previous build did not make (`new <path>`), so they can be adopted or
+committed.
+
+## Adopting brandforge in an app
+
+1. `brandforge init . --from .` bootstraps `brand/` from the app's favicon, logo, manifest and theme colour and prints
+   what it guessed; review `brand/brand.yaml` (texts, fonts, pairs).
+2. `brandforge check .` until it is clean (`--strict` in CI).
+3. `brandforge build .` and commit `brand/generated/`.
+4. Wire it in: link `brand/generated/tokens.css` (or import it from your CSS), point the favicon and manifest icons at
+   `brand/generated/favicon.svg`, `favicon.ico` and `png/`, and set `<meta name="theme-color">` from the primary role.
+5. Gate line for the app's `justfile` or CI: `brandforge check . --strict && brandforge build . --check`.
+6. `brandforge report <registry>` shows which repos of a registry still have no kit.
 
 ## Docker
 
@@ -202,3 +239,21 @@ folio (the overview page builder) includes with `- include: {id: brand}` (manife
 animated, still, mark; avatar (circle-safe), mark; favicon, small-mark, mark; maskable has no fallback. At 24 px or less
 a mark prefers the small mark. Under reduced motion animated files are skipped. Test vectors for other implementations:
 `tests/data/resolve-vectors.json`.
+
+## Use with AI agents
+
+brandforge ships what a coding agent needs: one skill, [skills/brandforge/SKILL.md](../skills/brandforge/SKILL.md) (Agent
+Skills format, no scripts), and `brandforge agent-help`, a plain-text page with every command, flag, exit code and
+`--json` shape. Needs brandforge 0.2.0 or newer.
+
+The long form `evocaslab-brandforge` is the same command and cannot clash with another tool; scripts, hooks and agent
+skills call it. For the short form where only the long one is on PATH: `alias brandforge=evocaslab-brandforge`.
+
+```bash
+npx skills add evocaslab/brandforge
+```
+
+Or point the agent at `skills/brandforge/SKILL.md` in a clone. The `--json` contract: `check`, `resolve`, `report`,
+`migrate` and `formats` take `--json`; every output carries `schema_version` (now 1), bumped only when a key is removed, renamed or
+retyped. Exit codes: 0 ok, 1 findings or failure, 2 usage error. The agent should not install or upgrade brandforge
+itself: the user does (see Install in the [README](../README.md)).

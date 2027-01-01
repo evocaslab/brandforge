@@ -3,6 +3,6 @@ kind: container
 name: "T0 commit: prek hooks, with dossier check, svgward and dev-flow (tierline check)"
 parent: brandforge
 tech: "prek"
-description: "The dossier hook passes no --skip, so its boundaries check (scripts/quality/boundaries.sh) runs at commit and in the gate job."
+description: "The dossier hook passes no --skip, so its boundaries check (scripts/quality/boundaries.sh) runs at commit and in the gate job. The needs lint hook also runs when docs/needs.md (generated from needs.yaml) changes."
 sources:
   - {kind: file, ref: .pre-commit-config.yaml}

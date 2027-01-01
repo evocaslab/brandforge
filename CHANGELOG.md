@@ -51,6 +51,8 @@ this file is the summary per version.
   ([docs/changelog/2026-12-27-one-binary-in-the-archive.md](docs/changelog/2026-12-27-one-binary-in-the-archive.md)).
 - The macOS release binaries are cross-built on Linux with cargo-zigbuild; no macOS runner is needed
   ([docs/changelog/2026-12-29-macos-cross-build.md](docs/changelog/2026-12-29-macos-cross-build.md)).
+- The README is a short front page; the command table and the adoption steps are in [docs/usage.md](docs/usage.md)
+  ([docs/changelog/2027-01-01-readme-front-page.md](docs/changelog/2027-01-01-readme-front-page.md)).
 
 ## [0.4.0] - 2026-12-24
 
