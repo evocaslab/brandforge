@@ -2,7 +2,7 @@
 //! (0 ok, 1 findings, 2 usage). Only the commands whose output matches it are listed here.
 
 use std::io::{self, Write};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use clap::{ArgAction, Parser, Subcommand};
