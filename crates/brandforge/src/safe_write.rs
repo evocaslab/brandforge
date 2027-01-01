@@ -75,6 +75,16 @@ mod tests {
         fs::remove_dir_all(folder)
     }
 
+    #[test]
+    fn a_failed_rename_leaves_no_temporary() -> io::Result<()> {
+        let folder = TempFolder::new("rename")?;
+        let taken = folder.join("taken");
+        fs::create_dir(&taken)?;
+        assert!(write(&taken, "new").is_err());
+        assert_eq!(names(&folder)?, ["taken"]);
+        fs::remove_dir_all(folder)
+    }
+
     #[cfg(unix)]
     #[test]
     fn follows_a_link_and_keeps_the_mode() -> io::Result<()> {
