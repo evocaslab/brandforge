@@ -160,15 +160,22 @@ fn the_snippet_makes_reuse_lint_pass_on_a_scratch_repo() {
     )
     .unwrap();
     std::fs::write(root.join("LICENSES/MIT.txt"), "MIT License\n").unwrap();
-    let Ok(lint) = Command::new("reuse")
+    let lint = match Command::new("reuse")
         .arg("--root")
         .arg(&*root)
         .arg("lint")
         .output()
-    else {
-        eprintln!("reuse is not installed: lint step skipped (q-reuse runs it on the repo)");
-        std::fs::remove_dir_all(&root).unwrap();
-        return;
+    {
+        Ok(lint) => lint,
+        Err(error) => {
+            assert!(
+                std::env::var_os("BRANDFORGE_REQUIRE_TOOLS").is_none(),
+                "reuse is not installed and BRANDFORGE_REQUIRE_TOOLS is set: {error}"
+            );
+            eprintln!("reuse is not installed: lint step skipped (q-reuse runs it on the repo)");
+            std::fs::remove_dir_all(&root).unwrap();
+            return;
+        }
     };
     let text = String::from_utf8_lossy(&lint.stdout);
     assert!(
