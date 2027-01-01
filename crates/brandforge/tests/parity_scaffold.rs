@@ -148,6 +148,30 @@ fn migrate_refuses_an_invalid_file() -> Outcome {
 }
 
 #[test]
+fn migrate_refuses_a_kit_with_extends() -> Outcome {
+    let root = scratch("migrate-extends")?;
+    fs::create_dir_all(root.join(".git"))?;
+    let family = root.join("family");
+    fs::create_dir_all(&family)?;
+    let base = fs::read_to_string(repo().join("tests/data/migrate/schema-1.brand.yaml"))?;
+    fs::write(family.join("brand.yaml"), &base)?;
+    let kit = root.join("app/brand");
+    fs::create_dir_all(&kit)?;
+    let own = "schema: 1\nextends: ../../family/brand.yaml\nname: {en: Example App}\n";
+    fs::write(kit.join("brand.yaml"), own)?;
+    let err = match migrate(&kit, false) {
+        Ok(done) => return Err(format!("expected refusal, got {done:?}").into()),
+        Err(error) => error.0,
+    };
+    assert!(
+        err.contains("a kit with `extends:` is not migrated"),
+        "{err:?}"
+    );
+    assert_eq!(fs::read_to_string(kit.join("brand.yaml"))?, own);
+    Ok(())
+}
+
+#[test]
 fn the_commands_report_like_python() -> Outcome {
     let target = scratch("commands")?;
     let dir = target.to_string_lossy().into_owned();

@@ -99,14 +99,6 @@ fn mark_less_library_kit_is_accepted() {
     assert!(brand.assets.is_empty());
 }
 
-#[test]
-fn generated_schema_is_stable() {
-    assert_eq!(
-        brandforge::model::json_schema(),
-        brandforge::model::json_schema()
-    );
-}
-
 type Mutation = (&'static str, Box<dyn Fn(&mut Value)>);
 
 fn install_mutations() -> [Mutation; 3] {

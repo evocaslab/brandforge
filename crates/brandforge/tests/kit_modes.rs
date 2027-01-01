@@ -308,6 +308,23 @@ fn install_refuses_destination_in_generated_dir() {
 }
 
 #[test]
+fn install_refuses_missing_generated_source() {
+    let root = repo("install-missing-from");
+    write(
+        &root.join("brand/brand.yaml"),
+        &format!("{LIGHT}install:\n  - {{from: missing.svg, to: docs/missing.svg}}\n"),
+    );
+    let output = brandforge(&["build", text(&root), "--install"]);
+    assert_eq!(output.status.code(), Some(1), "{}", printed(&output));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("install: generated/missing.svg:"),
+        "stderr: {stderr}"
+    );
+    assert!(!root.join("docs/missing.svg").exists());
+}
+
+#[test]
 fn an_upgraded_light_kit_looks_the_same() {
     let root = repo("upgrade");
     let kit = root.join("brand");
@@ -339,6 +356,25 @@ fn an_upgraded_light_kit_looks_the_same() {
     assert_eq!(codes(&kit), ["licence-missing"]);
     let again = brandforge(&["upgrade", text(&root)]);
     assert_eq!(again.status.code(), Some(1), "{}", printed(&again));
+}
+
+#[test]
+fn upgrade_refuses_to_overwrite_an_existing_master() {
+    let root = repo("upgrade-existing-master");
+    let kit = root.join("brand");
+    write(&kit.join("brand.yaml"), LIGHT);
+    let hand_drawn = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"/>"#;
+    write(&kit.join("masters/mark.svg"), hand_drawn);
+
+    let output = brandforge(&["upgrade", text(&root)]);
+    assert_eq!(output.status.code(), Some(1), "{}", printed(&output));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("a different file is there; move it away first"),
+        "stderr: {stderr}"
+    );
+    assert_eq!(read(&kit.join("masters/mark.svg")), hand_drawn);
+    assert_eq!(read(&kit.join("brand.yaml")), LIGHT);
 }
 
 #[test]

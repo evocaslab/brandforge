@@ -7,7 +7,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
-use brandforge::raster::render_png;
+use brandforge::raster::{png_size, render_png};
 
 const LOGO: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#FFFFFF"/><circle cx="32" cy="32" r="25" fill="none" stroke="#02859A" stroke-width="8"/><circle cx="32" cy="32" r="9" fill="#E07B00"/></svg>"##;
 
@@ -126,4 +126,23 @@ fn an_existing_kit_is_kept_and_a_bad_png_is_refused() {
     let bad = init(&dir.join("other"), &junk, "");
     assert_eq!(bad.status.code(), Some(2), "{}", text(&bad));
     assert!(text(&bad).contains("not a PNG"), "{}", text(&bad));
+}
+
+#[test]
+fn a_corrupt_png_with_a_valid_header_is_refused() {
+    let dir = scratch("corrupt");
+    // Keep the PNG signature and IHDR dimensions so `png_size` accepts it, then cut off the rest so
+    // `Pixmap::decode_png` fails.
+    let mut corrupt = render_png(LOGO, 200, 200).unwrap();
+    corrupt.truncate(32);
+    assert_eq!(png_size(&corrupt).unwrap(), (200, 200));
+    let path = dir.join("corrupt.png");
+    fs::write(&path, &corrupt).unwrap();
+    let project = dir.join("project");
+    let bad = init(&project, &path, "");
+    assert_eq!(bad.status.code(), Some(2), "{}", text(&bad));
+    let out = text(&bad);
+    assert!(!out.contains("not a PNG"), "{out}");
+    assert!(out.contains("corrupt.png:"), "{out}");
+    assert!(!project.join("brand").exists());
 }

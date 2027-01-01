@@ -217,6 +217,52 @@ fn a_family_path_that_leaves_and_returns_is_not_copied() {
 }
 
 #[test]
+fn family_refuses_to_copy_a_family_file_that_extends_another() {
+    use brandforge::family::{FamilyInit, init_family, plan_update};
+
+    let root = scratch("family-nested");
+    let source_dir = root.join("source");
+    put(
+        &source_dir.join("base.yaml"),
+        "schema: 1\nmark: {colour: \"#0B7285\"}\n",
+    );
+    let source = source_dir.join("child.yaml");
+    put(&source, "schema: 1\nextends: base.yaml\n");
+
+    let member = root.join("repo");
+    fs::create_dir_all(member.join(".git")).unwrap();
+    let values = FamilyInit {
+        name: "Example App",
+        tagline: "Plain tools.",
+        letters: None,
+        shape: None,
+        profile: "cli",
+        family: &source,
+    };
+    let error = init_family(&member, false, &values)
+        .unwrap_err()
+        .to_string();
+    assert!(
+        error.contains("a family file that extends another cannot be copied"),
+        "{error:?}"
+    );
+    assert!(!member.join("brand").exists());
+
+    let kit = member.join("brand");
+    let vendored = kit.join("family");
+    put(&vendored.join("family.yaml"), "schema: 1\n");
+    put(
+        &kit.join("brand.yaml"),
+        "schema: 1\nextends: family/family.yaml\n",
+    );
+    let error = plan_update(&kit, &source).unwrap_err().to_string();
+    assert!(
+        error.contains("a family file that extends another cannot be copied"),
+        "{error:?}"
+    );
+}
+
+#[test]
 fn build_reads_no_master_outside_the_kit() {
     let root = scratch("outside");
     let kit = root.join("brand");
