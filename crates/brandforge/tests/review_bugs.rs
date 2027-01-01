@@ -673,6 +673,11 @@ fn book_draws_a_kit_without_assets() {
     let _ = fs::remove_dir_all(root);
 }
 
+/// Whether the book has a card for the file `rel`; the size table lists files too, so the path alone is not enough.
+fn has_card(book: &str, rel: &str) -> bool {
+    book.contains(&format!(r#"<p class="meta"><code>{rel}</code>"#))
+}
+
 #[test]
 fn a_declared_animated_favicon_has_no_card_with_the_mark_art() {
     let root = scratch("own-favicon");
@@ -687,8 +692,8 @@ fn a_declared_animated_favicon_has_no_card_with_the_mark_art() {
     let output = brandforge(&["book", "."], &kit);
     assert!(output.status.success(), "{}", printed(&output));
     let book = fs::read_to_string(kit.join("generated/brand-book.html")).unwrap();
-    assert!(book.contains("<code>masters/fav.svg</code>"));
-    assert!(!book.contains("<code>generated/favicon.svg</code>"));
+    assert!(has_card(&book, "masters/fav.svg"));
+    assert!(!has_card(&book, "generated/favicon.svg"));
     let _ = fs::remove_dir_all(root);
 }
 
@@ -703,8 +708,8 @@ fn an_animated_asset_has_one_card() {
     let output = brandforge(&["book", "."], &kit);
     assert!(output.status.success(), "{}", printed(&output));
     let book = fs::read_to_string(kit.join("generated/brand-book.html")).unwrap();
-    assert!(book.contains("<code>masters/mark.svg</code>"));
-    assert!(!book.contains("<code>generated/mark.svg</code>"));
+    assert!(has_card(&book, "masters/mark.svg"));
+    assert!(!has_card(&book, "generated/mark.svg"));
     let _ = fs::remove_dir_all(root);
 }
 
