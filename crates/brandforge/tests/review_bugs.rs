@@ -131,6 +131,38 @@ fn family_update_does_not_write_through_a_link_out_of_the_family() {
     let _ = fs::remove_dir_all(root);
 }
 
+#[cfg(unix)]
+#[test]
+fn family_update_refuses_symlink_out_of_source_folder() {
+    use brandforge::family::plan_update;
+
+    let root = scratch("family-source-link");
+    let outside = root.join("outside");
+    put(&outside.join("secret.svg"), MARK);
+    let source = root.join("source");
+    put(
+        &source.join("family.yaml"),
+        "schema: 1\nassets:\n  - {id: mark, form: mark, path: linked.svg}\n",
+    );
+    std::os::unix::fs::symlink(outside.join("secret.svg"), source.join("linked.svg")).unwrap();
+
+    let kit = root.join("repo/brand");
+    let vendored = kit.join("family");
+    fs::create_dir_all(root.join("repo/.git")).unwrap();
+    put(&vendored.join("family.yaml"), "schema: 1\n");
+    put(
+        &kit.join("brand.yaml"),
+        "schema: 1\nextends: family/family.yaml\n",
+    );
+
+    let planned = plan_update(&kit, &source.join("family.yaml"));
+    let error = planned.unwrap_err().to_string();
+    assert!(
+        error.contains("is a link out of the family's folder"),
+        "{error:?}"
+    );
+}
+
 #[test]
 fn build_reads_no_master_outside_the_kit() {
     let root = scratch("outside");
