@@ -42,6 +42,7 @@ mod readme_logo;
 mod recorded;
 mod release_gate;
 mod review_bugs;
+mod safety;
 mod self_contained;
 #[path = "../src/temp_folder.rs"]
 mod temp_folder;
