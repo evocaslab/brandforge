@@ -4,6 +4,7 @@
 
 use crate::temp_folder::TempFolder;
 use std::fs;
+use std::thread;
 
 use brandforge::family::{Change, apply_update};
 use brandforge::load::load_brand;
@@ -31,10 +32,17 @@ fn nested(groups: usize) -> String {
     )
 }
 
+/// The walk is recursive and the tool parses on its main thread, so the test takes a main thread's 8 MiB, not the
+/// 2 MiB of a test thread.
 #[test]
 fn a_document_that_nests_too_deep_is_refused() {
-    assert!(parse(&nested(500)).is_ok());
-    assert_eq!(parse(&nested(1001)).map(|_| ()), Err(SvgError::TooDeep));
+    let parsed = thread::Builder::new()
+        .stack_size(8 * 1024 * 1024)
+        .spawn(|| [500, 1001].map(|groups| parse(&nested(groups)).map(|_| ())))
+        .unwrap()
+        .join()
+        .unwrap();
+    assert_eq!(parsed, [Ok(()), Err(SvgError::TooDeep)]);
 }
 
 #[test]
