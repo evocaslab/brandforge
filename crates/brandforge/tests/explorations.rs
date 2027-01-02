@@ -97,6 +97,30 @@ fn the_tab_follows_the_block_and_the_audience() {
 }
 
 #[test]
+fn a_kit_can_rename_the_tab_and_both_hashes_open_it() {
+    let default = page("name", "", BLOCK);
+    for needle in [
+        r#"<span data-lang="en" lang="en">Explorations</span>"#,
+        r#"<span data-lang="uk" lang="uk">Пошуки</span>"#,
+        r#"token === "dev" || token === "explorations""#,
+    ] {
+        assert!(default.contains(needle), "{needle}");
+    }
+    let renamed = page(
+        "renamed",
+        "  development_label: {en: Workshop, uk: Майстерня}\n",
+        BLOCK,
+    );
+    for needle in [
+        r#"<span data-lang="en" lang="en">Workshop</span>"#,
+        r#"<span data-lang="uk" lang="uk">Майстерня</span>"#,
+    ] {
+        assert!(renamed.contains(needle), "{needle}");
+    }
+    assert!(!renamed.contains(r#"<span data-lang="en" lang="en">Explorations</span>"#));
+}
+
+#[test]
 fn the_tabs_are_keyboard_operable_and_stay_out_of_print() {
     let html = page("a11y", "", BLOCK);
     for needle in [
